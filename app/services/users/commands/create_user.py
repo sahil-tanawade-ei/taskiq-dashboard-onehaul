@@ -1,12 +1,9 @@
 from http import HTTPStatus
 
 from fastapi import HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError
 import logging
-
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.services.users.commands.base_user_command import BaseUserCommand
 from app.services.users.models.user import User
 from app.services.users.repositories.user_writers import UserWriters
 from app.services.users.schemas.user_schema import UserCreate
@@ -15,14 +12,14 @@ from app.utils.password_manager import PasswordManager
 logger = logging.getLogger(__name__)
 
 
-class CreateUser(BaseUserCommand):
+class CreateUser:
 
-    def __init__(self, session: AsyncSession):
-        super().__init__(session)
-        self.user_writer = UserWriters(db_session=self.session)
+    def __init__(self, db: AsyncSession):
+        self.db = db
+        self.user_writer = UserWriters(db_session=self.db)
         self.password_manager = PasswordManager()
 
-    async def execute(self, user_input: UserCreate) -> User:
+    async def add_user(self, user_input: UserCreate) -> User:
         try:
             self._validate_user_input(user_input=user_input)
             user_data = user_input.model_dump(exclude={"password"})
