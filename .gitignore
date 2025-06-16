@@ -1,0 +1,29 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# VS Code / JetBrains IDEs
+.idea/
+
+# Virtual environment (if stored here)
+venv/
+
+# Environment variables
+.env
+
+# Alembic migration cache (optional, if using Alembic)
+migrations/__pycache__/
+
+# Bytecode or temp files
+*.log
+*.sqlite3
+*.db
+*.egg-info/
+*.bak
+
+# OS-specific
+.DS_Store
+Thumbs.db
+.env.development
+.env.production
+.env.staging
