@@ -1,0 +1,30 @@
+from sqlalchemy import Column, String
+from sqlalchemy.orm import validates
+
+from app.constants.enums.user_enums import UserState
+from app.extensions.base_model_mixin import BaseModelMixin
+
+
+class User(BaseModelMixin):
+    __tablename__ = 'users'
+
+    name = Column(String(100), nullable=False)
+    email = Column(String(120), unique=True, index=True, nullable=False)
+    hashed_password = Column(String(255), nullable=True)
+    primary_mobile_number = Column(String(15), nullable=True)
+    primary_mobile_country_code = Column(String(5), nullable=True)
+    oh_user_id = Column(String(50), unique=True, nullable=True)
+    state = Column(String, default=UserState.ACTIVE.value, nullable=False, index=True)
+
+    # user_sessions = relationship('UserSession', back_populates='user', cascade='all, delete-orphan')
+
+    def __repr__(self):
+        return (f"<User(id={self.id}, name={self.name}, email={self.email}, state={self.state},"
+                f" primary_mobile_number={self.primary_mobile_number}, primary_mobile_country_code={self.primary_mobile_country_code})>"
+                f", oh_user_id={self.oh_user_id})>")
+
+    @validates('state')
+    def validate_state(self, _, value):
+        if value not in UserState._value2member_map_:
+            raise ValueError(f"Invalid state: {value}.")
+        return value

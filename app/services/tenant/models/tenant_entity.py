@@ -1,0 +1,30 @@
+from sqlalchemy import Column, String, Boolean
+from sqlalchemy.orm import validates, relationship
+
+from app.constants.enums.tenant_enums import TenantState
+from app.extensions.base_model_mixin import BaseModelMixin
+
+
+class TenantEntity(BaseModelMixin):
+    __tablename__ = 'tenant_entities'
+
+    tenant_id = Column(String(50), nullable=False)
+    legal_name = Column(String(100), nullable=False)
+    short_name = Column(String(50), nullable=False)
+    is_primary = Column(Boolean, nullable=False, default=False)
+    state = Column(String(50), default=TenantState.ACTIVE.value, nullable=False, index=True)
+
+    tenant = relationship('Tenant', back_populates='tenant_entities')
+    tenant_entity_users = relationship(
+        'TenantEntityUser', back_populates='tenant_entity', cascade='all, delete-orphan'
+    )
+
+    def __repr__(self):
+        return (f"<TenantEntity(id={self.id}, tenant_id={self.tenant_id}, legal_name='{self.legal_name}', "
+                f"short_name='{self.short_name}', is_primary={self.is_primary}, state='{self.state}')>")
+
+    @validates('state')
+    def validate_state(self, _, value):
+        if value not in TenantState._value2member_map_:
+            raise ValueError(f"Invalid state: {self.state}")
+        return value

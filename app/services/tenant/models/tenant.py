@@ -1,0 +1,42 @@
+from sqlalchemy import Column, String
+from sqlalchemy.orm import validates, relationship
+
+from app.constants.enums.tenant_enums import TenantState
+from app.extensions.base_model_mixin import BaseModelMixin
+
+
+class Tenant(BaseModelMixin):
+    __tablename__ = 'tenants'
+
+    tenant_name = Column(String(100), nullable=False)
+    domain = Column(String(120), nullable=False)
+    subdomain = Column(String(120), nullable=False, unique=True)
+    logo_url = Column(String, nullable=True)
+    state = Column(String(50), default=TenantState.ACTIVE.value, nullable=False, index=True)
+    oh_tenant_id = Column(String(50), unique=True, nullable=True)
+
+    tenant_users = relationship(
+        'TenantUser', back_populates='tenant', cascade='all, delete-orphan'
+    )
+
+    tenant_entities = relationship(
+        'TenantEntity', back_populates='tenant', cascade='all, delete-orphan'
+    )
+
+    def __repr__(self):
+        return (
+            f"<Tenant(id={self.id}, tenant_name='{self.tenant_name}', subdomain='{self.subdomain}',"
+            f" logo_url='{self.logo_url}', state='{self.state}')>"
+        )
+
+    def is_active(self):
+        return self.state == TenantState.ACTIVE.value
+
+    def website_url(self):
+        return f"https://{self.subdomain}.{self.domain}"
+
+    @validates('state')
+    def validate_state(self, _, value):
+        if value not in TenantState._value2member_map_:
+            raise ValueError(f"Invalid state: {self.state}")
+        return value
