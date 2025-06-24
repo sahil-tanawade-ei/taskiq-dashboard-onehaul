@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String
+from sqlalchemy import Column, String, Integer
 from sqlalchemy.orm import validates, relationship
 
 from app.constants.enums.tenant_enums import TenantState
@@ -13,7 +13,7 @@ class Tenant(BaseModelMixin):
     subdomain = Column(String(120), nullable=False, unique=True)
     logo_url = Column(String, nullable=True)
     state = Column(String(50), default=TenantState.ACTIVE.value, nullable=False, index=True)
-    oh_tenant_id = Column(String(50), unique=True, nullable=True)
+    oh_tenant_id = Column(Integer, unique=True, nullable=True)
 
     tenant_users = relationship(
         'TenantUser', back_populates='tenant', cascade='all, delete-orphan'

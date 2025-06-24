@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String
+from sqlalchemy import Column, String , Integer
 from sqlalchemy.orm import validates
 
 from app.constants.enums.user_enums import UserState
@@ -13,7 +13,7 @@ class User(BaseModelMixin):
     hashed_password = Column(String(255), nullable=True)
     primary_mobile_number = Column(String(15), nullable=True)
     primary_mobile_country_code = Column(String(5), nullable=True)
-    oh_user_id = Column(String(50), unique=True, nullable=True)
+    oh_user_id = Column(Integer, unique=True, nullable=True)
     state = Column(String, default=UserState.ACTIVE.value, nullable=False, index=True)
 
     # user_sessions = relationship('UserSession', back_populates='user', cascade='all, delete-orphan')
