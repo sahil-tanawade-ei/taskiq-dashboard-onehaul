@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Boolean
+from sqlalchemy import Column, String, Boolean, ForeignKey, Integer
 from sqlalchemy.orm import validates, relationship
 
 from app.constants.enums.tenant_enums import TenantState
@@ -8,7 +8,7 @@ from app.extensions.base_model_mixin import BaseModelMixin
 class TenantEntity(BaseModelMixin):
     __tablename__ = 'tenant_entities'
 
-    tenant_id = Column(String(50), nullable=False)
+    tenant_id = Column(Integer, ForeignKey('tenants.id'), nullable=False)
     legal_name = Column(String(100), nullable=False)
     short_name = Column(String(50), nullable=False)
     is_primary = Column(Boolean, nullable=False, default=False)
