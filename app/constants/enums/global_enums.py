@@ -3,4 +3,5 @@ import enum
 
 class Platform(enum.Enum):
     APP = "app"
-    ADMIN = "tenant"
+    ADMIN = "admin"
+    TENANT = "tenant"

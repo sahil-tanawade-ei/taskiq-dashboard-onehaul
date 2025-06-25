@@ -1,5 +1,9 @@
+from datetime import datetime
+
 from pydantic import EmailStr
 
+from app.constants.enums.global_enums import Platform
+from app.constants.enums.user_session_enums import UserSessionAuthMode
 from app.extensions.base_schema import BaseSchema
 
 
@@ -10,3 +14,11 @@ class UserCreate(BaseSchema):
     primary_mobile_country_code: str | None = None
     password: str | None = None
     oh_user_id: int | None = None
+
+
+class UserSessionCreate(BaseSchema):
+    auth_mode: UserSessionAuthMode
+    platform: Platform
+    user_ip: str
+    user_agent: dict
+    expires_at: datetime | None = None
