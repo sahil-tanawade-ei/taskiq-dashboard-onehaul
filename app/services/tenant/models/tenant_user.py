@@ -1,4 +1,5 @@
-from sqlalchemy import Column, String, Integer, ForeignKey, ARRAY
+from sqlalchemy import Column, String, Integer, ForeignKey
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import relationship
 
 from app.constants.enums.tenant_enums import TenantState

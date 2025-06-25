@@ -10,7 +10,6 @@ from app.extensions.base_schema import BaseSchema
 from app.internal.apis.base_internal_api_handler import BaseInternalApiHandler
 from app.services.tenant.models.tenant import Tenant
 from app.services.tenant.models.tenant_entity import TenantEntity
-from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_repository import TenantRepository
 from app.services.tenant.schemas.tenant_schema import TenantEntityCreate, TenantCreate, TenantEntityUserCreate
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate

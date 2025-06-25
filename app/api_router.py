@@ -17,7 +17,7 @@ for _, module_name, _ in pkgutil.iter_modules([str(internal_apis_path)]):
         if router_to_include:
             router.include_router(
                 router_to_include,
-                prefix=f"/internal/{module_name}",
+                prefix=f"/internal",
                 tags=[f"internal-{module_name}"]
             )
     except Exception as e:
@@ -41,7 +41,7 @@ for service_dir in services_path.iterdir():
             if router_to_include:
                 router.include_router(
                     router_to_include,
-                    prefix=f"/{service_name}/{module_name}",
+                    prefix=f"/{service_name}",
                     tags=[f"{service_name}-{module_name}"]
                 )
         except Exception as e:
