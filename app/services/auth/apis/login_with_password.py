@@ -17,7 +17,7 @@ router = APIRouter()
 
 
 class LoginRequest(BaseSchema):
-    user_id: int
+    email: str
     password: str
 
 
@@ -34,7 +34,7 @@ class Login(BaseApiHandler):
         self.password_manager = PasswordManager()
 
     async def execute(self):
-        user = await self.user_repo.find_by_id(User, self.request.user_id)
+        user = await self.user_repo.find_by(User, 'email', self.request.email)
 
         if not user:
             raise ValueError("User not found")
@@ -68,8 +68,9 @@ class Login(BaseApiHandler):
         token_data = self.__generate_token(session_data, user)
 
         return {
-            "id": user.id,
-            "access_token": token_data["token"]
+            "user_id": user.id,
+            "access_token": token_data["token"],
+            "success": True
         }
 
     def __generate_token(self, session: dict[str, Any], user: User) -> dict[str, Any]:
@@ -83,7 +84,7 @@ class Login(BaseApiHandler):
         return token_handler.execute()
 
 
-@router.post("/login", response_model=LoginResponse)
+@router.post("/login_with_password", response_model=LoginResponse)
 async def login(request: LoginRequest, db_session: AsyncSession = Depends(get_db)):
     try:
         login_handler = Login(request=request, db_session=db_session)

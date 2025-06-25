@@ -15,8 +15,6 @@ class TenantRepository:
         self.db_session = db_session
 
     async def create_tenant(self, data: TenantCreate) -> Tenant:
-        # import ipdb;
-        # ipdb.set_trace()
         tenant = Tenant(**data.model_dump())
 
         try:
