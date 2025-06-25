@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from fastapi.params import Depends
+from fastapi.params import Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.user_session_enums import UserSessionState
@@ -56,13 +56,18 @@ class GetUserSession(BaseApiHandler):
             "user_id": session.user_id,
             "auth_mode": session.auth_mode,
             "platform": session.platform,
-            "expires_at": session.expires_at
+            "expires_at": session.expires_at,
+            "mode_access": ['admin-center', 'intelligence', 'logistics']
         }
 
 
-@router.post("/get_user_session", response_model=dict[str, Any])
-async def get_user_session(request: GetUserSessionRequest, db_session: AsyncSession = Depends(get_db)):
+@router.get("/get_user_session", response_model=dict[str, Any])
+async def get_user_session(
+        token: str | None = Query(default=None),
+        db_session: AsyncSession = Depends(get_db)
+):
     try:
+        request = GetUserSessionRequest.model_validate({"token": token})
         handler = GetUserSession(request=request, db_session=db_session)
         response = await handler.execute()
         return response

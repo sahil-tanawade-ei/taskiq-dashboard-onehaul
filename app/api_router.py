@@ -18,7 +18,7 @@ for _, module_name, _ in pkgutil.iter_modules([str(internal_apis_path)]):
             router.include_router(
                 router_to_include,
                 prefix=f"/internal",
-                tags=[f"internal-{module_name}"]
+                tags=[f"Internal"]
             )
     except Exception as e:
         print(f"❌ Failed to import internal router: {full_module_path} — {e}")
@@ -42,7 +42,7 @@ for service_dir in services_path.iterdir():
                 router.include_router(
                     router_to_include,
                     prefix=f"/{service_name}",
-                    tags=[f"{service_name}-{module_name}"]
+                    tags=[f"{service_name.capitalize()}"]
                 )
         except Exception as e:
             print(f"❌ Failed to import service router: {full_module_path} — {e}")
