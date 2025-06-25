@@ -1,8 +1,9 @@
-from sqlalchemy import Column, String , Integer
-from sqlalchemy.orm import validates
+from sqlalchemy import Column, String, Integer
+from sqlalchemy.orm import validates, relationship
 
 from app.constants.enums.user_enums import UserState
 from app.extensions.base_model_mixin import BaseModelMixin
+from app.services.users.models.user_session import UserSession
 
 
 class User(BaseModelMixin):
@@ -16,7 +17,7 @@ class User(BaseModelMixin):
     oh_user_id = Column(Integer, unique=True, nullable=True)
     state = Column(String, default=UserState.ACTIVE.value, nullable=False, index=True)
 
-    # user_sessions = relationship('UserSession', back_populates='user', cascade='all, delete-orphan')
+    user_sessions = relationship(UserSession, back_populates='user', cascade='all, delete-orphan')
 
     def __repr__(self):
         return (f"<User(id={self.id}, name={self.name}, email={self.email}, state={self.state},"
