@@ -95,7 +95,7 @@ class VerifyLoginOtp(BaseApiHandler):
         return token_handler.execute()
 
 
-@router.post("/verify_login_otp", response_model=VerifyLoginOtpResponse, tags=["auth"])
+@router.post("/verify_login_otp", response_model=VerifyLoginOtpResponse)
 async def verify_login_otp(request: VerifyLoginOtpRequest,
                            db_session: AsyncSession = Depends(get_db)) -> VerifyLoginOtpResponse:
     try:
