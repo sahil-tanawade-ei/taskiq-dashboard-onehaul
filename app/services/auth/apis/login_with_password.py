@@ -22,8 +22,9 @@ class LoginRequest(BaseSchema):
 
 
 class LoginResponse(BaseSchema):
-    id: int
+    user_id: int
     access_token: str
+    success: bool | None = True
 
 
 class Login(BaseApiHandler):
