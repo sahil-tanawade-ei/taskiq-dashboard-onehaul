@@ -13,12 +13,11 @@ from app.services.users.repositories.user_repository import UserRepository
 router = APIRouter()
 
 
-class GetUserRequest(BaseSchema):
-    user_id: int | None = None
+class ValidateUserRequest(BaseSchema):
     email: str | None = None
 
 
-class GetUserResponse(BaseSchema):
+class ValidateUserResponse(BaseSchema):
     id: int
     name: str
     email: str
@@ -26,27 +25,25 @@ class GetUserResponse(BaseSchema):
 
 
 class GetUser(BaseApiHandler):
-    def __init__(self, request: GetUserRequest, db_session: AsyncSession):
+    def __init__(self, request: ValidateUserRequest, db_session: AsyncSession):
         self.request = request
         self.db_session = db_session
         self.user_repo = UserRepository(db_session=db_session)
 
     async def execute(self) -> dict[str, Any]:
-        if self.request.user_id is not None:
-            user = await self.user_repo.find_by_id(User, self.request.user_id)
-        elif self.request.email is not None:
+        if self.request.email is not None:
             user = await self.user_repo.find_by(User, 'email', self.request.email)
         else:
-            raise ValueError("Either user_id or email must be provided")
+            raise ValueError("email must be provided")
 
         if not user:
             raise ValueError("User not found")
 
-        # import ipdb; ipdb.set_trace()
         tenant_user = await self.user_repo.find_by(TenantUser, 'user_id', user.id)
 
         if not tenant_user:
             raise ValueError("Tenant user not found for the given user")
+
         allowed_login_methods = tenant_user.allowed_login_methods
 
         return {
@@ -57,14 +54,13 @@ class GetUser(BaseApiHandler):
         }
 
 
-@router.get("/", response_model=GetUserResponse)
-async def get_user(
-        user_id: int | None = Query(default=None),
+@router.get("/validate_user", response_model=ValidateUserResponse)
+async def validate_user(
         email: str | None = Query(default=None),
         db_session: AsyncSession = Depends(get_db)
 ):
     try:
-        request = GetUserRequest.model_validate({"user_id": user_id, "email": email})
+        request = ValidateUserRequest.model_validate({"email": email})
         handler = GetUser(request=request, db_session=db_session)
         return await handler.execute()
     except ValueError as e:
