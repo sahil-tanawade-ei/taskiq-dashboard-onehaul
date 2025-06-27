@@ -24,6 +24,8 @@ EXCLUDED_PATHS = ["/health", "/status", "/ping", "/docs", "/openapi.json", "/fav
 
 class ApiHandlerMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
+        if request.method == "OPTIONS":
+            return await call_next(request)
         try:
             async with async_session() as db_session:
                 request.state.db_session = db_session
@@ -75,7 +77,7 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
 
     @staticmethod
     def _validate_http_method(request_method: str, expected_method: Optional[str]) -> None:
-        if request_method != "OPTIONS" and expected_method and expected_method.upper() != request_method.upper():
+        if expected_method and expected_method.upper() != request_method.upper():
             raise MethodNotAllowedError(
                 f"Method mismatch: expected {expected_method.upper()}, got {request_method.upper()}")
 
