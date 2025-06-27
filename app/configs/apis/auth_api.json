@@ -1,0 +1,13 @@
+{
+  "send_login_otp": {
+    "method": "POST",
+    "description": "Send a one-time password (OTP) for login",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
+  }
+}
+

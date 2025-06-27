@@ -1,4 +1,5 @@
 import time
+import traceback
 
 from loguru import logger
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -14,12 +15,15 @@ class LoggingMiddleware(BaseHTTPMiddleware):
             response: Response = await call_next(request)
         except Exception as e:
             duration = (time.time() - start_time) * 1000
+
             logger.error(
-                "{method} {path} FAILED - {duration:.2f}ms",
+                "{method} {path} FAILED - {duration:.2f}ms\n{traceback}",
                 method=request.method,
                 path=request.url.path,
-                duration=duration
+                duration=duration,
+                traceback=traceback.format_exc()
             )
+
             raise e
 
         duration = (time.time() - start_time) * 1000

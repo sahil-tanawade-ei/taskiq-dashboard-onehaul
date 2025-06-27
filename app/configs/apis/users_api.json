@@ -1,0 +1,13 @@
+{
+  "get_user_session": {
+    "method": "GET",
+    "description": "Get the current user session",
+    "access_type": "private",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
+  }
+}
+

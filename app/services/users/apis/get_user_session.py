@@ -4,6 +4,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from fastapi.params import Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
 from app.constants.enums.user_session_enums import UserSessionState
 from app.core.database import get_db
@@ -17,12 +18,12 @@ router = APIRouter()
 
 
 class GetUserSessionRequest(BaseSchema):
-    token: str
+    session_id: str
 
 
 class GetUserSession(BaseApiHandler):
-    def __init__(self, request: GetUserSessionRequest, db_session: AsyncSession):
-        self.request = request
+    def __init__(self, payload: GetUserSessionRequest, db_session: AsyncSession):
+        self.payload = payload
         self.db_session = db_session
         self.user_repo = UserRepository(db_session=db_session)
 
@@ -31,12 +32,7 @@ class GetUserSession(BaseApiHandler):
         return self.__generate_response(session)
 
     async def __find_session(self) -> UserSession:
-        token_data = JwtAuthToken.decode_access_token(self.request.token)
-
-        if token_data is None:
-            raise ValueError("Invalid token")
-
-        session_id = token_data['user_session_id']
+        session_id = self.payload.session_id
 
         session = await self.user_repo.find_by(UserSession, 'id', value=session_id)
 
@@ -62,13 +58,12 @@ class GetUserSession(BaseApiHandler):
 
 
 @router.get("/get_user_session", response_model=dict[str, Any])
-async def get_user_session(
-        token: str | None = Query(default=None),
-        db_session: AsyncSession = Depends(get_db)
-):
+async def get_user_session(request: Request):
+    db_session = request.state.db_session
+
     try:
-        request = GetUserSessionRequest.model_validate({"token": token})
-        handler = GetUserSession(request=request, db_session=db_session)
+        request = GetUserSessionRequest.model_validate({"session_id": request.state.session_id})
+        handler = GetUserSession(payload=request, db_session=db_session)
         response = await handler.execute()
         return response
     except ValueError as e:
