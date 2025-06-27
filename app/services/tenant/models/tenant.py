@@ -8,6 +8,7 @@ from app.extensions.base_model_mixin import BaseModelMixin
 class Tenant(BaseModelMixin):
     __tablename__ = 'tenants'
 
+    id = Column(Integer, primary_key=True)
     tenant_name = Column(String(100), nullable=False)
     domain = Column(String(120), nullable=False)
     subdomain = Column(String(120), nullable=False, unique=True)

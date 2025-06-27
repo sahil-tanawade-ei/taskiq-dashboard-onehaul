@@ -7,6 +7,7 @@ from app.extensions.base_model_mixin import BaseModelMixin
 class TenantEntityUser(BaseModelMixin):
     __tablename__ = 'tenant_entity_users'
 
+    id = Column(Integer, primary_key=True)
     tenant_entity_id = Column(Integer, ForeignKey('tenant_entities.id'), nullable=False)
     user_id = Column(Integer, ForeignKey('users.id'), nullable=False)
     state = Column(String(50), default='active', nullable=False, index=True)

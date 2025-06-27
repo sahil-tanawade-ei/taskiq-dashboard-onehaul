@@ -9,6 +9,7 @@ from app.services.users.models.user_session import UserSession
 class User(BaseModelMixin):
     __tablename__ = 'users'
 
+    id = Column(Integer, primary_key=True)
     name = Column(String(100), nullable=False)
     email = Column(String(120), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=True)
