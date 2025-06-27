@@ -2,8 +2,8 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
-from app.core.database import get_db
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.models.tenant_user import TenantUser
@@ -55,11 +55,9 @@ class GetUser(BaseApiHandler):
 
 
 @router.get("/validate_user", response_model=ValidateUserResponse)
-async def validate_user(
-        email: str | None = Query(default=None),
-        db_session: AsyncSession = Depends(get_db)
-):
+async def validate_user(request: Request, email: str = Query()):
     try:
+        db_session = request.state.db_session
         request = ValidateUserRequest.model_validate({"email": email})
         handler = GetUser(request=request, db_session=db_session)
         return await handler.execute()

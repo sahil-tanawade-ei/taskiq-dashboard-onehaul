@@ -3,6 +3,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
 from app.constants.enums.user_session_enums import UserSessionAuthMode
 from app.core.database import get_db
@@ -96,10 +97,11 @@ class VerifyLoginOtp(BaseApiHandler):
 
 
 @router.post("/verify_login_otp", response_model=VerifyLoginOtpResponse)
-async def verify_login_otp(request: VerifyLoginOtpRequest,
-                           db_session: AsyncSession = Depends(get_db)) -> VerifyLoginOtpResponse:
+async def verify_login_otp(request: Request, payload: VerifyLoginOtpRequest) -> VerifyLoginOtpResponse:
+    db_session = request.state.db_session
+
     try:
-        handler = VerifyLoginOtp(request=request, db_session=db_session)
+        handler = VerifyLoginOtp(request=payload, db_session=db_session)
         response_data = await handler.execute()
         response = VerifyLoginOtpResponse.model_validate(response_data)
         await db_session.commit()

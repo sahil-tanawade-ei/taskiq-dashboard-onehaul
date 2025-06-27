@@ -9,6 +9,7 @@ from app.core.error_handler import register_exception_handlers
 # ------------------------- Standard Setup -------------------------
 from app.core.log_config import logger
 from app.core.redis_cache import redis_cache
+from app.middlewares.api_handler import add_api_handler_middleware
 
 # ------------------------- Middleware Setup -------------------------
 from app.middlewares.cors import add_cors_middleware
@@ -50,6 +51,7 @@ add_https_redirect_middleware(app)
 add_cors_middleware(app)
 add_gzip_middleware(app)
 add_security_headers_middleware(app)
+add_api_handler_middleware(app)
 
 # ------------------------- Exception Handling -------------------------
 
