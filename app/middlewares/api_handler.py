@@ -75,7 +75,7 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
 
     @staticmethod
     def _validate_http_method(request_method: str, expected_method: Optional[str]) -> None:
-        if expected_method and expected_method.upper() != request_method.upper():
+        if request_method != "OPTIONS" and expected_method and expected_method.upper() != request_method.upper():
             raise MethodNotAllowedError(
                 f"Method mismatch: expected {expected_method.upper()}, got {request_method.upper()}")
 
