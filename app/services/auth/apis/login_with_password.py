@@ -48,7 +48,6 @@ class Login(BaseApiHandler):
             if not self.password_manager.verify_password(self.request.password, user.hashed_password):
                 raise ValueError("Invalid password")
 
-        # import ipdb; ipdb.set_trace()
         user_ip = "1.1.1.1"
         user_agent = {
             "browser": "val",

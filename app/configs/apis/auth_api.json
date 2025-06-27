@@ -28,6 +28,16 @@
         "allowed": true
       }
     }
+  },
+  "validate_user": {
+    "method": "GET",
+    "description": "Validates user information",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
   }
 }
 
