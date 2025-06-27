@@ -18,7 +18,7 @@ router = APIRouter()
 
 
 class GetUserSessionRequest(BaseSchema):
-    session_id: str
+    session_id: int
 
 
 class GetUserSession(BaseApiHandler):

@@ -8,6 +8,26 @@
         "allowed": true
       }
     }
+  },
+  "verify_login_otp": {
+    "method": "POST",
+    "description": "Verify one-time password (OTP) for login",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
+  },
+  "login_with_password": {
+    "method": "POST",
+    "description": "Send a one-time password (OTP) for password reset",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
   }
 }
 
