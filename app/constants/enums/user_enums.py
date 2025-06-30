@@ -6,3 +6,8 @@ class UserState(enum.Enum):
     INACTIVE = "inactive"
     INVITED = "invited"
 
+
+class ResetPasswordTokenExpiration(enum.Enum):
+    SHORT = 30
+    MEDIUM = 60
+    LONG = 1440

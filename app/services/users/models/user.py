@@ -19,6 +19,7 @@ class User(BaseModelMixin):
     state = Column(String, default=UserState.ACTIVE.value, nullable=False, index=True)
 
     user_sessions = relationship(UserSession, back_populates='user', cascade='all, delete-orphan')
+    user_tokens = relationship("UserToken", back_populates='user', cascade='all, delete-orphan')
 
     def __repr__(self):
         return (f"<User(id={self.id}, name={self.name}, email={self.email}, state={self.state},"

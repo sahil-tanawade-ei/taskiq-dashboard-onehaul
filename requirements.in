@@ -12,3 +12,4 @@ flower
 pyjwt
 loguru
 ruff
+cryptography
