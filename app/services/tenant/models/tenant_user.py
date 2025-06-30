@@ -1,8 +1,8 @@
 from sqlalchemy import Column, String, Integer, ForeignKey, Index, Boolean
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, validates
 
-from app.constants.enums.tenant_enums import TenantState, TenantUserOnboardingState
+from app.constants.enums.tenant_enums import TenantUserOnboardingState, TenantUserState, TenantUserLoginMethods
 from app.extensions.base_model_mixin import BaseModelMixin
 
 
@@ -13,7 +13,7 @@ class TenantUser(BaseModelMixin):
     tenant_id = Column(Integer, ForeignKey("tenants.id"), nullable=False, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     oh_tenant_user_id = Column(Integer, unique=True, nullable=True)
-    state = Column(String, default=TenantState.ACTIVE.value, nullable=False, index=True)
+    state = Column(String, default=TenantUserState.ACTIVE.value, nullable=False, index=True)
     allowed_login_methods = Column(ARRAY(String), default=[])
     allowed_platform_modes = Column(ARRAY(String), default=[])
     onboarding_state = Column(String, default=TenantUserOnboardingState.COMPLETED.value, nullable=False, index=True)
@@ -32,3 +32,33 @@ class TenantUser(BaseModelMixin):
     def __repr__(self):
         return (f"<TenantUser(id={self.id}, tenant_id={self.tenant_id}, user_id={self.user_id}, "
                 f"oh_tenant_user_id={self.oh_tenant_user_id}, allowed_login_methods={self.allowed_login_methods})>")
+
+    @validates('state')
+    def validate_state(self, key, value):
+        if value not in TenantUserState._value2member_map_:
+            raise ValueError(f"Invalid state: {value}")
+        return value
+
+    @validates('onboarding_state')
+    def validate_onboarding_state(self, key, value):
+        if value not in TenantUserOnboardingState._value2member_map_:
+            raise ValueError(f"Invalid onboarding state: {value}")
+        return value
+
+    @validates('allowed_login_methods')
+    def validate_allowed_login_methods(self, key, value):
+        if not isinstance(value, list):
+            raise ValueError("allowed_login_methods must be a list")
+        for method in value:
+            if method not in TenantUserLoginMethods._value2member_map_:
+                raise ValueError(f"Invalid login method: {method}")
+        return value
+
+    @validates('allowed_platform_modes')
+    def validate_allowed_platform_modes(self, key, value):
+        if not isinstance(value, list):
+            raise ValueError("allowed_platform_modes must be a list")
+        for mode in value:
+            if mode not in TenantUserLoginMethods._value2member_map_:
+                raise ValueError(f"Invalid platform mode: {mode}")
+        return value

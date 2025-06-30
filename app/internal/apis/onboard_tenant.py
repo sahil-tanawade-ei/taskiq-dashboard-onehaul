@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from h11 import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.tenant_enums import TenantUserLoginMethod
+from app.constants.enums.tenant_enums import TenantUserLoginMethods
 from app.core.database import get_db
 from app.extensions.base_schema import BaseSchema
 from app.internal.apis.base_internal_api_handler import BaseInternalApiHandler
@@ -24,7 +24,7 @@ class TenantUserRequestData(BaseSchema):
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
     password: str | None = None
-    allowed_login_methods: list[str] = [TenantUserLoginMethod.DEFAULT_LOGIN_METHOD.value]
+    allowed_login_methods: list[str] = [TenantUserLoginMethods.DEFAULT_LOGIN_METHOD.value]
     oh_user_id: int | None = None
 
 
