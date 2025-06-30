@@ -7,7 +7,6 @@ __pycache__/
 
 # Virtual environment (if stored here)
 venv/
-requirements-dev.txt
 
 # Environment variables
 .env
@@ -28,3 +27,6 @@ Thumbs.db
 .env.development
 .env.production
 .env.staging
+
+# Ignore dev dependencies
+requirements-dev.txt
