@@ -1,8 +1,13 @@
+from datetime import datetime, timezone, timedelta
+
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.constants.enums.user_enums import ResetPasswordTokenExpiration
+from app.constants.enums.user_token_enums import UserTokenState
 from app.extensions.base_repository import BaseRepository
 from app.services.users.models.user import User
 from app.services.users.models.user_session import UserSession
+from app.services.users.models.user_token import UserToken
 from app.services.users.schemas.user_schema import UserCreate, UserSessionCreate
 
 
@@ -39,3 +44,50 @@ class UserRepository(BaseRepository):
 
         except Exception as e:
             raise RuntimeError(f"Unexpected error during user session creation: {e!s}") from e
+
+    async def update_user_password(self, user: User, password: str) -> User:
+        try:
+            user.hashed_password = password
+            self.db_session.add(user)
+            await self.db_session.flush()
+            return user
+
+        except SQLAlchemyError as e:
+            raise RuntimeError(f"Database error occurred while updating user password: {e!s}") from e
+
+        except Exception as e:
+            raise RuntimeError(f"Unexpected error during user password update: {e!s}") from e
+
+    async def create_reset_password_user_token(self, user: User) -> UserToken:
+        try:
+            user_token_create = {
+                "token_type": "reset_password",
+                "user_id": user.id,
+                "expires_at": datetime.now(timezone.utc) + timedelta(minutes=ResetPasswordTokenExpiration.SHORT.value),
+                "state": UserTokenState.ACTIVE.value
+            }
+
+            user_token = UserToken(**user_token_create)
+
+            self.db_session.add(user_token)
+            await self.db_session.flush()
+            return user_token
+
+        except SQLAlchemyError as e:
+            raise RuntimeError(f"Database error occurred while creating user token: {e!s}") from e
+
+        except Exception as e:
+            raise RuntimeError(f"Unexpected error during user token creation: {e!s}") from e
+
+    async def mark_user_token_as_used(self, user_token: UserToken) -> UserToken:
+        try:
+            user_token.state = UserTokenState.USED.value
+            self.db_session.add(user_token)
+            await self.db_session.flush()
+            return user_token
+
+        except SQLAlchemyError as e:
+            raise RuntimeError(f"Database error occurred while marking user token as used: {e!s}") from e
+
+        except Exception as e:
+            raise RuntimeError(f"Unexpected error during user token update: {e!s}") from e

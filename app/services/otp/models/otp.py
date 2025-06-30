@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import UUID, Boolean, Column, DateTime, String, event
+from sqlalchemy import UUID, Boolean, Column, DateTime, String, event, Integer
 
 from app.core.config import settings
 from app.extensions.base_model_mixin import BaseModelMixin
@@ -11,6 +11,7 @@ from app.utils.otp_generator import generate_otp
 class Otp(BaseModelMixin):
     __tablename__ = 'otps'
 
+    id = Column(Integer, primary_key=True)
     contact_type = Column(String, nullable=False, index=True)
     contact_value = Column(String(100), nullable=False)
     otp_code = Column(String(20), nullable=False)

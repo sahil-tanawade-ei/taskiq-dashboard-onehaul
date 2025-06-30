@@ -9,6 +9,7 @@ from app.extensions.base_model_mixin import BaseModelMixin
 class TenantUser(BaseModelMixin):
     __tablename__ = 'tenant_users'
 
+    id = Column(Integer, primary_key=True)
     tenant_id = Column(Integer, ForeignKey("tenants.id"), nullable=False)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     oh_tenant_user_id = Column(Integer, unique=True, nullable=True)

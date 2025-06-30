@@ -11,6 +11,7 @@ from app.extensions.base_model_mixin import BaseModelMixin
 class UserSession(BaseModelMixin):
     __tablename__ = 'user_sessions'
 
+    id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), index=True, nullable=False)
     auth_mode = Column(String, nullable=False, index=True)
     user_agent = Column(JSONB, nullable=False)

@@ -1,10 +1,6 @@
-from sqlalchemy import Boolean, Column, DateTime, Integer, func, text
+from sqlalchemy import Boolean, Column, DateTime, func, text
 
 from app.core.model_base import Base
-
-
-class IdMixin:
-    id = Column(Integer, primary_key=True, index=True)
 
 
 class TimestampMixin:
@@ -17,7 +13,7 @@ class SoftDeleteMixin:
     deleted_at = Column(DateTime(timezone=True), nullable=True)
 
 
-class BaseModelMixin(Base, TimestampMixin, SoftDeleteMixin, IdMixin):
+class BaseModelMixin(Base, TimestampMixin, SoftDeleteMixin):
     __abstract__ = True
 
     def to_dict(self) -> dict:

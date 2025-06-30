@@ -8,6 +8,26 @@
         "allowed": true
       }
     }
+  },
+  "send_reset_password_link": {
+    "method": "POST",
+    "description": "Send a reset password link to the user's email",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
+  },
+  "reset_password": {
+    "method": "POST",
+    "description": "Reset the user's password using a token",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
   }
 }
 

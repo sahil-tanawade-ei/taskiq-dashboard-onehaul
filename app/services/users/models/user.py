@@ -9,6 +9,7 @@ from app.services.users.models.user_session import UserSession
 class User(BaseModelMixin):
     __tablename__ = 'users'
 
+    id = Column(Integer, primary_key=True)
     name = Column(String(100), nullable=False)
     email = Column(String(120), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=True)
@@ -18,6 +19,7 @@ class User(BaseModelMixin):
     state = Column(String, default=UserState.ACTIVE.value, nullable=False, index=True)
 
     user_sessions = relationship(UserSession, back_populates='user', cascade='all, delete-orphan')
+    user_tokens = relationship("UserToken", back_populates='user', cascade='all, delete-orphan')
 
     def __repr__(self):
         return (f"<User(id={self.id}, name={self.name}, email={self.email}, state={self.state},"
