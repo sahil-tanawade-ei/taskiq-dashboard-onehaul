@@ -23,6 +23,7 @@ class TenantUser(BaseModelMixin):
     is_blocked = Column(Boolean, default='false', nullable=False, index=True)
 
     tenant = relationship('Tenant', back_populates='tenant_users')
+    user = relationship('User')
 
     __table_args__ = (
         Index('ix_tenant_users_allowed_login_methods_gin', 'allowed_login_methods', postgresql_using='gin'),

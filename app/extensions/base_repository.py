@@ -1,11 +1,34 @@
-from sqlalchemy import func
+from sqlalchemy import func, Select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from typing import Dict, List, Any, Callable
+from sqlalchemy.orm.attributes import InstrumentedAttribute
 
 
 class BaseRepository:
-    def __init__(self, db_session: AsyncSession):
+    def __init__(self, db_session: AsyncSession, model: Any):
         self.db_session = db_session
+        self.model = model
+
+    def apply_direct_filter(
+            self, query: Select, filters: Dict[str, Any], allowed_fields: List[str]
+    ) -> Select:
+        for key, value in filters.items():
+            attr = getattr(self.model, key, None)
+            if key in allowed_fields and isinstance(attr, InstrumentedAttribute):
+                query = query.where(attr == value)
+        return query
+
+    def apply_indirect_filter(
+            self, query: Select, filters: Dict[str, Any], allowed_fields: List[str]
+    ) -> Select:
+        for key, value in filters.items():
+            if key in allowed_fields:
+                method_name = f"apply_{key}_filter"
+                method: Callable = getattr(self, method_name, None)
+                if callable(method):
+                    query = method(query, value)
+        return query
 
     async def add_and_flush(self, instance):
         self.db_session.add(instance)
@@ -113,43 +136,3 @@ class BaseRepository:
             query = query.where(getattr(model, key) == value)
         result = await self.db_session.execute(query)
         return result.scalar_one()
-
-    async def find_all_with_pagination(self, model, page: int, page_size: int):
-        query = select(model)
-        count_query = select(func.count()).select_from(model)
-
-        result_count = await self.db_session.execute(count_query)
-        total_count = result_count.scalar_one()
-
-        query = query.offset((page - 1) * page_size).limit(page_size)
-        result = await self.db_session.execute(query)
-        items = result.scalars().all()
-
-        return {
-            "items": items,
-            "total_count": total_count,
-            "page": page,
-            "page_size": page_size
-        }
-
-    async def find_all_by_filter_with_pagination(self, model, page: int, page_size: int, **filters):
-        query = select(model)
-        count_query = select(func.count()).select_from(model)
-
-        for key, value in filters.items():
-            query = query.where(getattr(model, key) == value)
-            count_query = count_query.where(getattr(model, key) == value)
-
-        result_count = await self.db_session.execute(count_query)
-        total_count = result_count.scalar_one()
-
-        query = query.offset((page - 1) * page_size).limit(page_size)
-        result = await self.db_session.execute(query)
-        items = result.scalars().all()
-
-        return {
-            "items": items,
-            "total_count": total_count,
-            "page": page,
-            "page_size": page_size
-        }

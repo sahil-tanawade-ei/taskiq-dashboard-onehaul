@@ -1,0 +1,13 @@
+{
+  "list_tenant_users": {
+    "method": "GET",
+    "description": "List all users in the tenant",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
+  }
+}
+
