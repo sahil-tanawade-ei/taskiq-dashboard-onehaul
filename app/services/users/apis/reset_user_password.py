@@ -56,7 +56,7 @@ class ResetUserPassword(BaseApiHandler):
         if user_token.is_expired():
             raise ValueError("Token has expired")
 
-        if user_token.is_used:
+        if user_token.is_used():
             raise ValueError("Token has already been used")
 
         return user_token
