@@ -28,6 +28,7 @@ class TenantUser(BaseModelMixin):
     tenant = relationship('Tenant', back_populates='tenant_users')
     user = relationship('User', foreign_keys='TenantUser.user_id')
     reporting_manager = relationship('User', foreign_keys='TenantUser.reporting_manager_id')
+    employment_entity = relationship('TenantEntity', foreign_keys='TenantUser.employment_entity_id')
 
     __table_args__ = (
         Index('ix_tenant_users_allowed_login_methods_gin', 'allowed_login_methods', postgresql_using='gin'),

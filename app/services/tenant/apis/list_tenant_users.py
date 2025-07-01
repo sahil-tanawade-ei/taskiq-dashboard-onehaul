@@ -49,7 +49,11 @@ class ListTenantUsers(BaseApiHandler):
         page = max(self.request_dto.page, 1)
         page_limit = self.request_dto.page_limit
 
-        query = select(TenantUser).options(selectinload(TenantUser.user))
+        query = select(TenantUser).options(
+            selectinload(TenantUser.user),
+            selectinload(TenantUser.employment_entity),
+            selectinload(TenantUser.reporting_manager)
+        )
 
         query = self.tenant_user_repo.apply_direct_filter(query, filters, allowed_fields=DIRECT_FILTERS)
         query = self.tenant_user_repo.apply_indirect_filter(query, filters, allowed_fields=INDIRECT_FILTERS)
@@ -75,19 +79,31 @@ class ListTenantUsers(BaseApiHandler):
         return [
             {
                 "id": tu.id,
+                "tenant_id": tu.tenant_id,
                 "name": tu.user.name,
                 "email": tu.user.email,
+                "employment_entity": {
+                    "id": tu.employment_entity.id,
+                    "legal_name": tu.employment_entity.legal_name,
+                    "short_name": tu.employment_entity.short_name,
+                },
+                "reporting_manager": {
+                    "id": tu.reporting_manager.id,
+                    "name": tu.reporting_manager.name,
+                    "email": tu.reporting_manager.email
+                } if tu.reporting_manager else {},
                 "is_blocked": tu.is_blocked,
                 "allowed_platform_modes": tu.allowed_platform_modes,
                 "state": tu.state,
                 "onboarding_state": tu.onboarding_state,
-                "tenant_id": tu.tenant_id,
+                "allowed_login_methods": tu.allowed_login_methods,
                 "is_exclusive": tu.is_exclusive,
                 "created_at": tu.created_at.isoformat(),
                 "updated_at": tu.updated_at.isoformat(),
             }
             for tu in tenant_users
         ]
+
 
 # ========= Query Filter Dependency =========
 
