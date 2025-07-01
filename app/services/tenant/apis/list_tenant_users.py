@@ -1,6 +1,6 @@
-from typing import Any, List, Optional
+from typing import Any, Dict, List, Optional, Annotated
 
-from fastapi import APIRouter, Query, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import func
@@ -12,15 +12,15 @@ from app.extensions.base_schema import BaseSchema
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 
-# ========== Filters ==========
-DIRECT_FILTERS = ["id", "is_blocked", "state", "tenant_id", "is_exclusive"]
+# ========= Filterable Fields =========
+DIRECT_FILTERS = ["is_blocked", "state", "tenant_id", "is_exclusive"]
 INDIRECT_FILTERS = ["email"]
 
 
-# ========== List Tenant Users Request/Response DTOs ==========
+# ========= DTOs =========
 
 class ListTenantUsersRequestDto(BaseSchema):
-    filters: dict = {}
+    filters: dict[str, Any]
     page: int = 1
     page_limit: int = 20
     sort_by: str = "created_at"
@@ -29,14 +29,14 @@ class ListTenantUsersRequestDto(BaseSchema):
 
 
 class ListTenantUsersResponseDto(BaseSchema):
-    data: List[dict]
+    data: List[Dict[str, Any]]
     total_count: int
     page: int
     page_limit: int
     total_pages: int
 
 
-# ========== List Tenant Users - Logic Layer  ==========
+# ========= Logic Layer =========
 
 class ListTenantUsers(BaseApiHandler):
     def __init__(self, request_dto: ListTenantUsersRequestDto, db_session: AsyncSession):
@@ -49,88 +49,82 @@ class ListTenantUsers(BaseApiHandler):
         page = max(self.request_dto.page, 1)
         page_limit = self.request_dto.page_limit
 
-        # Base query with eager load of related User model
         query = select(TenantUser).options(selectinload(TenantUser.user))
 
-        # Apply filters
         query = self.tenant_user_repo.apply_direct_filter(query, filters, allowed_fields=DIRECT_FILTERS)
         query = self.tenant_user_repo.apply_indirect_filter(query, filters, allowed_fields=INDIRECT_FILTERS)
 
-        # Total count (for pagination)
         count_query = query.with_only_columns(func.count()).order_by(None)
         result = await self.db_session.execute(count_query)
         total_count = result.scalar_one()
 
-        # Apply pagination
-        offset = (page - 1) * page_limit
-        query = query.offset(offset).limit(page_limit)
-
+        query = query.offset((page - 1) * page_limit).limit(page_limit)
         result = await self.db_session.execute(query)
         tenant_users = result.scalars().all()
 
-        # Transform to plain dicts
-        tenant_users_data = self.__get_tenant_users_data(tenant_users)
-
         return ListTenantUsersResponseDto(
-            data=tenant_users_data,
+            data=self._serialize_tenant_users(tenant_users),
             total_count=total_count,
             page=page,
             page_limit=page_limit,
-            total_pages=(total_count + page_limit - 1) // page_limit
+            total_pages=(total_count + page_limit - 1) // page_limit,
         )
 
     @staticmethod
-    def __get_tenant_users_data(tenant_users) -> List[dict[str, Any]]:
+    def _serialize_tenant_users(tenant_users) -> List[Dict[str, Any]]:
         return [
             {
-                "id": tenant_user.id,
-                "name": tenant_user.user.name,
-                "email": tenant_user.user.email,
-                "is_blocked": tenant_user.is_blocked,
-                "allowed_platform_modes": tenant_user.allowed_platform_modes,
-                "state": tenant_user.state,
-                "onboarding_state": tenant_user.onboarding_state,
-                "tenant_id": tenant_user.tenant_id,
-                "is_exclusive": tenant_user.is_exclusive,
-                "created_at": tenant_user.created_at.isoformat(),
-                "updated_at": tenant_user.updated_at.isoformat(),
+                "id": tu.id,
+                "name": tu.user.name,
+                "email": tu.user.email,
+                "is_blocked": tu.is_blocked,
+                "allowed_platform_modes": tu.allowed_platform_modes,
+                "state": tu.state,
+                "onboarding_state": tu.onboarding_state,
+                "tenant_id": tu.tenant_id,
+                "is_exclusive": tu.is_exclusive,
+                "created_at": tu.created_at.isoformat(),
+                "updated_at": tu.updated_at.isoformat(),
             }
-            for tenant_user in tenant_users
+            for tu in tenant_users
         ]
 
+# ========= Query Filter Dependency =========
 
-# ========== List Tenant Users Api Handler ==========
+def parse_filters(
+        is_blocked: Optional[bool] = Query(None),
+        state: Optional[str] = Query(None),
+        tenant_id: Optional[int] = Query(None),
+        is_exclusive: Optional[bool] = Query(None),
+        email: Optional[str] = Query(None)
+) -> Dict[str, Any]:
+    filter_params = {
+        "id": id,
+        "is_blocked": is_blocked,
+        "state": state,
+        "tenant_id": tenant_id,
+        "is_exclusive": is_exclusive,
+        "email": email,
+    }
+    return {k: v for k, v in filter_params.items() if v is not None}
+
+
+# ========= API Route =========
 
 router = APIRouter()
-
-
-def parse_filters(**kwargs) -> dict:
-    filters = {}
-
-    for field in DIRECT_FILTERS:
-        value = kwargs.get(field)
-        if value is not None:
-            filters[field] = value
-
-    for field in INDIRECT_FILTERS:
-        value = kwargs.get(field)
-        if value is not None:
-            filters[field] = value
-
-    return filters
 
 
 @router.get("/list_tenant_users", response_model=ListTenantUsersResponseDto)
 async def list_tenant_users(
         request: Request,
-        page: int = Query(1, ge=1),
-        page_limit: int = Query(20, ge=1, le=100),
-        sort_by: str = Query("created_at"),
-        sort_order: str = Query("desc", regex="^(asc|desc)$", description="Sort order"),
-        pagination_data_required: bool = Query(False),
-        filters: dict = Depends(parse_filters)
+        page: Annotated[int, Query(ge=1)] = 1,
+        page_limit: Annotated[int, Query(ge=1, le=100)] = 20,
+        sort_by: Annotated[str, Query()] = "created_at",
+        sort_order: Annotated[str, Query(pattern="^(asc|desc)$")] = "desc",
+        pagination_data_required: Annotated[bool, Query()] = False,
+        filters: Dict[str, Any] = Depends(parse_filters)
 ):
-    db_session = request.state.db_session
+    db_session: AsyncSession = request.state.db_session
 
     request_dto = ListTenantUsersRequestDto(
         filters=filters,
@@ -138,8 +132,7 @@ async def list_tenant_users(
         page_limit=page_limit,
         sort_by=sort_by,
         sort_order=sort_order,
-        pagination_data_required=pagination_data_required
+        pagination_data_required=pagination_data_required,
     )
 
-    handler = ListTenantUsers(request_dto, db_session)
-    return await handler.execute()
+    return await ListTenantUsers(request_dto, db_session).execute()
