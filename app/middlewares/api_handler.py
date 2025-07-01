@@ -31,7 +31,8 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
                 request.state.db_session = db_session
 
                 try:
-                    if request.url.path in EXCLUDED_PATHS or request.url.path.startswith("/.well-known/"):
+                    if f"/{request.url.path.split('/')[-1]}" in EXCLUDED_PATHS or request.url.path.startswith(
+                            "/.well-known/"):
                         return await call_next(request)
 
                     path_info = self._parse_path(request.url.path)
