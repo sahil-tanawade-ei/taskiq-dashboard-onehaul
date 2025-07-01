@@ -18,5 +18,15 @@
         "allowed": true
       }
     }
+  },
+  "list_tenant_entities": {
+    "method": "GET",
+    "description": "List all entities in the tenant",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
   }
 }
