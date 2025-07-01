@@ -6,7 +6,7 @@ from sqlalchemy.orm.attributes import InstrumentedAttribute
 
 
 class BaseRepository:
-    def __init__(self, db_session: AsyncSession, model: Any):
+    def __init__(self, db_session: AsyncSession, model: Any | None = None):
         self.db_session = db_session
         self.model = model
 

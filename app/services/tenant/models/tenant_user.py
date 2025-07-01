@@ -2,7 +2,9 @@ from sqlalchemy import Column, String, Integer, ForeignKey, Index, Boolean
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import relationship, validates
 
-from app.constants.enums.tenant_enums import TenantUserOnboardingState, TenantUserState, TenantUserLoginMethods
+from app.constants.enums.tenant_enums import (
+    TenantUserOnboardingState, TenantUserState, TenantUserLoginMethods, TenantUserPlatformModes
+)
 from app.extensions.base_model_mixin import BaseModelMixin
 
 
@@ -16,14 +18,16 @@ class TenantUser(BaseModelMixin):
     state = Column(String, default=TenantUserState.ACTIVE.value, nullable=False, index=True)
     allowed_login_methods = Column(ARRAY(String), default=[])
     allowed_platform_modes = Column(ARRAY(String), default=[])
-    onboarding_state = Column(String, default=TenantUserOnboardingState.COMPLETED.value, nullable=False, index=True)
+    onboarding_state = Column(String, default=TenantUserOnboardingState.PENDING.value, nullable=False, index=True)
     employment_entity_id = Column(Integer, ForeignKey("tenant_entities.id"), nullable=False, index=True)
     # location_id = Column(Integer, ForeignKey("locations.id"), nullable=False, index=True) #todo later
-    is_exclusive = Column(Boolean, default='false', nullable=False, index=True)
-    is_blocked = Column(Boolean, default='false', nullable=False, index=True)
+    is_exclusive = Column(Boolean, default=False, nullable=False, index=True)
+    is_blocked = Column(Boolean, default=False, nullable=False, index=True)
+    reporting_manager_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
 
     tenant = relationship('Tenant', back_populates='tenant_users')
-    user = relationship('User')
+    user = relationship('User', foreign_keys='TenantUser.user_id')
+    reporting_manager = relationship('User', foreign_keys='TenantUser.reporting_manager_id')
 
     __table_args__ = (
         Index('ix_tenant_users_allowed_login_methods_gin', 'allowed_login_methods', postgresql_using='gin'),
@@ -60,6 +64,6 @@ class TenantUser(BaseModelMixin):
         if not isinstance(value, list):
             raise ValueError("allowed_platform_modes must be a list")
         for mode in value:
-            if mode not in TenantUserLoginMethods._value2member_map_:
+            if mode not in TenantUserPlatformModes._value2member_map_:
                 raise ValueError(f"Invalid platform mode: {mode}")
         return value

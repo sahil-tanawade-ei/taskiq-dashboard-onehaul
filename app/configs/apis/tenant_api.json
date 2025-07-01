@@ -8,6 +8,15 @@
         "allowed": true
       }
     }
+  },
+  "create_tenant_user": {
+    "method": "POST",
+    "description": "Create a new user in the tenant",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
   }
 }
-

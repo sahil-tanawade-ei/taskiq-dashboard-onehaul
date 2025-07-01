@@ -6,21 +6,19 @@ class TenantState(enum.Enum):
     INACTIVE = "inactive"
     INVITED = "invited"
 
-
-class TenantUserLoginMethods(enum.Enum):
-    OTP = "otp"
-    PASSWORD = "password"
-    DEFAULT_LOGIN_METHOD = PASSWORD
-
-
 class TenantLoginMethods(enum.Enum):
     OTP = "otp"
     PASSWORD = "password"
     DEFAULT_LOGIN_METHOD = PASSWORD
 
 
+class TenantUserLoginMethods(enum.Enum):
+    OTP = "otp"
+    PASSWORD = "password"
+    DEFAULT_LOGIN_METHOD = PASSWORD
+
 class TenantUserOnboardingState(enum.Enum):
-    INACTIVE = "pending"
+    PENDING = "pending"
     COMPLETED = "completed"
 
 
