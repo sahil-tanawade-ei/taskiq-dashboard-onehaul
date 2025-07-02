@@ -12,9 +12,9 @@ from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_repository import BaseRepository
 from app.extensions.base_schema import BaseSchema
 from app.services.otp.apis.send_otp import SendOtp, SendOtpRequest
-from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_repository import TenantRepository
-from app.services.users.models.user import User
+from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
+from app.services.users.repositories.user_repository import UserRepository
 
 router = APIRouter()
 
@@ -35,18 +35,19 @@ class SendLoginOtp(BaseApiHandler):
     def __init__(self, db_session: AsyncSession, request: SendLoginOtpRequest):
         self.request = request
         self.db_session = db_session
-        self.base_repo = BaseRepository(db_session=db_session)
         self.tenant_repo = TenantRepository(db_session=db_session)
+        self.tenant_user_repo = TenantUserRepository(db_session=db_session)
+        self.user_repo = UserRepository(db_session=db_session)
 
     async def execute(self) -> dict[str, Any]:
         await self.__validate_platform()
 
-        user = await self.base_repo.find_by(User, 'email', str(self.request.email))
+        user = await self.user_repo.find_by('email', str(self.request.email))
 
         if user is None:
             raise ValueError(f"User with email {self.request.email} does not exist.")
 
-        tenant_user = await self.base_repo.find_by(TenantUser, 'user_id', user.id)
+        tenant_user = await self.tenant_user_repo.find_by('user_id', user.id)
 
         if tenant_user is None:
             raise ValueError(f"Tenant user for email {self.request.email} does not exist.")

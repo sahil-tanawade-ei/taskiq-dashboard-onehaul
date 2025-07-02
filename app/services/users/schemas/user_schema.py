@@ -15,6 +15,13 @@ class UserCreate(BaseSchema):
     password: str | None = None
     oh_user_id: int | None = None
 
+class UserUpdate(BaseSchema):
+    id: int
+    name: str | None = None
+    email: EmailStr | None = None
+    primary_mobile_number: str | None = None
+    primary_mobile_country_code: str | None = None
+
 
 class UserSessionCreate(BaseSchema):
     auth_mode: UserSessionAuthMode

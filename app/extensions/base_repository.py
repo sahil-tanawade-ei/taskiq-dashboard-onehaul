@@ -30,6 +30,26 @@ class BaseRepository:
                     query = method(query, value)
         return query
 
+    async def find_by_id(self, id_value: int):
+        id_column = getattr(self.model, 'id', None)
+
+        if not isinstance(id_column, InstrumentedAttribute):
+            raise AttributeError(f"'id' is not a valid column on model {self.model.__tablename__}")
+
+        query = select(self.model).where(id_column == id_value)
+        result = await self.db_session.execute(query)
+        return result.scalar_one_or_none()
+
+    async def find_by(self, column_name: str, value):
+        column_name = getattr(self.model, column_name, None)
+
+        if not isinstance(column_name, InstrumentedAttribute):
+            raise AttributeError(f"'{column_name}' is not a valid column on model {self.model.__tablename__}")
+
+        query = select(self.model).where(column_name == value)
+        result = await self.db_session.execute(query)
+        return result.scalar_one_or_none()
+
     async def add_and_flush(self, instance):
         self.db_session.add(instance)
         await self.db_session.flush()
@@ -44,16 +64,6 @@ class BaseRepository:
         self.db_session.add_all(instances)
         await self.db_session.commit()
         return instances
-
-    async def find_by_id(self, model, id_value):
-        query = select(model).where(model.id == id_value)
-        result = await self.db_session.execute(query)
-        return result.scalar_one_or_none()
-
-    async def find_by(self, model, column_name: str, value):
-        query = select(model).where(getattr(model, column_name) == value)
-        result = await self.db_session.execute(query)
-        return result.scalar_one_or_none()
 
     async def all(self, model, limit=None, offset=None):
         query = select(model)
@@ -77,8 +87,9 @@ class BaseRepository:
     async def update(self, instance, **kwargs):
         for key, value in kwargs.items():
             setattr(instance, key, value)
+
         self.db_session.add(instance)
-        await self.db_session.commit()
+
         return instance
 
     async def count(self, model):

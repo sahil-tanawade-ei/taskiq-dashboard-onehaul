@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.extensions.base_api_handler import BaseApiHandler
+from app.extensions.base_repository import BaseRepository
 from app.extensions.base_schema import BaseSchema
 from app.services.users.models.user import User
 from app.services.users.models.user_token import UserToken
@@ -32,6 +33,7 @@ class ResetUserPassword(BaseApiHandler):
         self.request_dto = request_dto
         self.db_session = db_session
         self.user_repo = UserRepository(db_session=db_session)
+        self.user_token_repo = BaseRepository(db_session=self.db_session, model=UserToken)
         self.password_manager = PasswordManager()
 
     async def execute(self) -> None:
@@ -48,7 +50,9 @@ class ResetUserPassword(BaseApiHandler):
         return
 
     async def __find_user_token(self):
-        user_token = await self.user_repo.find_by(UserToken, 'reference_id', self.request_dto.reference_id)
+        user_token = await self.user_token_repo.find_by(
+            'reference_id', self.request_dto.reference_id
+        )
 
         if user_token is None:
             raise ValueError("Invalid or expired token")
@@ -62,7 +66,7 @@ class ResetUserPassword(BaseApiHandler):
         return user_token
 
     async def __find_user(self, user_id: int = None):
-        user = await self.user_repo.find_by_id(User, user_id)
+        user = await self.user_repo.find_by_id(user_id)
 
         if user is None:
             raise ValueError("User not found")

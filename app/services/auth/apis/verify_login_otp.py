@@ -11,9 +11,10 @@ from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.auth.apis.generate_auth_token import GenerateAuthToken, GenerateAuthTokenRequest
 from app.services.otp.models.otp import Otp
-from app.services.otp.repositories.otp_repositories import OtpRepositories
+from app.services.otp.repositories.otp_repository import OtpRepositories
 from app.services.users.apis.create_user_session import CreateUserSession, CreateUserSessionRequest
 from app.services.users.models.user import User
+from app.services.users.repositories.user_repository import UserRepository
 
 router = APIRouter()
 
@@ -34,13 +35,15 @@ class VerifyLoginOtp(BaseApiHandler):
         self.request = request
         self.db_session = db_session
         self.otp_repo = OtpRepositories(db_session=db_session)
+        self.user_repo = UserRepository(db_session=db_session)
 
     async def execute(self, request_headers: dict | None = None) -> dict[str, Any]:
-        otp = await self.otp_repo.get_otp_by_reference_id(self.request.reference_id)
+        otp = await self.otp_repo.find_by('reference_id', self.request.reference_id)
+
         self.__validate_otp(otp)
         await self.otp_repo.mark_otp_used(otp)
 
-        user = await self.otp_repo.find_by(User, "email", otp.contact_value)
+        user = await self.user_repo.find_by("email", otp.contact_value)
 
         if not user:
             raise ValueError(f"User not found with email: {otp.contact_value}")
@@ -81,7 +84,7 @@ class VerifyLoginOtp(BaseApiHandler):
         }
 
         request_dto = CreateUserSessionRequest.model_validate(request_data)
-        session_handler = CreateUserSession(request=request_dto, db_session=self.db_session)
+        session_handler = CreateUserSession(request_dto=request_dto, db_session=self.db_session)
         return await session_handler.execute()
 
     async def __generate_token(self, session: dict[str, Any], user: User, otp: Otp) -> dict[str, Any]:

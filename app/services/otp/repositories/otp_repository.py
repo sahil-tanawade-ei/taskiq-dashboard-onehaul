@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from pydantic import UUID4
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_repository import BaseRepository
 from app.services.otp.models.otp import Otp
@@ -10,7 +11,8 @@ from app.services.otp.schemas.otp_schema import GetLatestOtp, OtpCreate
 
 
 class OtpRepositories(BaseRepository):
-    # =============================== Repository Methods Write ===============================
+    def __init__(self, db_session: AsyncSession):
+        super().__init__(db_session, model=Otp)
 
     async def create_otp(self, otp_data: OtpCreate) -> Otp:
         otp = Otp(**otp_data.model_dump())
@@ -54,11 +56,3 @@ class OtpRepositories(BaseRepository):
 
         result = await self.db_session.execute(stmt)
         return result.scalars().first()
-
-    async def get_otp_by_reference_id(self, reference_id: UUID4) -> Otp | None:
-        result = await self.find_by(Otp, 'reference_id', reference_id)
-        if result is None:
-            raise ValueError(f"OTP with reference_id {reference_id} not found")
-        return result
-
-    # =============================== Repository Methods Joins ===============================

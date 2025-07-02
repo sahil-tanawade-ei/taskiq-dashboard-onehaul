@@ -35,7 +35,7 @@ class Login(BaseApiHandler):
         self.password_manager = PasswordManager()
 
     async def execute(self):
-        user = await self.user_repo.find_by(User, 'email', self.request.email)
+        user = await self.user_repo.find_by('email', self.request.email)
 
         if not user:
             raise ValueError("User not found")

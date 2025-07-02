@@ -28,5 +28,15 @@
         "allowed": true
       }
     }
+  },
+  "update_tenant_user": {
+    "method": "PUT",
+    "description": "update existing users in the tenant",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
   }
 }

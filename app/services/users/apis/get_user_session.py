@@ -10,6 +10,7 @@ from app.constants.enums.user_session_enums import UserSessionState
 from app.core.database import get_db
 from app.core.jwt_auth import JwtAuthToken
 from app.extensions.base_api_handler import BaseApiHandler
+from app.extensions.base_repository import BaseRepository
 from app.extensions.base_schema import BaseSchema
 from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_repository import UserRepository
@@ -26,6 +27,7 @@ class GetUserSession(BaseApiHandler):
         self.payload = payload
         self.db_session = db_session
         self.user_repo = UserRepository(db_session=db_session)
+        self.user_session_repo = BaseRepository(db_session=db_session, model=UserSession)
 
     async def execute(self) -> dict[str, Any]:
         session = await self.__find_session()
@@ -34,7 +36,7 @@ class GetUserSession(BaseApiHandler):
     async def __find_session(self) -> UserSession:
         session_id = self.payload.session_id
 
-        session = await self.user_repo.find_by(UserSession, 'id', value=session_id)
+        session = await self.user_session_repo.find_by('id', value=session_id)
 
         if session is None:
             raise ValueError("User session not found")

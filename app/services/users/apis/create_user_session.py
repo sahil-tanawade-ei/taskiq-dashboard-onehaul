@@ -29,8 +29,8 @@ class CreateUserSessionResponse(BaseSchema):
 
 
 class CreateUserSession(BaseApiHandler):
-    def __init__(self, request: CreateUserSessionRequest, db_session: AsyncSession):
-        self.request = request
+    def __init__(self, request_dto: CreateUserSessionRequest, db_session: AsyncSession):
+        self.request_dto = request_dto
         self.db_session = db_session
         self.user_repo = UserRepository(db_session=db_session)
 
@@ -42,7 +42,7 @@ class CreateUserSession(BaseApiHandler):
         return self.__generate_response(session)
 
     async def __find_user(self) -> User:
-        user = await self.user_repo.find_by_id(User, self.request.user_id)
+        user = await self.user_repo.find_by_id(self.request_dto.user_id)
 
         if user is None:
             raise ValueError("User not found")
@@ -51,11 +51,11 @@ class CreateUserSession(BaseApiHandler):
 
     async def __create_session(self, user: User):
         session_data = {
-            "auth_mode": self.request.auth_mode,
+            "auth_mode": self.request_dto.auth_mode,
             "platform": Platform.TENANT,
-            "user_ip": self.request.user_ip,
-            "user_agent": self.request.user_agent,
-            "expires_at": self.request.expires_at
+            "user_ip": self.request_dto.user_ip,
+            "user_agent": self.request_dto.user_agent,
+            "expires_at": self.request_dto.expires_at
         }
 
         create_session_dto = UserSessionCreate.model_validate(session_data)
