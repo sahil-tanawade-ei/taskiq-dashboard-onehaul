@@ -30,7 +30,7 @@
     }
   },
   "list_users": {
-    "method": "GET",
+    "method": "POST",
     "description": "List all users",
     "access_type": "public",
     "platforms": {

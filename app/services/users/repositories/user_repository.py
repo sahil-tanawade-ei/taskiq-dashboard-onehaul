@@ -1,5 +1,6 @@
 from datetime import datetime, timezone, timedelta
 
+from sqlalchemy import Select, or_, func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -111,3 +112,17 @@ class UserRepository(BaseRepository):
 
         except Exception as e:
             raise RuntimeError(f"Unexpected error during user update: {e!s}") from e
+
+    @staticmethod
+    def apply_email_filter(query: Select, email: str) -> Select:
+        return query.where(User.email.ilike(f"%{email}%"))
+
+    @staticmethod
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        return query.where(
+            or_(
+                User.name.ilike(f"%{search_query}%"),
+                User.email.ilike(f"%{search_query}%"),
+                func.concat(User.primary_mobile_country_code, User.primary_mobile_number).ilike(f"%{search_query}%")
+            )
+        )

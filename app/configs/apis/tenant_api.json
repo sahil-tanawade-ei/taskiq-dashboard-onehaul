@@ -20,7 +20,7 @@
     }
   },
   "list_tenant_entities": {
-    "method": "GET",
+    "method": "POST",
     "description": "List all entities in the tenant",
     "access_type": "public",
     "platforms": {

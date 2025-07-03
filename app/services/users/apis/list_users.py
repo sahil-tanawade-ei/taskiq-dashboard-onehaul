@@ -11,14 +11,27 @@ from app.extensions.base_schema import BaseSchema
 from app.services.users.models.user import User
 from app.services.users.repositories.user_repository import UserRepository
 
-# ========= Filterable Fields =========
-DIRECT_FILTERS = ["is_blocked", "state", "tenant_id", "is_exclusive"]
-INDIRECT_FILTERS = ["email"]
+
+# ============ Filterable Fields ============
+
+class DirectFilterFields(BaseSchema):
+    id: Optional[int] = None
+    name: Optional[str] = None
+    email: Optional[str] = None
+
+
+class IndirectFilterFields(BaseSchema):
+    search_query: Optional[str] = None
+
+
+class AllFilterFields(DirectFilterFields, IndirectFilterFields):
+    pass
+
 
 # ========= DTOs =========
 
 class ListUsersRequestDto(BaseSchema):
-    filters: dict[str, Any]
+    filters: AllFilterFields
     page: int = 1
     page_limit: int = 20
     sort_by: str = "created_at"
@@ -49,16 +62,18 @@ class ListUsers(BaseApiHandler):
 
         query = select(User)
 
-        query = self.user_repo.apply_direct_filter(query, filters, allowed_fields=DIRECT_FILTERS)
-        query = self.user_repo.apply_indirect_filter(query, filters, allowed_fields=INDIRECT_FILTERS)
+        query = self.user_repo.apply_direct_filter(
+            query, filters, allowed_fields=DirectFilterFields.model_fields.keys()
+        )
+        query = self.user_repo.apply_indirect_filter(
+            query, filters, allowed_fields=IndirectFilterFields.model_fields.keys()
+        )
 
-        count_query = query.with_only_columns(func.count(User.id)).order_by(None)
-        result = await self.db_session.execute(count_query)
-        total_count = result.scalar_one()
+        total_count = await self.user_repo.find_total_count_by_query(query)
 
         query = query.offset((page - 1) * page_limit).limit(page_limit)
-        result = await self.db_session.execute(query)
-        users = result.scalars().all()
+
+        users = await self.user_repo.execute_query(query=query)
 
         return ListUsersResponseDto(
             data=self._serialize_users(users),
@@ -100,25 +115,7 @@ def parse_filters(
 router = APIRouter()
 
 
-@router.get("/list_users", response_model=ListUsersResponseDto)
-async def list_tenant_users(
-        request: Request,
-        page: Annotated[int, Query(ge=1)] = 1,
-        page_limit: Annotated[int, Query(ge=1, le=100)] = 20,
-        sort_by: Annotated[str, Query()] = "created_at",
-        sort_order: Annotated[str, Query(pattern="^(asc|desc)$")] = "desc",
-        pagination_data_required: Annotated[bool, Query()] = False,
-        filters: Dict[str, Any] = Depends(parse_filters)
-):
-    db_session: AsyncSession = request.state.db_session
-
-    request_dto = ListUsersRequestDto(
-        filters=filters,
-        page=page,
-        page_limit=page_limit,
-        sort_by=sort_by,
-        sort_order=sort_order,
-        pagination_data_required=pagination_data_required,
-    )
-
+@router.post("/list_users", response_model=ListUsersResponseDto)
+async def list_tenant_users(request: Request, request_dto: ListUsersRequestDto):
+    db_session = request.state.db_session
     return await ListUsers(request_dto, db_session).execute()

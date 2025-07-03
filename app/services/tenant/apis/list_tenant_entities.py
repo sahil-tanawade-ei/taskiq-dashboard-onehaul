@@ -8,20 +8,31 @@ from sqlalchemy.orm import selectinload
 from starlette.requests import Request
 
 from app.extensions.base_api_handler import BaseApiHandler
+from app.extensions.base_repository import BaseRepository
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 
-# ========= Filterable Fields =========
-DIRECT_FILTERS = ["is_blocked", "state", "tenant_id", "is_exclusive"]
-INDIRECT_FILTERS = ["email"]
+
+# ============ Filterable Fields ============
+class DirectFilterFields(BaseSchema):
+    id: Optional[int] | None = None
+    short_name: Optional[str] | None = None
+
+
+class IndirectFilterFields(BaseSchema):
+    pass
+
+
+class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
+    pass
 
 
 # ========= DTOs =========
 
 class ListTenantEntitiesRequestDto(BaseSchema):
-    filters: dict[str, Any]
+    filters: AllowedFilterFields
     page: int = 1
     page_limit: int = 20
     sort_by: str = "created_at"
@@ -43,7 +54,7 @@ class ListTenantEntities(BaseApiHandler):
     def __init__(self, request_dto: ListTenantEntitiesRequestDto, db_session: AsyncSession):
         self.request_dto = request_dto
         self.db_session = db_session
-        self.tenant_user_repo = TenantUserRepository(self.db_session)
+        self.tenant_entity_repo = BaseRepository(db_session=db_session, model=TenantEntity)
 
     async def execute(self) -> ListTenantEntitiesResponseDto:
         filters = self.request_dto.filters or {}
@@ -52,16 +63,14 @@ class ListTenantEntities(BaseApiHandler):
 
         query = select(TenantEntity)
 
-        query = self.tenant_user_repo.apply_direct_filter(query, filters, allowed_fields=DIRECT_FILTERS)
-        query = self.tenant_user_repo.apply_indirect_filter(query, filters, allowed_fields=INDIRECT_FILTERS)
+        query = self.tenant_entity_repo.apply_direct_filter(
+            query, filters, allowed_fields=DirectFilterFields.model_fields.keys()
+        )
 
-        count_query = query.with_only_columns(func.count()).order_by(None)
-        result = await self.db_session.execute(count_query)
-        total_count = result.scalar_one()
+        total_count = await self.tenant_entity_repo.find_total_count_by_query(query)
 
         query = query.offset((page - 1) * page_limit).limit(page_limit)
-        result = await self.db_session.execute(query)
-        tenant_entities = result.scalars().all()
+        tenant_entities = await self.tenant_entity_repo.execute_query(query=query)
 
         return ListTenantEntitiesResponseDto(
             data=self._serialize_tenant_entities(tenant_entities),
@@ -83,50 +92,12 @@ class ListTenantEntities(BaseApiHandler):
         ]
 
 
-# ========= Query Filter Dependency =========
-
-def parse_filters(
-        is_blocked: Optional[bool] = Query(None),
-        state: Optional[str] = Query(None),
-        tenant_id: Optional[int] = Query(None),
-        is_exclusive: Optional[bool] = Query(None),
-        email: Optional[str] = Query(None)
-) -> Dict[str, Any]:
-    filter_params = {
-        "id": id,
-        "is_blocked": is_blocked,
-        "state": state,
-        "tenant_id": tenant_id,
-        "is_exclusive": is_exclusive,
-        "email": email,
-    }
-    return {k: v for k, v in filter_params.items() if v is not None}
-
-
 # ========= API Route =========
 
 router = APIRouter()
 
 
-@router.get("/list_tenant_entities", response_model=ListTenantEntitiesResponseDto)
-async def list_tenant_entities(
-        request: Request,
-        page: Annotated[int, Query(ge=1)] = 1,
-        page_limit: Annotated[int, Query(ge=1, le=100)] = 20,
-        sort_by: Annotated[str, Query()] = "created_at",
-        sort_order: Annotated[str, Query(pattern="^(asc|desc)$")] = "desc",
-        pagination_data_required: Annotated[bool, Query()] = False,
-        filters: Dict[str, Any] = Depends(parse_filters)
-):
-    db_session: AsyncSession = request.state.db_session
-
-    request_dto = ListTenantEntitiesRequestDto(
-        filters=filters,
-        page=page,
-        page_limit=page_limit,
-        sort_by=sort_by,
-        sort_order=sort_order,
-        pagination_data_required=pagination_data_required,
-    )
-
+@router.post("/list_tenant_entities", response_model=ListTenantEntitiesResponseDto)
+async def list_tenant_entities(request: Request, request_dto: ListTenantEntitiesRequestDto):
+    db_session = request.state.db_session
     return await ListTenantEntities(request_dto, db_session).execute()
