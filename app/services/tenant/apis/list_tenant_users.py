@@ -77,9 +77,9 @@ class ListTenantUsers(BaseApiHandler):
             query, filters, allowed_fields=DirectFilterFields.model_fields.keys()
         )
 
-        # query = self.tenant_user_repo.apply_indirect_filter(
-        #     query, filters, allowed_fields=IndirectFilterFields.model_fields.keys()
-        # )
+        query = self.tenant_user_repo.apply_indirect_filter(
+            query, filters, allowed_fields=IndirectFilterFields.model_fields.keys()
+        )
 
         total_count = await self.tenant_user_repo.find_total_count_by_query(query=query)
         tenant_users = await self.tenant_user_repo.execute_query(query=query)

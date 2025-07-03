@@ -1,3 +1,4 @@
+from sqlalchemy import func, or_
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.sql import Select
@@ -36,3 +37,13 @@ class TenantUserRepository(BaseRepository):
     @staticmethod
     def apply_email_filter(query: Select, email: str) -> Select:
         return query.join(TenantUser.user).where(User.email.ilike(f"%{email}%"))
+
+    @staticmethod
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        return query.join(TenantUser.user).where(
+            or_(
+                User.name.ilike(f"%{search_query}%"),
+                User.email.ilike(f"%{search_query}%"),
+                func.concat(User.primary_mobile_country_code, User.primary_mobile_number).ilike(f"%{search_query}%")
+            )
+        )

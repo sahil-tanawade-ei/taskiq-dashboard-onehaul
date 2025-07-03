@@ -1,12 +1,8 @@
-from typing import Any
-
 from fastapi import APIRouter, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from starlette.requests import Request
-
-from app.constants.enums.tenant_enums import TenantUserPlatformModes, TenantUserLoginMethods
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.helpers.tenant_helper import TenantHelper

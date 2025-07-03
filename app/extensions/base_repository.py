@@ -32,7 +32,7 @@ class BaseRepository:
 
     # = This method is used to apply indirect filters on a query.
     def apply_indirect_filter(self, query: Select, filters, allowed_fields: List[str]) -> Select:
-        filters = filters.model_dump() if hasattr(filters, 'model_dump') else filters
+        filters = filters.model_dump(exclude_none=True)
 
         for key, value in filters.items():
             if key in allowed_fields:
