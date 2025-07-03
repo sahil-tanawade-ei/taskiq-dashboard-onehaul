@@ -2,6 +2,8 @@ from sqlalchemy import func, or_
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.sql import Select
+
+from app.constants.enums.tenant_enums import TenantUserLoginMethods, TenantUserPlatformModes
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
@@ -47,3 +49,17 @@ class TenantUserRepository(BaseRepository):
                 func.concat(User.primary_mobile_country_code, User.primary_mobile_number).ilike(f"%{search_query}%")
             )
         )
+
+    @staticmethod
+    def apply_allowed_login_methods_filter(
+            query: Select, allowed_login_methods: list[TenantUserLoginMethods]
+    ) -> Select:
+        method_values = [method.value for method in allowed_login_methods]
+        return query.where(TenantUser.allowed_login_methods.contains(method_values))
+
+    @staticmethod
+    def apply_allowed_platform_modes_filter(
+            query: Select, allowed_platform_modes: list[TenantUserPlatformModes]
+    ) -> Select:
+        method_values = [method.value for method in allowed_platform_modes]
+        return query.where(TenantUser.allowed_platform_modes.contains(method_values))
