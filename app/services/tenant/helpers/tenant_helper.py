@@ -33,3 +33,41 @@ class TenantHelper:
             }
             for tu in tenant_users
         ]
+
+    @staticmethod
+    def serialize_tenant_user(tenant_user) -> Dict[str, Any]:
+        user = tenant_user.user
+        employment_entity = tenant_user.employment_entity
+        reporting_manager = tenant_user.reporting_manager
+
+        return {
+            "user_details": {
+                "id": user.id,
+                "name": user.name,
+                "email": user.email,
+                "primary_mobile_number": user.primary_mobile_number,
+                "primary_mobile_country_code": user.primary_mobile_country_code,
+            },
+            "employment_details": {
+                "employment_entity": {
+                    "id": employment_entity.id,
+                    "legal_name": employment_entity.legal_name,
+                    "short_name": employment_entity.short_name
+                },
+                "is_exclusive": tenant_user.is_exclusive,
+                "reporting_manager": {
+                    "id": reporting_manager.id,
+                    "name": reporting_manager.name,
+                    "email": reporting_manager.email
+                } if reporting_manager else {},
+                "login_details": [
+                    {
+                        "method_name": method
+                    } for method in tenant_user.allowed_login_methods
+                ],
+                "platform_modes": tenant_user.allowed_platform_modes,
+                "onboarding_state": tenant_user.onboarding_state,
+                "created_at": tenant_user.created_at.isoformat(),
+                "updated_at": tenant_user.updated_at.isoformat()
+            }
+        }

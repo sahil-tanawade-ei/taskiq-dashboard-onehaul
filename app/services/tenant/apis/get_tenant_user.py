@@ -33,7 +33,7 @@ class GetTenantUser(BaseApiHandler):
 
         tenant_users = await self.tenant_user_repo.execute_query(query=query)
 
-        return TenantHelper.serialize_tenant_users(tenant_users)[0]
+        return TenantHelper.serialize_tenant_user(tenant_users[0])
 
 
 # ========== Api Handler ==========
