@@ -7,6 +7,7 @@ from starlette.requests import Request
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.models.tenant_user import TenantUser
+from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.models.user import User
 from app.services.users.repositories.user_repository import UserRepository
 
@@ -29,7 +30,7 @@ class GetUser(BaseApiHandler):
         self.request = request
         self.db_session = db_session
         self.user_repo = UserRepository(db_session=db_session)
-        self.tenant_user_repo = UserRepository(db_session=db_session)
+        self.tenant_user_repo = TenantUserRepository(db_session=db_session)
 
     async def execute(self) -> dict[str, Any]:
         if self.request.email is not None:
