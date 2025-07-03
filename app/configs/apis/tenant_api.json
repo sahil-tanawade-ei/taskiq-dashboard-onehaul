@@ -1,6 +1,6 @@
 {
   "list_tenant_users": {
-    "method": "GET",
+    "method": "POST",
     "description": "List all users in the tenant",
     "access_type": "public",
     "platforms": {
@@ -32,6 +32,16 @@
   "update_tenant_user": {
     "method": "PUT",
     "description": "update existing users in the tenant",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
+  },
+  "get_tenant_user": {
+    "method": "GET",
+    "description": "Get a specific user in the tenant",
     "access_type": "public",
     "platforms": {
       "tenant": {

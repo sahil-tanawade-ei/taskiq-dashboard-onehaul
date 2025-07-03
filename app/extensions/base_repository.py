@@ -1,8 +1,10 @@
-from sqlalchemy import func, Select
+from sqlalchemy import func, Select, and_, ColumnElement, Row, RowMapping
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from typing import Dict, List, Any, Callable
+from typing import Dict, List, Any, Callable, Mapping, Coroutine, Sequence
 from sqlalchemy.orm.attributes import InstrumentedAttribute
+from typing import Any, List
+from sqlalchemy.sql import Select
 
 
 class BaseRepository:
@@ -10,26 +12,45 @@ class BaseRepository:
         self.db_session = db_session
         self.model = model
 
-    def apply_direct_filter(
-            self, query: Select, filters: Dict[str, Any], allowed_fields: List[str]
-    ) -> Select:
-        for key, value in filters.items():
-            attr = getattr(self.model, key, None)
-            if key in allowed_fields and isinstance(attr, InstrumentedAttribute):
-                query = query.where(attr == value)
+    # = This method is used to execute a query and return the results.
+    async def execute_query(self, query: Select) -> Sequence[Row[Any] | RowMapping | Any]:
+        result = await self.db_session.execute(query)
+        return result.scalars().all()
+
+    # = This method is used to apply direct filters on a query.
+    def apply_direct_filter(self, query: Select, filters: Any, allowed_fields: List[str]) -> Select:
+        filters_dict = filters.model_dump(exclude_none=True)
+
+        for key in allowed_fields:
+            if key in filters_dict and filters_dict[key] is not None:
+                column = getattr(self.model, key, None)
+
+                if isinstance(column, InstrumentedAttribute) and column is not None:
+                    query = query.where(column == filters_dict[key])
+
         return query
 
-    def apply_indirect_filter(
-            self, query: Select, filters: Dict[str, Any], allowed_fields: List[str]
-    ) -> Select:
+    # = This method is used to apply indirect filters on a query.
+    def apply_indirect_filter(self, query: Select, filters, allowed_fields: List[str]) -> Select:
+        filters = filters.model_dump() if hasattr(filters, 'model_dump') else filters
+
         for key, value in filters.items():
             if key in allowed_fields:
                 method_name = f"apply_{key}_filter"
                 method: Callable = getattr(self, method_name, None)
+
                 if callable(method):
                     query = method(query, value)
+
         return query
 
+    # = This method is used to find the total count of records based on a query.
+    async def find_total_count_by_query(self, query: Select) -> int:
+        count_query = query.with_only_columns(func.count(self.model.id)).order_by(None)
+        result = await self.db_session.execute(count_query)
+        return result.scalar_one()
+
+    # = This method is used to find a record by its ID.
     async def find_by_id(self, id_value: int):
         id_column = getattr(self.model, 'id', None)
 
@@ -40,6 +61,7 @@ class BaseRepository:
         result = await self.db_session.execute(query)
         return result.scalar_one_or_none()
 
+    # = This method is used to find a record by a specific column and value.
     async def find_by(self, column_name: str, value):
         column_name = getattr(self.model, column_name, None)
 
@@ -50,21 +72,25 @@ class BaseRepository:
         result = await self.db_session.execute(query)
         return result.scalar_one_or_none()
 
+    # = This method is used to add an instance to the session and flush it.
     async def add_and_flush(self, instance):
         self.db_session.add(instance)
         await self.db_session.flush()
         return instance
 
+    # = This method is used to add an instance to the session and commit it.
     async def add_and_commit(self, instance):
         self.db_session.add(instance)
         await self.db_session.commit()
         return instance
 
+    # = This method is used to add multiple instances to the session and commit them.
     async def add_all_and_commit(self, instances):
         self.db_session.add_all(instances)
         await self.db_session.commit()
         return instances
 
+    # = This method is used to get all instances of a model with optional limit and offset.
     async def all(self, model, limit=None, offset=None):
         query = select(model)
         if limit is not None:
@@ -74,6 +100,7 @@ class BaseRepository:
         result = await self.db_session.execute(query)
         return result.scalars().all()
 
+    # = This method is used to delete an instance from the session and commit the changes.
     async def delete(self, instance):
         await self.db_session.delete(instance)
         await self.db_session.commit()
