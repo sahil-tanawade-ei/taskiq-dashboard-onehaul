@@ -1,18 +1,16 @@
-from typing import Any, Dict, List, Optional, Annotated
+from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import func
-from sqlalchemy.orm import selectinload
 from starlette.requests import Request
 
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_repository import BaseRepository
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.models.tenant_entity import TenantEntity
-from app.services.tenant.models.tenant_user import TenantUser
-from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
+from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
 
 
 # ============ Filterable Fields ============
@@ -22,7 +20,7 @@ class DirectFilterFields(BaseSchema):
 
 
 class IndirectFilterFields(BaseSchema):
-    pass
+    search_query: str | None = None
 
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
@@ -32,7 +30,7 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
 # ========= DTOs =========
 
 class ListTenantEntitiesRequestDto(BaseSchema):
-    filters: AllowedFilterFields
+    filters: AllowedFilterFields | None = None
     page: int = 1
     page_limit: int = 20
     sort_by: str = "created_at"
@@ -54,7 +52,7 @@ class ListTenantEntities(BaseApiHandler):
     def __init__(self, request_dto: ListTenantEntitiesRequestDto, db_session: AsyncSession):
         self.request_dto = request_dto
         self.db_session = db_session
-        self.tenant_entity_repo = BaseRepository(db_session=db_session, model=TenantEntity)
+        self.tenant_entity_repo = TenantEntityRepository(db_session=db_session)
 
     async def execute(self) -> ListTenantEntitiesResponseDto:
         filters = self.request_dto.filters or {}
@@ -66,6 +64,8 @@ class ListTenantEntities(BaseApiHandler):
         query = self.tenant_entity_repo.apply_direct_filter(
             query, filters, allowed_fields=DirectFilterFields.model_fields.keys()
         )
+
+        query = self.tenant_entity_repo.apply_indirect_filter(query, filters, IndirectFilterFields.model_fields.keys())
 
         total_count = await self.tenant_entity_repo.find_total_count_by_query(query)
 

@@ -38,7 +38,7 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
 # ========= DTOs =========
 
 class ListTenantUsersRequestDto(BaseSchema):
-    filters: AllowedFilterFields
+    filters: AllowedFilterFields | None = None
     page: int = 1
     page_limit: int = 20
     sort_by: str = "created_at"

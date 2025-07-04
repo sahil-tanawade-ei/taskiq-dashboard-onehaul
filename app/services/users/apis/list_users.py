@@ -1,9 +1,8 @@
-from typing import Any, Dict, List, Optional, Annotated
+from typing import Any, Dict, List
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import func
 from starlette.requests import Request
 
 from app.extensions.base_api_handler import BaseApiHandler
@@ -15,13 +14,13 @@ from app.services.users.repositories.user_repository import UserRepository
 # ============ Filterable Fields ============
 
 class DirectFilterFields(BaseSchema):
-    id: Optional[int] = None
-    name: Optional[str] = None
-    email: Optional[str] = None
+    id: int | None = None
+    name: str | None = None
+    email: str | None = None
 
 
 class IndirectFilterFields(BaseSchema):
-    search_query: Optional[str] = None
+    search_query: str | None = None
 
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):
@@ -31,7 +30,7 @@ class AllFilterFields(DirectFilterFields, IndirectFilterFields):
 # ========= DTOs =========
 
 class ListUsersRequestDto(BaseSchema):
-    filters: AllFilterFields
+    filters: AllFilterFields | None = None
     page: int = 1
     page_limit: int = 20
     sort_by: str = "created_at"
@@ -95,19 +94,6 @@ class ListUsers(BaseApiHandler):
             }
             for user in users
         ]
-
-
-# ========= Query Filter Dependency =========
-
-def parse_filters(
-        state: Optional[str] = Query(None),
-        email: Optional[str] = Query(None)
-) -> Dict[str, Any]:
-    filter_params = {
-        "state": state,
-        "email": email
-    }
-    return {k: v for k, v in filter_params.items() if v is not None}
 
 
 # ========= API Route =========

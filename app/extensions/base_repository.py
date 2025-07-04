@@ -19,6 +19,9 @@ class BaseRepository:
 
     # = This method is used to apply direct filters on a query.
     def apply_direct_filter(self, query: Select, filters: Any, allowed_fields: List[str]) -> Select:
+        if not filters:
+            return query
+
         filters_dict = filters.model_dump(exclude_none=True)
 
         for key in allowed_fields:
@@ -32,6 +35,9 @@ class BaseRepository:
 
     # = This method is used to apply indirect filters on a query.
     def apply_indirect_filter(self, query: Select, filters, allowed_fields: List[str]) -> Select:
+        if not filters:
+            return query
+
         filters = filters.model_dump(exclude_none=True)
 
         for key, value in filters.items():
