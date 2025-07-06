@@ -28,6 +28,16 @@
         "allowed": true
       }
     }
+  },
+  "list_users": {
+    "method": "POST",
+    "description": "List all users",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
   }
 }
 

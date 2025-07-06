@@ -1,8 +1,10 @@
-from sqlalchemy import Column, String, Integer, ForeignKey
+from sqlalchemy import Column, String, Integer, ForeignKey, Index, Boolean
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, validates
 
-from app.constants.enums.tenant_enums import TenantState
+from app.constants.enums.tenant_enums import (
+    TenantUserOnboardingState, TenantUserState, TenantUserLoginMethods, TenantUserPlatformModes
+)
 from app.extensions.base_model_mixin import BaseModelMixin
 
 
@@ -10,14 +12,59 @@ class TenantUser(BaseModelMixin):
     __tablename__ = 'tenant_users'
 
     id = Column(Integer, primary_key=True)
-    tenant_id = Column(Integer, ForeignKey("tenants.id"), nullable=False)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    tenant_id = Column(Integer, ForeignKey("tenants.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     oh_tenant_user_id = Column(Integer, unique=True, nullable=True)
-    allowed_login_methods = Column(ARRAY(String), nullable=True, default=[])
-    state = Column(String(50), default=TenantState.ACTIVE.value, nullable=False, index=True)
+    state = Column(String, default=TenantUserState.ACTIVE.value, nullable=False, index=True)
+    allowed_login_methods = Column(ARRAY(String), default=[])
+    allowed_platform_modes = Column(ARRAY(String), default=[])
+    onboarding_state = Column(String, default=TenantUserOnboardingState.PENDING.value, nullable=False, index=True)
+    employment_entity_id = Column(Integer, ForeignKey("tenant_entities.id"), nullable=False, index=True)
+    # location_id = Column(Integer, ForeignKey("locations.id"), nullable=False, index=True) #todo later
+    is_exclusive = Column(Boolean, default=False, nullable=False, index=True)
+    is_blocked = Column(Boolean, default=False, nullable=False, index=True)
+    reporting_manager_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
 
     tenant = relationship('Tenant', back_populates='tenant_users')
+    user = relationship('User', foreign_keys='TenantUser.user_id')
+    reporting_manager = relationship('User', foreign_keys='TenantUser.reporting_manager_id')
+    employment_entity = relationship('TenantEntity', foreign_keys='TenantUser.employment_entity_id')
+
+    __table_args__ = (
+        Index('ix_tenant_users_allowed_login_methods_gin', 'allowed_login_methods', postgresql_using='gin'),
+        Index('ix_tenant_users_allowed_platform_modes_gin', 'allowed_platform_modes', postgresql_using='gin')
+    )
 
     def __repr__(self):
         return (f"<TenantUser(id={self.id}, tenant_id={self.tenant_id}, user_id={self.user_id}, "
                 f"oh_tenant_user_id={self.oh_tenant_user_id}, allowed_login_methods={self.allowed_login_methods})>")
+
+    @validates('state')
+    def validate_state(self, key, value):
+        if value not in TenantUserState._value2member_map_:
+            raise ValueError(f"Invalid state: {value}")
+        return value
+
+    @validates('onboarding_state')
+    def validate_onboarding_state(self, key, value):
+        if value not in TenantUserOnboardingState._value2member_map_:
+            raise ValueError(f"Invalid onboarding state: {value}")
+        return value
+
+    @validates('allowed_login_methods')
+    def validate_allowed_login_methods(self, key, value):
+        if not isinstance(value, list):
+            raise ValueError("allowed_login_methods must be a list")
+        for method in value:
+            if method not in TenantUserLoginMethods._value2member_map_:
+                raise ValueError(f"Invalid login method: {method}")
+        return value
+
+    @validates('allowed_platform_modes')
+    def validate_allowed_platform_modes(self, key, value):
+        if not isinstance(value, list):
+            raise ValueError("allowed_platform_modes must be a list")
+        for mode in value:
+            if mode not in TenantUserPlatformModes._value2member_map_:
+                raise ValueError(f"Invalid platform mode: {mode}")
+        return value

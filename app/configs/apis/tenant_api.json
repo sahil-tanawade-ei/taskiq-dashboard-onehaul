@@ -1,0 +1,52 @@
+{
+  "list_tenant_users": {
+    "method": "POST",
+    "description": "List all users in the tenant",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
+  },
+  "create_tenant_user": {
+    "method": "POST",
+    "description": "Create a new user in the tenant",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
+  },
+  "list_tenant_entities": {
+    "method": "POST",
+    "description": "List all entities in the tenant",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
+  },
+  "update_tenant_user": {
+    "method": "PUT",
+    "description": "update existing users in the tenant",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
+  },
+  "get_tenant_user": {
+    "method": "GET",
+    "description": "Get a specific user in the tenant",
+    "access_type": "public",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
+  }
+}

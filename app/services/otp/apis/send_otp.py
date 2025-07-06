@@ -9,7 +9,7 @@ from app.core.database import get_db
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.otp.models.otp import Otp
-from app.services.otp.repositories.otp_repositories import OtpRepositories
+from app.services.otp.repositories.otp_repository import OtpRepositories
 from app.services.otp.schemas.otp_schema import GetLatestOtp, OtpCreate
 
 

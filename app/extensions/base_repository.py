@@ -1,37 +1,102 @@
-from sqlalchemy import func
+from sqlalchemy import func, Select, and_, ColumnElement, Row, RowMapping
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from typing import Dict, List, Any, Callable, Mapping, Coroutine, Sequence
+from sqlalchemy.orm.attributes import InstrumentedAttribute
+from typing import Any, List
+from sqlalchemy.sql import Select
 
 
 class BaseRepository:
-    def __init__(self, db_session: AsyncSession):
+    def __init__(self, db_session: AsyncSession, model: Any | None = None):
         self.db_session = db_session
+        self.model = model
 
+    # = This method is used to execute a query and return the results.
+    async def execute_query(self, query: Select) -> Sequence[Row[Any] | RowMapping | Any]:
+        result = await self.db_session.execute(query)
+        return result.scalars().all()
+
+    # = This method is used to apply direct filters on a query.
+    def apply_direct_filter(self, query: Select, filters: Any, allowed_fields: List[str]) -> Select:
+        if not filters:
+            return query
+
+        filters_dict = filters.model_dump(exclude_none=True)
+
+        for key in allowed_fields:
+            if key in filters_dict and filters_dict[key] is not None:
+                column = getattr(self.model, key, None)
+
+                if isinstance(column, InstrumentedAttribute) and column is not None:
+                    query = query.where(column == filters_dict[key])
+
+        return query
+
+    # = This method is used to apply indirect filters on a query.
+    def apply_indirect_filter(self, query: Select, filters, allowed_fields: List[str]) -> Select:
+        if not filters:
+            return query
+
+        filters = filters.model_dump(exclude_none=True)
+
+        for key, value in filters.items():
+            if key in allowed_fields:
+                method_name = f"apply_{key}_filter"
+                method: Callable = getattr(self, method_name, None)
+
+                if callable(method):
+                    query = method(query, value)
+
+        return query
+
+    # = This method is used to find the total count of records based on a query.
+    async def find_total_count_by_query(self, query: Select) -> int:
+        count_query = query.with_only_columns(func.count(self.model.id)).order_by(None)
+        result = await self.db_session.execute(count_query)
+        return result.scalar_one()
+
+    # = This method is used to find a record by its ID.
+    async def find_by_id(self, id_value: int):
+        id_column = getattr(self.model, 'id', None)
+
+        if not isinstance(id_column, InstrumentedAttribute):
+            raise AttributeError(f"'id' is not a valid column on model {self.model.__tablename__}")
+
+        query = select(self.model).where(id_column == id_value)
+        result = await self.db_session.execute(query)
+        return result.scalar_one_or_none()
+
+    # = This method is used to find a record by a specific column and value.
+    async def find_by(self, column_name: str, value):
+        column_name = getattr(self.model, column_name, None)
+
+        if not isinstance(column_name, InstrumentedAttribute):
+            raise AttributeError(f"'{column_name}' is not a valid column on model {self.model.__tablename__}")
+
+        query = select(self.model).where(column_name == value)
+        result = await self.db_session.execute(query)
+        return result.scalar_one_or_none()
+
+    # = This method is used to add an instance to the session and flush it.
     async def add_and_flush(self, instance):
         self.db_session.add(instance)
         await self.db_session.flush()
         return instance
 
+    # = This method is used to add an instance to the session and commit it.
     async def add_and_commit(self, instance):
         self.db_session.add(instance)
         await self.db_session.commit()
         return instance
 
+    # = This method is used to add multiple instances to the session and commit them.
     async def add_all_and_commit(self, instances):
         self.db_session.add_all(instances)
         await self.db_session.commit()
         return instances
 
-    async def find_by_id(self, model, id_value):
-        query = select(model).where(model.id == id_value)
-        result = await self.db_session.execute(query)
-        return result.scalar_one_or_none()
-
-    async def find_by(self, model, column_name: str, value):
-        query = select(model).where(getattr(model, column_name) == value)
-        result = await self.db_session.execute(query)
-        return result.scalar_one_or_none()
-
+    # = This method is used to get all instances of a model with optional limit and offset.
     async def all(self, model, limit=None, offset=None):
         query = select(model)
         if limit is not None:
@@ -41,6 +106,7 @@ class BaseRepository:
         result = await self.db_session.execute(query)
         return result.scalars().all()
 
+    # = This method is used to delete an instance from the session and commit the changes.
     async def delete(self, instance):
         await self.db_session.delete(instance)
         await self.db_session.commit()
@@ -54,8 +120,9 @@ class BaseRepository:
     async def update(self, instance, **kwargs):
         for key, value in kwargs.items():
             setattr(instance, key, value)
+
         self.db_session.add(instance)
-        await self.db_session.commit()
+
         return instance
 
     async def count(self, model):
@@ -113,43 +180,3 @@ class BaseRepository:
             query = query.where(getattr(model, key) == value)
         result = await self.db_session.execute(query)
         return result.scalar_one()
-
-    async def find_all_with_pagination(self, model, page: int, page_size: int):
-        query = select(model)
-        count_query = select(func.count()).select_from(model)
-
-        result_count = await self.db_session.execute(count_query)
-        total_count = result_count.scalar_one()
-
-        query = query.offset((page - 1) * page_size).limit(page_size)
-        result = await self.db_session.execute(query)
-        items = result.scalars().all()
-
-        return {
-            "items": items,
-            "total_count": total_count,
-            "page": page,
-            "page_size": page_size
-        }
-
-    async def find_all_by_filter_with_pagination(self, model, page: int, page_size: int, **filters):
-        query = select(model)
-        count_query = select(func.count()).select_from(model)
-
-        for key, value in filters.items():
-            query = query.where(getattr(model, key) == value)
-            count_query = count_query.where(getattr(model, key) == value)
-
-        result_count = await self.db_session.execute(count_query)
-        total_count = result_count.scalar_one()
-
-        query = query.offset((page - 1) * page_size).limit(page_size)
-        result = await self.db_session.execute(query)
-        items = result.scalars().all()
-
-        return {
-            "items": items,
-            "total_count": total_count,
-            "page": page,
-            "page_size": page_size
-        }

@@ -46,17 +46,13 @@ class DatabaseSettings(BaseSettings):
 class RedisSettings(BaseSettings):
     model_config = get_base_config()
 
-    HOST: str = Field("localhost", alias="REDIS_HOST")
-    PORT: int = Field(6379, alias="REDIS_PORT")
-    DB: int = Field(0, alias="REDIS_DB")
-    PASSWORD: str | None = Field(None, alias="REDIS_PASSWORD")
+    REDIS_URL: str = Field(None, alias="REDIS_URL")
     EXPIRE_IN_SECONDS: int | None = Field(None, alias="EXPIRE_IN_SECONDS")
 
     @computed_field
     @property
     def url(self) -> str:
-        auth = f":{self.PASSWORD}@" if self.PASSWORD else ""
-        return f"redis://{auth}{self.HOST}:{self.PORT}/{self.DB}"
+        return self.REDIS_URL
 
 
 class Settings(BaseSettings):

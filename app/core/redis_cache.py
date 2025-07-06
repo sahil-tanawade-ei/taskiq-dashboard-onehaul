@@ -1,4 +1,3 @@
-
 import redis.asyncio as redis
 from redis.asyncio.client import Redis
 
@@ -8,18 +7,11 @@ from app.core.config import settings
 class RedisCache:
     def __init__(self):
         self.redis: Redis | None = None
-        self.host = settings.redis.HOST
-        self.port = settings.redis.PORT
-        self.db = settings.redis.DB
         self.expire = settings.redis.EXPIRE_IN_SECONDS
+        self.redis_url: str = settings.redis.REDIS_URL
 
     async def connect(self) -> None:
-        self.redis = redis.Redis(
-            host=self.host,
-            port=self.port,
-            db=self.db,
-            decode_responses=True,
-        )
+        self.redis = redis.from_url(self.redis_url)
 
     async def disconnect(self) -> None:
         if self.redis:

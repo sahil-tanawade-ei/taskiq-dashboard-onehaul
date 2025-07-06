@@ -33,19 +33,15 @@ class SendResetPasswordLink(BaseApiHandler):
 
     async def execute(self):
         user = await self.__find_user()
-        # validate if user belongs to the tenant or not
 
-        # handle logic for already existing reset password token
         user_token = await self.user_repo.create_reset_password_user_token(user)
-
-        # send email with reset password link - Using above token
 
         return ResetPasswordLinkResponseDto(
             message="Reset password link sent successfully", reference_id=user_token.reference_id
         )
 
     async def __find_user(self):
-        user = await self.user_repo.find_by(User, 'email', value=self.request_dto.email)
+        user = await self.user_repo.find_by('email', value=self.request_dto.email)
 
         if user is None:
             raise ValueError("User not found")
