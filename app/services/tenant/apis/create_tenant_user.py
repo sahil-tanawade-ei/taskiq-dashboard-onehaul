@@ -22,7 +22,7 @@ class RequestUserDetailsDto(BaseSchema):
     name: str
     email: EmailStr
     primary_mobile_number: str | None = None
-    primary_mobile_number_country_code: str | None = None
+    primary_mobile_country_code: str | None = None
     secondary_mobile_number: str | None = None
     profile_picture_url: str | None = None
     location_id: int | None = None
@@ -76,7 +76,7 @@ class CreateTenantUser(BaseApiHandler):
         user_create_data = {
             "name": user_data["name"], "email": user_data["email"],
             "primary_mobile_number": user_data.get("primary_mobile_number"),
-            "primary_mobile_country_code": user_data.get("primary_mobile_number_country_code"),
+            "primary_mobile_country_code": user_data.get("primary_mobile_country_code"),
             "password": self.__get_user_password()
         }
 

@@ -1,7 +1,5 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
-from sqlalchemy.orm import selectinload
 from starlette.requests import Request
 from fastapi import HTTPException
 
@@ -20,7 +18,7 @@ from app.services.users.models.user import User
 class RequestUserDetailsDto(BaseSchema):
     name: str | None = None
     primary_mobile_number: str | None = None
-    primary_mobile_number_country_code: str | None = None
+    primary_mobile_country_code: str | None = None
     profile_picture_url: str | None = None
     location_id: int | None = None
 

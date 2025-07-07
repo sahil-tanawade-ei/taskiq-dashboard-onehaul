@@ -17,7 +17,7 @@ class UpdateUserRequestDto(BaseSchema):
     email: str | None = None
     password: str | None = None
     primary_mobile_number: str | None = None
-    primary_mobile_number_country_code: str | None = None
+    primary_mobile_country_code: str | None = None
 
 
 class UpdateUserResponseDto(BaseSchema):
@@ -43,7 +43,10 @@ class UpdateUser(BaseApiHandler):
 
         user = await self.user_repo.update(user, **fields_to_update)
 
-        hashed_password = self.password_manager.hash_password(self.request_dto.password)
+        if self.request_dto.password:
+            hashed_password = self.password_manager.hash_password(self.request_dto.password)
+        else:
+            hashed_password = user.password
 
         user = await self.user_repo.update_user_password(user=user, password=hashed_password)
 
