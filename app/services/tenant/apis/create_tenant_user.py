@@ -104,7 +104,7 @@ class CreateTenantUser(BaseApiHandler):
 
         tenant_user_create = {
             "user_id": user_id,
-            "tenant_id": 13,
+            "tenant_id": 8,
             "employment_entity_id": employment_detail.employment_entity_id,
             "is_exclusive": employment_detail.is_exclusive,
             "onboarding_state": "pending",
