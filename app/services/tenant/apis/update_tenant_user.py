@@ -39,8 +39,8 @@ class RequestLoginDetailsDto(BaseSchema):
 
 class UpdateTenantUserRequestDto(BaseSchema):
     id: int
-    user_details: RequestUserDetailsDto
-    employment_details: RequestEmploymentDetailsDto
+    user_details: RequestUserDetailsDto | None = None
+    employment_details: RequestEmploymentDetailsDto | None = None
     login_details: list[RequestLoginDetailsDto] | None = None
     platform_modes: list[TenantUserPlatformModes] | None = None
 
