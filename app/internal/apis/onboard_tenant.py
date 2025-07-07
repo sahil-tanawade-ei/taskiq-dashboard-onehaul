@@ -3,7 +3,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.tenant_enums import TenantUserLoginMethods
+from app.constants.enums.tenant_enums import TenantUserLoginMethods, TenantUserOnboardingState, TenantUserPlatformModes
 from app.core.database import get_db
 from app.extensions.base_schema import BaseSchema
 from app.internal.apis.base_internal_api_handler import BaseInternalApiHandler
@@ -45,14 +45,16 @@ class OnboardTenant(BaseInternalApiHandler):
 
     async def execute(self) -> Tenant:
         tenant_data = self.request.model_dump(exclude={"user", "primary_entity"})
+
         tenant_dto = TenantCreate.model_validate(tenant_data)
+
         tenant = await self.tenant_repo.create_tenant(tenant_dto)
+
+        tenant_entity = await self.__create_tenant_entity(tenant)
 
         user = await self.__create_user()
 
-        await self.__create_tenant_user(tenant=tenant, user=user)
-
-        tenant_entity = await self.__create_tenant_entity(tenant)
+        await self.__create_tenant_user(tenant=tenant, user=user, tenant_entity=tenant_entity)
 
         await self.__create_tenant_entity_user(tenant_entity=tenant_entity, user=user)
 
@@ -68,8 +70,20 @@ class OnboardTenant(BaseInternalApiHandler):
 
         return response
 
-    async def __create_tenant_user(self, tenant: Tenant, user: dict[str, Any]) -> None:
-        tenant_user_data = {"user_id": user["id"], "allowed_login_methods": self.request.user.allowed_login_methods}
+    async def __create_tenant_user(self, tenant: Tenant, user: dict[str, Any], tenant_entity: TenantEntity) -> None:
+        tenant_user_data = {
+            "user_id": user["id"],
+            "allowed_login_methods": self.request.user.allowed_login_methods,
+            "tenant_id": tenant.id,
+            "employment_entity_id": tenant_entity.id,
+            "onboarding_state": TenantUserOnboardingState.COMPLETED,
+            "allowed_platform_modes": [
+                TenantUserPlatformModes.ADMIN_CENTER,
+                TenantUserPlatformModes.LOGISTICS,
+                TenantUserPlatformModes.ANALYTICS
+            ]
+        }
+
         tenant_user_dto = TenantUserCreate.model_validate(tenant_user_data)
 
         await self.tenant_repo.create_tenant_user(tenant, tenant_user_dto)
