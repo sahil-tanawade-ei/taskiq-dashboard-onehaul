@@ -33,7 +33,7 @@ alembic upgrade head
 
 # 6. Start the FastAPI app with Uvicorn (change host/port as needed)
 echo "Starting FastAPI app..."
-nohup uvicorn app.main:app --host 0.0.0.0 --port 8000 > logs/uvicorn.log 2>&1 &
+nohup uvicorn app.main:app --host 0.0.0.0 --port 8005 > logs/uvicorn.log 2>&1 &
 
 # 7. (Optional) Start Celery worker
 # echo "Starting Celery worker..."
