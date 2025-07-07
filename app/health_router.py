@@ -19,7 +19,7 @@ async def redis_health_check():
     await redis_cache.set("health_check", "ok", expire=50)
 
     value = await redis_cache.get("health_check")
-    if value == "ok":
+    if value.decode("utf-8") == "ok":
         return JSONResponse(content={"status": "ok"})
     else:
         return JSONResponse(
