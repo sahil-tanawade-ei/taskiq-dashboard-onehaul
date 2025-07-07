@@ -46,7 +46,7 @@ class UpdateUser(BaseApiHandler):
         if self.request_dto.password:
             hashed_password = self.password_manager.hash_password(self.request_dto.password)
         else:
-            hashed_password = user.password
+            hashed_password = user.hashed_password
 
         user = await self.user_repo.update_user_password(user=user, password=hashed_password)
 
