@@ -1,7 +1,6 @@
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from h11 import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.tenant_enums import TenantUserLoginMethods

@@ -32,7 +32,7 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
 
                 try:
                     if f"/{request.url.path.split('/')[-1]}" in EXCLUDED_PATHS or request.url.path.startswith(
-                            "/.well-known/"):
+                            "/.well-known/") or request.url.path.startswith("/internal/"):
                         return await call_next(request)
 
                     path_info = self._parse_path(request.url.path)
