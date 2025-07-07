@@ -5,11 +5,10 @@ from fastapi import FastAPI
 
 from app import health_router
 from app.api_router import router
+from app.core.config import settings
 from app.core.error_handler import register_exception_handlers
-
 from app.core.log_config import logger
 from app.core.redis_cache import redis_cache
-
 from app.middlewares.setup import setup_middlewares
 
 
@@ -26,26 +25,29 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     logger.info("Redis cache disconnected.")
 
 
-# ------------------------- FastAPI App Setup -------------------------
+def create_app() -> FastAPI:
+    docs_url = None if settings.is_production else "/docs"
+    redoc_url = None if settings.is_production else "/redoc"
 
-app = FastAPI(
-    title="OneHaul API",
-    description="Backend service for OneHaul platform",
-    version="1.0.0",
-    lifespan=lifespan
-)
+    app_instance = FastAPI(
+        title=settings.APP_NAME,
+        version=settings.VERSION,
+        lifespan=lifespan,
+        docs_url=docs_url,
+        redoc_url=redoc_url
+    )
 
-# ------------------------- Middleware Setup -------------------------
-setup_middlewares(app)
+    # Middleware setup
+    setup_middlewares(app_instance)
 
-# ------------------------- Exception Handling -------------------------
+    # Exception handlers
+    register_exception_handlers(app_instance)
 
-register_exception_handlers(app)
+    # Routers
+    app_instance.include_router(router)
+    app_instance.include_router(health_router.router)
 
-# ------------------------- API Routes -------------------------
+    return app_instance
 
-app.include_router(router)
 
-# ------------------------- Health Check -------------------------
-
-app.include_router(health_router.router)
+app = create_app()
