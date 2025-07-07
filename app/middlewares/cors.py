@@ -25,12 +25,7 @@ def add_cors_middleware(app):
         )
 
     elif settings.is_development:
-        allow_origins = [
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-            "http://localhost",
-            "http://127.0.0.1",
-        ]
+        allow_origins = ["*"]
 
         logger.info(f"CORS configured for development: origins={allow_origins}")
 
