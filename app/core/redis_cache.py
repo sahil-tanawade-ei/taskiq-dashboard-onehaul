@@ -20,7 +20,7 @@ class RedisCache:
     async def get(self, key: str) -> str | None:
         if not self.redis:
             raise ConnectionError("Redis is not connected.")
-        return await self.redis.get(key)
+        return await self.redis.get(key).decode("utf-8")
 
     async def set(self, key: str, value: str, expire: int | None = None) -> None:
         if not self.redis:
