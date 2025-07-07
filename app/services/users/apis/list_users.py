@@ -1,10 +1,11 @@
 from typing import Any, Dict, List
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from starlette.requests import Request
 
+from app.dependencies.auth_headers import auth_dependency
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.users.models.user import User
@@ -98,7 +99,7 @@ class ListUsers(BaseApiHandler):
 
 # ========= API Route =========
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(auth_dependency)])
 
 
 @router.post("/list_users", response_model=ListUsersResponseDto)

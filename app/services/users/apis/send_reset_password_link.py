@@ -1,14 +1,11 @@
-import hashlib
-import json
-
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
+from app.dependencies.auth_headers import auth_dependency
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
-from app.services.users.models.user import User
 from app.services.users.repositories.user_repository import UserRepository
 
 

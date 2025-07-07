@@ -1,5 +1,5 @@
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -7,6 +7,7 @@ from sqlalchemy.orm import selectinload
 from starlette.requests import Request
 
 from app.constants.enums.tenant_enums import TenantUserPlatformModes, TenantUserLoginMethods
+from app.dependencies.auth_headers import auth_dependency
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.helpers.tenant_helper import TenantHelper
@@ -95,7 +96,7 @@ class ListTenantUsers(BaseApiHandler):
 
 # ========= API Route =========
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(auth_dependency)])
 
 
 @router.post("/list_tenant_users", response_model=ListTenantUsersResponseDto)

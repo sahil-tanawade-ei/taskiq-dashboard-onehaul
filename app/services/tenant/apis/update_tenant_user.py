@@ -6,6 +6,7 @@ from starlette.requests import Request
 from fastapi import HTTPException
 
 from app.constants.enums.tenant_enums import TenantUserPlatformModes, TenantLoginMethods
+from app.dependencies.auth_headers import auth_dependency
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.models.tenant_user import TenantUser
@@ -137,7 +138,7 @@ class UpdateTenantUser(BaseApiHandler):
 
 # ========== API Router =========
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(auth_dependency)])
 
 
 @router.put("/update_tenant_user", response_model=UpdateTenantUserResponseDto)

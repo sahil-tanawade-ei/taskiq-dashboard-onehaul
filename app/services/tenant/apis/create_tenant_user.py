@@ -2,13 +2,14 @@ import secrets
 import string
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import EmailStr
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.constants.enums.tenant_enums import TenantUserPlatformModes, TenantLoginMethods
+from app.dependencies.auth_headers import auth_dependency
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
@@ -120,7 +121,7 @@ class CreateTenantUser(BaseApiHandler):
 
 # ========== API Router =========
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(auth_dependency)])
 
 
 @router.post("/create_tenant_user", response_model=CreateTenantUserResponseDto)

@@ -2,20 +2,19 @@ from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from fastapi.params import Depends, Query
+from fastapi.params import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.constants.enums.user_session_enums import UserSessionState
 from app.core.database import get_db
 from app.core.jwt_auth import JwtAuthToken
+from app.dependencies.auth_headers import auth_dependency
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_repository import BaseRepository
 from app.extensions.base_schema import BaseSchema
 from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_repository import UserRepository
-
-router = APIRouter()
 
 
 class GetUserSessionRequest(BaseSchema):
@@ -57,6 +56,11 @@ class GetUserSession(BaseApiHandler):
             "expires_at": session.expires_at,
             "mode_access": ['admin-center', 'intelligence', 'logistics']
         }
+
+
+# ========== API Handler ==========
+
+router = APIRouter(dependencies=[Depends(auth_dependency)])
 
 
 @router.get("/get_user_session", response_model=dict[str, Any])

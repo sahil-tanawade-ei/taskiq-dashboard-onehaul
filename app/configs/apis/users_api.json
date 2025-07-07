@@ -32,7 +32,7 @@
   "list_users": {
     "method": "POST",
     "description": "List all users",
-    "access_type": "public",
+    "access_type": "private",
     "platforms": {
       "tenant": {
         "allowed": true
