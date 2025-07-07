@@ -1,14 +1,14 @@
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter
 from pydantic import EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.schemas.user_schema import UserCreate
+
 # from app.services.users.schemas.user_schema import UserCreate
 from app.utils.password_manager import PasswordManager
 

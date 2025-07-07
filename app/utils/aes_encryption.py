@@ -1,8 +1,9 @@
 # app/utils/aes_encryption.py
 
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-import os
 import base64
+import os
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 
 class AESEncryption:

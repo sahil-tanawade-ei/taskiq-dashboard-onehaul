@@ -1,6 +1,6 @@
-from typing import Any, Dict, List
+from typing import Any
 
-from fastapi import APIRouter, Query, Depends
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from starlette.requests import Request
@@ -10,7 +10,6 @@ from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.users.models.user import User
 from app.services.users.repositories.user_repository import UserRepository
-
 
 # ============ Filterable Fields ============
 
@@ -40,7 +39,7 @@ class ListUsersRequestDto(BaseSchema):
 
 
 class ListUsersResponseDto(BaseSchema):
-    data: List[Dict[str, Any]]
+    data: list[dict[str, Any]]
     total_count: int
     page: int
     page_limit: int
@@ -84,7 +83,7 @@ class ListUsers(BaseApiHandler):
         )
 
     @staticmethod
-    def _serialize_users(users) -> List[Dict[str, Any]]:
+    def _serialize_users(users) -> list[dict[str, Any]]:
         return [
             {
                 "id": user.id,

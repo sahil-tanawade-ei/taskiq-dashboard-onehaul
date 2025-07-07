@@ -1,14 +1,12 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import func
 from starlette.requests import Request
 
 from app.dependencies.auth_headers import auth_dependency
 from app.extensions.base_api_handler import BaseApiHandler
-from app.extensions.base_repository import BaseRepository
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
@@ -16,8 +14,8 @@ from app.services.tenant.repositories.tenant_entity_repository import TenantEnti
 
 # ============ Filterable Fields ============
 class DirectFilterFields(BaseSchema):
-    id: Optional[int] | None = None
-    short_name: Optional[str] | None = None
+    id: int | None | None = None
+    short_name: str | None | None = None
 
 
 class IndirectFilterFields(BaseSchema):
@@ -40,7 +38,7 @@ class ListTenantEntitiesRequestDto(BaseSchema):
 
 
 class ListTenantEntitiesResponseDto(BaseSchema):
-    data: List[Dict[str, Any]]
+    data: list[dict[str, Any]]
     total_count: int
     page: int
     page_limit: int
@@ -82,7 +80,7 @@ class ListTenantEntities(BaseApiHandler):
         )
 
     @staticmethod
-    def _serialize_tenant_entities(tenant_entities) -> List[Dict[str, Any]]:
+    def _serialize_tenant_entities(tenant_entities) -> list[dict[str, Any]]:
         return [
             {
                 "id": tu.id,

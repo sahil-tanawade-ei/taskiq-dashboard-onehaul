@@ -1,17 +1,15 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
-from fastapi import HTTPException
 
-from app.constants.enums.tenant_enums import TenantUserPlatformModes, TenantLoginMethods
+from app.constants.enums.tenant_enums import TenantLoginMethods, TenantUserPlatformModes
 from app.dependencies.auth_headers import auth_dependency
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
-from app.services.users.apis.update_user import UpdateUserRequestDto, UpdateUser
+from app.services.users.apis.update_user import UpdateUser, UpdateUserRequestDto
 from app.services.users.models.user import User
-
 
 # ========== Request and Response DTOs =========
 
@@ -157,4 +155,4 @@ async def update_tenant_user(request: Request, request_dto: UpdateTenantUserRequ
         raise HTTPException(status_code=500, detail=str(e))
     except Exception as e:
         db_session.rollback()
-        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e!s}")

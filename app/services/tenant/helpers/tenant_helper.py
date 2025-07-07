@@ -1,9 +1,9 @@
-from typing import List, Dict, Any
+from typing import Any
 
 
 class TenantHelper:
     @staticmethod
-    def serialize_tenant_users(tenant_users) -> List[Dict[str, Any]]:
+    def serialize_tenant_users(tenant_users) -> list[dict[str, Any]]:
         return [
             {
                 "id": tu.id,
@@ -35,7 +35,7 @@ class TenantHelper:
         ]
 
     @staticmethod
-    def serialize_tenant_user(tenant_user) -> Dict[str, Any]:
+    def serialize_tenant_user(tenant_user) -> dict[str, Any]:
         user = tenant_user.user
         employment_entity = tenant_user.employment_entity
         reporting_manager = tenant_user.reporting_manager
