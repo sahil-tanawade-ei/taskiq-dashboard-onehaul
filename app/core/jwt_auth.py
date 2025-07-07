@@ -6,7 +6,7 @@ from app.core.config import settings
 
 SECRET_KEY = settings.jwt.SECRET_KEY
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+ACCESS_TOKEN_EXPIRE_MINUTES = 24 * 60  # 24 hours in minutes
 
 
 class JwtAuthToken:
