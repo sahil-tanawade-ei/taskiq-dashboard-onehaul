@@ -1,14 +1,14 @@
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.user_session_enums import UserSessionAuthMode
 from app.core.database import get_db
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
-from app.services.auth.apis.generate_auth_token import GenerateAuthTokenRequest, GenerateAuthToken
-from app.services.users.apis.create_user_session import CreateUserSessionRequest, CreateUserSession
+from app.services.auth.apis.generate_auth_token import GenerateAuthToken, GenerateAuthTokenRequest
+from app.services.users.apis.create_user_session import CreateUserSession, CreateUserSessionRequest
 from app.services.users.models.user import User
 from app.services.users.repositories.user_repository import UserRepository
 from app.utils.password_manager import PasswordManager

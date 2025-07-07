@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import UUID, Boolean, Column, DateTime, String, event, Integer
+from sqlalchemy import UUID, Boolean, Column, DateTime, Integer, String, event
 
 from app.core.config import settings
 from app.extensions.base_model_mixin import BaseModelMixin

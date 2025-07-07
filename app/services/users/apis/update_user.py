@@ -1,13 +1,9 @@
-from fastapi import APIRouter
-from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.testing import exclude
 
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.users.repositories.user_repository import UserRepository
 from app.utils.password_manager import PasswordManager
-
 
 # ========== Request and Response DTOs =========
 

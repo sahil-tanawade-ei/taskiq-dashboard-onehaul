@@ -1,15 +1,12 @@
 from typing import Any
-from fastapi import Request
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import UUID4, EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.global_enums import Platform
 from app.constants.enums.otp_enums import ContactType, Purpose
-from app.core.database import get_db
 from app.extensions.base_api_handler import BaseApiHandler
-from app.extensions.base_repository import BaseRepository
 from app.extensions.base_schema import BaseSchema
 from app.services.otp.apis.send_otp import SendOtp, SendOtpRequest
 from app.services.tenant.repositories.tenant_repository import TenantRepository

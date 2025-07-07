@@ -1,13 +1,11 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app.dependencies.auth_headers import auth_dependency
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.users.repositories.user_repository import UserRepository
-
 
 # ========== DTOs ==========
 
@@ -66,6 +64,6 @@ async def send_reset_password_link(request: Request, request_dto: SendResetPassw
     except RuntimeError as e:
         await db_session.rollback()
         raise HTTPException(status_code=500, detail=str(e))
-    except Exception as e:
+    except Exception:
         await db_session.rollback()
         raise HTTPException(status_code=500, detail="Internal Server Error")

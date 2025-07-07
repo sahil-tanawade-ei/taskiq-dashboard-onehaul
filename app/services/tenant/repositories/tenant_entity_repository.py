@@ -1,5 +1,4 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import Session
 
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_entity import TenantEntity

@@ -1,6 +1,7 @@
 import importlib
 import pkgutil
 from pathlib import Path
+
 from fastapi import APIRouter
 
 router = APIRouter()
@@ -17,8 +18,8 @@ for _, module_name, _ in pkgutil.iter_modules([str(internal_apis_path)]):
         if router_to_include:
             router.include_router(
                 router_to_include,
-                prefix=f"/internal",
-                tags=[f"Internal"]
+                prefix="/internal",
+                tags=["Internal"]
             )
     except Exception as e:
         print(f"❌ Failed to import internal router: {full_module_path} — {e}")
