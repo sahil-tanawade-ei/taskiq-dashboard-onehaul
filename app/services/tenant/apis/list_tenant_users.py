@@ -1,4 +1,5 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 from fastapi import APIRouter, Depends
 from pydantic import EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -6,7 +7,7 @@ from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from starlette.requests import Request
 
-from app.constants.enums.tenant_enums import TenantUserPlatformModes, TenantUserLoginMethods
+from app.constants.enums.tenant_enums import TenantUserLoginMethods, TenantUserPlatformModes
 from app.dependencies.auth_headers import auth_dependency
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
@@ -14,22 +15,21 @@ from app.services.tenant.helpers.tenant_helper import TenantHelper
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 
-
 # ============ Filterable Fields ============
 
 class DirectFilterFields(BaseSchema):
-    is_blocked: Optional[bool] = None
-    onboarding_state: Optional[str] = None
-    employment_entity_id: Optional[int] = None
-    reporting_manager_id: Optional[int] = None
-    is_exclusive: Optional[bool] = None
+    is_blocked: bool | None = None
+    onboarding_state: str | None = None
+    employment_entity_id: int | None = None
+    reporting_manager_id: int | None = None
+    is_exclusive: bool | None = None
 
 
 class IndirectFilterFields(BaseSchema):
-    email: Optional[EmailStr] = None
-    allowed_login_methods: Optional[List[TenantUserLoginMethods]] = None
-    allowed_platform_modes: Optional[List[TenantUserPlatformModes]] = None
-    search_query: Optional[str] = None
+    email: EmailStr | None = None
+    allowed_login_methods: list[TenantUserLoginMethods] | None = None
+    allowed_platform_modes: list[TenantUserPlatformModes] | None = None
+    search_query: str | None = None
 
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
@@ -48,7 +48,7 @@ class ListTenantUsersRequestDto(BaseSchema):
 
 
 class ListTenantUsersResponseDto(BaseSchema):
-    data: List[Dict[str, Any]]
+    data: list[dict[str, Any]]
     total_count: int
     page: int
     page_limit: int

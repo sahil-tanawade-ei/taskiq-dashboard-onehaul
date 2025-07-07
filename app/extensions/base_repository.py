@@ -1,9 +1,10 @@
-from sqlalchemy import func, Select, and_, ColumnElement, Row, RowMapping
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from sqlalchemy import Row, RowMapping, Select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from typing import Dict, List, Any, Callable, Mapping, Coroutine, Sequence
 from sqlalchemy.orm.attributes import InstrumentedAttribute
-from typing import Any, List
 from sqlalchemy.sql import Select
 
 
@@ -18,7 +19,7 @@ class BaseRepository:
         return result.scalars().all()
 
     # = This method is used to apply direct filters on a query.
-    def apply_direct_filter(self, query: Select, filters: Any, allowed_fields: List[str]) -> Select:
+    def apply_direct_filter(self, query: Select, filters: Any, allowed_fields: list[str]) -> Select:
         if not filters:
             return query
 
@@ -34,7 +35,7 @@ class BaseRepository:
         return query
 
     # = This method is used to apply indirect filters on a query.
-    def apply_indirect_filter(self, query: Select, filters, allowed_fields: List[str]) -> Select:
+    def apply_indirect_filter(self, query: Select, filters, allowed_fields: list[str]) -> Select:
         if not filters:
             return query
 

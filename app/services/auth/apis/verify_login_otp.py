@@ -1,12 +1,11 @@
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.constants.enums.user_session_enums import UserSessionAuthMode
-from app.core.database import get_db
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.auth.apis.generate_auth_token import GenerateAuthToken, GenerateAuthTokenRequest

@@ -3,14 +3,22 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.tenant_enums import TenantUserLoginMethods, TenantUserOnboardingState, TenantUserPlatformModes
+from app.constants.enums.tenant_enums import (
+    TenantUserLoginMethods,
+    TenantUserOnboardingState,
+    TenantUserPlatformModes,
+)
 from app.core.database import get_db
 from app.extensions.base_schema import BaseSchema
 from app.internal.apis.base_internal_api_handler import BaseInternalApiHandler
 from app.services.tenant.models.tenant import Tenant
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.tenant.repositories.tenant_repository import TenantRepository
-from app.services.tenant.schemas.tenant_schema import TenantEntityCreate, TenantCreate, TenantEntityUserCreate
+from app.services.tenant.schemas.tenant_schema import (
+    TenantCreate,
+    TenantEntityCreate,
+    TenantEntityUserCreate,
+)
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
 from app.services.users.apis.create_user import CreateUser, CreateUserRequest
 

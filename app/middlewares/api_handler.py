@@ -1,17 +1,16 @@
 import json
+from typing import Any
 
+from loguru import logger
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
-from starlette.responses import Response, JSONResponse
+from starlette.responses import JSONResponse
 from starlette.status import (
     HTTP_401_UNAUTHORIZED,
     HTTP_403_FORBIDDEN,
     HTTP_405_METHOD_NOT_ALLOWED,
 )
-from loguru import logger
-from typing import Dict, Optional, Any
-
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.database import async_session
@@ -56,7 +55,7 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
                     logger.warning(f"ApiHandler error: {e.message}")
                     return self._create_error_response(e.message, e.status_code)
                 except Exception as e:
-                    logger.error(f"Unexpected error in ApiHandler: {str(e)}", exc_info=True)
+                    logger.error(f"Unexpected error in ApiHandler: {e!s}", exc_info=True)
                     return self._create_error_response("Internal server error", 500)
                 finally:
                     logger.info("Finished handling ApiHandler And Db session closed")
@@ -66,11 +65,11 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
             from starlette.responses import JSONResponse
             return JSONResponse(
                 status_code=500,
-                content={"detail": f"Middleware error: {str(e)}"}
+                content={"detail": f"Middleware error: {e!s}"}
             )
 
     @staticmethod
-    def _parse_path(path: str) -> Dict[str, str]:
+    def _parse_path(path: str) -> dict[str, str]:
         path_segments = path.strip("/").split("/")
         return {
             "service_name": path_segments[0] if len(path_segments) > 0 else "",
@@ -78,13 +77,13 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
         }
 
     @staticmethod
-    def _validate_http_method(request_method: str, expected_method: Optional[str]) -> None:
+    def _validate_http_method(request_method: str, expected_method: str | None) -> None:
         if expected_method and expected_method.upper() != request_method.upper():
             raise MethodNotAllowedError(
                 f"Method mismatch: expected {expected_method.upper()}, got {request_method.upper()}")
 
     @staticmethod
-    def _validate_platform_access(platform: str, platform_config: Dict[str, Any]) -> None:
+    def _validate_platform_access(platform: str, platform_config: dict[str, Any]) -> None:
         if platform_config:
             allowed_platforms = [
                 p_type for p_type, cfg in platform_config.items()
@@ -94,7 +93,7 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
                 raise AuthorizationError("Access denied: Platform not allowed to access this API")
 
     async def _handle_auth(
-            self, request: Request, db_session: AsyncSession, api_config: Dict[str, Any], platform: str, api_name: str
+            self, request: Request, db_session: AsyncSession, api_config: dict[str, Any], platform: str, api_name: str
     ) -> None:
         access_type = api_config.get("access_type", "public")
         if access_type == "private":
@@ -115,18 +114,18 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
         return auth_header[7:].strip() if auth_header.startswith("Bearer ") else auth_header.strip()
 
     @staticmethod
-    def _decode_token(token: str) -> Dict[str, Any]:
+    def _decode_token(token: str) -> dict[str, Any]:
         try:
             decoded_data = JwtAuthToken.decode_access_token(token)
             if not decoded_data:
                 raise AuthenticationError("Invalid token")
             return decoded_data
         except Exception as e:
-            logger.debug(f"Token decode error: {str(e)}")
+            logger.debug(f"Token decode error: {e!s}")
             raise AuthenticationError("Invalid or expired token")
 
     @staticmethod
-    async def _validate_user_session(db_session: AsyncSession, decoded_data: Dict[str, Any],
+    async def _validate_user_session(db_session: AsyncSession, decoded_data: dict[str, Any],
                                      platform: str) -> None:
 
         session_id = decoded_data.get("user_session_id")
@@ -141,11 +140,11 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
                 raise AuthorizationError("Platform mismatch in session data")
 
         except Exception as e:
-            logger.warning(f"Session validation failed: {str(e)}")
+            logger.warning(f"Session validation failed: {e!s}")
             raise AuthenticationError("Invalid or expired session")
 
     @staticmethod
-    async def _load_api_config(service_name: str, api_name: str, path: str) -> Dict[
+    async def _load_api_config(service_name: str, api_name: str, path: str) -> dict[
         str, Any]:
         if not service_name or not api_name:
             raise ConfigurationError("Service name and API name are required")
@@ -157,12 +156,12 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
             if cached_config:
                 return json.loads(cached_config)
         except Exception as e:
-            logger.warning(f"Failed to load config from cache: {str(e)}")
+            logger.warning(f"Failed to load config from cache: {e!s}")
 
         config_path = f"app/configs/apis/{service_name}_api.json"
 
         try:
-            with open(config_path, "r", encoding="utf-8") as f:
+            with open(config_path, encoding="utf-8") as f:
                 config_json = json.load(f)
             api_config = config_json.get(api_name)
             if not api_config:
@@ -171,12 +170,12 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
                 if settings.is_production:
                     await redis_cache.set(redis_key, json.dumps(api_config), 3600)
             except Exception as e:
-                logger.warning(f"Failed to cache config: {str(e)}")
+                logger.warning(f"Failed to cache config: {e!s}")
             return api_config
         except FileNotFoundError:
             raise ConfigurationError(f"API config file not found: {config_path}")
         except json.JSONDecodeError as e:
-            raise ConfigurationError(f"Invalid JSON in config file {config_path}: {str(e)}")
+            raise ConfigurationError(f"Invalid JSON in config file {config_path}: {e!s}")
 
     @staticmethod
     def _create_error_response(message: str, status_code: int) -> JSONResponse:

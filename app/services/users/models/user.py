@@ -1,5 +1,5 @@
-from sqlalchemy import Column, String, Integer
-from sqlalchemy.orm import validates, relationship
+from sqlalchemy import Column, Integer, String
+from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.user_enums import UserState
 from app.extensions.base_model_mixin import BaseModelMixin

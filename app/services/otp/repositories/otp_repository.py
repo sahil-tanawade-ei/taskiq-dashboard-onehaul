@@ -1,6 +1,5 @@
 from datetime import datetime, timezone
 
-from pydantic import UUID4
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession

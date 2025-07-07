@@ -1,10 +1,10 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, UUID
-from sqlalchemy.orm import validates, relationship
+from sqlalchemy import UUID, Column, DateTime, ForeignKey, Integer, String
+from sqlalchemy.orm import relationship, validates
 
-from app.constants.enums.user_token_enums import UserTokenType, UserTokenState
+from app.constants.enums.user_token_enums import UserTokenState, UserTokenType
 from app.extensions.base_model_mixin import BaseModelMixin
 
 

@@ -1,4 +1,3 @@
-import json
 
 from fastapi import APIRouter, HTTPException
 from pydantic import UUID4
@@ -8,12 +7,9 @@ from starlette.requests import Request
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_repository import BaseRepository
 from app.extensions.base_schema import BaseSchema
-from app.services.users.models.user import User
 from app.services.users.models.user_token import UserToken
 from app.services.users.repositories.user_repository import UserRepository
-from app.utils.aes_encryption import AESEncryption
 from app.utils.password_manager import PasswordManager
-
 
 # ============== Reset User Password Dtos ==================================#
 

@@ -1,9 +1,12 @@
-from sqlalchemy import Column, String, Integer, ForeignKey, Index, Boolean
+from sqlalchemy import Boolean, Column, ForeignKey, Index, Integer, String
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.tenant_enums import (
-    TenantUserOnboardingState, TenantUserState, TenantUserLoginMethods, TenantUserPlatformModes
+    TenantUserLoginMethods,
+    TenantUserOnboardingState,
+    TenantUserPlatformModes,
+    TenantUserState,
 )
 from app.extensions.base_model_mixin import BaseModelMixin
 

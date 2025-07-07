@@ -7,8 +7,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.constants.enums.user_session_enums import UserSessionState
-from app.core.database import get_db
-from app.core.jwt_auth import JwtAuthToken
 from app.dependencies.auth_headers import auth_dependency
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_repository import BaseRepository

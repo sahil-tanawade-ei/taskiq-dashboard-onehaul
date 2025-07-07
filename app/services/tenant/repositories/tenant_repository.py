@@ -6,7 +6,11 @@ from app.services.tenant.models.tenant import Tenant
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.tenant.models.tenant_entity_user import TenantEntityUser
 from app.services.tenant.models.tenant_user import TenantUser
-from app.services.tenant.schemas.tenant_schema import TenantCreate, TenantEntityCreate, TenantEntityUserCreate
+from app.services.tenant.schemas.tenant_schema import (
+    TenantCreate,
+    TenantEntityCreate,
+    TenantEntityUserCreate,
+)
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
 
 

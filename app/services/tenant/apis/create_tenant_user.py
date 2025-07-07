@@ -2,19 +2,19 @@ import secrets
 import string
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import EmailStr
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app.constants.enums.tenant_enums import TenantUserPlatformModes, TenantLoginMethods
+from app.constants.enums.tenant_enums import TenantLoginMethods, TenantUserPlatformModes
 from app.dependencies.auth_headers import auth_dependency
 from app.extensions.base_api_handler import BaseApiHandler
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
-from app.services.users.apis.create_user import CreateUserRequest, CreateUser
+from app.services.users.apis.create_user import CreateUser, CreateUserRequest
 
 
 # ========== Request and Response DTOs =========
