@@ -83,6 +83,9 @@ class UpdateTenantUser(BaseApiHandler):
         return tenant_user
 
     async def __update_user_details(self, user: User):
+        if not self.request_dto.user_details:
+            return
+
         update_params = self.request_dto.user_details.model_dump(exclude_none=True, exclude={"location_id"})
         update_params['id'] = user.id
 
@@ -114,7 +117,10 @@ class UpdateTenantUser(BaseApiHandler):
         return
 
     def __get_tenant_user_update_params(self) -> dict:
-        update_params = self.request_dto.employment_details.model_dump(exclude_none=True)
+        if self.request_dto.employment_details is not None:
+            update_params = self.request_dto.employment_details.model_dump(exclude_none=True)
+        else:
+            update_params = {}
 
         if self.request_dto.platform_modes:
             update_params["allowed_platform_modes"] = [
