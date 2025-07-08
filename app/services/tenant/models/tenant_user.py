@@ -14,6 +14,7 @@ from app.extensions.base_model_mixin import BaseModelMixin
 class TenantUser(BaseModelMixin):
     __tablename__ = 'tenant_users'
 
+    # ========== Columns =========
     id = Column(Integer, primary_key=True)
     tenant_id = Column(Integer, ForeignKey("tenants.id"), nullable=False, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
@@ -25,13 +26,18 @@ class TenantUser(BaseModelMixin):
     employment_entity_id = Column(Integer, ForeignKey("tenant_entities.id"), nullable=False, index=True)
     # location_id = Column(Integer, ForeignKey("locations.id"), nullable=False, index=True) #todo later
     is_exclusive = Column(Boolean, default=False, nullable=False, index=True)
+    exclusive_entity_id = Column(Integer, ForeignKey("tenant_entities.id"), nullable=True, index=True)
     is_blocked = Column(Boolean, default=False, nullable=False, index=True)
     reporting_manager_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
 
+    # ========== Relationships ==========
     tenant = relationship('Tenant', back_populates='tenant_users')
     user = relationship('User', foreign_keys='TenantUser.user_id')
     reporting_manager = relationship('User', foreign_keys='TenantUser.reporting_manager_id')
     employment_entity = relationship('TenantEntity', foreign_keys='TenantUser.employment_entity_id')
+    exclusive_entity = relationship('TenantEntity', foreign_keys='TenantUser.exclusive_entity_id')
+
+    # =========== Indexes ===============
 
     __table_args__ = (
         Index('ix_tenant_users_allowed_login_methods_gin', 'allowed_login_methods', postgresql_using='gin'),
@@ -41,6 +47,8 @@ class TenantUser(BaseModelMixin):
     def __repr__(self):
         return (f"<TenantUser(id={self.id}, tenant_id={self.tenant_id}, user_id={self.user_id}, "
                 f"oh_tenant_user_id={self.oh_tenant_user_id}, allowed_login_methods={self.allowed_login_methods})>")
+
+    # ============ Validations ===========
 
     @validates('state')
     def validate_state(self, key, value):

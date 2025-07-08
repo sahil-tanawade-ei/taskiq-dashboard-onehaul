@@ -33,6 +33,7 @@ class RequestEmploymentDetailsDto(BaseSchema):
     reporting_manager_id: int
     country_id: int | None = None
     is_exclusive: bool = False
+    exclusive_entity_id: int | None = None
 
 
 class RequestLoginDetailsDto(BaseSchema):
@@ -64,7 +65,13 @@ class CreateTenantUser(BaseApiHandler):
         self.db_session = db_session
         self.tenant_user_repo = TenantUserRepository(self.db_session)
 
+    def validate_request(self):
+        if (self.request_dto.employment_details.is_exclusive and
+                not self.request_dto.employment_details.exclusive_entity_id):
+            raise ValueError("Exclusive entity ID is required when resource type is exclusive.")
+
     async def execute(self) -> dict[str, Any]:
+        super().execute()
         user_data = await self.__create_user()
         tenant_user = await self.__create_tenant_user(user_data["id"])
 
@@ -108,6 +115,7 @@ class CreateTenantUser(BaseApiHandler):
             "tenant_id": 8,
             "employment_entity_id": employment_detail.employment_entity_id,
             "is_exclusive": employment_detail.is_exclusive,
+            "exclusive_entity_id": employment_detail.exclusive_entity_id,
             "onboarding_state": "pending",
             "allowed_login_methods": [login.method_name.value for login in self.request_dto.login_details],
             "allowed_platform_modes": [mode.value for mode in self.request_dto.platform_modes],

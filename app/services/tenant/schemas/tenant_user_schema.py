@@ -9,5 +9,6 @@ class TenantUserCreate(BaseSchema):
     is_exclusive: bool = False
     reporting_manager_id: int | None = None
     onboarding_state: str = TenantUserOnboardingState.PENDING
+    exclusive_entity_id: int | None = None
     allowed_login_methods: list[str] | None = None
     allowed_platform_modes: list[str] | None = None
