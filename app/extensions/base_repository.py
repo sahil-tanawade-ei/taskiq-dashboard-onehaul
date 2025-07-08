@@ -1,4 +1,5 @@
 from collections.abc import Callable, Sequence
+from enum import Enum
 from typing import Any
 
 from sqlalchemy import Row, RowMapping, Select, func
@@ -18,7 +19,6 @@ class BaseRepository:
         result = await self.db_session.execute(query)
         return result.scalars().all()
 
-    # = This method is used to apply direct filters on a query.
     def apply_direct_filter(self, query: Select, filters: Any, allowed_fields: list[str]) -> Select:
         if not filters:
             return query
@@ -28,9 +28,19 @@ class BaseRepository:
         for key in allowed_fields:
             if key in filters_dict and filters_dict[key] is not None:
                 column = getattr(self.model, key, None)
+                value = filters_dict[key]
 
                 if isinstance(column, InstrumentedAttribute) and column is not None:
-                    query = query.where(column == filters_dict[key])
+                    if isinstance(value, list) and all(isinstance(item, Enum) for item in value):
+                        query = query.where(column.in_([item.value for item in value]))
+                    elif isinstance(value, Enum):
+                        query = query.where(column == value.value)
+                    elif isinstance(value, list):
+                        query = query.where(column.in_(value))
+                    elif isinstance(value, str):
+                        query = query.where(column.ilike(f"%{value}%"))
+                    else:
+                        query = query.where(column == value)
 
         return query
 
