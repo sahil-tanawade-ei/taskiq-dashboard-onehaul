@@ -1,4 +1,5 @@
 import json
+from fastapi import HTTPException
 from typing import Any
 
 from loguru import logger
@@ -122,7 +123,8 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
             return decoded_data
         except Exception as e:
             logger.debug(f"Token decode error: {e!s}")
-            raise AuthenticationError("Invalid or expired token")
+            msg = f"Token decode error: {e!s}"
+            raise HTTPException(status_code=401, detail=str(msg))
 
     @staticmethod
     async def _validate_user_session(db_session: AsyncSession, decoded_data: dict[str, Any],
