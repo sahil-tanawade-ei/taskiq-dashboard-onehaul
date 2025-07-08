@@ -30,7 +30,7 @@ class RequestUserDetailsDto(BaseSchema):
 
 class RequestEmploymentDetailsDto(BaseSchema):
     employment_entity_id: int
-    reporting_manager_id: int
+    reporting_manager_id: int | None = None
     country_id: int | None = None
     is_exclusive: bool = False
     exclusive_entity_id: int | None = None
