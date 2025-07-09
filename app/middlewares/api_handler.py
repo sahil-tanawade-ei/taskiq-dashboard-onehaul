@@ -122,9 +122,8 @@ class ApiHandlerMiddleware(BaseHTTPMiddleware):
                 raise AuthenticationError("Invalid token")
             return decoded_data
         except Exception as e:
-            logger.debug(f"Token decode error: {e!s}")
-            msg = f"Token decode error: {e!s}"
-            raise HTTPException(status_code=401, detail=str(msg))
+            logger.debug(f"Token decode error: {str(e)}")
+            raise AuthenticationError("Invalid or expired token")
 
     @staticmethod
     async def _validate_user_session(db_session: AsyncSession, decoded_data: dict[str, Any],
