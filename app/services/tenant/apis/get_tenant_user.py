@@ -1,46 +1,11 @@
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
-from sqlalchemy.orm import selectinload
+from fastapi import Query
 from starlette.requests import Request
 
-from app.dependencies.auth_headers import auth_dependency
-from app.extensions.base_api_handler import BaseApiHandler
-from app.extensions.base_schema import BaseSchema
-from app.services.tenant.helpers.tenant_helper import TenantHelper
-from app.services.tenant.models.tenant_user import TenantUser
-from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
+from app.services.tenant.commands.get_tenant_user import GetTenantUser
+from app.services.tenant.schemas.get_tenant_user import GetTenantUserRequestDto
+from app.services.tenant.tenant_api_router import TenantApiRouter
 
-
-# ========= DTOs =========
-class GetTenantUserRequestDto(BaseSchema):
-    tenant_user_id: int
-
-
-# ========= Logic Layer =========
-class GetTenantUser(BaseApiHandler):
-    def __init__(self, request_dto: GetTenantUserRequestDto, db_session: AsyncSession):
-        self.db_session = db_session
-        self.request_dto = request_dto
-        self.tenant_user_repo = TenantUserRepository(self.db_session)
-
-    async def execute(self):
-        query = select(TenantUser).options(
-            selectinload(TenantUser.user),
-            selectinload(TenantUser.employment_entity),
-            selectinload(TenantUser.reporting_manager)
-        )
-
-        query = query.where(TenantUser.id == self.request_dto.tenant_user_id)
-
-        tenant_users = await self.tenant_user_repo.execute_query(query=query)
-
-        return TenantHelper.serialize_tenant_user(tenant_users[0])
-
-
-# ========== Api Handler ==========
-
-router = APIRouter(dependencies=[Depends(auth_dependency)])
+router = TenantApiRouter()
 
 
 @router.get("/get_tenant_user")

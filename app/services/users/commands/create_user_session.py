@@ -1,34 +1,17 @@
-from datetime import datetime
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.global_enums import Platform
-from app.constants.enums.user_session_enums import UserSessionAuthMode
-from app.extensions.base_api_handler import BaseApiHandler
-from app.extensions.base_schema import BaseSchema
+from app.extensions.base_command import BaseCommand
 from app.services.users.models.user import User
 from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_repository import UserRepository
+from app.services.users.schemas.create_user_session import CreateUserSessionRequest
 from app.services.users.schemas.user_schema import UserSessionCreate
 
 
-class CreateUserSessionRequest(BaseSchema):
-    user_id: int
-    auth_mode: UserSessionAuthMode
-    user_ip: str
-    user_agent: dict
-    expires_at: datetime | None = None
-
-
-class CreateUserSessionResponse(BaseSchema):
-    session_id: int
-    user_id: int
-    auth_mode: UserSessionAuthMode
-    platform: Platform
-
-
-class CreateUserSession(BaseApiHandler):
+class CreateUserSession(BaseCommand):
     def __init__(self, request_dto: CreateUserSessionRequest, db_session: AsyncSession):
         self.request_dto = request_dto
         self.db_session = db_session

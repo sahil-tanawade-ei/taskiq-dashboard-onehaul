@@ -1,4 +1,4 @@
-class BaseApiHandler:
+class BaseCommand:
     def validate_request(self):
         pass
 

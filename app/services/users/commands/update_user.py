@@ -1,31 +1,12 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.extensions.base_api_handler import BaseApiHandler
-from app.extensions.base_schema import BaseSchema
+from app.extensions.base_command import BaseCommand
 from app.services.users.repositories.user_repository import UserRepository
+from app.services.users.schemas.update_user import UpdateUserRequestDto
 from app.utils.password_manager import PasswordManager
 
-# ========== Request and Response DTOs =========
 
-class UpdateUserRequestDto(BaseSchema):
-    id: int
-    name: str | None = None
-    email: str | None = None
-    password: str | None = None
-    primary_mobile_number: str | None = None
-    primary_mobile_country_code: str | None = None
-
-
-class UpdateUserResponseDto(BaseSchema):
-    success: bool
-    message: str
-    id: int
-
-
-# ========== Logic Layer=========
-
-
-class UpdateUser(BaseApiHandler):
+class UpdateUser(BaseCommand):
     def __init__(self, request_dto: UpdateUserRequestDto, db_session: AsyncSession):
         self.request_dto = request_dto
         self.db_session = db_session

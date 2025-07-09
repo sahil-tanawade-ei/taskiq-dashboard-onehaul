@@ -1,0 +1,51 @@
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from app.extensions.base_command import BaseCommand
+from app.services.tenant.helpers.tenant_helper import TenantHelper
+from app.services.tenant.models.tenant_user import TenantUser
+from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
+from app.services.tenant.schemas.list_tenant_users import (
+    DirectFilterFields,
+    IndirectFilterFields,
+    ListTenantUsersRequestDto,
+    ListTenantUsersResponseDto,
+)
+
+
+class ListTenantUsers(BaseCommand):
+    def __init__(self, request_dto: ListTenantUsersRequestDto, db_session: AsyncSession):
+        self.request_dto = request_dto
+        self.db_session = db_session
+        self.tenant_user_repo = TenantUserRepository(self.db_session)
+
+    async def execute(self) -> ListTenantUsersResponseDto:
+        filters = self.request_dto.filters or {}
+        page = max(self.request_dto.page, 1)
+        page_limit = self.request_dto.page_limit
+
+        query = select(TenantUser).options(
+            selectinload(TenantUser.user),
+            selectinload(TenantUser.employment_entity),
+            selectinload(TenantUser.reporting_manager)
+        )
+
+        query = self.tenant_user_repo.apply_direct_filter(
+            query, filters, allowed_fields=DirectFilterFields.model_fields.keys()
+        )
+
+        query = self.tenant_user_repo.apply_indirect_filter(
+            query, filters, allowed_fields=IndirectFilterFields.model_fields.keys()
+        )
+
+        total_count = await self.tenant_user_repo.find_total_count_by_query(query=query)
+        tenant_users = await self.tenant_user_repo.execute_query(query=query)
+
+        return ListTenantUsersResponseDto(
+            data=TenantHelper.serialize_tenant_users(tenant_users),
+            total_count=total_count,
+            page=page,
+            page_limit=page_limit,
+            total_pages=(total_count + page_limit - 1) // page_limit
+        )

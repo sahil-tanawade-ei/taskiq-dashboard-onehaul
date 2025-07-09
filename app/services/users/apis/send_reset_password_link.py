@@ -1,52 +1,14 @@
-from fastapi import APIRouter, HTTPException
-from pydantic import UUID4
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import HTTPException
 from starlette.requests import Request
 
-from app.extensions.base_api_handler import BaseApiHandler
-from app.extensions.base_schema import BaseSchema
-from app.services.users.repositories.user_repository import UserRepository
+from app.services.users.commands.send_reset_password_link import SendResetPasswordLink
+from app.services.users.schemas.send_reset_password_link import (
+    ResetPasswordLinkResponseDto,
+    SendResetPasswordLinkRequestDto,
+)
+from app.services.users.user_api_router import UserApiRouter
 
-# ========== DTOs ==========
-
-class SendResetPasswordLinkRequestDto(BaseSchema):
-    email: str
-
-
-class ResetPasswordLinkResponseDto(BaseSchema):
-    message: str
-    reference_id: UUID4  # = todo - Remove this field once the email flow is implemented
-
-
-# ========== Service ==========
-
-class SendResetPasswordLink(BaseApiHandler):
-    def __init__(self, request_dto: SendResetPasswordLinkRequestDto, db_session: AsyncSession):
-        self.request_dto = request_dto
-        self.db_session = db_session
-        self.user_repo = UserRepository(db_session=db_session)
-
-    async def execute(self):
-        user = await self.__find_user()
-
-        user_token = await self.user_repo.create_reset_password_user_token(user)
-
-        return ResetPasswordLinkResponseDto(
-            message="Reset password link sent successfully", reference_id=user_token.reference_id
-        )
-
-    async def __find_user(self):
-        user = await self.user_repo.find_by('email', value=self.request_dto.email)
-
-        if user is None:
-            raise ValueError("User not found")
-
-        return user
-
-
-# ========== API Handler  ==========
-
-router = APIRouter()
+router = UserApiRouter()
 
 
 @router.post("/send_reset_password_link", response_model=ResetPasswordLinkResponseDto)

@@ -1,4 +1,3 @@
-from app.middlewares.api_handler import add_api_handler_middleware
 from app.middlewares.cors import add_cors_middleware
 from app.middlewares.gzip import add_gzip_middleware
 from app.middlewares.https_redirect import add_https_redirect_middleware
@@ -14,4 +13,3 @@ def setup_middlewares(app):
     add_https_redirect_middleware(app)
     add_security_headers_middleware(app)
     add_trusted_host_middleware(app)
-    add_api_handler_middleware(app)
