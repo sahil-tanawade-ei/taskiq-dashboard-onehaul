@@ -4,4 +4,3 @@ class BaseApiHandler:
 
     def execute(self):
         self.validate_request()
-        raise NotImplementedError('Subclasses must implement the execute method.')
