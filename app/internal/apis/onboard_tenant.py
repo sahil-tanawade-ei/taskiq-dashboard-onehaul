@@ -20,7 +20,8 @@ from app.services.tenant.schemas.tenant_schema import (
     TenantEntityUserCreate,
 )
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
-from app.services.users.apis.create_user import CreateUser, CreateUserRequest
+from app.services.users.commands.create_user import CreateUser
+from app.services.users.schemas.create_user import CreateUserRequest
 
 router = APIRouter()
 

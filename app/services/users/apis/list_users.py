@@ -1,104 +1,10 @@
-from typing import Any
+from fastapi import Request
 
-from fastapi import APIRouter, Depends
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
-from starlette.requests import Request
+from app.services.users.commands.list_users import ListUsers
+from app.services.users.schemas.list_users import ListUsersRequestDto, ListUsersResponseDto
+from app.services.users.user_api_router import UserApiRouter
 
-from app.dependencies.auth_headers import auth_dependency
-from app.extensions.base_api_handler import BaseApiHandler
-from app.extensions.base_schema import BaseSchema
-from app.services.users.models.user import User
-from app.services.users.repositories.user_repository import UserRepository
-
-# ============ Filterable Fields ============
-
-class DirectFilterFields(BaseSchema):
-    id: int | None = None
-    name: str | None = None
-    email: str | None = None
-
-
-class IndirectFilterFields(BaseSchema):
-    search_query: str | None = None
-
-
-class AllFilterFields(DirectFilterFields, IndirectFilterFields):
-    pass
-
-
-# ========= DTOs =========
-
-class ListUsersRequestDto(BaseSchema):
-    filters: AllFilterFields | None = None
-    page: int = 1
-    page_limit: int = 20
-    sort_by: str = "created_at"
-    sort_order: str = "desc"
-    pagination_data_required: bool = False
-
-
-class ListUsersResponseDto(BaseSchema):
-    data: list[dict[str, Any]]
-    total_count: int
-    page: int
-    page_limit: int
-    total_pages: int
-
-
-# ========= Logic Layer =========
-
-class ListUsers(BaseApiHandler):
-    def __init__(self, request_dto: ListUsersRequestDto, db_session: AsyncSession):
-        self.request_dto = request_dto
-        self.db_session = db_session
-        self.user_repo = UserRepository(self.db_session)
-
-    async def execute(self) -> ListUsersResponseDto:
-        filters = self.request_dto.filters or {}
-        page = max(self.request_dto.page, 1)
-        page_limit = self.request_dto.page_limit
-
-        query = select(User)
-
-        query = self.user_repo.apply_direct_filter(
-            query, filters, allowed_fields=DirectFilterFields.model_fields.keys()
-        )
-        query = self.user_repo.apply_indirect_filter(
-            query, filters, allowed_fields=IndirectFilterFields.model_fields.keys()
-        )
-
-        total_count = await self.user_repo.find_total_count_by_query(query)
-
-        query = query.offset((page - 1) * page_limit).limit(page_limit)
-
-        users = await self.user_repo.execute_query(query=query)
-
-        return ListUsersResponseDto(
-            data=self._serialize_users(users),
-            total_count=total_count,
-            page=page,
-            page_limit=page_limit,
-            total_pages=(total_count + page_limit - 1) // page_limit
-        )
-
-    @staticmethod
-    def _serialize_users(users) -> list[dict[str, Any]]:
-        return [
-            {
-                "id": user.id,
-                "name": user.name,
-                "email": user.email,
-                "created_at": user.created_at.isoformat(),
-                "updated_at": user.updated_at.isoformat(),
-            }
-            for user in users
-        ]
-
-
-# ========= API Route =========
-
-router = APIRouter(dependencies=[Depends(auth_dependency)])
+router = UserApiRouter()
 
 
 @router.post("/list_users", response_model=ListUsersResponseDto)

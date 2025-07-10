@@ -3,24 +3,15 @@ from typing import Any
 from fastapi.params import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.global_enums import Platform
-from app.constants.enums.otp_enums import ContactType, Purpose
 from app.core.database import get_db
-from app.extensions.base_api_handler import BaseApiHandler
-from app.extensions.base_schema import BaseSchema
+from app.extensions.base_command import BaseCommand
 from app.services.otp.models.otp import Otp
 from app.services.otp.repositories.otp_repository import OtpRepositories
 from app.services.otp.schemas.otp_schema import GetLatestOtp, OtpCreate
+from app.services.otp.schemas.send_otp import SendOtpRequest
 
 
-class SendOtpRequest(BaseSchema):
-    contact_type: ContactType
-    contact_value: str
-    purpose: Purpose
-    platform: Platform = Platform.APP
-
-
-class SendOtp(BaseApiHandler):
+class SendOtp(BaseCommand):
     def __init__(self, request: SendOtpRequest, db_session: AsyncSession = Depends(get_db)):
         self.request = request
         self.db_session = db_session

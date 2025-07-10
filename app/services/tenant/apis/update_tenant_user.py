@@ -1,56 +1,18 @@
-from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.requests import Request
 
-from app.constants.enums.tenant_enums import TenantLoginMethods, TenantUserPlatformModes
-from app.dependencies.auth_headers import auth_dependency
-from app.extensions.base_api_handler import BaseApiHandler
-from app.extensions.base_schema import BaseSchema
+from app.constants.enums.tenant_enums import TenantLoginMethods
+from app.extensions.base_command import BaseCommand
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
-from app.services.users.apis.update_user import UpdateUser, UpdateUserRequestDto
+from app.services.tenant.schemas.update_tenant_user import (
+    UpdateTenantUserRequestDto,
+    UpdateTenantUserResponseDto,
+)
+from app.services.users.commands.update_user import UpdateUser, UpdateUserRequestDto
 from app.services.users.models.user import User
 
-# ========== Request and Response DTOs =========
 
-class RequestUserDetailsDto(BaseSchema):
-    name: str | None = None
-    primary_mobile_number: str | None = None
-    primary_mobile_country_code: str | None = None
-    profile_picture_url: str | None = None
-    location_id: int | None = None
-
-
-class RequestEmploymentDetailsDto(BaseSchema):
-    employment_entity_id: int | None = None
-    reporting_manager_id: int | None = None
-    country_id: int | None = None
-    is_exclusive: bool | None = None
-
-
-class RequestLoginDetailsDto(BaseSchema):
-    method_name: TenantLoginMethods
-    password: str | None = None
-    send_password_link: bool | None = None
-
-
-class UpdateTenantUserRequestDto(BaseSchema):
-    id: int
-    user_details: RequestUserDetailsDto | None = None
-    employment_details: RequestEmploymentDetailsDto | None = None
-    login_details: list[RequestLoginDetailsDto] | None = None
-    platform_modes: list[TenantUserPlatformModes] | None = None
-
-
-class UpdateTenantUserResponseDto(BaseSchema):
-    success: bool
-    message: str
-    id: int
-
-
-# ========== Logic Layer =========
-
-class UpdateTenantUser(BaseApiHandler):
+class UpdateTenantUser(BaseCommand):
     def __init__(self, request_dto: UpdateTenantUserRequestDto, db_session: AsyncSession):
         self.request_dto = request_dto
         self.db_session = db_session
@@ -131,28 +93,3 @@ class UpdateTenantUser(BaseApiHandler):
 
         return update_params
 
-
-# ========== API Router =========
-
-router = APIRouter(dependencies=[Depends(auth_dependency)])
-
-
-@router.put("/update_tenant_user", response_model=UpdateTenantUserResponseDto)
-async def update_tenant_user(request: Request, request_dto: UpdateTenantUserRequestDto):
-    db_session = request.state.db_session
-
-    try:
-        update_tenant_user_service = UpdateTenantUser(request_dto=request_dto, db_session=db_session)
-        response = await update_tenant_user_service.execute()
-        await db_session.commit()
-
-        return response
-    except ValueError as e:
-        db_session.rollback()
-        raise HTTPException(status_code=404, detail=str(e))
-    except RuntimeError as e:
-        db_session.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
-    except Exception as e:
-        db_session.rollback()
-        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e!s}")

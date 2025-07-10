@@ -33,24 +33,6 @@ class UserRepository(BaseRepository):
         except Exception as e:
             raise RuntimeError(f"Unexpected error during user creation: {e!s}") from e
 
-    async def create_user_session(self, user: User, dto: UserSessionCreate) -> UserSession:
-        try:
-            session_payload = dto.model_dump(exclude={"auth_mode", "platform"})
-            session_payload["auth_mode"] = dto.auth_mode.value
-            session_payload["platform"] = dto.platform.value
-            session_payload['user'] = user
-
-            user_session = UserSession(**session_payload)
-            self.db_session.add(user_session)
-            await self.db_session.flush()
-            return user_session
-
-        except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while creating user session: {e!s}") from e
-
-        except Exception as e:
-            raise RuntimeError(f"Unexpected error during user session creation: {e!s}") from e
-
     async def update_user_password(self, user: User, password: str) -> User:
         try:
             user.hashed_password = password

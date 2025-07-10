@@ -1,33 +1,12 @@
 from typing import Any
 
-from fastapi import APIRouter
-from pydantic import EmailStr
+from flower.api import BaseApiHandler
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.extensions.base_api_handler import BaseApiHandler
-from app.extensions.base_schema import BaseSchema
 from app.services.users.repositories.user_repository import UserRepository
+from app.services.users.schemas.create_user import CreateUserRequest
 from app.services.users.schemas.user_schema import UserCreate
-
-# from app.services.users.schemas.user_schema import UserCreate
 from app.utils.password_manager import PasswordManager
-
-router = APIRouter()
-
-
-class CreateUserRequest(BaseSchema):
-    name: str
-    email: EmailStr
-    primary_mobile_number: str
-    primary_mobile_country_code: str
-    password: str
-    oh_user_id: int | None = None
-
-
-class CreateUserResponse(BaseSchema):
-    id: int
-    name: str
-    email: EmailStr
 
 
 class CreateUser(BaseApiHandler):

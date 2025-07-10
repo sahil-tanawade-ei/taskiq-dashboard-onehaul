@@ -3,7 +3,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.jwt_auth import JwtAuthToken
-from app.extensions.base_api_handler import BaseApiHandler
+from app.extensions.base_command import BaseCommand
 from app.extensions.base_schema import BaseSchema
 
 
@@ -12,7 +12,7 @@ class GenerateAuthTokenRequest(BaseSchema):
     user_session_id: int
 
 
-class GenerateAuthToken(BaseApiHandler):
+class GenerateAuthToken(BaseCommand):
     def __init__(self, request: GenerateAuthTokenRequest, db_session: AsyncSession):
         self.request = request
         self.db_session = db_session
