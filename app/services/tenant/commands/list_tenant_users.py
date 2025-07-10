@@ -30,7 +30,8 @@ class ListTenantUsers(BaseCommand):
         query = select(TenantUser).options(
             selectinload(TenantUser.user),
             selectinload(TenantUser.employment_entity),
-            selectinload(TenantUser.reporting_manager)
+            selectinload(TenantUser.reporting_manager),
+            selectinload(TenantUser.exclusive_entity)
         )
 
         query = self.tenant_user_repo.apply_direct_filter(
