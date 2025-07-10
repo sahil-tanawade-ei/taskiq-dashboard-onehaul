@@ -40,6 +40,9 @@ class ListTenantUsers(BaseCommand):
         )
 
         total_count = await self.tenant_user_repo.find_total_count_by_query(query=query)
+
+        query = query.offset((page - 1) * page_limit).limit(page_limit)
+
         tenant_users = await self.tenant_user_repo.execute_query(query=query)
 
         return ListTenantUsersResponseDto(

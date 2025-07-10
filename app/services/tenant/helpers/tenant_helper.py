@@ -41,6 +41,7 @@ class TenantHelper:
         reporting_manager = tenant_user.reporting_manager
 
         return {
+            "id": tenant_user.id,
             "user_details": {
                 "id": user.id,
                 "name": user.name,

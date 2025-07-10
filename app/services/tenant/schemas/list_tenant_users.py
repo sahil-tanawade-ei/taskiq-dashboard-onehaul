@@ -12,11 +12,11 @@ from app.extensions.base_schema import BaseSchema
 
 class DirectFilterFields(BaseSchema):
     is_blocked: bool | None = None
-    onboarding_state: str | None = None
-    employment_entity_id: int | None = None
-    reporting_manager_id: int | None = None
+    onboarding_state: str | list[str] | None = None
+    employment_entity_id: int | list[int] | None = None
+    reporting_manager_id: int | list[int] | None = None
     is_exclusive: bool | None = None
-    state: TenantUserState
+    state: TenantUserState | list[TenantUserState] | None = None
 
 
 class IndirectFilterFields(BaseSchema):

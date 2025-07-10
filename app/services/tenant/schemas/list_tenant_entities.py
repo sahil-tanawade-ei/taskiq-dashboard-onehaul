@@ -4,8 +4,8 @@ from app.extensions.base_schema import BaseSchema
 
 
 class DirectFilterFields(BaseSchema):
-    id: int | None | None = None
-    short_name: str | None | None = None
+    id: int | list[int] | None = None
+    short_name: str | None = None
 
 
 class IndirectFilterFields(BaseSchema):
