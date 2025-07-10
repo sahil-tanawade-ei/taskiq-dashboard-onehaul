@@ -48,5 +48,15 @@
         "allowed": true
       }
     }
+  },
+  "deactivate_tenant_user": {
+    "method": "PATCH",
+    "description": "Deactivate a user in the tenant",
+    "access_type": "private",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
   }
 }
