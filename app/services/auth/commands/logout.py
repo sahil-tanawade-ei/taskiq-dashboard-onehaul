@@ -1,12 +1,9 @@
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
 
 from app.extensions.base_command import BaseCommand
 from app.services.auth.schemas.logout import LogoutRequest
-from app.services.users.models.user import User
-from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.repositories.user_session_repository import UserSessionRepository
 

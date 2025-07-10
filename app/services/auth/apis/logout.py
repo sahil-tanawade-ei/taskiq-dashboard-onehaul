@@ -1,6 +1,6 @@
+from fastapi import HTTPException, status
 from pydantic import ValidationError
 from starlette.requests import Request
-from fastapi import HTTPException, status
 
 from app.services.auth.commands.logout import LogoutCommand
 from app.services.auth.schemas.logout import LogoutRequest, LogoutResponse

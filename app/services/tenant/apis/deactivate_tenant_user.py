@@ -1,8 +1,10 @@
 from starlette.requests import Request
 
 from app.services.tenant.commands.deactivate_tenant_user import DeactivateTenantUser
-from app.services.tenant.schemas.deactivate_tenant_user import DeactivateTenantUserResponseDto, \
-    DeactivateTenantUserRequestDto
+from app.services.tenant.schemas.deactivate_tenant_user import (
+    DeactivateTenantUserRequestDto,
+    DeactivateTenantUserResponseDto,
+)
 from app.services.tenant.tenant_api_router import TenantApiRouter
 
 router = TenantApiRouter()
@@ -34,5 +36,5 @@ async def deactivate_tenant_user(request: Request, request_dto: DeactivateTenant
         await db_session.rollback()
         return DeactivateTenantUserResponseDto(
             tenant_user_id=request_dto.tenant_user_id,
-            message=f"An error occurred while deactivating the tenant user: {str(e)}"
+            message=f"An error occurred while deactivating the tenant user: {e!s}"
         )

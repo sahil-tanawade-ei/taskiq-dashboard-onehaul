@@ -2,7 +2,7 @@ from fastapi import HTTPException, Request
 
 from app.services.auth.auth_api_router import AuthApiRouter
 from app.services.auth.commands.verify_login_otp import VerifyLoginOtp
-from app.services.auth.schemas.verify_login_otp import VerifyLoginOtpResponse, VerifyLoginOtpRequest
+from app.services.auth.schemas.verify_login_otp import VerifyLoginOtpRequest, VerifyLoginOtpResponse
 
 # ============================== API Endpoint ===============================
 

@@ -1,5 +1,5 @@
-from sqlalchemy import ForeignKey, Column, Integer, Index, UniqueConstraint
-from sqlalchemy.orm import validates, relationship
+from sqlalchemy import Column, ForeignKey, Integer, UniqueConstraint
+from sqlalchemy.orm import relationship, validates
 from sqlalchemy.sql.sqltypes import String
 
 from app.constants.enums.tenant_enums import TenantUserPlatformModes

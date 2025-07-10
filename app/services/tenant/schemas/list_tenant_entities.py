@@ -1,6 +1,5 @@
-from typing import Any
 
-from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 
 
 class DirectFilterFields(BaseSchema):

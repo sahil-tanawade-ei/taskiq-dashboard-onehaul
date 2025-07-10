@@ -1,7 +1,6 @@
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.requests import Request
 
 from app.constants.enums.global_enums import Platform
 from app.constants.enums.tenant_enums import TenantUserPlatformModes

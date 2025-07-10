@@ -4,7 +4,11 @@ from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.sql import Select
 
-from app.constants.enums.tenant_enums import TenantUserLoginMethods, TenantUserPlatformModes, TenantUserState
+from app.constants.enums.tenant_enums import (
+    TenantUserLoginMethods,
+    TenantUserPlatformModes,
+    TenantUserState,
+)
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate

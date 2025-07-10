@@ -8,9 +8,8 @@ from app.constants.enums.user_enums import ResetPasswordTokenExpiration
 from app.constants.enums.user_token_enums import UserTokenState
 from app.extensions.base_repository import BaseRepository
 from app.services.users.models.user import User
-from app.services.users.models.user_session import UserSession
 from app.services.users.models.user_token import UserToken
-from app.services.users.schemas.user_schema import UserCreate, UserSessionCreate, UserUpdate
+from app.services.users.schemas.user_schema import UserCreate, UserUpdate
 
 
 class UserRepository(BaseRepository):
