@@ -66,7 +66,7 @@ class VerifyLoginOtp(BaseCommand):
 
     async def __create_user_session(self, otp: Otp, user: User) -> dict[str, Any]:
         headers = self.request_headers or {}
-        user_ip = headers.get("x-forwarded-for", "unknown")
+        user_ip = headers.get("X-Real-IP", "unknown")
         user_agent = headers.get("user-agent", "unknown")
 
         request_data = {
