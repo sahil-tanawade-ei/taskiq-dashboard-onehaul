@@ -2,7 +2,7 @@ from collections.abc import Callable, Sequence
 from enum import Enum
 from typing import Any
 
-from sqlalchemy import Row, RowMapping, Select, func
+from sqlalchemy import Row, RowMapping, Select, func, desc, asc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm.attributes import InstrumentedAttribute
@@ -61,13 +61,27 @@ class BaseRepository:
 
         return query
 
+
+    # = This method is used to apply sorting on a query.
+    def apply_sorting(self, query: Select, sort_by: str, sort_order: str) -> Select:
+        sort_column = getattr(self.model, sort_by, None)
+
+        if sort_column is not None:
+            if sort_order.lower() == "desc":
+                query = query.order_by(desc(sort_column))
+            else:
+                query = query.order_by(asc(sort_column))
+
+        return query
+
     # = This method is used to find the total count of records based on a query.
     async def find_total_count_by_query(self, query: Select) -> int:
         count_query = query.with_only_columns(func.count(self.model.id)).order_by(None)
         result = await self.db_session.execute(count_query)
         return result.scalar_one()
 
-    # = This method is used to find a record by its ID.
+        # = This method is used to find a record by its ID.
+
     async def find_by_id(self, id_value: int):
         id_column = getattr(self.model, 'id', None)
 

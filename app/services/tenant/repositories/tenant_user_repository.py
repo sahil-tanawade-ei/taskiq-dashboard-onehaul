@@ -3,7 +3,7 @@ from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.sql import Select
 
-from app.constants.enums.tenant_enums import TenantUserLoginMethods, TenantUserPlatformModes
+from app.constants.enums.tenant_enums import TenantUserLoginMethods, TenantUserPlatformModes, TenantUserState
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
@@ -25,6 +25,16 @@ class TenantUserRepository(BaseRepository):
             return tenant_user
         except Exception as e:
             raise RuntimeError(f"Error creating tenant user: {e!s}") from e
+
+    async def mark_tenant_user_as_inactive(self, tenant_user: TenantUser) -> TenantUser:
+        tenant_user.state = TenantUserState.INACTIVE.value
+
+        try:
+            self.db_session.add(tenant_user)
+            await self.db_session.flush()
+            return tenant_user
+        except Exception as e:
+            raise RuntimeError(f"Error marking tenant user as inactive: {e!s}") from e
 
     async def find_tenant_user_with_user(self, tenant_user_id: int) -> TenantUser:
         query = (

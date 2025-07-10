@@ -7,16 +7,16 @@ from app.constants.enums.tenant_enums import (
     TenantUserPlatformModes,
     TenantUserState,
 )
-from app.extensions.base_schema import BaseSchema
+from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
 
 
 class DirectFilterFields(BaseSchema):
     is_blocked: bool | None = None
-    onboarding_state: str | None = None
-    employment_entity_id: int | None = None
-    reporting_manager_id: int | None = None
+    onboarding_state: str | list[str] | None = None
+    employment_entity_id: int | list[int] | None = None
+    reporting_manager_id: int | list[int] | None = None
     is_exclusive: bool | None = None
-    state: TenantUserState
+    state: TenantUserState | list[TenantUserState] | None = None
 
 
 class IndirectFilterFields(BaseSchema):
@@ -32,18 +32,9 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
 
 # ========= DTOs =========
 
-class ListTenantUsersRequestDto(BaseSchema):
+class ListTenantUsersRequestDto(BaseListRequestDto):
     filters: AllowedFilterFields | None = None
-    page: int = 1
-    page_limit: int = 20
-    sort_by: str = "created_at"
-    sort_order: str = "desc"
-    pagination_data_required: bool = False
 
 
-class ListTenantUsersResponseDto(BaseSchema):
-    data: list[dict[str, Any]]
-    total_count: int
-    page: int
-    page_limit: int
-    total_pages: int
+class ListTenantUsersResponseDto(BaseListResponseDto):
+    pass

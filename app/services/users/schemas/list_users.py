@@ -6,7 +6,7 @@ from app.extensions.base_schema import BaseSchema
 class DirectFilterFields(BaseSchema):
     id: int | None = None
     name: str | None = None
-    email: str | None = None
+    email: str | list[str] | None = None
 
 
 class IndirectFilterFields(BaseSchema):
