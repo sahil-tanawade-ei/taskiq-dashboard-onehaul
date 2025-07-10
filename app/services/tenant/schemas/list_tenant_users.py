@@ -1,5 +1,3 @@
-from typing import Any
-
 from pydantic import EmailStr
 
 from app.constants.enums.tenant_enums import (
@@ -20,9 +18,9 @@ class DirectFilterFields(BaseSchema):
 
 
 class IndirectFilterFields(BaseSchema):
-    email: EmailStr | None = None
-    allowed_login_methods: list[TenantUserLoginMethods] | None = None
-    allowed_platform_modes: list[TenantUserPlatformModes] | None = None
+    email: EmailStr | list[EmailStr] | None = None
+    allowed_login_methods: TenantUserLoginMethods | list[TenantUserLoginMethods] | None = None
+    allowed_platform_modes: TenantUserPlatformModes | list[TenantUserPlatformModes] | None = None
     search_query: str | None = None
 
 

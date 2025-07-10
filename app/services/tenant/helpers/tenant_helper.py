@@ -42,6 +42,7 @@ class TenantHelper:
 
         return {
             "id": tenant_user.id,
+            "state": tenant_user.state,
             "user_details": {
                 "id": user.id,
                 "name": user.name,
