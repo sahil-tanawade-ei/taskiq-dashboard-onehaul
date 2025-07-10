@@ -6,11 +6,18 @@ This document explains the commands listed in `setup.txt` for setting up and man
 
 - `brew install python@3.13.0` : Installs Python version 3.13.0 using Homebrew.
 
-- `python -m pip install pip-tools`: Installs `pip-tools`, a set of tools to keep your pinned dependencies fresh.
-- `pip-compile`: Compiles all dependencies from `requirements.in` to `requirements.txt`.
-- `pip install -r requirements.txt`: Installs all dependencies listed in `requirements.txt`.
-- for dev dependencies: `pip install -r requirements-dev.txt`: Installs development dependencies from `requirements-dev.txt`.
 - `python3 -m venv venv`: Creates a new Python virtual environment named `venv`.
+
+- `pip install pip-tools`: Installs `pip-tools`, a set of tools to keep your pinned dependencies fresh.
+
+- `pip-compile requirements-dev.in` : Compiles the `requirements-dev.in` file into a `requirements-dev.txt` file, resolving dependencies.
+
+- `on production: pip-compile requirements.in`: Compiles the `requirements.in` file into a `requirements.txt` file for production, resolving dependencies.
+
+- for dev dependencies: `pip-sync requirements-dev.txt`: Installs development dependencies from `requirements-dev.txt`.
+
+- `on production: pip-sync requirements-dev.txt`: Installs all dependencies listed in `requirements.txt`.
+
 
 ## Database Setup
 
