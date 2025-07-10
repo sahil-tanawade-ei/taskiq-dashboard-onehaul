@@ -24,7 +24,7 @@ class AuthHandler:
             request: Request,
             db_session: AsyncSession = Depends(get_db),
             credentials: HTTPAuthorizationCredentials = Depends(HTTPBearer(auto_error=False)),
-            x_platform: str = Header(default="", description="Platform identifier (e.g. 'tenant')")
+            x_platform: str = Header(default="tenant", description="Platform identifier (e.g. 'tenant')")
     ):
         request_path = request.url.path
 
