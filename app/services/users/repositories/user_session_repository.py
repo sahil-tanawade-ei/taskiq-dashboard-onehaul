@@ -1,3 +1,5 @@
+from typing import Any
+
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -6,6 +8,7 @@ from app.constants.enums.user_session_enums import UserSessionState
 from app.extensions.base_repository import BaseRepository
 from app.services.users.models.user import User
 from app.services.users.models.user_session import UserSession
+from app.services.users.models.user_session_mapping import UserSessionMapping
 from app.services.users.schemas.user_schema import UserSessionCreate
 
 
@@ -50,7 +53,6 @@ class UserSessionRepository(BaseRepository):
         except Exception as e:
             raise RuntimeError(f"Unexpected error during user session retrieval: {e!s}") from e
 
-
     async def invalidate_user_session(self, user_session: UserSession) -> None:
         try:
             user_session.state = UserSessionState.INACTIVE.value
@@ -62,3 +64,24 @@ class UserSessionRepository(BaseRepository):
 
         except Exception as e:
             raise RuntimeError(f"Unexpected error during user session invalidation: {e!s}") from e
+
+    async def create_user_session_mapping(self, user_session: UserSession,
+                                          payload: dict[str, Any]) -> UserSessionMapping:
+        try:
+            create_params = {
+                "user_session": user_session,
+                "platform_mode": payload.get("platform_mode"),
+                "tenant_entity_id": payload.get("tenant_entity_id")
+            }
+
+            session_mapping = UserSessionMapping(**create_params)
+
+            self.db_session.add(session_mapping)
+            await self.db_session.flush()
+            return session_mapping
+
+        except SQLAlchemyError as e:
+            raise RuntimeError(f"Database error occurred while creating user session mapping: {e!s}") from e
+
+        except Exception as e:
+            raise RuntimeError(f"Unexpected error during user session mapping creation: {e!s}") from e

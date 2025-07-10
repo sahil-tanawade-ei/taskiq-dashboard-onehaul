@@ -14,7 +14,7 @@ async def verify_login_otp(request: Request, payload: VerifyLoginOtpRequest) -> 
     db_session = request.state.db_session
 
     try:
-        handler = VerifyLoginOtp(request_dto=payload, db_session=db_session, request_headers=request.headers)
+        handler = VerifyLoginOtp(request_dto=payload, db_session=db_session, request=request)
         response_data = await handler.execute()
         response = VerifyLoginOtpResponse.model_validate(response_data)
         await db_session.commit()

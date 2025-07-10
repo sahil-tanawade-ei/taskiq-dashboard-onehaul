@@ -12,5 +12,9 @@ class UserSessionAuthMode(enum.Enum):
     SSO = "sso"
     OTP = "otp"
 
+class UserSessionMappingState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
 
 DEFAULT_SESSION_EXPIRES_AT = 60 * 60 * 24  # 24 hours in seconds

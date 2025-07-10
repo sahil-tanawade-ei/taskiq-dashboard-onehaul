@@ -48,6 +48,15 @@ class TenantUser(BaseModelMixin):
         return (f"<TenantUser(id={self.id}, tenant_id={self.tenant_id}, user_id={self.user_id}, "
                 f"oh_tenant_user_id={self.oh_tenant_user_id}, allowed_login_methods={self.allowed_login_methods})>")
 
+    def is_active(self):
+        return self.state == TenantUserState.ACTIVE.value
+
+    def is_inactive(self):
+        return self.state == TenantUserState.INACTIVE.value
+
+    def can_login(self):
+        return self.state == TenantUserState.ACTIVE.value and not self.is_blocked
+
     # ============ Validations ===========
 
     @validates('state')

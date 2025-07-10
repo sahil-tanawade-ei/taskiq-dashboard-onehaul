@@ -1,6 +1,7 @@
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
 from app.constants.enums.user_session_enums import UserSessionAuthMode
 from app.extensions.base_command import BaseCommand
@@ -11,6 +12,8 @@ from app.services.auth.commands.generate_auth_token import (
 from app.services.auth.schemas.verify_login_otp import VerifyLoginOtpRequest
 from app.services.otp.models.otp import Otp
 from app.services.otp.repositories.otp_repository import OtpRepositories
+from app.services.tenant.models.tenant_user import TenantUser
+from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.commands.create_user_session import (
     CreateUserSession,
     CreateUserSessionRequest,
@@ -21,19 +24,19 @@ from app.services.users.repositories.user_repository import UserRepository
 
 class VerifyLoginOtp(BaseCommand):
     def __init__(
-            self,
-            request_dto: VerifyLoginOtpRequest,
-            db_session: AsyncSession,
-            request_headers: dict[str, str]
+            self, request_dto: VerifyLoginOtpRequest, db_session: AsyncSession,
+            request: Request
     ):
         self.request_dto = request_dto
         self.db_session = db_session
-        self.request_headers = request_headers
+        self.request = request
         self.otp_repo = OtpRepositories(db_session=db_session)
         self.user_repo = UserRepository(db_session=db_session)
+        self.tenant_user_repo = TenantUserRepository(db_session=db_session)
 
     async def execute(self) -> dict[str, Any]:
         otp = await self.otp_repo.find_by("reference_id", self.request_dto.reference_id)
+
         self.__validate_otp(otp)
 
         await self.otp_repo.mark_otp_used(otp)
@@ -42,7 +45,12 @@ class VerifyLoginOtp(BaseCommand):
         if not user:
             raise ValueError(f"User not found with email: {otp.contact_value}")
 
-        session_data = await self.__create_user_session(otp, user)
+        tenant_user = await self.tenant_user_repo.find_by("user_id", user.id)
+
+        if tenant_user and not tenant_user.can_login():
+            raise ValueError("User is not allowed to login")
+
+        session_data = await self.__create_user_session(otp, user, tenant_user)
         token_data = await self.__generate_token(session_data, user, otp)
 
         return {
@@ -64,9 +72,11 @@ class VerifyLoginOtp(BaseCommand):
         if otp.is_used:
             raise ValueError("OTP has already been used")
 
-    async def __create_user_session(self, otp: Otp, user: User) -> dict[str, Any]:
-        headers = self.request_headers or {}
+    async def __create_user_session(self, otp: Otp, user: User, tenant_user: TenantUser) -> dict[str, Any]:
+        headers = self.request.headers or {}
+
         user_ip = headers.get("X-Real-IP", "unknown")
+
         user_agent = headers.get("user-agent", "unknown")
 
         request_data = {
@@ -78,7 +88,12 @@ class VerifyLoginOtp(BaseCommand):
         }
 
         request_dto = CreateUserSessionRequest.model_validate(request_data)
-        session_handler = CreateUserSession(request_dto=request_dto, db_session=self.db_session)
+
+        session_handler = CreateUserSession(
+            request_dto=request_dto, db_session=self.db_session,
+            tenant_user=tenant_user
+        )
+
         return await session_handler.execute()
 
     async def __generate_token(self, session: dict[str, Any], user: User, otp: Otp) -> dict[str, Any]:

@@ -21,6 +21,9 @@ class UserSession(BaseModelMixin):
     state = Column(String, default=UserSessionState.ACTIVE.value, nullable=False)
 
     user = relationship('User', back_populates='user_sessions')
+    user_session_mappings = relationship(
+        'UserSessionMapping', back_populates='user_session', cascade='all, delete-orphan'
+    )
 
     def __repr__(self):
         return (f"<UserSession(id={self.id}, user_id={self.user_id}, auth_mode={self.auth_mode}, "
