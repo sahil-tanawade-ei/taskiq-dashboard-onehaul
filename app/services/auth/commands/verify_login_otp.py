@@ -20,38 +20,42 @@ from app.services.users.repositories.user_repository import UserRepository
 
 
 class VerifyLoginOtp(BaseCommand):
-    def __init__(self, request: VerifyLoginOtpRequest, db_session: AsyncSession):
-        self.request = request
+    def __init__(
+            self,
+            request_dto: VerifyLoginOtpRequest,
+            db_session: AsyncSession,
+            request_headers: dict[str, str]
+    ):
+        self.request_dto = request_dto
         self.db_session = db_session
+        self.request_headers = request_headers
         self.otp_repo = OtpRepositories(db_session=db_session)
         self.user_repo = UserRepository(db_session=db_session)
 
-    async def execute(self, request_headers: dict | None = None) -> dict[str, Any]:
-        otp = await self.otp_repo.find_by('reference_id', self.request.reference_id)
-
+    async def execute(self) -> dict[str, Any]:
+        otp = await self.otp_repo.find_by("reference_id", self.request_dto.reference_id)
         self.__validate_otp(otp)
-        await self.otp_repo.mark_otp_used(otp)
 
+        await self.otp_repo.mark_otp_used(otp)
         user = await self.user_repo.find_by("email", otp.contact_value)
 
         if not user:
             raise ValueError(f"User not found with email: {otp.contact_value}")
 
-        session_data = await self.__create_user_session(otp, user, request_headers)
-
+        session_data = await self.__create_user_session(otp, user)
         token_data = await self.__generate_token(session_data, user, otp)
 
         return {
             "success": True,
             "access_token": token_data["token"],
-            "user_id": user.id
+            "user_id": user.id,
         }
 
     def __validate_otp(self, otp: Otp) -> None:
         if not otp:
             raise ValueError("OTP not found")
 
-        if otp.otp_code != self.request.otp_code:
+        if otp.otp_code != self.request_dto.otp_code:
             raise ValueError("Invalid OTP code")
 
         if otp.is_expired():
@@ -60,9 +64,10 @@ class VerifyLoginOtp(BaseCommand):
         if otp.is_used:
             raise ValueError("OTP has already been used")
 
-    async def __create_user_session(self, otp: Otp, user: User, request_headers: dict | None = None) -> dict[str, Any]:
-        user_ip = request_headers.get('X-Forwarded-For', 'unknown') if request_headers else 'unknown'
-        user_agent = request_headers.get('User-Agent', 'unknown') if request_headers else {'key': 'unknown'}
+    async def __create_user_session(self, otp: Otp, user: User) -> dict[str, Any]:
+        headers = self.request_headers or {}
+        user_ip = headers.get("x-forwarded-for", "unknown")
+        user_agent = headers.get("user-agent", "unknown")
 
         request_data = {
             "user_id": user.id,
@@ -79,8 +84,8 @@ class VerifyLoginOtp(BaseCommand):
     async def __generate_token(self, session: dict[str, Any], user: User, otp: Otp) -> dict[str, Any]:
         request_data = {
             "user_id": user.id,
-            "user_session_id": session['session_id'],
-            "platform": otp.platform
+            "user_session_id": session["session_id"],
+            "platform": otp.platform,
         }
 
         request_dto = GenerateAuthTokenRequest.model_validate(request_data)
