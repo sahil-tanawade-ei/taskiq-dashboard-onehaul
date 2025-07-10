@@ -24,6 +24,8 @@ class ListTenantEntities(BaseCommand):
         filters = self.request_dto.filters or {}
         page = max(self.request_dto.page, 1)
         page_limit = self.request_dto.page_limit
+        sort_by = self.request_dto.sort_by
+        sort_order = self.request_dto.sort_order
 
         query = select(TenantEntity)
 
@@ -36,6 +38,9 @@ class ListTenantEntities(BaseCommand):
         total_count = await self.tenant_entity_repo.find_total_count_by_query(query)
 
         query = query.offset((page - 1) * page_limit).limit(page_limit)
+
+        query = self.tenant_entity_repo.apply_sorting(query, sort_by, sort_order)
+
         tenant_entities = await self.tenant_entity_repo.execute_query(query=query)
 
         return ListTenantEntitiesResponseDto(
