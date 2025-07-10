@@ -28,6 +28,11 @@ class TenantHelper:
                 "onboarding_state": tu.onboarding_state,
                 "allowed_login_methods": tu.allowed_login_methods,
                 "is_exclusive": tu.is_exclusive,
+                "exclusive_entity": {
+                    "id": tu.exclusive_entity.id,
+                    "legal_name": tu.exclusive_entity.legal_name,
+                    "short_name": tu.exclusive_entity.short_name
+                } if tu.exclusive_entity else {},
                 "created_at": tu.created_at.isoformat(),
                 "updated_at": tu.updated_at.isoformat(),
             }
