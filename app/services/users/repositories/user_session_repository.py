@@ -1,0 +1,64 @@
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+
+from app.constants.enums.user_session_enums import UserSessionState
+from app.extensions.base_repository import BaseRepository
+from app.services.users.models.user import User
+from app.services.users.models.user_session import UserSession
+from app.services.users.schemas.user_schema import UserSessionCreate
+
+
+class UserSessionRepository(BaseRepository):
+    def __init__(self, db_session: AsyncSession):
+        super().__init__(db_session=db_session, model=UserSession)
+        self.db_session = db_session
+
+    async def create_user_session(self, user: User, dto: UserSessionCreate) -> UserSession:
+        try:
+            session_payload = dto.model_dump(exclude={"auth_mode", "platform"})
+            session_payload["auth_mode"] = dto.auth_mode.value
+            session_payload["platform"] = dto.platform.value
+            session_payload['user'] = user
+
+            user_session = UserSession(**session_payload)
+            self.db_session.add(user_session)
+            await self.db_session.flush()
+            return user_session
+
+        except SQLAlchemyError as e:
+            raise RuntimeError(f"Database error occurred while creating user session: {e!s}") from e
+
+        except Exception as e:
+            raise RuntimeError(f"Unexpected error during user session creation: {e!s}") from e
+
+    async def find_active_user_session_by_user(self, user: User, user_session_id: int) -> UserSession | None:
+        try:
+            query = await self.db_session.execute(
+                select(UserSession).where(
+                    UserSession.user_id == user.id,
+                    UserSession.id == user_session_id,
+                    UserSession.state == UserSessionState.ACTIVE.value,
+                )
+            )
+
+            return query.scalar_one_or_none()
+
+        except SQLAlchemyError as e:
+            raise RuntimeError(f"Database error occurred while finding user session: {e!s}") from e
+
+        except Exception as e:
+            raise RuntimeError(f"Unexpected error during user session retrieval: {e!s}") from e
+
+
+    async def invalidate_user_session(self, user_session: UserSession) -> None:
+        try:
+            user_session.state = UserSessionState.INACTIVE.value
+            self.db_session.add(user_session)
+            await self.db_session.flush()
+
+        except SQLAlchemyError as e:
+            raise RuntimeError(f"Database error occurred while invalidating user session: {e!s}") from e
+
+        except Exception as e:
+            raise RuntimeError(f"Unexpected error during user session invalidation: {e!s}") from e

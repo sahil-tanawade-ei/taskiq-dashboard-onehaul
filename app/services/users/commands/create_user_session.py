@@ -7,6 +7,7 @@ from app.extensions.base_command import BaseCommand
 from app.services.users.models.user import User
 from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_repository import UserRepository
+from app.services.users.repositories.user_session_repository import UserSessionRepository
 from app.services.users.schemas.create_user_session import CreateUserSessionRequest
 from app.services.users.schemas.user_schema import UserSessionCreate
 
@@ -16,6 +17,7 @@ class CreateUserSession(BaseCommand):
         self.request_dto = request_dto
         self.db_session = db_session
         self.user_repo = UserRepository(db_session=db_session)
+        self.user_session_repo = UserSessionRepository(db_session=db_session)
 
     async def execute(self) -> dict[str, Any]:
         user = await self.__find_user()
@@ -43,7 +45,7 @@ class CreateUserSession(BaseCommand):
 
         create_session_dto = UserSessionCreate.model_validate(session_data)
 
-        session = await self.user_repo.create_user_session(user=user, dto=create_session_dto)
+        session = await self.user_session_repo.create_user_session(user=user, dto=create_session_dto)
         return session
 
     @staticmethod

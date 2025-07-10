@@ -1,6 +1,6 @@
 class BaseCommand:
-    def validate_request(self):
+    async def validate_request(self):
         pass
 
-    def execute(self):
-        self.validate_request()
+    async def execute(self):
+        await self.validate_request()

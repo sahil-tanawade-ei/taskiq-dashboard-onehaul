@@ -18,13 +18,14 @@ class CreateTenantUser(BaseCommand):
         self.db_session = db_session
         self.tenant_user_repo = TenantUserRepository(self.db_session)
 
-    def validate_request(self):
+    async def validate_request(self):
         if (self.request_dto.employment_details.is_exclusive and
                 not self.request_dto.employment_details.exclusive_entity_id):
             raise ValueError("Exclusive entity ID is required when resource type is exclusive.")
 
     async def execute(self) -> dict[str, Any]:
-        super().execute()
+        await super().execute()
+
         user_data = await self.__create_user()
         tenant_user = await self.__create_tenant_user(user_data["id"])
 

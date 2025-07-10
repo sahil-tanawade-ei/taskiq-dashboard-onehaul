@@ -38,6 +38,16 @@
         "allowed": true
       }
     }
+  },
+  "logout": {
+    "method": "POST",
+    "description": "Logs out the user",
+    "access_type": "private",
+    "platforms": {
+      "tenant": {
+        "allowed": true
+      }
+    }
   }
 }
 
