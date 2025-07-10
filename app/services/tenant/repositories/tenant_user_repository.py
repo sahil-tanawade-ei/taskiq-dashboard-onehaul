@@ -1,3 +1,4 @@
+from pydantic import EmailStr
 from sqlalchemy import func, or_
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
@@ -47,8 +48,10 @@ class TenantUserRepository(BaseRepository):
         return result.scalar_one_or_none()
 
     @staticmethod
-    def apply_email_filter(query: Select, email: str) -> Select:
-        return query.join(TenantUser.user).where(User.email.ilike(f"%{email}%"))
+    def apply_email_filter(query: Select, email: EmailStr | list[EmailStr]) -> Select:
+        emails = [email] if not isinstance(email, list) else email
+
+        return query.join(TenantUser.user).where(User.email.in_(emails))
 
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
@@ -62,14 +65,21 @@ class TenantUserRepository(BaseRepository):
 
     @staticmethod
     def apply_allowed_login_methods_filter(
-            query: Select, allowed_login_methods: list[TenantUserLoginMethods]
+            query: Select, allowed_login_methods: list[TenantUserLoginMethods] | TenantUserLoginMethods
     ) -> Select:
+
+        if isinstance(allowed_login_methods, TenantUserLoginMethods):
+            allowed_login_methods = [allowed_login_methods]
+
         method_values = [method.value for method in allowed_login_methods]
         return query.where(TenantUser.allowed_login_methods.contains(method_values))
 
     @staticmethod
     def apply_allowed_platform_modes_filter(
-            query: Select, allowed_platform_modes: list[TenantUserPlatformModes]
+            query: Select, allowed_platform_modes: list[TenantUserPlatformModes] | TenantUserPlatformModes
     ) -> Select:
+        if isinstance(allowed_platform_modes, TenantUserPlatformModes):
+            allowed_platform_modes = [allowed_platform_modes]
+
         method_values = [method.value for method in allowed_platform_modes]
         return query.where(TenantUser.allowed_platform_modes.contains(method_values))
