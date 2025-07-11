@@ -10,6 +10,7 @@ from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, 
 
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
+    user_id: int | list[int] | None = None
     is_blocked: bool | None = None
     onboarding_state: str | list[str] | None = None
     employment_entity_id: int | list[int] | None = None
