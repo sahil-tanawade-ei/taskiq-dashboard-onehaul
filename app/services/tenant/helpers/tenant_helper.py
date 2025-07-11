@@ -8,6 +8,7 @@ class TenantHelper:
             {
                 "id": tu.id,
                 "tenant_id": tu.tenant_id,
+                "user_id": tu.user_id,
                 "name": tu.user.name,
                 "email": tu.user.email,
                 "primary_mobile_number": tu.user.primary_mobile_number,
