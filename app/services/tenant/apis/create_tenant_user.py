@@ -12,8 +12,7 @@ router = TenantApiRouter()
 @router.post("/create_tenant_user", response_model=CreateTenantUserResponseDto)
 async def create_tenant_user(request: Request, request_dto: CreateTenantUserRequestDto):
     db_session = request.state.db_session
-
-    try:
+    async with db_session.begin():
         command = CreateTenantUser(request_dto=request_dto, db_session=db_session)
         command_response = await command.execute()
         response = CreateTenantUserResponseDto(
@@ -21,8 +20,4 @@ async def create_tenant_user(request: Request, request_dto: CreateTenantUserRequ
             message="Tenant user created successfully",
             tenant_user_id=command_response["id"]
         )
-
         return response
-    except Exception:
-        await db_session.rollback()
-        raise

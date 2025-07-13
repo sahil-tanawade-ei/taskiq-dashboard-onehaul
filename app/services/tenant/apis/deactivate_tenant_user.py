@@ -13,19 +13,11 @@ router = TenantApiRouter()
 @router.patch("/deactivate_tenant_user", response_model=DeactivateTenantUserResponseDto)
 async def deactivate_tenant_user(request: Request, request_dto: DeactivateTenantUserRequestDto):
     db_session = request.state.db_session
-
-    try:
+    async with db_session.begin():
         command = DeactivateTenantUser(request_dto=request_dto, db_session=db_session)
         command_response = await command.execute()
-
         response = DeactivateTenantUserResponseDto(
             tenant_user_id=command_response["tenant_user_id"],
             message="Tenant user has been deactivated successfully."
         )
-
-        await db_session.commit()
-
         return response
-    except Exception:
-        await db_session.rollback()
-        raise

@@ -13,11 +13,8 @@ router = UserApiRouter()
 @router.post("/send_reset_password_link", response_model=ResetPasswordLinkResponseDto)
 async def send_reset_password_link(request: Request, request_dto: SendResetPasswordLinkRequestDto):
     db_session = request.state.db_session
-    try:
+
+    async with db_session.begin():
         handler = SendResetPasswordLink(request_dto, db_session)
         response = await handler.execute()
-        await db_session.commit()
         return response
-    except Exception:
-        await db_session.rollback()
-        raise

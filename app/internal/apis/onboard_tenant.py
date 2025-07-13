@@ -122,15 +122,6 @@ class OnboardTenant(BaseInternalApiHandler):
 
 @router.post("/onboard_tenant", status_code=201)
 async def onboard_tenant(request: OnboardTenantRequest, db_session: AsyncSession = Depends(get_db)) -> dict[str, Any]:
-    try:
+    async with db_session.begin():
         await OnboardTenant(request=request, db_session=db_session).execute()
-        await db_session.commit()
         return {"message": "Tenant onboarded successfully."}
-
-    except RuntimeError as e:
-        await db_session.rollback()
-        raise AppBusinessLogicError(str(e)) from e
-
-    except Exception as e:
-        await db_session.rollback()
-        raise AppError(str(e)) from e

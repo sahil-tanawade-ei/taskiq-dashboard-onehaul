@@ -13,11 +13,7 @@ router = AuthApiRouter()
 @router.post("/login_with_password", response_model=LoginResponse)
 async def login(request: Request, request_dto: LoginRequest):
     db_session = request.state.db_session
-    try:
+    async with db_session.begin():
         login_handler = LoginWithPassword(request=request_dto, db_session=db_session)
         response = await login_handler.execute()
-        await db_session.commit()
         return response
-    except Exception:
-        await db_session.rollback()
-        raise
