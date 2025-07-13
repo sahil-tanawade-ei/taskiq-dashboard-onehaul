@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, EmailStr
 
 from app.constants.enums.global_enums import PlatformModes
@@ -14,7 +16,7 @@ class GetUserSessionRequest(BaseSchema):
 class UserSessionResponse(BaseSchema):
     id: int
     user_id: int
-    expires_at: str
+    expires_at: datetime
     state: str
 
 
