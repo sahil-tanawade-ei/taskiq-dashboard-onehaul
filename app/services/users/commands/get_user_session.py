@@ -52,7 +52,7 @@ class GetUserSession(BaseCommand):
         if session_id is None or platform_mode is None:
             raise ValueError("Session ID and platform mode are required for caching")
 
-        return f"user_session:{user_id}:{session_id}:{platform_mode.value}"
+        return f"user_session:{session_id}:{platform_mode.value}"
 
     async def _find_cached_session(self) -> dict[str, Any]:
         cached_key = self._get_cached_key()
