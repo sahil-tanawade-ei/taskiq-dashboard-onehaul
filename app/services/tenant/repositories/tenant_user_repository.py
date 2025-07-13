@@ -9,6 +9,7 @@ from app.constants.enums.tenant_enums import (
     TenantUserLoginMethods,
     TenantUserState,
 )
+from app.core.error_handler import AppDatabaseError, AppValidationError
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
@@ -29,7 +30,7 @@ class TenantUserRepository(BaseRepository):
             await self.db_session.flush()
             return tenant_user
         except Exception as e:
-            raise RuntimeError(f"Error creating tenant user: {e!s}") from e
+            raise AppDatabaseError(f"Error creating tenant user: {e!s}") from e
 
     async def mark_tenant_user_as_inactive(self, tenant_user: TenantUser) -> TenantUser:
         tenant_user.state = TenantUserState.INACTIVE.value
@@ -39,13 +40,13 @@ class TenantUserRepository(BaseRepository):
             await self.db_session.flush()
             return tenant_user
         except Exception as e:
-            raise RuntimeError(f"Error marking tenant user as inactive: {e!s}") from e
+            raise AppDatabaseError(f"Error marking tenant user as inactive: {e!s}") from e
 
     async def find_tenant_user_with_user(
             self, tenant_user_id: int | None = None, user_id: int | None = None, include_inactive: bool = False
     ) -> TenantUser:
         if tenant_user_id is None and user_id is None:
-            raise ValueError("At least one of tenant_user_id or user_id must be provided")
+            raise AppValidationError("At least one of tenant_user_id or user_id must be provided")
 
         query = select(TenantUser).options(selectinload(TenantUser.user))
 

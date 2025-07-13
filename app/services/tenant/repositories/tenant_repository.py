@@ -12,6 +12,7 @@ from app.services.tenant.schemas.tenant_schema import (
     TenantEntityUserCreate,
 )
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
+from app.core.error_handler import AppDatabaseError
 
 
 class TenantRepository:
@@ -26,9 +27,9 @@ class TenantRepository:
             await self.db_session.flush()
             return tenant
         except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while creating tenant: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while creating tenant: {e!s}") from e
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during tenant creation: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during tenant creation: {e!s}") from e
 
     async def create_tenant_user(self, tenant: Tenant, data: TenantUserCreate) -> TenantUser:
         try:
@@ -54,11 +55,11 @@ class TenantRepository:
 
         except SQLAlchemyError as e:
             await self.db_session.rollback()
-            raise RuntimeError(f"Database error occurred while creating tenant user: {e}") from e
+            raise AppDatabaseError(f"Database error occurred while creating tenant user: {e}") from e
 
         except Exception as e:
             await self.db_session.rollback()
-            raise RuntimeError(f"Unexpected error during tenant user creation: {e}") from e
+            raise AppDatabaseError(f"Unexpected error during tenant user creation: {e}") from e
 
     async def create_tenant_entity(self, tenant: Tenant, data: TenantEntityCreate) -> TenantEntity:
         try:
@@ -69,10 +70,10 @@ class TenantRepository:
 
         except SQLAlchemyError as e:
             await self.db_session.rollback()
-            raise RuntimeError(f"Database error occurred while creating tenant entity: {e}") from e
+            raise AppDatabaseError(f"Database error occurred while creating tenant entity: {e}") from e
         except Exception as e:
             await self.db_session.rollback()
-            raise RuntimeError(f"Unexpected error during tenant entity creation: {e}") from e
+            raise AppDatabaseError(f"Unexpected error during tenant entity creation: {e}") from e
 
     async def create_tenant_entity_user(self, data: TenantEntityUserCreate) -> TenantEntityUser:
         try:
@@ -83,7 +84,7 @@ class TenantRepository:
             return tenant_entity_user
         except SQLAlchemyError as e:
             await self.db_session.rollback()
-            raise RuntimeError(f"Database error occurred while creating tenant entity user: {e}") from e
+            raise AppDatabaseError(f"Database error occurred while creating tenant entity user: {e}") from e
         except Exception as e:
             await self.db_session.rollback()
-            raise RuntimeError(f"Unexpected error during tenant entity user creation: {e}") from e
+            raise AppDatabaseError(f"Unexpected error during tenant entity user creation: {e}") from e

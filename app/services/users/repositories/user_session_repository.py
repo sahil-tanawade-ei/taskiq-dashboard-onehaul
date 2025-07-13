@@ -8,6 +8,7 @@ from sqlalchemy.orm import selectinload
 
 from app.constants.enums.user_session_enums import UserSessionState
 from app.core.redis_cache import redis_cache
+from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.users.models.user import User
 from app.services.users.models.user_session import UserSession
@@ -33,10 +34,10 @@ class UserSessionRepository(BaseRepository):
             return user_session
 
         except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while creating user session: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while creating user session: {e!s}") from e
 
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during user session creation: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during user session creation: {e!s}") from e
 
     async def invalidate_user_session(self, user_session: UserSession) -> None:
         try:
@@ -45,10 +46,10 @@ class UserSessionRepository(BaseRepository):
             await self.db_session.flush()
 
         except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while invalidating user session: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while invalidating user session: {e!s}") from e
 
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during user session invalidation: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during user session invalidation: {e!s}") from e
 
     @staticmethod
     async def invalidate_user_session_cache(user_session: UserSession) -> None:
@@ -57,7 +58,7 @@ class UserSessionRepository(BaseRepository):
             await redis_cache.flush_by_prefix(cached_key_prefix)
 
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during user session cache invalidation: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during user session cache invalidation: {e!s}") from e
 
     async def create_user_session_mapping(self, user_session: UserSession,
                                           payload: dict[str, Any]) -> UserSessionMapping:
@@ -75,10 +76,10 @@ class UserSessionRepository(BaseRepository):
             return session_mapping
 
         except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while creating user session mapping: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while creating user session mapping: {e!s}") from e
 
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during user session mapping creation: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during user session mapping creation: {e!s}") from e
 
     async def find_active_user_session_by_user(self, user: User, user_session_id: int) -> UserSession | None:
         try:
@@ -93,10 +94,10 @@ class UserSessionRepository(BaseRepository):
             return query.scalar_one_or_none()
 
         except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while finding user session: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while finding user session: {e!s}") from e
 
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during user session retrieval: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during user session retrieval: {e!s}") from e
 
     async def find_user_session_with_mapping(self, user_session_id: int) -> UserSession | None:
         try:
@@ -110,10 +111,10 @@ class UserSessionRepository(BaseRepository):
             return query.scalar_one_or_none()
 
         except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while finding user session with mapping: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while finding user session with mapping: {e!s}") from e
 
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during user session with mapping retrieval: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during user session with mapping retrieval: {e!s}") from e
 
     async def find_active_sessions_by_user(self, user: User) -> Sequence[UserSession]:
         try:
@@ -127,7 +128,7 @@ class UserSessionRepository(BaseRepository):
             return query.scalars().all()
 
         except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while finding active sessions by user: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while finding active sessions by user: {e!s}") from e
 
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during active sessions retrieval: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during active sessions retrieval: {e!s}") from e

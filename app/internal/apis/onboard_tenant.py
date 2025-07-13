@@ -76,7 +76,7 @@ class OnboardTenant(BaseInternalApiHandler):
 
         response = await CreateUser(db_session=self.db_session, request=create_user_request).execute()
         if not response:
-            raise RuntimeError("Failed to create user during tenant onboarding.")
+            raise AppBusinessLogicError("Failed to create user during tenant onboarding.")
 
         return response
 

@@ -3,6 +3,7 @@ from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.tenant_enums import TenantState
 from app.extensions.base_model_mixin import BaseModelMixin
+from app.core.error_handler import AppValidationError
 
 
 class Tenant(BaseModelMixin):
@@ -39,5 +40,5 @@ class Tenant(BaseModelMixin):
     @validates('state')
     def validate_state(self, _, value):
         if value not in TenantState._value2member_map_:
-            raise ValueError(f"Invalid state: {self.state}")
+            raise AppValidationError(f"Invalid state: {self.state}")
         return value

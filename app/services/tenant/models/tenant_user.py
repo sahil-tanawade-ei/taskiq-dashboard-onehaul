@@ -9,6 +9,7 @@ from app.constants.enums.tenant_enums import (
     TenantUserState,
 )
 from app.extensions.base_model_mixin import BaseModelMixin
+from app.core.error_handler import AppValidationError
 
 
 class TenantUser(BaseModelMixin):
@@ -62,29 +63,29 @@ class TenantUser(BaseModelMixin):
     @validates('state')
     def validate_state(self, key, value):
         if value not in TenantUserState._value2member_map_:
-            raise ValueError(f"Invalid state: {value}")
+            raise AppValidationError(f"Invalid state: {value}")
         return value
 
     @validates('onboarding_state')
     def validate_onboarding_state(self, key, value):
         if value not in TenantUserOnboardingState._value2member_map_:
-            raise ValueError(f"Invalid onboarding state: {value}")
+            raise AppValidationError(f"Invalid onboarding state: {value}")
         return value
 
     @validates('allowed_login_methods')
     def validate_allowed_login_methods(self, key, value):
         if not isinstance(value, list):
-            raise ValueError("allowed_login_methods must be a list")
+            raise AppValidationError("allowed_login_methods must be a list")
         for method in value:
             if method not in TenantUserLoginMethods._value2member_map_:
-                raise ValueError(f"Invalid login method: {method}")
+                raise AppValidationError(f"Invalid login method: {method}")
         return value
 
     @validates('allowed_platform_modes')
     def validate_allowed_platform_modes(self, key, value):
         if not isinstance(value, list):
-            raise ValueError("allowed_platform_modes must be a list")
+            raise AppValidationError("allowed_platform_modes must be a list")
         for mode in value:
             if mode not in PlatformModes._value2member_map_:
-                raise ValueError(f"Invalid platform mode: {mode}")
+                raise AppValidationError(f"Invalid platform mode: {mode}")
         return value

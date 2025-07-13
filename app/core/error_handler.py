@@ -71,6 +71,10 @@ class AppSerializationError(AppError):
     def __init__(self, message: str = "Serialization error", details: dict[str, Any] | None = None):
         super().__init__(message, ErrorType.APP_SERIALIZATION_ERROR, status.HTTP_500_INTERNAL_SERVER_ERROR, details)
 
+class AppNotImplementedError(AppError):
+    def __init__(self, message: str = "Not implemented", details: dict[str, Any] | None = None):
+        super().__init__(message, ErrorType.APP_INTERNAL_ERROR, status.HTTP_501_NOT_IMPLEMENTED, details)
+
 
 # ====================== Exception Handlers ======================
 async def app_exception_handler(request: Request, exc: AppError) -> JSONResponse:

@@ -6,6 +6,7 @@ from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.user_session_enums import DEFAULT_SESSION_EXPIRES_AT, UserSessionState
 from app.extensions.base_model_mixin import BaseModelMixin
+from app.core.error_handler import AppValidationError
 
 
 class UserSession(BaseModelMixin):
@@ -33,7 +34,7 @@ class UserSession(BaseModelMixin):
     @validates('state')
     def validate_state(self, _, state):
         if state not in UserSessionState._value2member_map_:
-            raise ValueError(f"Invalid state: {state}")
+            raise AppValidationError(f"Invalid state: {state}")
         return state
 
 

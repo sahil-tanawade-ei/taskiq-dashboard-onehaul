@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
-from app.core.error_handler import AppNotFoundError, AppSerializationError
+from app.core.error_handler import AppNotFoundError, AppSerializationError, AppBusinessLogicError
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.helpers.tenant_helper import TenantHelper
 from app.services.tenant.models.tenant_user import TenantUser
@@ -38,4 +38,4 @@ class GetTenantUser(BaseCommand):
         except AppNotFoundError:
             raise
         except Exception as e:
-            raise AppSerializationError(f"Unexpected error: {e}") from e
+            raise AppBusinessLogicError(f"Unexpected error: {e}") from e

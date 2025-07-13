@@ -5,6 +5,7 @@ from sqlalchemy.sql.sqltypes import String
 from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.user_session_enums import UserSessionMappingState
 from app.extensions.base_model_mixin import BaseModelMixin
+from app.core.error_handler import AppValidationError
 
 
 class UserSessionMapping(BaseModelMixin):
@@ -40,11 +41,11 @@ class UserSessionMapping(BaseModelMixin):
     @validates('state')
     def validate_state(self, _, state):
         if state not in UserSessionMappingState._value2member_map_:
-            raise ValueError(f"Invalid state: {state}")
+            raise AppValidationError(f"Invalid state: {state}")
         return state
 
     @validates('platform_mode')
     def validate_platform_mode(self, _, platform_mode):
         if platform_mode not in PlatformModes._value2member_map_:
-            raise ValueError("Platform mode cannot be empty")
+            raise AppValidationError("Platform mode cannot be empty")
         return platform_mode

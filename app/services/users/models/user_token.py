@@ -6,6 +6,7 @@ from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.user_token_enums import UserTokenState, UserTokenType
 from app.extensions.base_model_mixin import BaseModelMixin
+from app.core.error_handler import AppValidationError
 
 
 class UserToken(BaseModelMixin):
@@ -32,11 +33,11 @@ class UserToken(BaseModelMixin):
     @validates("token_type")
     def validate_token_type(self, _, value):
         if value not in UserTokenType._value2member_map_:
-            raise ValueError(f"Invalid token type: {value}")
+            raise AppValidationError(f"Invalid token type: {value}")
         return value
 
     @validates("state")
     def validate_state(self, _, value):
         if value not in UserTokenState._value2member_map_:
-            raise ValueError(f"Invalid state: {value}")
+            raise AppValidationError(f"Invalid state: {value}")
         return value
