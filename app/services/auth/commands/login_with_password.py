@@ -36,9 +36,15 @@ class LoginWithPassword(BaseCommand):
             pass
         else:
             if not user.hashed_password:
-                raise AppValidationError("User does not have a password set")
+                raise AppValidationError(
+                    "Validation failed",
+                    details={"password": "User does not have a password set"}
+                )
             if not self.password_manager.verify_password(self.request.password, user.hashed_password):
-                raise AppValidationError("Invalid password")
+                raise AppValidationError(
+                    "Validation failed",
+                    details={"password": "Invalid password"}
+                )
 
         user_ip = "1.1.1.1"
         user_agent = {

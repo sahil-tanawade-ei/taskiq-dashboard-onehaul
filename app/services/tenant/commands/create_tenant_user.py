@@ -2,6 +2,7 @@ import secrets
 import string
 from typing import Any
 
+from fastapi.exceptions import RequestValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import BaseCommand
@@ -22,7 +23,10 @@ class CreateTenantUser(BaseCommand):
     async def validate_request(self):
         if (self.request_dto.employment_details.is_exclusive and
                 not self.request_dto.employment_details.exclusive_entity_id):
-            raise AppValidationError("Exclusive entity ID is required when resource type is exclusive.")
+            raise AppValidationError(
+                "Validation failed",
+                details={"employment_details.exclusive_entity_id": "Exclusive entity ID is required when resource type is exclusive."}
+            )
 
     async def execute(self) -> dict[str, Any]:
         await super().execute()
@@ -56,7 +60,7 @@ class CreateTenantUser(BaseCommand):
             None
         )
 
-        if email_login_detail:
+        if email_login_detail and email_login_detail.password is not None:
             return email_login_detail.password
         else:
             characters = string.ascii_letters + string.digits

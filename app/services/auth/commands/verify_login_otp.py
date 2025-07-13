@@ -37,12 +37,14 @@ class VerifyLoginOtp(BaseCommand):
 
     async def execute(self) -> dict[str, Any]:
         otp = await self.otp_repo.find_by("reference_id", self.request_dto.reference_id)
+
         if not otp:
             raise AppNotFoundError("OTP not found")
 
         self.__validate_otp(otp)
 
         await self.otp_repo.mark_otp_used(otp)
+
         user = await self.user_repo.find_by("email", otp.contact_value)
 
         if not user:
@@ -50,15 +52,18 @@ class VerifyLoginOtp(BaseCommand):
 
         tenant_user = await self.tenant_user_repo.find_by("user_id", user.id)
 
+        if not tenant_user:
+            raise AppNotFoundError(f"Tenant user not found for user with email: {otp.contact_value}")
+
         if tenant_user and not tenant_user.can_login():
             if tenant_user is None:
                 raise AppValidationError("User is not allowed to login")
 
-            session_data = await self.__create_user_session(otp, user, tenant_user)
-            token_data = await self.__generate_token(session_data, user, otp)
+        session_data = await self.__create_user_session(otp, user, tenant_user)
+        token_data = await self.__generate_token(session_data, user, otp)
 
-            return {
-                "success": True,
+        return {
+            "success": True,
             "access_token": token_data["token"],
             "user_id": user.id,
         }
@@ -66,15 +71,16 @@ class VerifyLoginOtp(BaseCommand):
     def __validate_otp(self, otp: Otp) -> None:
         if not otp:
             raise AppNotFoundError("OTP not found")
-
         if str(otp.otp_code) != str(self.request_dto.otp_code):
-            raise AppValidationError("Invalid OTP code")
-
+            raise AppValidationError(
+                "Validation failed",
+                details={"otp_code": "Invalid OTP code"}
+            )
         if otp.is_expired():
-            raise AppValidationError("OTP has expired")
-
-        if getattr(otp, "is_used", False):
-            raise AppValidationError("OTP has already been used")
+            raise AppValidationError(
+                "Validation failed",
+                details={"otp_code": "OTP has expired"}
+            )
 
     async def __create_user_session(self, otp: Otp, user: User, tenant_user: TenantUser) -> dict[str, Any]:
         headers = self.request.headers or {}

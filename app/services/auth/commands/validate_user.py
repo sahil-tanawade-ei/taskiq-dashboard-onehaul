@@ -20,7 +20,10 @@ class ValidateUser(BaseCommand):
         if self.request.email is not None:
             user = await self.user_repo.find_by('email', self.request.email)
         else:
-            raise AppValidationError("email must be provided")
+            raise AppValidationError(
+                "Validation failed",
+                details={"email": "Email must be provided"}
+            )
 
         if not user:
             raise AppNotFoundError("User not found")
