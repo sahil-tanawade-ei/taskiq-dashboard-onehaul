@@ -95,8 +95,15 @@ class AuthHandler:
 
     @staticmethod
     def _validate_platform_mode_access(
-            platform_mode: Optional[PlatformModes], platform_modes_config: Dict[str, Any]
+            platform_mode: Optional[PlatformModes], api_config: Dict[str, Any]
     ) -> None:
+        allowed_all_platform_modes = api_config.get("allowed_all_platform_modes", False)
+
+        if allowed_all_platform_modes:
+            return
+
+        platform_modes_config = api_config.get("platform_modes", {})
+
         if not platform_mode:
             raise AuthorizationError("Platform mode required for private API access")
 
@@ -141,7 +148,7 @@ class AuthHandler:
             path_info: PathInfo,
             platform_mode: Optional[PlatformModes]
     ) -> None:
-        self._validate_platform_mode_access(platform_mode, api_config.get("platform_modes", {}))
+        self._validate_platform_mode_access(platform_mode, api_config)
 
         if not credentials or not credentials.credentials:
             raise AuthenticationError("Authorization credentials required")
@@ -200,7 +207,7 @@ class AuthHandler:
                 payload = GetUserSessionRequest(session_id=session_id, platform_mode=platform_mode)
                 session_data = await GetUserSession(payload=payload, db_session=db_session).execute()
 
-                await redis_cache.set(redis_key, json.dumps(session_data), ttl=3600 * 8)
+                await redis_cache.set(redis_key, json.dumps(session_data, default=str), expire=3600 * 8)
 
             request.state.current_user = session_data.get("user")
             request.state.current_tenant_user = session_data.get("tenant_user")

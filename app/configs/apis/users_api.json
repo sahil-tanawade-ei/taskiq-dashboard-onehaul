@@ -3,9 +3,7 @@
     "method": "GET",
     "description": "Get the current user session",
     "access_type": "private",
-    "platform_modes": {
-      "admin_center": { "allowed": true }
-    }
+    "allowed_all_platform_modes": true
   },
   "send_reset_password_link": {
     "method": "POST",
@@ -22,7 +20,9 @@
     "description": "List all users",
     "access_type": "private",
     "platform_modes": {
-      "admin_center": { "allowed": true }
+      "admin_center": {
+        "allowed": true
+      }
     }
   }
 }

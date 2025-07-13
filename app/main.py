@@ -26,6 +26,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
         await redis_cache.connect()
         logger.info("Redis cache connected.")
         await redis_cache.flush_by_prefix("api_config")
+        await redis_cache.flush_by_prefix("user_session:")
         logger.info("Redis cache flushed - keys: api_config.")
 
         yield
