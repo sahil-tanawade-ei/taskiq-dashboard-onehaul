@@ -21,7 +21,8 @@ class GetTenantUser(BaseCommand):
             query = select(TenantUser).options(
                 selectinload(TenantUser.user),
                 selectinload(TenantUser.employment_entity),
-                selectinload(TenantUser.reporting_manager)
+                selectinload(TenantUser.reporting_manager),
+                selectinload(TenantUser.exclusive_entity)
             )
 
             query = query.where(TenantUser.id == self.request_dto.tenant_user_id)

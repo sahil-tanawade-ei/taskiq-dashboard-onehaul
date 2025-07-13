@@ -10,6 +10,7 @@ from app.services.auth.commands.generate_auth_token import (
     GenerateAuthTokenRequest,
 )
 from app.services.auth.schemas.login_with_password import LoginRequest
+from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.commands.create_user_session import (
     CreateUserSession,
     CreateUserSessionRequest,
@@ -24,10 +25,13 @@ class LoginWithPassword(BaseCommand):
         self.request = request
         self.db_session = db_session
         self.user_repo = UserRepository(db_session=db_session)
+        self.tenant_user_repo = TenantUserRepository(db_session=db_session)
         self.password_manager = PasswordManager()
 
     async def execute(self):
         user = await self.user_repo.find_by('email', self.request.email)
+
+        tenant_user = await self.tenant_user_repo.find_by('user_id', user.id)
 
         if not user:
             raise AppNotFoundError("User not found")
@@ -57,12 +61,13 @@ class LoginWithPassword(BaseCommand):
             "user_id": user.id,
             "auth_mode": UserSessionAuthMode.PASSWORD,
             "user_ip": user_ip,
-            "user_agent": user_agent
+            "user_agent": 'response'
         }
 
         request_data = CreateUserSessionRequest.model_validate(request_data)
+
         session_data = await CreateUserSession(
-            request_data, self.db_session, tenant_user=user
+            request_data, self.db_session, tenant_user=tenant_user
         ).execute()
 
         token_data = self.__generate_token(session_data, user)
