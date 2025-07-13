@@ -1,4 +1,4 @@
-from fastapi import HTTPException, Request
+from fastapi import Request
 
 from app.services.users.commands.reset_user_password import ResetUserPassword
 from app.services.users.schemas.reset_user_password import (
@@ -6,6 +6,7 @@ from app.services.users.schemas.reset_user_password import (
     ResetUserPasswordResponseDto,
 )
 from app.services.users.user_api_router import UserApiRouter
+from app.core.error_handler import AppBusinessLogicError, AppError, AppNotFoundError
 
 router = UserApiRouter()
 
@@ -21,10 +22,10 @@ async def reset_user_password(request: Request, request_dto: ResetUserPasswordRe
         return ResetUserPasswordResponseDto(message="Password reset successfully")
     except ValueError as e:
         db_session.rollback()
-        raise HTTPException(status_code=404, detail=str(e))
+        raise AppNotFoundError(str(e))
     except RuntimeError as e:
         db_session.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+        raise AppBusinessLogicError(str(e))
     except Exception as e:
         db_session.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+        raise AppError(str(e))

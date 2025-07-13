@@ -1,6 +1,6 @@
-from fastapi import HTTPException
 from starlette.requests import Request
 
+from app.core.error_handler import AppNotFoundError, AppBusinessLogicError, AppError, AppValidationError
 from app.services.tenant.commands.update_tenant_user import UpdateTenantUser
 from app.services.tenant.schemas.update_tenant_user import (
     UpdateTenantUserRequestDto,
@@ -23,11 +23,11 @@ async def update_tenant_user(request: Request, request_dto: UpdateTenantUserRequ
         return response
     except ValueError as e:
         db_session.rollback()
-        raise HTTPException(status_code=404, detail=str(e))
+        raise AppNotFoundError(str(e))
     except RuntimeError as e:
         db_session.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+        raise AppBusinessLogicError(str(e))
     except Exception as e:
         db_session.rollback()
-        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e!s}")
+        raise AppError(f"An unexpected error occurred: {e!s}")
 

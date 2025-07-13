@@ -7,6 +7,7 @@ from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.schemas.create_user import CreateUserRequest
 from app.services.users.schemas.user_schema import UserCreate
 from app.utils.password_manager import PasswordManager
+from app.core.error_handler import AppBusinessLogicError
 
 
 class CreateUser(BaseApiHandler):
@@ -26,7 +27,7 @@ class CreateUser(BaseApiHandler):
 
             return self.__generate_response(user)
         except Exception as e:
-            raise RuntimeError(f"Failed to create user: {e}") from e
+            raise AppBusinessLogicError(f"Failed to create user: {e}") from e
 
     @staticmethod
     def __generate_response(user) -> dict[str, Any]:

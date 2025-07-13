@@ -6,6 +6,7 @@ from app.services.tenant.schemas.deactivate_tenant_user import (
     DeactivateTenantUserResponseDto,
 )
 from app.services.tenant.tenant_api_router import TenantApiRouter
+from app.core.error_handler import AppValidationError
 
 router = TenantApiRouter()
 

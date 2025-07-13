@@ -1,8 +1,8 @@
-from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
+from app.core.error_handler import AppNotFoundError, AppSerializationError
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.helpers.tenant_helper import TenantHelper
 from app.services.tenant.models.tenant_user import TenantUser
@@ -29,8 +29,13 @@ class GetTenantUser(BaseCommand):
             tenant_users = await self.tenant_user_repo.execute_query(query=query)
 
             if len(tenant_users) == 0:
-                raise ValueError(f"Tenant user with ID {self.request_dto.tenant_user_id} not found.")
+                raise AppNotFoundError(f"Tenant user with ID {self.request_dto.tenant_user_id} not found.")
             else:
-                return TenantHelper.serialize_tenant_user(tenant_users[0])
+                try:
+                    return TenantHelper.serialize_tenant_user(tenant_users[0])
+                except Exception as e:
+                    raise AppSerializationError(f"Failed to serialize tenant user: {e}") from e
+        except AppNotFoundError:
+            raise
         except Exception as e:
-            raise HTTPException(status_code=404, detail="Tenant user not found")
+            raise AppSerializationError(f"Unexpected error: {e}") from e

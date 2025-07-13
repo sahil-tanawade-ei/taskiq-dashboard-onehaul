@@ -1,6 +1,7 @@
 from fastapi import Query
 from starlette.requests import Request
 
+from app.core.error_handler import AppNotFoundError
 from app.services.tenant.commands.get_tenant_user import GetTenantUser
 from app.services.tenant.schemas.get_tenant_user import GetTenantUserRequestDto
 from app.services.tenant.tenant_api_router import TenantApiRouter

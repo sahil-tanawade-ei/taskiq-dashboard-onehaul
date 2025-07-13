@@ -14,21 +14,7 @@ from app.core.jwt_auth import JwtAuthToken
 from app.core.redis_cache import redis_cache
 from app.services.users.commands.get_user_session import GetUserSession
 from app.services.users.schemas.get_user_session import GetUserSessionRequest
-
-
-class AuthenticationError(HTTPException):
-    def __init__(self, detail: str, status_code: int = status.HTTP_401_UNAUTHORIZED):
-        super().__init__(status_code=status_code, detail=detail)
-
-
-class AuthorizationError(HTTPException):
-    def __init__(self, detail: str, status_code: int = status.HTTP_403_FORBIDDEN):
-        super().__init__(status_code=status_code, detail=detail)
-
-
-class ConfigurationError(HTTPException):
-    def __init__(self, detail: str, status_code: int = status.HTTP_500_INTERNAL_SERVER_ERROR):
-        super().__init__(status_code=status_code, detail=detail)
+from app.core.error_handler import AppAuthenticationError, AppAuthorizationError, AppBusinessLogicError, AppNotFoundError, AppValidationError
 
 
 class PathInfo:
@@ -73,14 +59,13 @@ class AuthHandler:
     @staticmethod
     def _parse_path(path: str) -> PathInfo:
         if not path or path == "/":
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid API path")
+            raise AppValidationError("Invalid API path")
 
         path_segments = path.strip("/").split("/")
 
         if len(path_segments) < 2:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="API path must contain service and API name"
+            raise AppValidationError(
+                "API path must contain service and API name"
             )
 
         return PathInfo(service_name=path_segments[0], api_name=path_segments[1])
@@ -88,9 +73,8 @@ class AuthHandler:
     @staticmethod
     def _validate_http_method(request_method: str, expected_method: Optional[str]) -> None:
         if expected_method and expected_method.upper() != request_method.upper():
-            raise HTTPException(
-                status_code=status.HTTP_405_METHOD_NOT_ALLOWED,
-                detail=f"Method {request_method.upper()} not allowed. Expected: {expected_method.upper()}"
+            raise AppAuthorizationError(
+                f"Method {request_method.upper()} not allowed. Expected: {expected_method.upper()}"
             )
 
     @staticmethod
@@ -105,7 +89,7 @@ class AuthHandler:
         platform_modes_config = api_config.get("platform_modes", {})
 
         if not platform_mode:
-            raise AuthorizationError("Platform mode required for private API access")
+            raise AppAuthorizationError("Platform mode required for private API access")
 
         allowed_modes = [
             mode for mode, config in platform_modes_config.items()
@@ -113,7 +97,7 @@ class AuthHandler:
         ]
 
         if platform_mode.value not in allowed_modes:
-            raise AuthorizationError(
+            raise AppAuthorizationError(
                 f"Platform mode '{platform_mode.value}' not allowed. "
                 f"Allowed modes: {', '.join(allowed_modes)}"
             )
@@ -137,7 +121,7 @@ class AuthHandler:
                 request, db_session, api_config, credentials, path_info, platform_mode
             )
         else:
-            raise ConfigurationError(f"Unknown access type: {access_type}")
+            raise AppBusinessLogicError(f"Unknown access type: {access_type}")
 
     async def _handle_private_api_auth(
             self,
@@ -151,10 +135,10 @@ class AuthHandler:
         self._validate_platform_mode_access(platform_mode, api_config)
 
         if not credentials or not credentials.credentials:
-            raise AuthenticationError("Authorization credentials required")
+            raise AppAuthenticationError("Authorization credentials required")
 
         if credentials.scheme.lower() != "bearer":
-            raise AuthenticationError("Bearer token required")
+            raise AppAuthenticationError("Bearer token required")
 
         decoded_data = self._decode_token(credentials.credentials)
 
@@ -162,7 +146,7 @@ class AuthHandler:
         session_id = decoded_data.get("user_session_id")
 
         if not user_id or not session_id:
-            raise AuthenticationError("Invalid token: missing information")
+            raise AppAuthenticationError("Invalid token: missing information")
 
         request.state.user_id = user_id
         request.state.session_id = session_id
@@ -176,12 +160,12 @@ class AuthHandler:
             decoded = JwtAuthToken.decode_access_token(token)
 
             if not decoded:
-                raise AuthenticationError("Invalid token")
+                raise AppAuthenticationError("Invalid token")
 
             return decoded
         except Exception as e:
             logger.warning(f"Token decode error: {e}")
-            raise AuthenticationError("Invalid or expired token")
+            raise AppAuthenticationError("Invalid or expired token")
 
     @staticmethod
     async def _validate_user_session(
@@ -194,7 +178,7 @@ class AuthHandler:
         user_id = decoded_data.get("user_id")
 
         if platform_mode is None:
-            raise AuthorizationError("Platform mode required for session validation")
+            raise AppAuthorizationError("Platform mode required for session validation")
 
         redis_key = f"user_session:{session_id}:{platform_mode.value}"
 
@@ -214,16 +198,15 @@ class AuthHandler:
 
         except ValueError as e:
             logger.warning(f"Session validation error: {e}")
-            raise AuthorizationError(f"Session validation failed: {e}")
+            raise AppAuthorizationError(f"Session validation failed: {e}")
         except Exception as e:
             logger.warning(f"Session validation failed: {e}")
-            raise AuthenticationError("Invalid or expired session")
+            raise AppAuthenticationError("Invalid or expired session")
 
     async def _load_api_config(self, path_info: PathInfo, request_path: str) -> Dict[str, Any]:
         if not path_info.service_name or not path_info.api_name:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Service name and API name required"
+            raise AppValidationError(
+                "Service name and API name required"
             )
 
         redis_key = f"api_config:{request_path}"
@@ -260,9 +243,8 @@ class AuthHandler:
         config_path = Path(f"app/configs/apis/{path_info.service_name}_api.json")
 
         if not config_path.exists():
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"API config file not found: {config_path}"
+            raise AppNotFoundError(
+                f"API config file not found: {config_path}"
             )
 
         try:
@@ -270,16 +252,15 @@ class AuthHandler:
                 config_json = json.load(f)
         except json.JSONDecodeError as e:
             logger.error(f"Invalid JSON in config file {config_path}: {e}")
-            raise ConfigurationError(f"Invalid JSON in config file: {e}")
+            raise AppValidationError(f"Invalid JSON in config file: {e}")
         except Exception as e:
             logger.error(f"Failed to read config file {config_path}: {e}")
-            raise ConfigurationError(f"Failed to read config file: {e}")
+            raise AppBusinessLogicError(f"Failed to read config file: {e}")
 
         api_config = config_json.get(path_info.api_name)
         if not api_config:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"API config for '{path_info.api_name}' not found in {config_path}"
+            raise AppNotFoundError(
+                f"API config for '{path_info.api_name}' not found in {config_path}"
             )
 
         return api_config

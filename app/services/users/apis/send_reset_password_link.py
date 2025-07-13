@@ -1,6 +1,6 @@
-from fastapi import HTTPException
 from starlette.requests import Request
 
+from app.core.error_handler import AppNotFoundError, AppBusinessLogicError, AppError, AppValidationError
 from app.services.users.commands.send_reset_password_link import SendResetPasswordLink
 from app.services.users.schemas.send_reset_password_link import (
     ResetPasswordLinkResponseDto,
@@ -22,10 +22,10 @@ async def send_reset_password_link(request: Request, request_dto: SendResetPassw
         return response
     except ValueError as e:
         await db_session.rollback()
-        raise HTTPException(status_code=404, detail=str(e))
+        raise AppNotFoundError(str(e))
     except RuntimeError as e:
         await db_session.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+        raise AppBusinessLogicError(str(e))
     except Exception:
         await db_session.rollback()
-        raise HTTPException(status_code=500, detail="Internal Server Error")
+        raise AppError("Internal Server Error")

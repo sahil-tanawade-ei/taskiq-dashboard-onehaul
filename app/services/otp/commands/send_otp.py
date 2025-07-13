@@ -4,6 +4,7 @@ from fastapi.params import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.error_handler import AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.otp.models.otp import Otp
 from app.services.otp.repositories.otp_repository import OtpRepositories
@@ -12,7 +13,7 @@ from app.services.otp.schemas.send_otp import SendOtpRequest
 
 
 class SendOtp(BaseCommand):
-    def __init__(self, request: SendOtpRequest, db_session: AsyncSession = Depends(get_db)):
+    def __init__(self, request: SendOtpRequest, db_session: AsyncSession):
         self.request = request
         self.db_session = db_session
         self.otp_repo = OtpRepositories(db_session=db_session)
@@ -28,7 +29,7 @@ class SendOtp(BaseCommand):
             otp = await self.otp_repo.create_otp(otp_data)
 
         if otp is None:
-            raise ValueError("Failed to retrieve or create OTP")
+            raise AppValidationError("Failed to retrieve or create OTP")
 
         # Currently, the OTP code is not sent via any channel.
         return {"id": otp.reference_id}

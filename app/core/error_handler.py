@@ -11,14 +11,15 @@ from loguru import logger
 
 # ====================== Error Types ======================
 class ErrorType(str, Enum):
-    VALIDATION_ERROR = "validation_error"
-    DATABASE_ERROR = "database_error"
-    AUTHENTICATION_ERROR = "authentication_error"
-    AUTHORIZATION_ERROR = "authorization_error"
-    NOT_FOUND_ERROR = "not_found_error"
-    INTERNAL_ERROR = "internal_error"
-    EXTERNAL_SERVICE_ERROR = "external_service_error"
-    BUSINESS_LOGIC_ERROR = "business_logic_error"
+    APP_VALIDATION_ERROR = "app_validation_error"
+    APP_DATABASE_ERROR = "app_database_error"
+    APP_AUTHENTICATION_ERROR = "app_authentication_error"
+    APP_AUTHORIZATION_ERROR = "app_authorization_error"
+    APP_NOT_FOUND_ERROR = "app_not_found_error"
+    APP_INTERNAL_ERROR = "app_internal_error"
+    APP_EXTERNAL_SERVICE_ERROR = "app_external_service_error"
+    APP_BUSINESS_LOGIC_ERROR = "app_business_logic_error"
+    APP_SERIALIZATION_ERROR = "app_serialization_error"
 
 
 # ====================== Base Error ======================
@@ -26,7 +27,7 @@ class AppError(Exception):
     def __init__(
             self,
             message: str,
-            error_type: ErrorType = ErrorType.INTERNAL_ERROR,
+            error_type: ErrorType = ErrorType.APP_INTERNAL_ERROR,
             status_code: int = status.HTTP_500_INTERNAL_SERVER_ERROR,
             details: dict[str, Any] | None = None
     ):
@@ -38,39 +39,37 @@ class AppError(Exception):
 
 
 # ====================== Specific Error Classes ======================
-class ValidationError(AppError):
+class AppValidationError(AppError):
     def __init__(self, message: str = "Validation failed", details: dict[str, Any] | None = None):
-        super().__init__(message, ErrorType.VALIDATION_ERROR, status.HTTP_400_BAD_REQUEST, details)
+        super().__init__(message, ErrorType.APP_VALIDATION_ERROR, status.HTTP_400_BAD_REQUEST, details)
 
-
-class DatabaseError(AppError):
+class AppDatabaseError(AppError):
     def __init__(self, message: str = "Database error", details: dict[str, Any] | None = None):
-        super().__init__(message, ErrorType.DATABASE_ERROR, status.HTTP_500_INTERNAL_SERVER_ERROR, details)
+        super().__init__(message, ErrorType.APP_DATABASE_ERROR, status.HTTP_500_INTERNAL_SERVER_ERROR, details)
 
-
-class AuthenticationError(AppError):
+class AppAuthenticationError(AppError):
     def __init__(self, message: str = "Authentication failed", details: dict[str, Any] | None = None):
-        super().__init__(message, ErrorType.AUTHENTICATION_ERROR, status.HTTP_401_UNAUTHORIZED, details)
+        super().__init__(message, ErrorType.APP_AUTHENTICATION_ERROR, status.HTTP_401_UNAUTHORIZED, details)
 
-
-class AuthorizationError(AppError):
+class AppAuthorizationError(AppError):
     def __init__(self, message: str = "Access forbidden", details: dict[str, Any] | None = None):
-        super().__init__(message, ErrorType.AUTHORIZATION_ERROR, status.HTTP_403_FORBIDDEN, details)
+        super().__init__(message, ErrorType.APP_AUTHORIZATION_ERROR, status.HTTP_403_FORBIDDEN, details)
 
-
-class NotFoundError(AppError):
+class AppNotFoundError(AppError):
     def __init__(self, message: str = "Resource not found", details: dict[str, Any] | None = None):
-        super().__init__(message, ErrorType.NOT_FOUND_ERROR, status.HTTP_404_NOT_FOUND, details)
+        super().__init__(message, ErrorType.APP_NOT_FOUND_ERROR, status.HTTP_404_NOT_FOUND, details)
 
-
-class ExternalServiceError(AppError):
+class AppExternalServiceError(AppError):
     def __init__(self, message: str = "External service failure", details: dict[str, Any] | None = None):
-        super().__init__(message, ErrorType.EXTERNAL_SERVICE_ERROR, status.HTTP_502_BAD_GATEWAY, details)
+        super().__init__(message, ErrorType.APP_EXTERNAL_SERVICE_ERROR, status.HTTP_502_BAD_GATEWAY, details)
 
-
-class BusinessLogicError(AppError):
+class AppBusinessLogicError(AppError):
     def __init__(self, message: str = "Business rule violation", details: dict[str, Any] | None = None):
-        super().__init__(message, ErrorType.BUSINESS_LOGIC_ERROR, status.HTTP_422_UNPROCESSABLE_ENTITY, details)
+        super().__init__(message, ErrorType.APP_BUSINESS_LOGIC_ERROR, status.HTTP_422_UNPROCESSABLE_ENTITY, details)
+
+class AppSerializationError(AppError):
+    def __init__(self, message: str = "Serialization error", details: dict[str, Any] | None = None):
+        super().__init__(message, ErrorType.APP_SERIALIZATION_ERROR, status.HTTP_500_INTERNAL_SERVER_ERROR, details)
 
 
 # ====================== Exception Handlers ======================
@@ -78,7 +77,7 @@ async def app_exception_handler(request: Request, exc: AppError) -> JSONResponse
     traceback_str = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
 
     logger.error(
-        f"AppError occurred: {exc.error_type} - {exc.message} | Path: {request.url.path} | Details: {exc.details}\nTraceback:\n{traceback_str}"
+        f"AppError occurred: {exc.error_type} - {exc.message} | Path: {request.url.path} | Method: {request.method} | Client: {getattr(request.client, 'host', None)} | Details: {exc.details}\nTraceback:\n{traceback_str}"
     )
 
     return JSONResponse(
@@ -95,14 +94,14 @@ async def app_exception_handler(request: Request, exc: AppError) -> JSONResponse
 
 
 async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
-    logger.warning("Validation error at {path}: {errors}", path=request.url.path, errors=exc.errors())
+    logger.warning(f"Validation error at {request.url.path}: {exc.errors()}")
 
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         content={
             "success": False,
             "error": {
-                "type": ErrorType.VALIDATION_ERROR,
+                "type": ErrorType.APP_VALIDATION_ERROR,
                 "message": "Request validation failed",
                 "details": exc.errors()
             }
@@ -111,21 +110,38 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 
 async def http_exception_handler(request: Request, exc: FastAPIHTTPException) -> JSONResponse:
-    logger.warning(f"HTTPException: {exc.status_code} - {exc.detail} | Path: {request.url.path}")
+    logger.warning(f"HTTPException: {exc.status_code} - {exc.detail} | Path: {request.url.path} | Method: {request.method} | Client: {getattr(request.client, 'host', None)}")
     return JSONResponse(
         status_code=exc.status_code,
         content={
             "success": False,
             "error": {
-                "type": ErrorType.INTERNAL_ERROR,
+                "type": ErrorType.APP_INTERNAL_ERROR,
                 "message": exc.detail
             }
         }
     )
 
 
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    logger.error(
+        f"Unhandled Exception: {exc} | Path: {request.url.path} | Method: {request.method} | Client: {getattr(request.client, 'host', None)}\nTraceback:\n{traceback.format_exc()}"
+    )
+    return JSONResponse(
+        status_code=500,
+        content={
+            "success": False,
+            "error": {
+                "type": ErrorType.APP_INTERNAL_ERROR,
+                "message": "An unexpected error occurred.",
+                "details": {}
+            }
+        }
+    )
+
 # ====================== Register Exception Handlers ======================
 def register_exception_handlers(app):
     app.add_exception_handler(AppError, app_exception_handler)
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
     app.add_exception_handler(FastAPIHTTPException, http_exception_handler)
+    app.add_exception_handler(Exception, unhandled_exception_handler)

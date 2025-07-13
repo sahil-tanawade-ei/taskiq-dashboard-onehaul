@@ -1,5 +1,6 @@
 from starlette.requests import Request
 
+from app.core.error_handler import AppValidationError
 from app.services.tenant.commands.list_tenant_users import ListTenantUsers
 from app.services.tenant.schemas.list_tenant_users import (
     ListTenantUsersRequestDto,

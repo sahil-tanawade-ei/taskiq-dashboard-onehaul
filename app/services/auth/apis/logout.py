@@ -1,10 +1,10 @@
-from fastapi import HTTPException, status
 from pydantic import ValidationError
 from starlette.requests import Request
 
 from app.services.auth.commands.logout import LogoutCommand
 from app.services.auth.schemas.logout import LogoutRequest, LogoutResponse
 from app.services.users.user_api_router import UserApiRouter
+from app.core.error_handler import AppValidationError, AppError
 
 router = UserApiRouter()
 
@@ -28,21 +28,12 @@ async def logout(request: Request) -> LogoutResponse:
 
     except ValidationError as exc:
         await db_session.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Validation error: {exc.errors()}"
-        ) from exc
+        raise AppValidationError(f"Validation error: {exc.errors()}") from exc
 
     except ValueError as exc:
         await db_session.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Validation error: {exc}"
-        ) from exc
+        raise AppValidationError(f"Validation error: {exc}") from exc
 
     except Exception as exc:
         await db_session.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Unexpected logout error: {exc}"
-        ) from exc
+        raise AppError(f"Unexpected logout error: {exc}") from exc

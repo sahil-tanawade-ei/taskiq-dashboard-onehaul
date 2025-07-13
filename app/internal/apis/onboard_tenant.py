@@ -1,6 +1,6 @@
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.global_enums import PlatformModes
@@ -9,6 +9,7 @@ from app.constants.enums.tenant_enums import (
     TenantUserOnboardingState
 )
 from app.core.database import get_db
+from app.core.error_handler import AppBusinessLogicError, AppError
 from app.extensions.base_schema import BaseSchema
 from app.internal.apis.base_internal_api_handler import BaseInternalApiHandler
 from app.services.tenant.models.tenant import Tenant
@@ -128,8 +129,8 @@ async def onboard_tenant(request: OnboardTenantRequest, db_session: AsyncSession
 
     except RuntimeError as e:
         await db_session.rollback()
-        raise HTTPException(status_code=400, detail=str(e)) from e
+        raise AppBusinessLogicError(str(e)) from e
 
     except Exception as e:
         await db_session.rollback()
-        raise HTTPException(status_code=500, detail=str(e)) from e
+        raise AppError(str(e)) from e

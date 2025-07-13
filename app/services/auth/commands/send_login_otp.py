@@ -11,6 +11,7 @@ from app.services.otp.schemas.send_otp import SendOtpRequest
 from app.services.tenant.repositories.tenant_repository import TenantRepository
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.repositories.user_repository import UserRepository
+from app.core.error_handler import AppValidationError, AppNotFoundError
 
 
 class SendLoginOtp(BaseCommand):
@@ -27,12 +28,12 @@ class SendLoginOtp(BaseCommand):
         user = await self.user_repo.find_by('email', str(self.request.email))
 
         if user is None:
-            raise ValueError(f"User with email {self.request.email} does not exist.")
+            raise AppNotFoundError(f"User with email {self.request.email} does not exist.")
 
         tenant_user = await self.tenant_user_repo.find_by('user_id', user.id)
 
         if tenant_user is None:
-            raise ValueError(f"Tenant user for email {self.request.email} does not exist.")
+            raise AppNotFoundError(f"Tenant user for email {self.request.email} does not exist.")
 
         send_otp_data = {
             "contact_type": ContactType.EMAIL,

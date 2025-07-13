@@ -1,8 +1,8 @@
 from typing import Any
 
-from fastapi import HTTPException
 from starlette.requests import Request
 
+from app.core.error_handler import AppValidationError, AppError
 from app.services.users.commands.get_user_session import GetUserSession
 from app.services.users.schemas.get_user_session import GetUserSessionRequest, GetUserSessionResponse
 from app.services.users.user_api_router import UserApiRouter
@@ -11,22 +11,18 @@ router = UserApiRouter()
 
 
 @router.get("/get_user_session", response_model=GetUserSessionResponse)
-async def get_user_session(request: Request):
-    db_session = request.state.db_session
+async def get_user_session(fastapi_request: Request):
+    db_session = fastapi_request.state.db_session
 
     try:
-        user_session_id = request.state.session_id
-
-        request = GetUserSessionRequest.model_validate(
-            {"session_id": user_session_id, "platform_mode": request.state.platform_mode}
+        user_session_id = fastapi_request.state.session_id
+        request_dto = GetUserSessionRequest.model_validate(
+            {"session_id": user_session_id, "platform_mode": fastapi_request.state.platform_mode}
         )
-
-        handler = GetUserSession(payload=request, db_session=db_session)
-
+        handler = GetUserSession(payload=request_dto, db_session=db_session)
         response = await handler.execute()
-
         return response
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e)) from e
+        raise AppValidationError(str(e)) from e
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from e
+        raise AppError(str(e)) from e

@@ -6,6 +6,7 @@ from app.services.users.models.user_token import UserToken
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.schemas.reset_user_password import ResetUserPasswordRequestDto
 from app.utils.password_manager import PasswordManager
+from app.core.error_handler import AppNotFoundError, AppValidationError, AppSerializationError
 
 
 class ResetUserPassword(BaseCommand):
@@ -35,20 +36,20 @@ class ResetUserPassword(BaseCommand):
         )
 
         if user_token is None:
-            raise ValueError("Invalid or expired token")
+            raise AppValidationError("Invalid or expired token")
 
         if user_token.is_expired():
-            raise ValueError("Token has expired")
+            raise AppValidationError("Token has expired")
 
         if user_token.is_used():
-            raise ValueError("Token has already been used")
+            raise AppValidationError("Token has already been used")
 
         return user_token
 
-    async def __find_user(self, user_id: int = None):
+    async def __find_user(self, user_id: int):
         user = await self.user_repo.find_by_id(user_id)
 
         if user is None:
-            raise ValueError("User not found")
+            raise AppNotFoundError("User not found")
 
         return user

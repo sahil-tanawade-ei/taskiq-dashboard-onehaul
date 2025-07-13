@@ -1,6 +1,6 @@
-from fastapi import HTTPException
 from starlette.requests import Request
 
+from app.core.error_handler import AppValidationError, AppError
 from app.services.auth.auth_api_router import AuthApiRouter
 from app.services.auth.commands.login_with_password import LoginWithPassword
 from app.services.auth.schemas.login_with_password import LoginRequest, LoginResponse
@@ -21,7 +21,7 @@ async def login(request: Request, request_dto: LoginRequest):
         return response
     except ValueError as e:
         await db_session.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise AppValidationError(str(e))
     except Exception as e:
         await db_session.rollback()
-        raise HTTPException(status_code=500, detail="Internal server error") from e
+        raise AppError("Internal server error") from e

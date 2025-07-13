@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.user_session_enums import UserSessionMappingState, UserSessionState
 from app.core.redis_cache import redis_cache
+from app.core.error_handler import AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
@@ -51,30 +52,34 @@ class GetUserSession(BaseCommand):
         platform_mode = getattr(self.payload, 'platform_mode', None)
 
         if session_id is None or platform_mode is None:
-            raise ValueError("Session ID and platform mode are required for caching")
+            raise AppValidationError("Session ID and platform mode are required for caching")
 
         return f"user_session:{session_id}:{platform_mode.value}"
 
     async def _find_cached_session(self) -> dict[str, Any]:
         cached_key = self._get_cached_key()
-        cached_session = await redis_cache.get(cached_key)
-        cached_session = json.loads(cached_session) if cached_session else None
+        cached_session_raw = await redis_cache.get(cached_key)
+        if cached_session_raw is None:
+            return {}
+        cached_session: dict[str, Any] = json.loads(cached_session_raw)
         return cached_session
 
     async def __find_session_or_raise(self) -> UserSession:
         session_id = getattr(self.payload, 'session_id', None)
+        if session_id is None or not isinstance(session_id, int):
+            raise AppValidationError("Session ID must be provided and must be an integer")
         session = await self.user_session_repo.find_user_session_with_mapping(session_id)
 
         if session is None:
-            raise ValueError("User session not found")
+            raise AppValidationError("User session not found")
 
         if str(session.state) != UserSessionState.ACTIVE.value:
-            raise ValueError("User session is not active")
+            raise AppValidationError("User session is not active")
 
         expires_at_val = getattr(session, 'expires_at', None)
 
         if isinstance(expires_at_val, datetime) and expires_at_val < datetime.now(timezone.utc):
-            raise ValueError("User session has expired")
+            raise AppValidationError("User session has expired")
 
         return session
 
@@ -82,21 +87,21 @@ class GetUserSession(BaseCommand):
         tenant_user = await self.tenant_user_repo.find_tenant_user_with_user(user_id=user_id)
 
         if tenant_user is None:
-            raise ValueError("Tenant user not found for the session user")
+            raise AppValidationError("Tenant user not found for the session user")
 
         return tenant_user
 
     @staticmethod
     def __validate_tenant_user_login(tenant_user) -> None:
         if not tenant_user.can_login():
-            raise ValueError("Tenant user is not allowed to login")
+            raise AppValidationError("Tenant user is not allowed to login")
 
     def __validate_platform_mode(self, allowed_platform_modes: list[str]) -> None:
         if self.payload.platform_mode is None:
-            raise ValueError("Platform mode is required for session validation")
+            raise AppValidationError("Platform mode is required for session validation")
 
         if self.payload.platform_mode.value not in allowed_platform_modes:
-            raise ValueError(f"Platform mode {self.payload.platform_mode.value} is not allowed for this tenant user")
+            raise AppValidationError(f"Platform mode {self.payload.platform_mode.value} is not allowed for this tenant user")
 
     def __validate_session_mapping(self, session: UserSession) -> None:
         mappings = session.user_session_mappings
@@ -111,7 +116,7 @@ class GetUserSession(BaseCommand):
             ):
                 return
 
-        raise ValueError(f"No active session mapping found for platform mode {self.payload.platform_mode.value}")
+        raise AppValidationError(f"No active session mapping found for platform mode {self.payload.platform_mode.value}")
 
     async def __generate_response(self, session: UserSession, tenant_user: TenantUser) -> dict[str, Any]:
         response = {

@@ -1,7 +1,7 @@
-from fastapi import HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.requests import Request
 
+from app.core.error_handler import AppValidationError, AppDatabaseError, AppError
 from app.services.tenant.commands.create_tenant_user import CreateTenantUser
 from app.services.tenant.schemas.create_tenant_user import (
     CreateTenantUserRequestDto,
@@ -33,10 +33,10 @@ async def create_tenant_user(request: Request, request_dto: CreateTenantUserRequ
 
     except ValueError as e:
         await db_session.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise AppValidationError(str(e))
     except SQLAlchemyError as e:
         await db_session.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+        raise AppDatabaseError(str(e))
     except Exception as e:
         await db_session.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+        raise AppError(str(e))
