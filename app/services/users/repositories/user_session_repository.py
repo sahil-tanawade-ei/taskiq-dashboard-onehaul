@@ -3,6 +3,7 @@ from typing import Any
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy.orm import selectinload
 
 from app.constants.enums.user_session_enums import UserSessionState
 from app.extensions.base_repository import BaseRepository
@@ -34,24 +35,6 @@ class UserSessionRepository(BaseRepository):
 
         except Exception as e:
             raise RuntimeError(f"Unexpected error during user session creation: {e!s}") from e
-
-    async def find_active_user_session_by_user(self, user: User, user_session_id: int) -> UserSession | None:
-        try:
-            query = await self.db_session.execute(
-                select(UserSession).where(
-                    UserSession.user_id == user.id,
-                    UserSession.id == user_session_id,
-                    UserSession.state == UserSessionState.ACTIVE.value,
-                )
-            )
-
-            return query.scalar_one_or_none()
-
-        except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while finding user session: {e!s}") from e
-
-        except Exception as e:
-            raise RuntimeError(f"Unexpected error during user session retrieval: {e!s}") from e
 
     async def invalidate_user_session(self, user_session: UserSession) -> None:
         try:
@@ -85,3 +68,38 @@ class UserSessionRepository(BaseRepository):
 
         except Exception as e:
             raise RuntimeError(f"Unexpected error during user session mapping creation: {e!s}") from e
+
+    async def find_active_user_session_by_user(self, user: User, user_session_id: int) -> UserSession | None:
+        try:
+            query = await self.db_session.execute(
+                select(UserSession).where(
+                    UserSession.user_id == user.id,
+                    UserSession.id == user_session_id,
+                    UserSession.state == UserSessionState.ACTIVE.value,
+                )
+            )
+
+            return query.scalar_one_or_none()
+
+        except SQLAlchemyError as e:
+            raise RuntimeError(f"Database error occurred while finding user session: {e!s}") from e
+
+        except Exception as e:
+            raise RuntimeError(f"Unexpected error during user session retrieval: {e!s}") from e
+
+    async def find_user_session_with_mapping(self, user_session_id: int) -> UserSession | None:
+        try:
+            query = await self.db_session.execute(
+                select(UserSession).where(
+                    UserSession.id == user_session_id,
+                    UserSession.state == UserSessionState.ACTIVE.value,
+                ).options(selectinload(UserSession.user_session_mappings))
+            )
+
+            return query.scalar_one_or_none()
+
+        except SQLAlchemyError as e:
+            raise RuntimeError(f"Database error occurred while finding user session with mapping: {e!s}") from e
+
+        except Exception as e:
+            raise RuntimeError(f"Unexpected error during user session with mapping retrieval: {e!s}") from e

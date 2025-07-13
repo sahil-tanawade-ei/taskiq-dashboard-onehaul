@@ -4,9 +4,9 @@ from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.sql import Select
 
+from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import (
     TenantUserLoginMethods,
-    TenantUserPlatformModes,
     TenantUserState,
 )
 from app.extensions.base_repository import BaseRepository
@@ -41,14 +41,24 @@ class TenantUserRepository(BaseRepository):
         except Exception as e:
             raise RuntimeError(f"Error marking tenant user as inactive: {e!s}") from e
 
-    async def find_tenant_user_with_user(self, tenant_user_id: int) -> TenantUser:
-        query = (
-            select(TenantUser)
-            .where(TenantUser.id == tenant_user_id)
-            .options(selectinload(TenantUser.user))
-        )
+    async def find_tenant_user_with_user(
+            self, tenant_user_id: int | None = None, user_id: int | None = None, include_inactive: bool = False
+    ) -> TenantUser:
+        if tenant_user_id is None and user_id is None:
+            raise ValueError("At least one of tenant_user_id or user_id must be provided")
+
+        query = select(TenantUser).options(selectinload(TenantUser.user))
+
+        if tenant_user_id is not None:
+            query = query.where(TenantUser.id == tenant_user_id)
+        else:
+            query = query.join(TenantUser.user).where(User.id == user_id)
+
+        if not include_inactive:
+            query = query.where(TenantUser.state == TenantUserState.ACTIVE.value)
 
         result = await self.db_session.execute(query)
+
         return result.scalar_one_or_none()
 
     @staticmethod
@@ -80,9 +90,9 @@ class TenantUserRepository(BaseRepository):
 
     @staticmethod
     def apply_allowed_platform_modes_filter(
-            query: Select, allowed_platform_modes: list[TenantUserPlatformModes] | TenantUserPlatformModes
+            query: Select, allowed_platform_modes: list[PlatformModes] | PlatformModes
     ) -> Select:
-        if isinstance(allowed_platform_modes, TenantUserPlatformModes):
+        if isinstance(allowed_platform_modes, PlatformModes):
             allowed_platform_modes = [allowed_platform_modes]
 
         method_values = [method.value for method in allowed_platform_modes]

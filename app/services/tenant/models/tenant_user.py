@@ -2,10 +2,10 @@ from sqlalchemy import Boolean, Column, ForeignKey, Index, Integer, String
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import relationship, validates
 
+from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import (
     TenantUserLoginMethods,
     TenantUserOnboardingState,
-    TenantUserPlatformModes,
     TenantUserState,
 )
 from app.extensions.base_model_mixin import BaseModelMixin
@@ -85,6 +85,6 @@ class TenantUser(BaseModelMixin):
         if not isinstance(value, list):
             raise ValueError("allowed_platform_modes must be a list")
         for mode in value:
-            if mode not in TenantUserPlatformModes._value2member_map_:
+            if mode not in PlatformModes._value2member_map_:
                 raise ValueError(f"Invalid platform mode: {mode}")
         return value

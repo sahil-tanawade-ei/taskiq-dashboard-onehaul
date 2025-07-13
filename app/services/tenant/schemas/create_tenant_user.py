@@ -1,6 +1,7 @@
 from pydantic import EmailStr
 
-from app.constants.enums.tenant_enums import TenantLoginMethods, TenantUserPlatformModes
+from app.constants.enums.global_enums import PlatformModes
+from app.constants.enums.tenant_enums import TenantLoginMethods
 from app.extensions.base_schema import BaseSchema
 
 
@@ -32,7 +33,7 @@ class CreateTenantUserRequestDto(BaseSchema):
     user_details: RequestUserDetailsDto
     employment_details: RequestEmploymentDetailsDto
     login_details: list[RequestLoginDetailsDto]
-    platform_modes: list[TenantUserPlatformModes]
+    platform_modes: list[PlatformModes]
     onboarding_method: str = "direct"
     send_email_notification: bool = False
 

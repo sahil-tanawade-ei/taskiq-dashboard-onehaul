@@ -3,10 +3,10 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import (
     TenantUserLoginMethods,
-    TenantUserOnboardingState,
-    TenantUserPlatformModes,
+    TenantUserOnboardingState
 )
 from app.core.database import get_db
 from app.extensions.base_schema import BaseSchema
@@ -87,9 +87,9 @@ class OnboardTenant(BaseInternalApiHandler):
             "employment_entity_id": tenant_entity.id,
             "onboarding_state": TenantUserOnboardingState.COMPLETED,
             "allowed_platform_modes": [
-                TenantUserPlatformModes.ADMIN_CENTER,
-                TenantUserPlatformModes.LOGISTICS,
-                TenantUserPlatformModes.ANALYTICS
+                PlatformModes.ADMIN_CENTER,
+                PlatformModes.LOGISTICS,
+                PlatformModes.ANALYTICS
             ]
         }
 
