@@ -1,5 +1,6 @@
 import json
 from datetime import datetime, timezone
+from http.client import responses
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -57,7 +58,7 @@ class GetUserSession(BaseCommand):
     async def _find_cached_session(self) -> dict[str, Any]:
         cached_key = self._get_cached_key()
         cached_session = await redis_cache.get(cached_key)
-
+        cached_session = json.loads(cached_session) if cached_session else None
         return cached_session
 
     async def __find_session_or_raise(self) -> UserSession:
@@ -113,8 +114,11 @@ class GetUserSession(BaseCommand):
         raise ValueError(f"No active session mapping found for platform mode {self.payload.platform_mode.value}")
 
     async def __generate_response(self, session: UserSession, tenant_user: TenantUser) -> dict[str, Any]:
-        response = {'session': session, 'tenant_user': tenant_user, 'user': tenant_user.user}
+        response = {
+            'session': session.to_dict(),
+            'tenant_user': tenant_user.to_dict(),
+            'user': tenant_user.user.to_dict()
+        }
 
-        await redis_cache.set(self._get_cached_key(), json.dumps(response))
-
+        await redis_cache.set(self._get_cached_key(), json.dumps(response, default=str))
         return response
