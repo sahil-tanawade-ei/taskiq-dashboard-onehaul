@@ -1,13 +1,17 @@
+import json
 from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.user_session_enums import UserSessionState
+from app.constants.enums.user_session_enums import UserSessionMappingState, UserSessionState
+from app.core.redis_cache import redis_cache
 from app.extensions.base_command import BaseCommand
-from app.extensions.base_repository import BaseRepository
+from app.services.tenant.models.tenant_user import TenantUser
+from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_repository import UserRepository
+from app.services.users.repositories.user_session_repository import UserSessionRepository
 from app.services.users.schemas.get_user_session import GetUserSessionRequest
 
 
@@ -16,33 +20,101 @@ class GetUserSession(BaseCommand):
         self.payload = payload
         self.db_session = db_session
         self.user_repo = UserRepository(db_session=db_session)
-        self.user_session_repo = BaseRepository(db_session=db_session, model=UserSession)
+        self.user_session_repo = UserSessionRepository(db_session=db_session)
+        self.tenant_user_repo = TenantUserRepository(db_session=db_session)
 
     async def execute(self) -> dict[str, Any]:
-        session = await self.__find_session()
-        return self.__generate_response(session)
+        cached_session = await self._find_cached_session()
 
-    async def __find_session(self) -> UserSession:
-        session_id = self.payload.session_id
+        if cached_session:
+            return cached_session
 
-        session = await self.user_session_repo.find_by('id', value=session_id)
+        session = await self.__find_session_or_raise()
+
+        tenant_user = await self.__find_tenant_user_or_raise(session.user_id)
+
+        self.__validate_tenant_user_login(tenant_user)
+
+        allowed_platform_modes = tenant_user.allowed_platform_modes or []
+
+        self.__validate_platform_mode(allowed_platform_modes)
+
+        self.__validate_session_mapping(session)
+
+        response = await self.__generate_response(session, tenant_user)
+
+        return response
+
+    def _get_cached_key(self) -> str:
+        session_id = getattr(self.payload, 'session_id', None)
+        platform_mode = getattr(self.payload, 'platform_mode', None)
+
+        if session_id is None or platform_mode is None:
+            raise ValueError("Session ID and platform mode are required for caching")
+
+        return f"user_session:{user_id}:{session_id}:{platform_mode.value}"
+
+    async def _find_cached_session(self) -> dict[str, Any]:
+        cached_key = self._get_cached_key()
+        cached_session = await redis_cache.get(cached_key)
+
+        return cached_session
+
+    async def __find_session_or_raise(self) -> UserSession:
+        session_id = getattr(self.payload, 'session_id', None)
+        session = await self.user_session_repo.find_user_session_with_mapping(session_id)
 
         if session is None:
             raise ValueError("User session not found")
-        if session.state != UserSessionState.ACTIVE.value:
+
+        if str(session.state) != UserSessionState.ACTIVE.value:
             raise ValueError("User session is not active")
-        if session.expires_at < datetime.now(timezone.utc):
+
+        expires_at_val = getattr(session, 'expires_at', None)
+
+        if isinstance(expires_at_val, datetime) and expires_at_val < datetime.now(timezone.utc):
             raise ValueError("User session has expired")
 
         return session
 
+    async def __find_tenant_user_or_raise(self, user_id) -> Any:
+        tenant_user = await self.tenant_user_repo.find_tenant_user_with_user(user_id=user_id)
+
+        if tenant_user is None:
+            raise ValueError("Tenant user not found for the session user")
+
+        return tenant_user
+
     @staticmethod
-    def __generate_response(session: UserSession) -> dict[str, Any]:
-        return {
-            "session_id": session.id,
-            "user_id": session.user_id,
-            "auth_mode": session.auth_mode,
-            "platform": session.platform,
-            "expires_at": session.expires_at,
-            "mode_access": ['admin-center', 'intelligence', 'logistics']
-        }
+    def __validate_tenant_user_login(tenant_user) -> None:
+        if not tenant_user.can_login():
+            raise ValueError("Tenant user is not allowed to login")
+
+    def __validate_platform_mode(self, allowed_platform_modes: list[str]) -> None:
+        if self.payload.platform_mode is None:
+            raise ValueError("Platform mode is required for session validation")
+
+        if self.payload.platform_mode.value not in allowed_platform_modes:
+            raise ValueError(f"Platform mode {self.payload.platform_mode.value} is not allowed for this tenant user")
+
+    def __validate_session_mapping(self, session: UserSession) -> None:
+        mappings = session.user_session_mappings
+
+        for mapping in mappings:
+            platform_mode_val = getattr(mapping, "platform_mode", None)
+            state_val = getattr(mapping, "state", None)
+
+            if (
+                    platform_mode_val == self.payload.platform_mode.value
+                    and str(state_val) == UserSessionMappingState.ACTIVE.value
+            ):
+                return
+
+        raise ValueError(f"No active session mapping found for platform mode {self.payload.platform_mode.value}")
+
+    async def __generate_response(self, session: UserSession, tenant_user: TenantUser) -> dict[str, Any]:
+        response = {'session': session, 'tenant_user': tenant_user, 'user': tenant_user.user}
+
+        await redis_cache.set(self._get_cached_key(), json.dumps(response))
+
+        return response

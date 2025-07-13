@@ -2,8 +2,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.global_enums import Platform
-from app.constants.enums.tenant_enums import TenantUserPlatformModes
+from app.constants.enums.global_enums import Platform, PlatformModes
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.users.models.user import User
@@ -62,12 +61,12 @@ class CreateUserSession(BaseCommand):
 
         allowed_platform_modes = tenant_user.allowed_platform_modes or []
 
-        if TenantUserPlatformModes.ADMIN_CENTER.value in allowed_platform_modes:
-            platform_mode = TenantUserPlatformModes.ADMIN_CENTER.value
-        elif TenantUserPlatformModes.LOGISTICS.value in allowed_platform_modes:
-            platform_mode = TenantUserPlatformModes.LOGISTICS.value
+        if PlatformModes.ADMIN_CENTER.value in allowed_platform_modes:
+            platform_mode = PlatformModes.ADMIN_CENTER.value
+        elif PlatformModes.LOGISTICS.value in allowed_platform_modes:
+            platform_mode = PlatformModes.LOGISTICS.value
         else:
-            platform_mode = TenantUserPlatformModes.ANALYTICS.value
+            platform_mode = PlatformModes.ANALYTICS.value
 
         await self.user_session_repo.create_user_session_mapping(
             user_session=session,

@@ -1,11 +1,13 @@
-from typing import Any
+from typing import Any, Coroutine, Sequence
 
+from sqlalchemy import Row, RowMapping
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
 from app.constants.enums.user_session_enums import UserSessionState
+from app.core.redis_cache import redis_cache
 from app.extensions.base_repository import BaseRepository
 from app.services.users.models.user import User
 from app.services.users.models.user_session import UserSession
@@ -47,6 +49,15 @@ class UserSessionRepository(BaseRepository):
 
         except Exception as e:
             raise RuntimeError(f"Unexpected error during user session invalidation: {e!s}") from e
+
+    @staticmethod
+    async def invalidate_user_session_cache(user_session: UserSession) -> None:
+        try:
+            cached_key_prefix = f"user_session:{user_session.id}:"
+            await redis_cache.flush_by_prefix(cached_key_prefix)
+
+        except Exception as e:
+            raise RuntimeError(f"Unexpected error during user session cache invalidation: {e!s}") from e
 
     async def create_user_session_mapping(self, user_session: UserSession,
                                           payload: dict[str, Any]) -> UserSessionMapping:
@@ -103,3 +114,20 @@ class UserSessionRepository(BaseRepository):
 
         except Exception as e:
             raise RuntimeError(f"Unexpected error during user session with mapping retrieval: {e!s}") from e
+
+    async def find_active_sessions_by_user(self, user: User) -> Sequence[UserSession]:
+        try:
+            query = await self.db_session.execute(
+                select(UserSession).where(
+                    UserSession.user_id == user.id,
+                    UserSession.state == UserSessionState.ACTIVE.value,
+                )
+            )
+
+            return query.scalars().all()
+
+        except SQLAlchemyError as e:
+            raise RuntimeError(f"Database error occurred while finding active sessions by user: {e!s}") from e
+
+        except Exception as e:
+            raise RuntimeError(f"Unexpected error during active sessions retrieval: {e!s}") from e

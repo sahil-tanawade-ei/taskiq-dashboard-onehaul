@@ -15,7 +15,14 @@ async def get_user_session(request: Request):
     db_session = request.state.db_session
 
     try:
-        request = GetUserSessionRequest.model_validate({"session_id": request.state.session_id})
+        user_session_id = request.state.session_id
+        platform_mode = request.state.platform_mode
+
+        cached_key = f"user_session:{user_session_id}:{platform_mode}"
+
+        request = GetUserSessionRequest.model_validate(
+            {"session_id": session.id, "platform_mode": request.state.platform_mode}
+        )
         handler = GetUserSession(payload=request, db_session=db_session)
         response = await handler.execute()
         return response
