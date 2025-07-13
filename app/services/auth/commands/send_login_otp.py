@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.global_enums import Platform
 from app.constants.enums.otp_enums import ContactType, Purpose
+from app.core.error_handler import AppNotFoundError, AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.auth.schemas.send_login_otp import SendLoginOtpRequest
 from app.services.otp.commands.send_otp import SendOtp
@@ -27,12 +28,12 @@ class SendLoginOtp(BaseCommand):
         user = await self.user_repo.find_by('email', str(self.request.email))
 
         if user is None:
-            raise ValueError(f"User with email {self.request.email} does not exist.")
+            raise AppNotFoundError(f"User with email {self.request.email} does not exist.")
 
         tenant_user = await self.tenant_user_repo.find_by('user_id', user.id)
 
         if tenant_user is None:
-            raise ValueError(f"Tenant user for email {self.request.email} does not exist.")
+            raise AppNotFoundError(f"Tenant user for email {self.request.email} does not exist.")
 
         send_otp_data = {
             "contact_type": ContactType.EMAIL,
@@ -48,5 +49,5 @@ class SendLoginOtp(BaseCommand):
 
     async def __validate_platform(self):
         if self.request.platform != Platform.TENANT:
-            raise ValueError(
+            raise AppValidationError(
                 f"Invalid platform: {self.request.platform.value}. Only Tenant Admin platform is supported.")

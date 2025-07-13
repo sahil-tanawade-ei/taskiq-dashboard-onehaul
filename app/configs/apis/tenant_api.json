@@ -3,8 +3,8 @@
     "method": "POST",
     "description": "List all users in the tenant",
     "access_type": "private",
-    "platforms": {
-      "tenant": {
+    "platform_modes": {
+      "admin_center": {
         "allowed": true
       }
     }
@@ -13,8 +13,8 @@
     "method": "POST",
     "description": "Create a new user in the tenant",
     "access_type": "private",
-    "platforms": {
-      "tenant": {
+    "platform_modes": {
+      "admin_center": {
         "allowed": true
       }
     }
@@ -23,8 +23,8 @@
     "method": "POST",
     "description": "List all entities in the tenant",
     "access_type": "private",
-    "platforms": {
-      "tenant": {
+    "platform_modes": {
+      "admin_center": {
         "allowed": true
       }
     }
@@ -33,8 +33,8 @@
     "method": "PUT",
     "description": "update existing users in the tenant",
     "access_type": "private",
-    "platforms": {
-      "tenant": {
+    "platform_modes": {
+      "admin_center": {
         "allowed": true
       }
     }
@@ -43,8 +43,8 @@
     "method": "GET",
     "description": "Get a specific user in the tenant",
     "access_type": "private",
-    "platforms": {
-      "tenant": {
+    "platform_modes": {
+      "admin_center": {
         "allowed": true
       }
     }
@@ -53,8 +53,8 @@
     "method": "PATCH",
     "description": "Deactivate a user in the tenant",
     "access_type": "private",
-    "platforms": {
-      "tenant": {
+    "platform_modes": {
+      "admin_center": {
         "allowed": true
       }
     }

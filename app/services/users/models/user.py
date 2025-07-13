@@ -2,6 +2,7 @@ from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.user_enums import UserState
+from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import BaseModelMixin
 from app.services.users.models.user_session import UserSession
 
@@ -29,5 +30,5 @@ class User(BaseModelMixin):
     @validates('state')
     def validate_state(self, _, value):
         if value not in UserState._value2member_map_:
-            raise ValueError(f"Invalid state: {value}.")
+            raise AppValidationError(f"Invalid state: {value}.")
         return value

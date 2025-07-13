@@ -1,12 +1,10 @@
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
 
+from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import BaseCommand
 from app.services.auth.schemas.logout import LogoutRequest
-from app.services.users.models.user import User
-from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.repositories.user_session_repository import UserSessionRepository
 
@@ -24,14 +22,14 @@ class LogoutCommand(BaseCommand):
         self.user = await self.user_repo.find_by_id(self.request_dto.user_id)
 
         if not self.user:
-            raise ValueError("User not found")
+            raise AppNotFoundError("User not found")
 
         self.user_session = await self.user_session_repo.find_active_user_session_by_user(
             user=self.user, user_session_id=self.request_dto.user_session_id
         )
 
         if not self.user_session:
-            raise ValueError("User session not found or inactive")
+            raise AppNotFoundError("User session not found or inactive")
 
     async def execute(self) -> dict[str, Any]:
         await super().execute()

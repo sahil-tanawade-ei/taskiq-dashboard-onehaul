@@ -6,11 +6,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.user_enums import ResetPasswordTokenExpiration
 from app.constants.enums.user_token_enums import UserTokenState
+from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.users.models.user import User
-from app.services.users.models.user_session import UserSession
 from app.services.users.models.user_token import UserToken
-from app.services.users.schemas.user_schema import UserCreate, UserSessionCreate, UserUpdate
+from app.services.users.schemas.user_schema import UserCreate, UserUpdate
 
 
 class UserRepository(BaseRepository):
@@ -28,10 +28,10 @@ class UserRepository(BaseRepository):
             return user
 
         except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while creating user: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while creating user: {e!s}") from e
 
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during user creation: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during user creation: {e!s}") from e
 
     async def update_user_password(self, user: User, password: str) -> User:
         try:
@@ -40,10 +40,10 @@ class UserRepository(BaseRepository):
             return user
 
         except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while updating user password: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while updating user password: {e!s}") from e
 
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during user password update: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during user password update: {e!s}") from e
 
     async def create_reset_password_user_token(self, user: User) -> UserToken:
         try:
@@ -61,10 +61,10 @@ class UserRepository(BaseRepository):
             return user_token
 
         except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while creating user token: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while creating user token: {e!s}") from e
 
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during user token creation: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during user token creation: {e!s}") from e
 
     async def mark_user_token_as_used(self, user_token: UserToken) -> UserToken:
         try:
@@ -74,10 +74,10 @@ class UserRepository(BaseRepository):
             return user_token
 
         except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while marking user token as used: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while marking user token as used: {e!s}") from e
 
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during user token update: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during user token update: {e!s}") from e
 
     async def update_user(self, user: User, payload: UserUpdate) -> User:
         try:
@@ -90,10 +90,10 @@ class UserRepository(BaseRepository):
             return user
 
         except SQLAlchemyError as e:
-            raise RuntimeError(f"Database error occurred while updating user: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while updating user: {e!s}") from e
 
         except Exception as e:
-            raise RuntimeError(f"Unexpected error during user update: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during user update: {e!s}") from e
 
     @staticmethod
     def apply_email_filter(query: Select, email: str) -> Select:

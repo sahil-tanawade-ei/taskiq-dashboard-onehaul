@@ -1,175 +1,272 @@
 import json
+from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from loguru import logger
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app.core.config import settings
+from app.constants.enums.global_enums import PlatformModes
 from app.core.database import get_db
+from app.core.error_handler import (
+    AppAuthenticationError,
+    AppAuthorizationError,
+    AppBusinessLogicError,
+    AppNotFoundError,
+    AppValidationError,
+)
 from app.core.jwt_auth import JwtAuthToken
 from app.core.redis_cache import redis_cache
 from app.services.users.commands.get_user_session import GetUserSession
 from app.services.users.schemas.get_user_session import GetUserSessionRequest
 
 
+class PathInfo:
+    def __init__(self, service_name: str, api_name: str):
+        self.service_name = service_name
+        self.api_name = api_name
+
+
 class AuthHandler:
     def __init__(self):
         self.security = HTTPBearer(auto_error=False)
+        self._config_cache: dict[str, dict[str, Any]] = {}
+        self._config_cache_ttl = 24 * 3600  # 24 hours
 
     async def __call__(
             self,
             request: Request,
             db_session: AsyncSession = Depends(get_db),
-            credentials: HTTPAuthorizationCredentials = Depends(HTTPBearer(auto_error=False)),
-            x_platform: str = Header(default="tenant", description="Platform identifier (e.g. 'tenant')")
+            credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
+            x_platform_mode: PlatformModes | None = Header(
+                default=PlatformModes.ADMIN_CENTER.value,
+                description="Platform mode (e.g. 'admin_center')",
+                alias="x-platform-mode"
+            )
     ):
         request_path = request.url.path
-
         path_info = self._parse_path(request_path)
-        api_config = await self._load_api_config(
-            path_info["service_name"], path_info["api_name"], request_path
-        )
+
+        api_config = await self._load_api_config(path_info, request_path)
 
         self._validate_http_method(request.method, api_config.get("method"))
-        self._validate_platform_access(x_platform, api_config.get("platforms", {}))
 
+        # Handle authentication and authorization
         await self._handle_auth(
-            request=request,
-            db_session=db_session,
-            api_config=api_config,
-            platform=x_platform,
-            credentials=credentials,
-            api_name=path_info["api_name"]
+            request=request, db_session=db_session, api_config=api_config, credentials=credentials,
+            path_info=path_info, platform_mode=x_platform_mode
         )
 
         request.state.db_session = db_session
+        request.state.platform_mode = x_platform_mode
 
     @staticmethod
-    def _parse_path(path: str) -> dict[str, str]:
+    def _parse_path(path: str) -> PathInfo:
+        if not path or path == "/":
+            raise AppValidationError("Invalid API path")
+
         path_segments = path.strip("/").split("/")
-        return {
-            "service_name": path_segments[0] if len(path_segments) > 0 else "",
-            "api_name": path_segments[1] if len(path_segments) > 1 else ""
-        }
+
+        if len(path_segments) < 2:
+            raise AppValidationError(
+                "API path must contain service and API name"
+            )
+
+        return PathInfo(service_name=path_segments[0], api_name=path_segments[1])
 
     @staticmethod
     def _validate_http_method(request_method: str, expected_method: str | None) -> None:
         if expected_method and expected_method.upper() != request_method.upper():
-            raise HTTPException(
-                status_code=status.HTTP_405_METHOD_NOT_ALLOWED,
-                detail=f"Method mismatch: expected {expected_method.upper()}, got {request_method.upper()}"
+            raise AppAuthorizationError(
+                f"Method {request_method.upper()} not allowed. Expected: {expected_method.upper()}"
             )
 
     @staticmethod
-    def _validate_platform_access(platform: str, platform_config: dict[str, Any]) -> None:
-        if platform_config:
-            allowed = [
-                p for p, cfg in platform_config.items()
-                if isinstance(cfg, dict) and cfg.get("allowed", False)
-            ]
-            if platform and platform not in allowed:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Access denied: Platform not allowed"
-                )
+    def _validate_platform_mode_access(
+            platform_mode: PlatformModes | None, api_config: dict[str, Any]
+    ) -> None:
+        allowed_all_platform_modes = api_config.get("allowed_all_platform_modes", False)
+
+        if allowed_all_platform_modes:
+            return
+
+        platform_modes_config = api_config.get("platform_modes", {})
+
+        if not platform_mode:
+            raise AppAuthorizationError("Platform mode required for private API access")
+
+        allowed_modes = [
+            mode for mode, config in platform_modes_config.items()
+            if isinstance(config, dict) and config.get("allowed", False)
+        ]
+
+        if platform_mode.value not in allowed_modes:
+            raise AppAuthorizationError(
+                f"Platform mode '{platform_mode.value}' not allowed. "
+                f"Allowed modes: {', '.join(allowed_modes)}"
+            )
 
     async def _handle_auth(
             self,
             request: Request,
             db_session: AsyncSession,
             api_config: dict[str, Any],
-            platform: str,
-            credentials: HTTPAuthorizationCredentials,
-            api_name: str
+            credentials: HTTPAuthorizationCredentials | None,
+            path_info: PathInfo,
+            platform_mode: PlatformModes | None
     ) -> None:
         access_type = api_config.get("access_type", "public")
 
+        if access_type == "public":
+            return
+
         if access_type == "private":
-            if not credentials:
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Authorization credentials missing"
-                )
+            await self._handle_private_api_auth(
+                request, db_session, api_config, credentials, path_info, platform_mode
+            )
+        else:
+            raise AppBusinessLogicError(f"Unknown access type: {access_type}")
 
-            if credentials.scheme.lower() != "bearer":
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Invalid authentication scheme"
-                )
+    async def _handle_private_api_auth(
+            self,
+            request: Request,
+            db_session: AsyncSession,
+            api_config: dict[str, Any],
+            credentials: HTTPAuthorizationCredentials | None,
+            path_info: PathInfo,
+            platform_mode: PlatformModes | None
+    ) -> None:
+        self._validate_platform_mode_access(platform_mode, api_config)
 
-            token = credentials.credentials
-            decoded_data = self._decode_token(token)
+        if not credentials or not credentials.credentials:
+            raise AppAuthenticationError("Authorization credentials required")
 
-            request.state.user_id = decoded_data.get("user_id")
-            request.state.session_id = decoded_data.get("user_session_id")
+        if credentials.scheme.lower() != "bearer":
+            raise AppAuthenticationError("Bearer token required")
 
-            if api_name != "get_user_session":
-                await self._validate_user_session(db_session, decoded_data, platform)
+        decoded_data = self._decode_token(credentials.credentials)
+
+        user_id = decoded_data.get("user_id")
+        session_id = decoded_data.get("user_session_id")
+
+        if not user_id or not session_id:
+            raise AppAuthenticationError("Invalid token: missing information")
+
+        request.state.user_id = user_id
+        request.state.session_id = session_id
+
+        if path_info.api_name != "get_user_session":
+            await self._validate_user_session(request, db_session, decoded_data, platform_mode)
 
     @staticmethod
     def _decode_token(token: str) -> dict[str, Any]:
         try:
             decoded = JwtAuthToken.decode_access_token(token)
+
             if not decoded:
-                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+                raise AppAuthenticationError("Invalid token")
+
             return decoded
         except Exception as e:
-            logger.warning(f"Token decode error: {e!s}")
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+            logger.warning(f"Token decode error: {e}")
+            raise AppAuthenticationError("Invalid or expired token")
 
     @staticmethod
-    async def _validate_user_session(db_session: AsyncSession, decoded_data: dict[str, Any], platform: str) -> None:
+    async def _validate_user_session(
+            request: Request,
+            db_session: AsyncSession,
+            decoded_data: dict[str, Any],
+            platform_mode: PlatformModes | None
+    ) -> None:
         session_id = decoded_data.get("user_session_id")
+        user_id = decoded_data.get("user_id")
 
-        if not session_id:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session ID missing from token")
+        if platform_mode is None:
+            raise AppAuthorizationError("Platform mode required for session validation")
+
+        redis_key = f"user_session:{session_id}:{platform_mode.value}"
 
         try:
+            cached_session = await redis_cache.get(redis_key)
 
-            payload = GetUserSessionRequest(session_id=session_id)
-            session_data = await GetUserSession(payload=payload, db_session=db_session).execute()
+            if cached_session:
+                session_data = json.loads(cached_session)
+            else:
+                payload = GetUserSessionRequest(session_id=session_id, platform_mode=platform_mode)
+                session_data = await GetUserSession(payload=payload, db_session=db_session).execute()
 
-            if session_data.get("platform") != platform:
-                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Platform mismatch")
+                await redis_cache.set(redis_key, json.dumps(session_data, default=str), expire=3600 * 8)
+
+            request.state.current_user = session_data.get("user")
+            request.state.current_tenant_user = session_data.get("tenant_user")
+
+        except ValueError as e:
+            logger.warning(f"Session validation error: {e}")
+            raise AppAuthorizationError(f"Session validation failed: {e}")
         except Exception as e:
-            logger.warning(f"Session validation failed: {e!s}")
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired session")
+            logger.warning(f"Session validation failed: {e}")
+            raise AppAuthenticationError("Invalid or expired session")
+
+    async def _load_api_config(self, path_info: PathInfo, request_path: str) -> dict[str, Any]:
+        if not path_info.service_name or not path_info.api_name:
+            raise AppValidationError(
+                "Service name and API name required"
+            )
+
+        redis_key = f"api_config:{request_path}"
+
+        cached_config = await self._get_from_redis_cache(redis_key)
+
+        if cached_config:
+            return cached_config
+
+        config = await self._load_config_from_file(path_info)
+
+        await self._set_redis_cache(redis_key, config)
+
+        return config
 
     @staticmethod
-    async def _load_api_config(service_name: str, api_name: str, path: str) -> dict[str, Any]:
-        if not service_name or not api_name:
-            raise HTTPException(status_code=400, detail="Service name and API name required")
-
-        redis_key = f"api_config:{path}"
-
+    async def _get_from_redis_cache(redis_key: str) -> dict[str, Any] | None:
         try:
             cached_config = await redis_cache.get(redis_key)
             if cached_config:
                 return json.loads(cached_config)
         except Exception as e:
-            logger.warning(f"Failed to fetch config from Redis: {e!s}")
+            logger.warning(f"Failed to fetch config from Redis: {e}")
+        return None
 
-        config_path = f"app/configs/apis/{service_name}_api.json"
+    async def _set_redis_cache(self, redis_key: str, config: dict[str, Any]) -> None:
+        try:
+            await redis_cache.set(redis_key, json.dumps(config), self._config_cache_ttl)
+        except Exception as e:
+            logger.warning(f"Failed to cache config in Redis: {e}")
+
+    @staticmethod
+    async def _load_config_from_file(path_info: PathInfo) -> dict[str, Any]:
+        config_path = Path(f"app/configs/apis/{path_info.service_name}_api.json")
+
+        if not config_path.exists():
+            raise AppNotFoundError(
+                f"API config file not found: {config_path}"
+            )
 
         try:
             with open(config_path, encoding="utf-8") as f:
                 config_json = json.load(f)
-
-            api_config = config_json.get(api_name)
-            if not api_config:
-                raise HTTPException(status_code=404, detail=f"API config for '{api_name}' not found")
-
-            if settings.is_production:
-                try:
-                    await redis_cache.set(redis_key, json.dumps(api_config), 3600)
-                except Exception as e:
-                    logger.warning(f"Failed to cache config: {e!s}")
-
-            return api_config
-        except FileNotFoundError:
-            raise HTTPException(status_code=404, detail=f"API config file not found: {config_path}")
         except json.JSONDecodeError as e:
-            raise HTTPException(status_code=500, detail=f"Invalid JSON in config: {e!s}")
+            logger.error(f"Invalid JSON in config file {config_path}: {e}")
+            raise AppValidationError(f"Invalid JSON in config file: {e}")
+        except Exception as e:
+            logger.error(f"Failed to read config file {config_path}: {e}")
+            raise AppBusinessLogicError(f"Failed to read config file: {e}")
+
+        api_config = config_json.get(path_info.api_name)
+        if not api_config:
+            raise AppNotFoundError(
+                f"API config for '{path_info.api_name}' not found in {config_path}"
+            )
+
+        return api_config

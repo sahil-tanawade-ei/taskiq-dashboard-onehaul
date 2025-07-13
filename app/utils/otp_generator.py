@@ -2,6 +2,8 @@ import random
 import string
 from enum import StrEnum
 
+from app.core.error_handler import AppValidationError
+
 
 class OtpType(StrEnum):
     NUMERIC = "numeric"
@@ -12,7 +14,7 @@ class OtpType(StrEnum):
 
 def generate_otp(length: int = 6, otp_type: OtpType = OtpType.NUMERIC) -> str:
     if length <= 0:
-        raise ValueError("OTP length must be greater than 0")
+        raise AppValidationError("OTP length must be greater than 0")
 
     if otp_type == OtpType.NUMERIC:
         chars = string.digits
@@ -23,6 +25,6 @@ def generate_otp(length: int = 6, otp_type: OtpType = OtpType.NUMERIC) -> str:
     elif otp_type == OtpType.HEX:
         chars = string.hexdigits.lower()
     else:
-        raise ValueError(f"Unsupported OTP type: {otp_type}")
+        raise AppValidationError(f"Unsupported OTP type: {otp_type}")
 
     return ''.join(random.choices(chars, k=length))

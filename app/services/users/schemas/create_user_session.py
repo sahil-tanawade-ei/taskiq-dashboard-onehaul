@@ -9,7 +9,7 @@ class CreateUserSessionRequest(BaseSchema):
     user_id: int
     auth_mode: UserSessionAuthMode
     user_ip: str
-    user_agent: dict
+    user_agent: str
     expires_at: datetime | None = None
 
 

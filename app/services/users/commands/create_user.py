@@ -3,6 +3,7 @@ from typing import Any
 from flower.api import BaseApiHandler
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppBusinessLogicError, AppError
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.schemas.create_user import CreateUserRequest
 from app.services.users.schemas.user_schema import UserCreate
@@ -25,8 +26,8 @@ class CreateUser(BaseApiHandler):
             user = await self.user_repo.create_user(payload=validated_dto)
 
             return self.__generate_response(user)
-        except Exception as e:
-            raise RuntimeError(f"Failed to create user: {e}") from e
+        except AppError as e:
+            raise AppBusinessLogicError(f"Failed to create user: {e}") from e
 
     @staticmethod
     def __generate_response(user) -> dict[str, Any]:

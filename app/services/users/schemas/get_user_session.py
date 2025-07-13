@@ -1,5 +1,40 @@
+from pydantic import BaseModel, EmailStr
+
+from app.constants.enums.global_enums import PlatformModes
+from app.constants.enums.tenant_enums import TenantUserLoginMethods
 from app.extensions.base_schema import BaseSchema
 
 
 class GetUserSessionRequest(BaseSchema):
     session_id: int
+    platform_mode: PlatformModes
+    tenant_entity_id: int | None = None
+
+
+class UserSessionResponse(BaseSchema):
+    id: int
+    user_id: int
+    expires_at: str
+    state: str
+
+
+class TenantUserResponse(BaseSchema):
+    id: int
+    tenant_id: int
+    user_id: int
+    allowed_platform_modes: list[PlatformModes] | None = None
+    allowed_login_methods: list[TenantUserLoginMethods] | None = None
+
+
+class UserResponse(BaseSchema):
+    id: int
+    name: str
+    email: EmailStr
+    primary_mobile_number: str | None = None
+    primary_mobile_country_code: str | None = None
+
+
+class GetUserSessionResponse(BaseModel):
+    session: UserSessionResponse
+    tenant_user: TenantUserResponse
+    user: UserResponse

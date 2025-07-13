@@ -9,6 +9,10 @@ class RedisCache:
         self.redis: Redis | None = None
         self.expire = settings.redis.EXPIRE_IN_SECONDS
         self.redis_url: str = settings.redis.REDIS_URL
+        self.namespace: str = "eagleinbrit"
+
+    def _format_key(self, key: str) -> str:
+        return f"{self.namespace}:{key}"
 
     async def connect(self) -> None:
         self.redis = redis.from_url(self.redis_url)
@@ -20,20 +24,30 @@ class RedisCache:
     async def get(self, key: str) -> str | None:
         if not self.redis:
             raise ConnectionError("Redis is not connected.")
+        key = self._format_key(key)
         value = await self.redis.get(key)
-
         return value.decode() if value else None
 
     async def set(self, key: str, value: str, expire: int | None = None) -> None:
         if not self.redis:
             raise ConnectionError("Redis is not connected.")
+        key = self._format_key(key)
         expire_time = expire if expire is not None else self.expire
-        return await self.redis.set(key, value, ex=expire_time)
+        await self.redis.set(key, value, ex=expire_time)
 
     async def delete(self, key: str) -> None:
         if not self.redis:
             raise ConnectionError("Redis is not connected.")
-        return await self.redis.delete(key)
+        key = self._format_key(key)
+        await self.redis.delete(key)
+
+    async def flush_by_prefix(self, prefix: str = "*") -> None:
+        if not self.redis:
+            raise ConnectionError("Redis is not connected.")
+        namespaced_prefix = self._format_key(prefix.rstrip("*")) + "*"
+        keys = await self.redis.keys(namespaced_prefix)
+        if keys:
+            await self.redis.delete(*keys)
 
 
 redis_cache = RedisCache()

@@ -3,38 +3,24 @@
     "method": "GET",
     "description": "Get the current user session",
     "access_type": "private",
-    "platforms": {
-      "tenant": {
-        "allowed": true
-      }
-    }
+    "allowed_all_platform_modes": true
   },
   "send_reset_password_link": {
     "method": "POST",
     "description": "Send a reset password link to the user's email",
-    "access_type": "public",
-    "platforms": {
-      "tenant": {
-        "allowed": true
-      }
-    }
+    "access_type": "public"
   },
   "reset_password": {
     "method": "POST",
     "description": "Reset the user's password using a token",
-    "access_type": "public",
-    "platforms": {
-      "tenant": {
-        "allowed": true
-      }
-    }
+    "access_type": "public"
   },
   "list_users": {
     "method": "POST",
     "description": "List all users",
     "access_type": "private",
-    "platforms": {
-      "tenant": {
+    "platform_modes": {
+      "admin_center": {
         "allowed": true
       }
     }

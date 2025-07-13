@@ -8,6 +8,7 @@ class TenantHelper:
             {
                 "id": tu.id,
                 "tenant_id": tu.tenant_id,
+                "user_id": tu.user_id,
                 "name": tu.user.name,
                 "email": tu.user.email,
                 "primary_mobile_number": tu.user.primary_mobile_number,
@@ -44,6 +45,7 @@ class TenantHelper:
         user = tenant_user.user
         employment_entity = tenant_user.employment_entity
         reporting_manager = tenant_user.reporting_manager
+        exclusive_entity = tenant_user.exclusive_entity
 
         return {
             "id": tenant_user.id,
@@ -62,6 +64,11 @@ class TenantHelper:
                     "short_name": employment_entity.short_name
                 },
                 "is_exclusive": tenant_user.is_exclusive,
+                "exclusive_entity": {
+                    "id": exclusive_entity.id,
+                    "legal_name": exclusive_entity.legal_name,
+                    "short_name": exclusive_entity.short_name
+                } if exclusive_entity else {},
                 "reporting_manager": {
                     "id": reporting_manager.id,
                     "name": reporting_manager.name,

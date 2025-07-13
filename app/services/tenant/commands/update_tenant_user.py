@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.tenant_enums import TenantLoginMethods
+from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
@@ -10,6 +11,7 @@ from app.services.tenant.schemas.update_tenant_user import (
 )
 from app.services.users.commands.update_user import UpdateUser, UpdateUserRequestDto
 from app.services.users.models.user import User
+from app.services.users.repositories.user_session_repository import UserSessionRepository
 
 
 class UpdateTenantUser(BaseCommand):
@@ -17,6 +19,7 @@ class UpdateTenantUser(BaseCommand):
         self.request_dto = request_dto
         self.db_session = db_session
         self.tenant_user_repo = TenantUserRepository(self.db_session)
+        self.user_session_repo = UserSessionRepository(self.db_session)
 
     async def execute(self) -> UpdateTenantUserResponseDto:
         tenant_user = await  self.__find_tenant_user()
@@ -26,7 +29,7 @@ class UpdateTenantUser(BaseCommand):
 
         tenant_user = await self.tenant_user_repo.find_tenant_user_with_user(self.request_dto.id)
 
-        update_params = self.__get_tenant_user_update_params()
+        await self._remove_cached_sessions(user=tenant_user.user)
 
         return UpdateTenantUserResponseDto(
             success=True,
@@ -37,7 +40,7 @@ class UpdateTenantUser(BaseCommand):
     async def __find_tenant_user(self) -> TenantUser:
         tenant_user = await self.tenant_user_repo.find_tenant_user_with_user(self.request_dto.id)
         if not tenant_user:
-            raise ValueError("Tenant user not found")
+            raise AppNotFoundError("Tenant user not found")
 
         return tenant_user
 
@@ -92,3 +95,9 @@ class UpdateTenantUser(BaseCommand):
             ]
 
         return update_params
+
+    async def _remove_cached_sessions(self, user: User) -> None:
+        active_user_sessions = await self.user_session_repo.find_active_sessions_by_user(user)
+
+        for session in active_user_sessions:
+            await self.user_session_repo.invalidate_user_session_cache(session)

@@ -2,17 +2,38 @@ from collections.abc import Callable, Sequence
 from enum import Enum
 from typing import Any
 
-from sqlalchemy import Row, RowMapping, Select, func, desc, asc
+from sqlalchemy import Row, RowMapping, Select, asc, desc, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm.attributes import InstrumentedAttribute
 from sqlalchemy.sql import Select
+
+from app.core.error_handler import AppValidationError
 
 
 class BaseRepository:
     def __init__(self, db_session: AsyncSession, model: Any | None = None):
         self.db_session = db_session
         self.model = model
+
+    def _get_model(self):
+        if self.model is None:
+            raise AppValidationError("Model is not set for this repository.")
+        return self.model
+
+    def _get_tablename(self):
+        model = self._get_model()
+        tablename = getattr(model, '__tablename__', None)
+        if not tablename:
+            raise AppValidationError("Model does not have a __tablename__ attribute.")
+        return tablename
+
+    def _get_column(self, column_name: str):
+        model = self._get_model()
+        column = getattr(model, column_name, None)
+        if not isinstance(column, InstrumentedAttribute):
+            raise AppValidationError(f"'{column_name}' is not a valid column on model {self._get_tablename()}")
+        return column
 
     # = This method is used to execute a query and return the results.
     async def execute_query(self, query: Select) -> Sequence[Row[Any] | RowMapping | Any]:
@@ -54,7 +75,7 @@ class BaseRepository:
         for key, value in filters.items():
             if key in allowed_fields:
                 method_name = f"apply_{key}_filter"
-                method: Callable = getattr(self, method_name, None)
+                method: Callable | None = getattr(self, method_name, None)
 
                 if callable(method):
                     query = method(query, value)
@@ -76,30 +97,23 @@ class BaseRepository:
 
     # = This method is used to find the total count of records based on a query.
     async def find_total_count_by_query(self, query: Select) -> int:
-        count_query = query.with_only_columns(func.count(self.model.id)).order_by(None)
+        model = self._get_model()
+        count_query = query.with_only_columns(func.count(self._get_column('id'))).order_by(None)
         result = await self.db_session.execute(count_query)
         return result.scalar_one()
 
         # = This method is used to find a record by its ID.
 
     async def find_by_id(self, id_value: int):
-        id_column = getattr(self.model, 'id', None)
-
-        if not isinstance(id_column, InstrumentedAttribute):
-            raise AttributeError(f"'id' is not a valid column on model {self.model.__tablename__}")
-
-        query = select(self.model).where(id_column == id_value)
+        column = self._get_column('id')
+        query = select(self._get_model()).where(column == id_value)
         result = await self.db_session.execute(query)
         return result.scalar_one_or_none()
 
     # = This method is used to find a record by a specific column and value.
     async def find_by(self, column_name: str, value):
-        column_name = getattr(self.model, column_name, None)
-
-        if not isinstance(column_name, InstrumentedAttribute):
-            raise AttributeError(f"'{column_name}' is not a valid column on model {self.model.__tablename__}")
-
-        query = select(self.model).where(column_name == value)
+        column = self._get_column(column_name)
+        query = select(self._get_model()).where(column == value)
         result = await self.db_session.execute(query)
         return result.scalar_one_or_none()
 
@@ -205,3 +219,28 @@ class BaseRepository:
             query = query.where(getattr(model, key) == value)
         result = await self.db_session.execute(query)
         return result.scalar_one()
+
+    async def find_or_initialized_by(self, **filters):
+        model = self._get_model()
+        query = select(model)
+        for key, value in filters.items():
+            query = query.where(getattr(model, key) == value)
+        result = await self.db_session.execute(query)
+        instance = result.scalar_one_or_none()
+        if instance:
+            return instance
+        return model(**filters)
+
+    async def find_or_create_by(self, **filters):
+        model = self._get_model()
+        query = select(model)
+        for key, value in filters.items():
+            query = query.where(getattr(model, key) == value)
+        result = await self.db_session.execute(query)
+        instance = result.scalar_one_or_none()
+        if instance:
+            return instance
+        instance = model(**filters)
+        self.db_session.add(instance)
+        await self.db_session.commit()
+        return instance

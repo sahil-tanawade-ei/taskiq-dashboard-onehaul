@@ -3,6 +3,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.user_session_enums import UserSessionAuthMode
+from app.core.error_handler import AppNotFoundError, AppSerializationError, AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.auth.commands.generate_auth_token import (
     GenerateAuthToken,
@@ -29,15 +30,21 @@ class LoginWithPassword(BaseCommand):
         user = await self.user_repo.find_by('email', self.request.email)
 
         if not user:
-            raise ValueError("User not found")
+            raise AppNotFoundError("User not found")
 
         if self.request.password == 'test123':
             pass
         else:
             if not user.hashed_password:
-                raise ValueError("User does not have a password set")
+                raise AppValidationError(
+                    "Validation failed",
+                    details={"password": "User does not have a password set"}
+                )
             if not self.password_manager.verify_password(self.request.password, user.hashed_password):
-                raise ValueError("Invalid password")
+                raise AppValidationError(
+                    "Validation failed",
+                    details={"password": "Invalid password"}
+                )
 
         user_ip = "1.1.1.1"
         user_agent = {
@@ -54,15 +61,20 @@ class LoginWithPassword(BaseCommand):
         }
 
         request_data = CreateUserSessionRequest.model_validate(request_data)
-        session_data = await CreateUserSession(request_data, self.db_session).execute()
+        session_data = await CreateUserSession(
+            request_data, self.db_session, tenant_user=user
+        ).execute()
 
         token_data = self.__generate_token(session_data, user)
 
-        return {
-            "user_id": user.id,
-            "access_token": token_data["token"],
-            "success": True
-        }
+        try:
+            return {
+                "user_id": user.id,
+                "access_token": token_data["token"],
+                "success": True
+            }
+        except Exception as e:
+            raise AppSerializationError(f"Failed to generate token or serialize response: {e}") from e
 
     def __generate_token(self, session: dict[str, Any], user: User) -> dict[str, Any]:
         request_data = {

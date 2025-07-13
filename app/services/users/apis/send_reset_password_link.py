@@ -1,4 +1,3 @@
-from fastapi import HTTPException
 from starlette.requests import Request
 
 from app.services.users.commands.send_reset_password_link import SendResetPasswordLink
@@ -10,22 +9,11 @@ from app.services.users.user_api_router import UserApiRouter
 
 router = UserApiRouter()
 
-
 @router.post("/send_reset_password_link", response_model=ResetPasswordLinkResponseDto)
 async def send_reset_password_link(request: Request, request_dto: SendResetPasswordLinkRequestDto):
     db_session = request.state.db_session
 
-    try:
+    async with db_session.begin():
         handler = SendResetPasswordLink(request_dto, db_session)
         response = await handler.execute()
-        await db_session.commit()
         return response
-    except ValueError as e:
-        await db_session.rollback()
-        raise HTTPException(status_code=404, detail=str(e))
-    except RuntimeError as e:
-        await db_session.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
-    except Exception:
-        await db_session.rollback()
-        raise HTTPException(status_code=500, detail="Internal Server Error")

@@ -5,6 +5,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.user_session_enums import DEFAULT_SESSION_EXPIRES_AT, UserSessionState
+from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import BaseModelMixin
 
 
@@ -21,6 +22,9 @@ class UserSession(BaseModelMixin):
     state = Column(String, default=UserSessionState.ACTIVE.value, nullable=False)
 
     user = relationship('User', back_populates='user_sessions')
+    user_session_mappings = relationship(
+        'UserSessionMapping', back_populates='user_session', cascade='all, delete-orphan'
+    )
 
     def __repr__(self):
         return (f"<UserSession(id={self.id}, user_id={self.user_id}, auth_mode={self.auth_mode}, "
@@ -30,7 +34,7 @@ class UserSession(BaseModelMixin):
     @validates('state')
     def validate_state(self, _, state):
         if state not in UserSessionState._value2member_map_:
-            raise ValueError(f"Invalid state: {state}")
+            raise AppValidationError(f"Invalid state: {state}")
         return state
 
 

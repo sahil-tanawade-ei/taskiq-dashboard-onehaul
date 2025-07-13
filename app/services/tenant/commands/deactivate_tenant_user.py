@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppBusinessLogicError, AppNotFoundError
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.tenant.schemas.deactivate_tenant_user import DeactivateTenantUserRequestDto
@@ -16,13 +17,16 @@ class DeactivateTenantUser(BaseCommand):
         self.tenant_user = await self.tenant_user_repo.find_by_id(self.request_dto.tenant_user_id)
 
         if not self.tenant_user:
-            raise ValueError("Tenant user not found")
+            raise AppNotFoundError("Tenant user not found")
 
         if self.tenant_user.state == "inactive":
-            raise ValueError("Tenant user is already inactive")
+            raise AppBusinessLogicError("Tenant user is already inactive")
 
     async def execute(self):
         await super().execute()
+
+        if self.tenant_user is None:
+            raise AppNotFoundError("Tenant user not found")
 
         await self.tenant_user_repo.mark_tenant_user_as_inactive(self.tenant_user)
 

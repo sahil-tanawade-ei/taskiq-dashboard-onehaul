@@ -1,4 +1,3 @@
-from fastapi import HTTPException
 from starlette.requests import Request
 
 from app.services.tenant.commands.update_tenant_user import UpdateTenantUser
@@ -14,20 +13,7 @@ router = TenantApiRouter()
 @router.put("/update_tenant_user", response_model=UpdateTenantUserResponseDto)
 async def update_tenant_user(request: Request, request_dto: UpdateTenantUserRequestDto):
     db_session = request.state.db_session
-
-    try:
+    async with db_session.begin():
         update_tenant_user_service = UpdateTenantUser(request_dto=request_dto, db_session=db_session)
         response = await update_tenant_user_service.execute()
-        await db_session.commit()
-
         return response
-    except ValueError as e:
-        db_session.rollback()
-        raise HTTPException(status_code=404, detail=str(e))
-    except RuntimeError as e:
-        db_session.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
-    except Exception as e:
-        db_session.rollback()
-        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e!s}")
-

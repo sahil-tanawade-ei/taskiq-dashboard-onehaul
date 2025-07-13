@@ -2,6 +2,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppNotFoundError, AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.auth.schemas.validate_user import ValidateUserRequest
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
@@ -19,15 +20,18 @@ class ValidateUser(BaseCommand):
         if self.request.email is not None:
             user = await self.user_repo.find_by('email', self.request.email)
         else:
-            raise ValueError("email must be provided")
+            raise AppValidationError(
+                "Validation failed",
+                details={"email": "Email must be provided"}
+            )
 
         if not user:
-            raise ValueError("User not found")
+            raise AppNotFoundError("User not found")
 
         tenant_user = await self.tenant_user_repo.find_by('user_id', user.id)
 
         if not tenant_user:
-            raise ValueError("Tenant user not found for the given user")
+            raise AppNotFoundError("Tenant user not found for the given user")
 
         allowed_login_methods = tenant_user.allowed_login_methods
 

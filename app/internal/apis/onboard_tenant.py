@@ -1,14 +1,12 @@
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.tenant_enums import (
-    TenantUserLoginMethods,
-    TenantUserOnboardingState,
-    TenantUserPlatformModes,
-)
+from app.constants.enums.global_enums import PlatformModes
+from app.constants.enums.tenant_enums import TenantUserLoginMethods, TenantUserOnboardingState
 from app.core.database import get_db
+from app.core.error_handler import AppBusinessLogicError
 from app.extensions.base_schema import BaseSchema
 from app.internal.apis.base_internal_api_handler import BaseInternalApiHandler
 from app.services.tenant.models.tenant import Tenant
@@ -75,7 +73,7 @@ class OnboardTenant(BaseInternalApiHandler):
 
         response = await CreateUser(db_session=self.db_session, request=create_user_request).execute()
         if not response:
-            raise RuntimeError("Failed to create user during tenant onboarding.")
+            raise AppBusinessLogicError("Failed to create user during tenant onboarding.")
 
         return response
 
@@ -87,9 +85,9 @@ class OnboardTenant(BaseInternalApiHandler):
             "employment_entity_id": tenant_entity.id,
             "onboarding_state": TenantUserOnboardingState.COMPLETED,
             "allowed_platform_modes": [
-                TenantUserPlatformModes.ADMIN_CENTER,
-                TenantUserPlatformModes.LOGISTICS,
-                TenantUserPlatformModes.ANALYTICS
+                PlatformModes.ADMIN_CENTER,
+                PlatformModes.LOGISTICS,
+                PlatformModes.ANALYTICS
             ]
         }
 
@@ -121,15 +119,6 @@ class OnboardTenant(BaseInternalApiHandler):
 
 @router.post("/onboard_tenant", status_code=201)
 async def onboard_tenant(request: OnboardTenantRequest, db_session: AsyncSession = Depends(get_db)) -> dict[str, Any]:
-    try:
+    async with db_session.begin():
         await OnboardTenant(request=request, db_session=db_session).execute()
-        await db_session.commit()
         return {"message": "Tenant onboarded successfully."}
-
-    except RuntimeError as e:
-        await db_session.rollback()
-        raise HTTPException(status_code=400, detail=str(e)) from e
-
-    except Exception as e:
-        await db_session.rollback()
-        raise HTTPException(status_code=500, detail=str(e)) from e

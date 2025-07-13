@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
+from app.core.error_handler import AppBusinessLogicError, AppNotFoundError, AppSerializationError
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.helpers.tenant_helper import TenantHelper
 from app.services.tenant.models.tenant_user import TenantUser
@@ -16,14 +17,25 @@ class GetTenantUser(BaseCommand):
         self.tenant_user_repo = TenantUserRepository(self.db_session)
 
     async def execute(self):
-        query = select(TenantUser).options(
-            selectinload(TenantUser.user),
-            selectinload(TenantUser.employment_entity),
-            selectinload(TenantUser.reporting_manager)
-        )
+        try:
+            query = select(TenantUser).options(
+                selectinload(TenantUser.user),
+                selectinload(TenantUser.employment_entity),
+                selectinload(TenantUser.reporting_manager)
+            )
 
-        query = query.where(TenantUser.id == self.request_dto.tenant_user_id)
+            query = query.where(TenantUser.id == self.request_dto.tenant_user_id)
 
-        tenant_users = await self.tenant_user_repo.execute_query(query=query)
+            tenant_users = await self.tenant_user_repo.execute_query(query=query)
 
-        return TenantHelper.serialize_tenant_user(tenant_users[0])
+            if len(tenant_users) == 0:
+                raise AppNotFoundError(f"Tenant user with ID {self.request_dto.tenant_user_id} not found.")
+            else:
+                try:
+                    return TenantHelper.serialize_tenant_user(tenant_users[0])
+                except Exception as e:
+                    raise AppSerializationError(f"Failed to serialize tenant user: {e}") from e
+        except AppNotFoundError:
+            raise
+        except Exception as e:
+            raise AppBusinessLogicError(f"Unexpected error: {e}") from e

@@ -27,5 +27,5 @@ class UserSessionCreate(BaseSchema):
     auth_mode: UserSessionAuthMode
     platform: Platform
     user_ip: str
-    user_agent: dict
+    user_agent: str
     expires_at: datetime | None = None

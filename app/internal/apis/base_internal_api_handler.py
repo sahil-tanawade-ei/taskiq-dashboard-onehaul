@@ -1,3 +1,6 @@
+from app.core.error_handler import AppNotImplementedError
+
+
 class BaseInternalApiHandler:
     def execute(self):
-        raise NotImplementedError('Subclasses must implement the execute method.')
+        raise AppNotImplementedError('Subclasses must implement the execute method.')

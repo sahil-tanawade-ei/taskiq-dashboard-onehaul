@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppNotFoundError, AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.extensions.base_repository import BaseRepository
 from app.services.users.models.user_token import UserToken
@@ -35,20 +36,20 @@ class ResetUserPassword(BaseCommand):
         )
 
         if user_token is None:
-            raise ValueError("Invalid or expired token")
+            raise AppValidationError("Invalid or expired token")
 
         if user_token.is_expired():
-            raise ValueError("Token has expired")
+            raise AppValidationError("Token has expired")
 
         if user_token.is_used():
-            raise ValueError("Token has already been used")
+            raise AppValidationError("Token has already been used")
 
         return user_token
 
-    async def __find_user(self, user_id: int = None):
+    async def __find_user(self, user_id: int):
         user = await self.user_repo.find_by_id(user_id)
 
         if user is None:
-            raise ValueError("User not found")
+            raise AppNotFoundError("User not found")
 
         return user
