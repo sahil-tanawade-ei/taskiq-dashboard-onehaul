@@ -49,5 +49,5 @@ class SendLoginOtp(BaseCommand):
 
     async def __validate_platform(self):
         if self.request.platform != Platform.TENANT:
-            raise ValueError(
+            raise AppValidationError(
                 f"Invalid platform: {self.request.platform.value}. Only Tenant Admin platform is supported.")

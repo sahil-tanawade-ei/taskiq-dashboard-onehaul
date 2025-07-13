@@ -10,6 +10,7 @@ from app.services.tenant.schemas.create_tenant_user import CreateTenantUserReque
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
 from app.services.users.commands.create_user import CreateUser
 from app.services.users.schemas.create_user import CreateUserRequest
+from app.core.error_handler import AppValidationError
 
 
 class CreateTenantUser(BaseCommand):
@@ -21,7 +22,7 @@ class CreateTenantUser(BaseCommand):
     async def validate_request(self):
         if (self.request_dto.employment_details.is_exclusive and
                 not self.request_dto.employment_details.exclusive_entity_id):
-            raise ValueError("Exclusive entity ID is required when resource type is exclusive.")
+            raise AppValidationError("Exclusive entity ID is required when resource type is exclusive.")
 
     async def execute(self) -> dict[str, Any]:
         await super().execute()

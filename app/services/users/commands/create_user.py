@@ -7,7 +7,7 @@ from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.schemas.create_user import CreateUserRequest
 from app.services.users.schemas.user_schema import UserCreate
 from app.utils.password_manager import PasswordManager
-from app.core.error_handler import AppBusinessLogicError
+from app.core.error_handler import AppBusinessLogicError, AppError
 
 
 class CreateUser(BaseApiHandler):
@@ -26,7 +26,7 @@ class CreateUser(BaseApiHandler):
             user = await self.user_repo.create_user(payload=validated_dto)
 
             return self.__generate_response(user)
-        except Exception as e:
+        except AppError as e:
             raise AppBusinessLogicError(f"Failed to create user: {e}") from e
 
     @staticmethod

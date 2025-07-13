@@ -11,6 +11,7 @@ from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.repositories.user_session_repository import UserSessionRepository
 from app.services.users.schemas.create_user_session import CreateUserSessionRequest
 from app.services.users.schemas.user_schema import UserSessionCreate
+from app.core.error_handler import AppNotFoundError
 
 
 class CreateUserSession(BaseCommand):
@@ -37,7 +38,7 @@ class CreateUserSession(BaseCommand):
         user = await self.user_repo.find_by_id(self.request_dto.user_id)
 
         if user is None:
-            raise ValueError("User not found")
+            raise AppNotFoundError("User not found")
 
         return user
 

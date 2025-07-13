@@ -11,6 +11,7 @@ from app.services.tenant.schemas.update_tenant_user import (
 from app.services.users.commands.update_user import UpdateUser, UpdateUserRequestDto
 from app.services.users.models.user import User
 from app.services.users.repositories.user_session_repository import UserSessionRepository
+from app.core.error_handler import AppNotFoundError
 
 
 class UpdateTenantUser(BaseCommand):
@@ -39,7 +40,7 @@ class UpdateTenantUser(BaseCommand):
     async def __find_tenant_user(self) -> TenantUser:
         tenant_user = await self.tenant_user_repo.find_tenant_user_with_user(self.request_dto.id)
         if not tenant_user:
-            raise ValueError("Tenant user not found")
+            raise AppNotFoundError("Tenant user not found")
 
         return tenant_user
 

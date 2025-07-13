@@ -6,6 +6,7 @@ from app.services.users.schemas.send_reset_password_link import (
     ResetPasswordLinkResponseDto,
     SendResetPasswordLinkRequestDto,
 )
+from app.core.error_handler import AppNotFoundError
 
 
 class SendResetPasswordLink(BaseCommand):
@@ -27,6 +28,6 @@ class SendResetPasswordLink(BaseCommand):
         user = await self.user_repo.find_by('email', value=self.request_dto.email)
 
         if user is None:
-            raise ValueError("User not found")
+            raise AppNotFoundError("User not found")
 
         return user
