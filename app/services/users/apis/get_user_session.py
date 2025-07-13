@@ -22,7 +22,5 @@ async def get_user_session(fastapi_request: Request):
         handler = GetUserSession(payload=request_dto, db_session=db_session)
         response = await handler.execute()
         return response
-    except ValueError as e:
-        raise AppValidationError(str(e)) from e
-    except Exception as e:
-        raise AppError(str(e)) from e
+    except Exception:
+        raise

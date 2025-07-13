@@ -6,7 +6,6 @@ from app.services.tenant.schemas.deactivate_tenant_user import (
     DeactivateTenantUserResponseDto,
 )
 from app.services.tenant.tenant_api_router import TenantApiRouter
-from app.core.error_handler import AppValidationError
 
 router = TenantApiRouter()
 
@@ -27,15 +26,6 @@ async def deactivate_tenant_user(request: Request, request_dto: DeactivateTenant
         await db_session.commit()
 
         return response
-    except ValueError as e:
+    except Exception:
         await db_session.rollback()
-        return DeactivateTenantUserResponseDto(
-            tenant_user_id=request_dto.tenant_user_id,
-            message=str(e)
-        )
-    except Exception as e:
-        await db_session.rollback()
-        return DeactivateTenantUserResponseDto(
-            tenant_user_id=request_dto.tenant_user_id,
-            message=f"An error occurred while deactivating the tenant user: {e!s}"
-        )
+        raise
