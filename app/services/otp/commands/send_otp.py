@@ -1,9 +1,7 @@
 from typing import Any
 
-from fastapi.params import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.otp.models.otp import Otp

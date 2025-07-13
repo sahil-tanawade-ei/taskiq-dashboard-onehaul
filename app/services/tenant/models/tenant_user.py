@@ -8,8 +8,8 @@ from app.constants.enums.tenant_enums import (
     TenantUserOnboardingState,
     TenantUserState,
 )
-from app.extensions.base_model_mixin import BaseModelMixin
 from app.core.error_handler import AppValidationError
+from app.extensions.base_model_mixin import BaseModelMixin
 
 
 class TenantUser(BaseModelMixin):

@@ -4,10 +4,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppBusinessLogicError, AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.otp.models.otp import Otp
 from app.services.otp.schemas.otp_schema import GetLatestOtp, OtpCreate
-from app.core.error_handler import AppDatabaseError, AppBusinessLogicError
 
 
 class OtpRepositories(BaseRepository):

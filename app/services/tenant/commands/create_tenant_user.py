@@ -2,16 +2,15 @@ import secrets
 import string
 from typing import Any
 
-from fastapi.exceptions import RequestValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.tenant.schemas.create_tenant_user import CreateTenantUserRequestDto
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
 from app.services.users.commands.create_user import CreateUser
 from app.services.users.schemas.create_user import CreateUserRequest
-from app.core.error_handler import AppValidationError
 
 
 class CreateTenantUser(BaseCommand):

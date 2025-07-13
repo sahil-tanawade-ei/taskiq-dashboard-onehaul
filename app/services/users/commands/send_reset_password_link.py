@@ -1,12 +1,12 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import BaseCommand
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.schemas.send_reset_password_link import (
     ResetPasswordLinkResponseDto,
     SendResetPasswordLinkRequestDto,
 )
-from app.core.error_handler import AppNotFoundError
 
 
 class SendResetPasswordLink(BaseCommand):

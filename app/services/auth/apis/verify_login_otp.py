@@ -3,7 +3,6 @@ from fastapi import Request
 from app.services.auth.auth_api_router import AuthApiRouter
 from app.services.auth.commands.verify_login_otp import VerifyLoginOtp
 from app.services.auth.schemas.verify_login_otp import VerifyLoginOtpRequest, VerifyLoginOtpResponse
-from app.core.error_handler import AppValidationError, AppError, AppBusinessLogicError
 
 # ============================== API Endpoint ===============================
 

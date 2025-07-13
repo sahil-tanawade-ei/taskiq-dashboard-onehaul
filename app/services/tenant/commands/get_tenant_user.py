@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
-from app.core.error_handler import AppNotFoundError, AppSerializationError, AppBusinessLogicError
+from app.core.error_handler import AppBusinessLogicError, AppNotFoundError, AppSerializationError
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.helpers.tenant_helper import TenantHelper
 from app.services.tenant.models.tenant_user import TenantUser

@@ -1,14 +1,14 @@
-from typing import Any, Coroutine, Sequence
+from collections.abc import Sequence
+from typing import Any
 
-from sqlalchemy import Row, RowMapping
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
 from app.constants.enums.user_session_enums import UserSessionState
-from app.core.redis_cache import redis_cache
 from app.core.error_handler import AppDatabaseError
+from app.core.redis_cache import redis_cache
 from app.extensions.base_repository import BaseRepository
 from app.services.users.models.user import User
 from app.services.users.models.user_session import UserSession

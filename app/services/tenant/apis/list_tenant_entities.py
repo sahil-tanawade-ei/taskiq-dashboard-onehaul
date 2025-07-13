@@ -1,6 +1,5 @@
 from fastapi import Request
 
-from app.core.error_handler import AppValidationError
 from app.services.tenant.commands.list_tenant_entities import ListTenantEntities
 from app.services.tenant.schemas.list_tenant_entities import (
     ListTenantEntitiesRequestDto,

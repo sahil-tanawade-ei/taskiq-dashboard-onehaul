@@ -2,6 +2,7 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from loguru import logger
 
 from app import health_router
 from app.api_router import router
@@ -10,13 +11,6 @@ from app.core.error_handler import register_exception_handlers
 from app.core.log_config import logger
 from app.core.redis_cache import redis_cache
 from app.middlewares.setup import setup_middlewares
-
-from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from typing import AsyncGenerator
-
-from loguru import logger
-from app.core.redis_cache import redis_cache  # Ensure this has `flush` and `disconnect` methods
 
 
 @asynccontextmanager

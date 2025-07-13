@@ -1,10 +1,8 @@
-from pydantic import ValidationError
 from starlette.requests import Request
 
 from app.services.auth.commands.logout import LogoutCommand
 from app.services.auth.schemas.logout import LogoutRequest, LogoutResponse
 from app.services.users.user_api_router import UserApiRouter
-from app.core.error_handler import AppValidationError, AppError
 
 router = UserApiRouter()
 

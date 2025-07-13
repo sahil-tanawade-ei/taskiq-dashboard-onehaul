@@ -1,10 +1,10 @@
 from fastapi import Query
 from starlette.requests import Request
 
+from app.core.error_handler import AppValidationError
 from app.services.auth.auth_api_router import AuthApiRouter
 from app.services.auth.commands.validate_user import ValidateUser
 from app.services.auth.schemas.validate_user import ValidateUserRequest, ValidateUserResponse
-from app.core.error_handler import AppValidationError
 
 # ========= Api Endpoint =========
 

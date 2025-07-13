@@ -1,12 +1,12 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppNotFoundError, AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.extensions.base_repository import BaseRepository
 from app.services.users.models.user_token import UserToken
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.schemas.reset_user_password import ResetUserPasswordRequestDto
 from app.utils.password_manager import PasswordManager
-from app.core.error_handler import AppNotFoundError, AppValidationError, AppSerializationError
 
 
 class ResetUserPassword(BaseCommand):

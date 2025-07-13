@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.constants.enums.user_session_enums import UserSessionAuthMode
+from app.core.error_handler import AppNotFoundError, AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.auth.commands.generate_auth_token import (
     GenerateAuthToken,
@@ -20,7 +21,6 @@ from app.services.users.commands.create_user_session import (
 )
 from app.services.users.models.user import User
 from app.services.users.repositories.user_repository import UserRepository
-from app.core.error_handler import AppValidationError, AppNotFoundError
 
 
 class VerifyLoginOtp(BaseCommand):

@@ -5,8 +5,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.user_session_enums import DEFAULT_SESSION_EXPIRES_AT, UserSessionState
-from app.extensions.base_model_mixin import BaseModelMixin
 from app.core.error_handler import AppValidationError
+from app.extensions.base_model_mixin import BaseModelMixin
 
 
 class UserSession(BaseModelMixin):

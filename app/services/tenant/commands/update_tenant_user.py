@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.tenant_enums import TenantLoginMethods
+from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
@@ -11,7 +12,6 @@ from app.services.tenant.schemas.update_tenant_user import (
 from app.services.users.commands.update_user import UpdateUser, UpdateUserRequestDto
 from app.services.users.models.user import User
 from app.services.users.repositories.user_session_repository import UserSessionRepository
-from app.core.error_handler import AppNotFoundError
 
 
 class UpdateTenantUser(BaseCommand):

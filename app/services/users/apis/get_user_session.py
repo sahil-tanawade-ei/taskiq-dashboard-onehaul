@@ -1,10 +1,11 @@
-from typing import Any
 
 from starlette.requests import Request
 
-from app.core.error_handler import AppValidationError, AppError
 from app.services.users.commands.get_user_session import GetUserSession
-from app.services.users.schemas.get_user_session import GetUserSessionRequest, GetUserSessionResponse
+from app.services.users.schemas.get_user_session import (
+    GetUserSessionRequest,
+    GetUserSessionResponse,
+)
 from app.services.users.user_api_router import UserApiRouter
 
 router = UserApiRouter()

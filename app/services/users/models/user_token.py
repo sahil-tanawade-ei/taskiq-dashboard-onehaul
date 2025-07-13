@@ -5,8 +5,8 @@ from sqlalchemy import UUID, Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.user_token_enums import UserTokenState, UserTokenType
-from app.extensions.base_model_mixin import BaseModelMixin
 from app.core.error_handler import AppValidationError
+from app.extensions.base_model_mixin import BaseModelMixin
 
 
 class UserToken(BaseModelMixin):

@@ -1,8 +1,8 @@
 import json
-from typing import Any, Dict, Optional
 from pathlib import Path
+from typing import Any
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from loguru import logger
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,11 +10,17 @@ from starlette.requests import Request
 
 from app.constants.enums.global_enums import PlatformModes
 from app.core.database import get_db
+from app.core.error_handler import (
+    AppAuthenticationError,
+    AppAuthorizationError,
+    AppBusinessLogicError,
+    AppNotFoundError,
+    AppValidationError,
+)
 from app.core.jwt_auth import JwtAuthToken
 from app.core.redis_cache import redis_cache
 from app.services.users.commands.get_user_session import GetUserSession
 from app.services.users.schemas.get_user_session import GetUserSessionRequest
-from app.core.error_handler import AppAuthenticationError, AppAuthorizationError, AppBusinessLogicError, AppNotFoundError, AppValidationError
 
 
 class PathInfo:
@@ -26,15 +32,15 @@ class PathInfo:
 class AuthHandler:
     def __init__(self):
         self.security = HTTPBearer(auto_error=False)
-        self._config_cache: Dict[str, Dict[str, Any]] = {}
+        self._config_cache: dict[str, dict[str, Any]] = {}
         self._config_cache_ttl = 24 * 3600  # 24 hours
 
     async def __call__(
             self,
             request: Request,
             db_session: AsyncSession = Depends(get_db),
-            credentials: Optional[HTTPAuthorizationCredentials] = Depends(HTTPBearer(auto_error=False)),
-            x_platform_mode: Optional[PlatformModes] = Header(
+            credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
+            x_platform_mode: PlatformModes | None = Header(
                 default=PlatformModes.ADMIN_CENTER.value,
                 description="Platform mode (e.g. 'admin_center')",
                 alias="x-platform-mode"
@@ -71,7 +77,7 @@ class AuthHandler:
         return PathInfo(service_name=path_segments[0], api_name=path_segments[1])
 
     @staticmethod
-    def _validate_http_method(request_method: str, expected_method: Optional[str]) -> None:
+    def _validate_http_method(request_method: str, expected_method: str | None) -> None:
         if expected_method and expected_method.upper() != request_method.upper():
             raise AppAuthorizationError(
                 f"Method {request_method.upper()} not allowed. Expected: {expected_method.upper()}"
@@ -79,7 +85,7 @@ class AuthHandler:
 
     @staticmethod
     def _validate_platform_mode_access(
-            platform_mode: Optional[PlatformModes], api_config: Dict[str, Any]
+            platform_mode: PlatformModes | None, api_config: dict[str, Any]
     ) -> None:
         allowed_all_platform_modes = api_config.get("allowed_all_platform_modes", False)
 
@@ -106,10 +112,10 @@ class AuthHandler:
             self,
             request: Request,
             db_session: AsyncSession,
-            api_config: Dict[str, Any],
-            credentials: Optional[HTTPAuthorizationCredentials],
+            api_config: dict[str, Any],
+            credentials: HTTPAuthorizationCredentials | None,
             path_info: PathInfo,
-            platform_mode: Optional[PlatformModes]
+            platform_mode: PlatformModes | None
     ) -> None:
         access_type = api_config.get("access_type", "public")
 
@@ -127,10 +133,10 @@ class AuthHandler:
             self,
             request: Request,
             db_session: AsyncSession,
-            api_config: Dict[str, Any],
-            credentials: Optional[HTTPAuthorizationCredentials],
+            api_config: dict[str, Any],
+            credentials: HTTPAuthorizationCredentials | None,
             path_info: PathInfo,
-            platform_mode: Optional[PlatformModes]
+            platform_mode: PlatformModes | None
     ) -> None:
         self._validate_platform_mode_access(platform_mode, api_config)
 
@@ -155,7 +161,7 @@ class AuthHandler:
             await self._validate_user_session(request, db_session, decoded_data, platform_mode)
 
     @staticmethod
-    def _decode_token(token: str) -> Dict[str, Any]:
+    def _decode_token(token: str) -> dict[str, Any]:
         try:
             decoded = JwtAuthToken.decode_access_token(token)
 
@@ -171,8 +177,8 @@ class AuthHandler:
     async def _validate_user_session(
             request: Request,
             db_session: AsyncSession,
-            decoded_data: Dict[str, Any],
-            platform_mode: Optional[PlatformModes]
+            decoded_data: dict[str, Any],
+            platform_mode: PlatformModes | None
     ) -> None:
         session_id = decoded_data.get("user_session_id")
         user_id = decoded_data.get("user_id")
@@ -203,7 +209,7 @@ class AuthHandler:
             logger.warning(f"Session validation failed: {e}")
             raise AppAuthenticationError("Invalid or expired session")
 
-    async def _load_api_config(self, path_info: PathInfo, request_path: str) -> Dict[str, Any]:
+    async def _load_api_config(self, path_info: PathInfo, request_path: str) -> dict[str, Any]:
         if not path_info.service_name or not path_info.api_name:
             raise AppValidationError(
                 "Service name and API name required"
@@ -223,7 +229,7 @@ class AuthHandler:
         return config
 
     @staticmethod
-    async def _get_from_redis_cache(redis_key: str) -> Optional[Dict[str, Any]]:
+    async def _get_from_redis_cache(redis_key: str) -> dict[str, Any] | None:
         try:
             cached_config = await redis_cache.get(redis_key)
             if cached_config:
@@ -232,14 +238,14 @@ class AuthHandler:
             logger.warning(f"Failed to fetch config from Redis: {e}")
         return None
 
-    async def _set_redis_cache(self, redis_key: str, config: Dict[str, Any]) -> None:
+    async def _set_redis_cache(self, redis_key: str, config: dict[str, Any]) -> None:
         try:
             await redis_cache.set(redis_key, json.dumps(config), self._config_cache_ttl)
         except Exception as e:
             logger.warning(f"Failed to cache config in Redis: {e}")
 
     @staticmethod
-    async def _load_config_from_file(path_info: PathInfo) -> Dict[str, Any]:
+    async def _load_config_from_file(path_info: PathInfo) -> dict[str, Any]:
         config_path = Path(f"app/configs/apis/{path_info.service_name}_api.json")
 
         if not config_path.exists():

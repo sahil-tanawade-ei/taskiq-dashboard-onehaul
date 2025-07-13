@@ -6,11 +6,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.user_enums import ResetPasswordTokenExpiration
 from app.constants.enums.user_token_enums import UserTokenState
+from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.users.models.user import User
 from app.services.users.models.user_token import UserToken
 from app.services.users.schemas.user_schema import UserCreate, UserUpdate
-from app.core.error_handler import AppDatabaseError
 
 
 class UserRepository(BaseRepository):

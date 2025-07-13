@@ -3,6 +3,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.user_session_enums import UserSessionAuthMode
+from app.core.error_handler import AppNotFoundError, AppSerializationError, AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.auth.commands.generate_auth_token import (
     GenerateAuthToken,
@@ -16,7 +17,6 @@ from app.services.users.commands.create_user_session import (
 from app.services.users.models.user import User
 from app.services.users.repositories.user_repository import UserRepository
 from app.utils.password_manager import PasswordManager
-from app.core.error_handler import AppNotFoundError, AppValidationError, AppSerializationError
 
 
 class LoginWithPassword(BaseCommand):

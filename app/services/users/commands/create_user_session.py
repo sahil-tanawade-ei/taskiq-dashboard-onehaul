@@ -3,6 +3,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.global_enums import Platform, PlatformModes
+from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.users.models.user import User
@@ -11,7 +12,6 @@ from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.repositories.user_session_repository import UserSessionRepository
 from app.services.users.schemas.create_user_session import CreateUserSessionRequest
 from app.services.users.schemas.user_schema import UserSessionCreate
-from app.core.error_handler import AppNotFoundError
 
 
 class CreateUserSession(BaseCommand):

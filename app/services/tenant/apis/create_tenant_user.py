@@ -1,4 +1,5 @@
 from starlette.requests import Request
+
 from app.services.tenant.commands.create_tenant_user import CreateTenantUser
 from app.services.tenant.schemas.create_tenant_user import (
     CreateTenantUserRequestDto,

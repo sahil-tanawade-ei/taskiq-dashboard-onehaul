@@ -2,11 +2,11 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppNotFoundError, AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.auth.schemas.validate_user import ValidateUserRequest
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.repositories.user_repository import UserRepository
-from app.core.error_handler import AppValidationError, AppNotFoundError
 
 
 class ValidateUser(BaseCommand):

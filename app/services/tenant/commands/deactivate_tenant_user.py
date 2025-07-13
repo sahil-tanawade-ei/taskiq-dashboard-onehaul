@@ -1,9 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppBusinessLogicError, AppNotFoundError
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.tenant.schemas.deactivate_tenant_user import DeactivateTenantUserRequestDto
-from app.core.error_handler import AppNotFoundError, AppBusinessLogicError
 
 
 class DeactivateTenantUser(BaseCommand):

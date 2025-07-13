@@ -1,6 +1,6 @@
 from collections.abc import Callable, Sequence
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy import Row, RowMapping, Select, asc, desc, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -75,7 +75,7 @@ class BaseRepository:
         for key, value in filters.items():
             if key in allowed_fields:
                 method_name = f"apply_{key}_filter"
-                method: Optional[Callable] = getattr(self, method_name, None)
+                method: Callable | None = getattr(self, method_name, None)
 
                 if callable(method):
                     query = method(query, value)

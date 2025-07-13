@@ -3,11 +3,11 @@ from typing import Any
 from flower.api import BaseApiHandler
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppBusinessLogicError, AppError
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.schemas.create_user import CreateUserRequest
 from app.services.users.schemas.user_schema import UserCreate
 from app.utils.password_manager import PasswordManager
-from app.core.error_handler import AppBusinessLogicError, AppError
 
 
 class CreateUser(BaseApiHandler):

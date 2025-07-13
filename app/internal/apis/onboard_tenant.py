@@ -4,12 +4,9 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.global_enums import PlatformModes
-from app.constants.enums.tenant_enums import (
-    TenantUserLoginMethods,
-    TenantUserOnboardingState
-)
+from app.constants.enums.tenant_enums import TenantUserLoginMethods, TenantUserOnboardingState
 from app.core.database import get_db
-from app.core.error_handler import AppBusinessLogicError, AppError
+from app.core.error_handler import AppBusinessLogicError
 from app.extensions.base_schema import BaseSchema
 from app.internal.apis.base_internal_api_handler import BaseInternalApiHandler
 from app.services.tenant.models.tenant import Tenant

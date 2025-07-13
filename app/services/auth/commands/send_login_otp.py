@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.global_enums import Platform
 from app.constants.enums.otp_enums import ContactType, Purpose
+from app.core.error_handler import AppNotFoundError, AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.auth.schemas.send_login_otp import SendLoginOtpRequest
 from app.services.otp.commands.send_otp import SendOtp
@@ -11,7 +12,6 @@ from app.services.otp.schemas.send_otp import SendOtpRequest
 from app.services.tenant.repositories.tenant_repository import TenantRepository
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.repositories.user_repository import UserRepository
-from app.core.error_handler import AppValidationError, AppNotFoundError
 
 
 class SendLoginOtp(BaseCommand):

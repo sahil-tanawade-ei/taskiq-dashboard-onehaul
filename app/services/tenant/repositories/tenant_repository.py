@@ -2,6 +2,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
+from app.core.error_handler import AppDatabaseError
 from app.services.tenant.models.tenant import Tenant
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.tenant.models.tenant_entity_user import TenantEntityUser
@@ -12,7 +13,6 @@ from app.services.tenant.schemas.tenant_schema import (
     TenantEntityUserCreate,
 )
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
-from app.core.error_handler import AppDatabaseError
 
 
 class TenantRepository:
