@@ -6,10 +6,10 @@ from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.user_session_enums import DEFAULT_SESSION_EXPIRES_AT, UserSessionState
 from app.core.error_handler import AppValidationError
-from app.extensions.base_model_mixin import BaseModelMixin
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
-class UserSession(BaseModelMixin):
+class UserSession(PrimaryDbBaseModel):
     __tablename__ = 'user_sessions'
 
     id = Column(Integer, primary_key=True)

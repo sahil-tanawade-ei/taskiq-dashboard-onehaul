@@ -9,7 +9,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.constants.enums.global_enums import PlatformModes
-from app.core.database import get_db
 from app.core.error_handler import (
     AppAuthenticationError,
     AppAuthorizationError,
@@ -19,6 +18,7 @@ from app.core.error_handler import (
 )
 from app.core.jwt_auth import JwtAuthToken
 from app.core.redis_cache import redis_cache
+from app.db.primary_db.engine import get_primary_db
 from app.services.users.commands.get_user_session import GetUserSession
 from app.services.users.schemas.get_user_session import GetUserSessionRequest
 
@@ -38,7 +38,7 @@ class AuthHandler:
     async def __call__(
             self,
             request: Request,
-            db_session: AsyncSession = Depends(get_db),
+            db_session: AsyncSession = Depends(get_primary_db),
             credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
             x_platform_mode: PlatformModes | None = Header(
                 default=PlatformModes.ADMIN_CENTER.value,

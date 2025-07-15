@@ -5,10 +5,10 @@ from sqlalchemy.sql.sqltypes import String
 from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.user_session_enums import UserSessionMappingState
 from app.core.error_handler import AppValidationError
-from app.extensions.base_model_mixin import BaseModelMixin
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
-class UserSessionMapping(BaseModelMixin):
+class UserSessionMapping(PrimaryDbBaseModel):
     __tablename__ = 'user_session_mappings'
 
     id = Column(Integer, primary_key=True)

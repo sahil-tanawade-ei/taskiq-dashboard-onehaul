@@ -4,11 +4,11 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import UUID, Boolean, Column, DateTime, Integer, String, event
 
 from app.core.config import settings
-from app.extensions.base_model_mixin import BaseModelMixin
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 from app.utils.otp_generator import generate_otp
 
 
-class Otp(BaseModelMixin):
+class Otp(PrimaryDbBaseModel):
     __tablename__ = 'otps'
 
     id = Column(Integer, primary_key=True)

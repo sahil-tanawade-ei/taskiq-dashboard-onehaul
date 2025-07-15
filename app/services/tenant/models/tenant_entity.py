@@ -3,10 +3,10 @@ from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.tenant_enums import TenantState
 from app.core.error_handler import AppValidationError
-from app.extensions.base_model_mixin import BaseModelMixin
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
-class TenantEntity(BaseModelMixin):
+class TenantEntity(PrimaryDbBaseModel):
     __tablename__ = 'tenant_entities'
 
     id = Column(Integer, primary_key=True)

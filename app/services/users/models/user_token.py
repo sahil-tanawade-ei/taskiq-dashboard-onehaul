@@ -6,10 +6,10 @@ from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.user_token_enums import UserTokenState, UserTokenType
 from app.core.error_handler import AppValidationError
-from app.extensions.base_model_mixin import BaseModelMixin
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
-class UserToken(BaseModelMixin):
+class UserToken(PrimaryDbBaseModel):
     __tablename__ = "user_tokens"
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)

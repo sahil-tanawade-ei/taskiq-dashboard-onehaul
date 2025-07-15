@@ -1,10 +1,10 @@
 from sqlalchemy import Column, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 
-from app.extensions.base_model_mixin import BaseModelMixin
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
-class TenantEntityUser(BaseModelMixin):
+class TenantEntityUser(PrimaryDbBaseModel):
     __tablename__ = 'tenant_entity_users'
 
     id = Column(Integer, primary_key=True)

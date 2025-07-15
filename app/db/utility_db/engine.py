@@ -1,14 +1,13 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 
 from app.core.config import settings
+from app.db.config import db_config
 
-# Engine configuration with better defaults
 engine = create_async_engine(
-    settings.database.url,
+    db_config.utility_db_url(),
     echo=settings.ENVIRONMENT == "development",
     pool_size=20,
     max_overflow=0,
@@ -25,7 +24,7 @@ async_session = async_sessionmaker(
 )
 
 
-async def get_db() -> AsyncGenerator[AsyncSession, None]:
+async def get_primary_db() -> AsyncGenerator[AsyncSession, None]:
     async with async_session() as session:
         try:
             yield session

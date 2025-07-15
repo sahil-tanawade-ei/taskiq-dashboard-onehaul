@@ -3,11 +3,11 @@ from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.user_enums import UserState
 from app.core.error_handler import AppValidationError
-from app.extensions.base_model_mixin import BaseModelMixin
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 from app.services.users.models.user_session import UserSession
 
 
-class User(BaseModelMixin):
+class User(PrimaryDbBaseModel):
     __tablename__ = 'users'
 
     id = Column(Integer, primary_key=True)
