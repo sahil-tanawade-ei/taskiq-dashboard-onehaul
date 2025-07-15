@@ -24,7 +24,7 @@ class CreateTenantUser(BaseCommand):
                 not self.request_dto.employment_details.exclusive_entity_id):
             raise AppValidationError(
                 "Validation failed",
-                details={"employment_details.exclusive_entity_id": "Exclusive entity ID is required when resource type is exclusive."}
+                details={"exclusive_entity_id": "Exclusive entity ID is required when resource type is exclusive."}
             )
 
     async def execute(self) -> dict[str, Any]:

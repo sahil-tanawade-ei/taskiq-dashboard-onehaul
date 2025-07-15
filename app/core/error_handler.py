@@ -107,7 +107,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         msg = err.get("msg")
         if loc:
             # Handle nested fields (e.g., body -> field1 -> subfield)
-            field = ".".join(str(l) for l in loc if l != "body")
+            field = loc[-1] if len(loc) > 1 else loc[0]
             error_dict[field] = msg
     
     return JSONResponse(

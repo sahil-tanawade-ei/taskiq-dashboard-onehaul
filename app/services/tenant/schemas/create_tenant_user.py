@@ -1,4 +1,4 @@
-from pydantic import EmailStr
+from pydantic import EmailStr, field_validator
 
 from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import TenantLoginMethods
