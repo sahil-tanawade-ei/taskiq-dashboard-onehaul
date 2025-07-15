@@ -36,7 +36,15 @@ class UserResponse(BaseSchema):
     primary_mobile_country_code: str | None = None
 
 
+class TenantEntityResponse(BaseSchema):
+    id: int
+    legal_name: str
+    short_name: str
+    is_default: bool = False
+
+
 class GetUserSessionResponse(BaseModel):
     session: UserSessionResponse
     tenant_user: TenantUserResponse
     user: UserResponse
+    tenant_entities: list[TenantEntityResponse]

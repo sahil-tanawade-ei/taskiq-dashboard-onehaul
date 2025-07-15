@@ -3,11 +3,12 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+from app.core.model_importer import import_all_models
+
 # Make sure App is importable
 # sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from app.db.config import db_config
 from app.db.utility_db.base import BaseUtility
-from app.core.model_importer import import_all_models
 
 import_all_models()
 
