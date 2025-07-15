@@ -59,6 +59,9 @@ class AuthHandler:
             path_info=path_info, platform_mode=x_platform_mode
         )
 
+        if db_session.in_transaction():
+            await db_session.rollback()
+
         request.state.db_session = db_session
         request.state.platform_mode = x_platform_mode
 

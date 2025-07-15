@@ -40,3 +40,4 @@ class LogoutCommand(BaseCommand):
 
     async def _invalidate_user_session(self):
         await self.user_session_repo.invalidate_user_session(self.user_session)
+        await self.user_session_repo.invalidate_user_session_cache(self.user_session)
