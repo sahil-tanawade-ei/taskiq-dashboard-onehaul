@@ -1,6 +1,7 @@
 from sqlalchemy import Boolean, Column, DateTime, func, text
 
-from app.core.model_base import Base
+from app.db.primary_db.base import BasePrimary
+from app.db.utility_db.base import BaseUtility
 
 
 class TimestampMixin:
@@ -13,7 +14,17 @@ class SoftDeleteMixin:
     deleted_at = Column(DateTime(timezone=True), nullable=True)
 
 
-class BaseModelMixin(Base, TimestampMixin, SoftDeleteMixin):
+class PrimaryDbBaseModel(BasePrimary, TimestampMixin, SoftDeleteMixin):
+    __abstract__ = True
+
+    def to_dict(self) -> dict:
+        return {
+            column.name: getattr(self, column.name)
+            for column in self.__table__.columns.values()
+        }
+
+
+class UtilityDbBaseModel(BaseUtility, TimestampMixin):
     __abstract__ = True
 
     def to_dict(self) -> dict:

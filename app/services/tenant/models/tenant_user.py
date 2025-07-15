@@ -9,10 +9,10 @@ from app.constants.enums.tenant_enums import (
     TenantUserState,
 )
 from app.core.error_handler import AppValidationError
-from app.extensions.base_model_mixin import BaseModelMixin
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
-class TenantUser(BaseModelMixin):
+class TenantUser(PrimaryDbBaseModel):
     __tablename__ = 'tenant_users'
 
     # ========== Columns =========

@@ -4,6 +4,8 @@ import asyncio
 import sys
 from pathlib import Path
 
+from app.db.primary_db.engine import get_primary_session_for_cli
+
 # Append project root to path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
@@ -12,19 +14,18 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 from sqlalchemy import and_, delete, func, insert, or_, select, text, update
 
 from app.core.autoload import auto_import_classes
-from app.core.database import get_session_for_cli
 
 # --- Optional helper queries (you can customize this) ---
 from app.services.users.models.user import User
 
 
 async def get_all_users():
-    session = await get_session_for_cli()
+    session = await get_primary_session_for_cli()
     result = await session.execute(select(User))
     return result.scalars().all()
 
 async def find_user_by_email(email: str):
-    session = await get_session_for_cli()
+    session = await get_primary_session_for_cli()
     result = await session.execute(select(User).where(User.email == email))
     return result.scalar_one_or_none()
 
@@ -56,7 +57,7 @@ def launch():
     user_ns = {
         # Asyncio + DB
         "asyncio": asyncio,
-        "get_session_for_cli": get_session_for_cli,
+        "get_session_for_cli": get_primary_session_for_cli,
 
         # SQLAlchemy
         "select": select,

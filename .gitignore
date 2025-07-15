@@ -30,3 +30,4 @@ Thumbs.db
 
 # Ignore dev dependencies
 requirements-dev.txt
+database.yml

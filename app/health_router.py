@@ -3,8 +3,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import JSONResponse
 
-from app.core.database import get_db
 from app.core.redis_cache import redis_cache
+from app.db.primary_db.engine import get_primary_db
 
 router = APIRouter(prefix="/health", tags=["Health"])
 
@@ -29,7 +29,7 @@ async def redis_health_check():
 
 
 @router.get("/database", summary="Database health check")
-async def database_health_check(db_session: AsyncSession = Depends(get_db)):
+async def database_health_check(db_session: AsyncSession = Depends(get_primary_db)):
     try:
         await db_session.execute(text("SELECT 1"))
         return JSONResponse(content={"status": "ok"})

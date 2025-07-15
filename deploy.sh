@@ -29,7 +29,7 @@ pip-sync requirements.txt
 
 # 5. Run Alembic migrations
 echo "📂 Running database migrations..."
-alembic upgrade head
+alembic -c app/alembic/primary.ini upgrade head
 
 # 6. Ensure logs directory exists
 mkdir -p logs

@@ -16,6 +16,7 @@ class RequestEmploymentDetailsDto(BaseSchema):
     reporting_manager_id: int | None = None
     country_id: int | None = None
     is_exclusive: bool | None = None
+    exclusive_entity_id: int | None = None
 
 
 class RequestLoginDetailsDto(BaseSchema):

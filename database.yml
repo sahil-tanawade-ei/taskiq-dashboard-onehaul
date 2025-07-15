@@ -1,0 +1,13 @@
+primary_db:
+  db_host: aws-0-ap-south-1.pooler.supabase.com
+  db_port: 5432
+  db_name: postgres
+  db_user: postgres.uvowotbxtwkcmunbgwyx
+  db_password: d9x2ipjJhK3!86$
+
+utility_db:
+  db_host: aws-0-ap-south-1.pooler.supabase.com
+  db_port: 5432
+  db_name: postgres
+  db_user: postgres.zpmqwrjadkjhcrduapnd
+  db_password: d9x2ipjJhK3!86$
