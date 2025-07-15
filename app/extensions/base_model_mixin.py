@@ -1,3 +1,4 @@
+
 from sqlalchemy import Boolean, Column, DateTime, func, text
 
 from app.db.primary_db.base import BasePrimary
@@ -17,10 +18,13 @@ class SoftDeleteMixin:
 class PrimaryDbBaseModel(BasePrimary, TimestampMixin, SoftDeleteMixin):
     __abstract__ = True
 
-    def to_dict(self) -> dict:
+    def to_dict(self, only: list[str] | None = None) -> dict:
+        columns = self.__table__.columns.keys() if only is None else set(only)
+
         return {
-            column.name: getattr(self, column.name)
-            for column in self.__table__.columns.values()
+            column: getattr(self, column, None)
+            for column in columns
+            if hasattr(self, column)
         }
 
 

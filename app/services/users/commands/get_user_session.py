@@ -9,6 +9,7 @@ from app.core.error_handler import AppValidationError
 from app.core.redis_cache import redis_cache
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.models.tenant_user import TenantUser
+from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_repository import UserRepository
@@ -23,6 +24,7 @@ class GetUserSession(BaseCommand):
         self.user_repo = UserRepository(db_session=db_session)
         self.user_session_repo = UserSessionRepository(db_session=db_session)
         self.tenant_user_repo = TenantUserRepository(db_session=db_session)
+        self.tenant_entity_repo = TenantEntityRepository(db_session=db_session)
 
     async def execute(self) -> dict[str, Any]:
         cached_session = await self._find_cached_session()
@@ -100,7 +102,8 @@ class GetUserSession(BaseCommand):
             raise AppValidationError("Platform mode is required for session validation")
 
         if self.payload.platform_mode.value not in allowed_platform_modes:
-            raise AppValidationError(f"Platform mode {self.payload.platform_mode.value} is not allowed for this tenant user")
+            raise AppValidationError(
+                f"Platform mode {self.payload.platform_mode.value} is not allowed for this tenant user")
 
     def __validate_session_mapping(self, session: UserSession) -> None:
         mappings = session.user_session_mappings
@@ -115,14 +118,28 @@ class GetUserSession(BaseCommand):
             ):
                 return
 
-        raise AppValidationError(f"No active session mapping found for platform mode {self.payload.platform_mode.value}")
+        raise AppValidationError(
+            f"No active session mapping found for platform mode {self.payload.platform_mode.value}")
 
-    async def __generate_response(self, session: UserSession, tenant_user: TenantUser) -> dict[str, Any]:
+    async def __generate_response(
+            self, session: UserSession, tenant_user: TenantUser
+    ) -> dict[str, Any]:
+        tenant_entities = await self.tenant_entity_repo.find_all_entity_by_tenant_user(
+            tenant_user=tenant_user
+        )
+
+        tenant_entities = [entity.to_dict() for entity in tenant_entities]
+
+        if tenant_entities:
+            tenant_entities[0]["is_default"] = True
+
         response = {
-            'session': session.to_dict(),
-            'tenant_user': tenant_user.to_dict(),
-            'user': tenant_user.user.to_dict()
+            "session": session.to_dict() if hasattr(session, "to_dict") else session.__dict__,
+            "tenant_user": tenant_user.to_dict() if hasattr(tenant_user, "to_dict") else tenant_user.__dict__,
+            "user": tenant_user.user.to_dict() if hasattr(tenant_user.user, "to_dict") else tenant_user.user.__dict__,
+            "tenant_entities": tenant_entities
         }
 
         await redis_cache.set(self._get_cached_key(), json.dumps(response, default=str))
+
         return response
