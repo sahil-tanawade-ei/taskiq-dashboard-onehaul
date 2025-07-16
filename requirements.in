@@ -13,3 +13,4 @@ pyjwt
 loguru
 ruff
 cryptography
+boto3
