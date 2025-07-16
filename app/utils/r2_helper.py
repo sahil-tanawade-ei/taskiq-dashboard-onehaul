@@ -15,6 +15,7 @@ class R2Settings(BaseSettings):
     CLOUDFLARE_R2_END_POINT_URL: str
     CLOUDFLARE_R2_ACCESS_KEY_ID: str
     CLOUDFLARE_R2_SECRET_ACCESS_KEY: str
+    CLOUDFLARE_R2_COMMON_BUCKET_CDN_URL: str
 
     model_config = SettingsConfigDict(
         env_file=get_env_file(),
@@ -43,7 +44,7 @@ def get_r2_client():
     )
 
 R2_BUCKET_NAME = r2_settings.CLOUDFLARE_R2_COMMON_BUCKET
-R2_ENDPOINT_URL = r2_settings.CLOUDFLARE_R2_END_POINT_URL
+R2_CDN_URL = r2_settings.CLOUDFLARE_R2_COMMON_BUCKET_CDN_URL
 
 
 def generate_presigned_url(
@@ -80,7 +81,7 @@ def generate_presigned_url(
             'Content-Type': content_type,
         }
         # Public URL (S3-compatible pattern)
-        public_url = f"{R2_ENDPOINT_URL}/{R2_BUCKET_NAME}/{object_key}"
+        public_url = f"{R2_CDN_URL}/{object_key}"
         return {
             'url': url,
             'headers': headers,
