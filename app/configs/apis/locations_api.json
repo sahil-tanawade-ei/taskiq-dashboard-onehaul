@@ -1,0 +1,8 @@
+{
+  "list_locations": {
+    "method": "POST",
+    "description": "List all locations",
+    "access_type": "public"
+  }
+}
+
