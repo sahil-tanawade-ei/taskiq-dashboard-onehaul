@@ -24,7 +24,7 @@ async_session = async_sessionmaker(
 )
 
 
-async def get_primary_db() -> AsyncGenerator[AsyncSession, None]:
+async def get_utility_db() -> AsyncGenerator[AsyncSession, None]:
     async with async_session() as session:
         try:
             yield session
