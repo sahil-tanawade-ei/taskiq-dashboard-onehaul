@@ -1,8 +1,8 @@
 """create tenant locations
 
-Revision ID: 230dd6c08b7b
+Revision ID: e982fa1923d8
 Revises: fbd4ab2715ca
-Create Date: 2025-07-18 15:27:48.833104
+Create Date: 2025-07-18 16:04:30.619714
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '230dd6c08b7b'
+revision: str = 'e982fa1923d8'
 down_revision: Union[str, None] = 'fbd4ab2715ca'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -43,10 +43,6 @@ def upgrade() -> None:
     sa.Column('iata_code', sa.String(), nullable=True),
     sa.Column('time_zone', sa.String(), nullable=True),
     sa.Column('location_icon', sa.String(), nullable=True),
-    sa.Column('data_source', sa.String(), nullable=True),
-    sa.Column('data_source_id', sa.String(), nullable=True),
-    sa.Column('owner_id', sa.Integer(), nullable=True),
-    sa.Column('owner_type', sa.String(), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('is_deleted', sa.Boolean(), server_default=sa.text('false'), nullable=False),
@@ -66,8 +62,6 @@ def upgrade() -> None:
     op.create_index(op.f('ix_tenant_locations_facility_type'), 'tenant_locations', ['facility_type'], unique=False)
     op.create_index(op.f('ix_tenant_locations_is_deleted'), 'tenant_locations', ['is_deleted'], unique=False)
     op.create_index(op.f('ix_tenant_locations_locality_id'), 'tenant_locations', ['locality_id'], unique=False)
-    op.create_index(op.f('ix_tenant_locations_owner_id'), 'tenant_locations', ['owner_id'], unique=False)
-    op.create_index(op.f('ix_tenant_locations_owner_type'), 'tenant_locations', ['owner_type'], unique=False)
     op.create_index(op.f('ix_tenant_locations_postal_code'), 'tenant_locations', ['postal_code'], unique=False)
     op.create_index(op.f('ix_tenant_locations_region_id'), 'tenant_locations', ['region_id'], unique=False)
     op.create_index(op.f('ix_tenant_locations_sub_locality_id'), 'tenant_locations', ['sub_locality_id'], unique=False)
@@ -84,8 +78,6 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_tenant_locations_sub_locality_id'), table_name='tenant_locations')
     op.drop_index(op.f('ix_tenant_locations_region_id'), table_name='tenant_locations')
     op.drop_index(op.f('ix_tenant_locations_postal_code'), table_name='tenant_locations')
-    op.drop_index(op.f('ix_tenant_locations_owner_type'), table_name='tenant_locations')
-    op.drop_index(op.f('ix_tenant_locations_owner_id'), table_name='tenant_locations')
     op.drop_index(op.f('ix_tenant_locations_locality_id'), table_name='tenant_locations')
     op.drop_index(op.f('ix_tenant_locations_is_deleted'), table_name='tenant_locations')
     op.drop_index(op.f('ix_tenant_locations_facility_type'), table_name='tenant_locations')
