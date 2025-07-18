@@ -16,6 +16,8 @@ class User(PrimaryDbBaseModel):
     hashed_password = Column(String(255), nullable=True)
     primary_mobile_number = Column(String(15), nullable=True)
     primary_mobile_country_code = Column(String(5), nullable=True)
+    alternate_mobile_number = Column(String(15), nullable=True)
+    alternate_mobile_country_code = Column(String(5), nullable=True)
     oh_user_id = Column(Integer, unique=True, nullable=True)
     state = Column(String, default=UserState.ACTIVE.value, nullable=False, index=True)
 
