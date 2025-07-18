@@ -11,6 +11,5 @@ router = LocationAPIRouter()
 
 
 @router.post("/list_locations", response_model=ListLocationsResponseDto)
-async def list_tenant_entities(request: Request, request_dto: ListLocationsRequestDto,
-                               db_session: AsyncSession = Depends(get_utility_db)):
+async def list_tenant_entities(request_dto: ListLocationsRequestDto):
     return await ListLocations(request_dto).run()
