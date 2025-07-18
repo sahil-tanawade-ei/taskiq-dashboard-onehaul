@@ -66,6 +66,13 @@ class R2Settings(BaseSettings):
     R2_COMMON_BUCKET_CDN_URL: str = Field(..., alias="CLOUDFLARE_R2_COMMON_BUCKET_CDN_URL")
     R2_TENANT_CDN_SUFFIX: str = Field(..., alias="CLOUDFLARE_R2_TENANT_CDN_SUFFIX")
 
+class NovuSettings(BaseSettings):
+    model_config = get_base_config()
+
+    NOVU_APP_ID: str = Field(..., alias="NOVU_APP_ID")
+    NOVU_SECRET_KEY: str = Field(..., alias="NOVU_SECRET_KEY")
+    NOVU_API_URL: str = Field(..., alias="NOVU_API_URL")
+
 
 class Settings(BaseSettings):
     model_config = get_base_config()
@@ -85,6 +92,7 @@ class Settings(BaseSettings):
         self._redis = None
         self._jwt = None
         self._r2 = None
+        self._novu = None
 
     @property
     def database(self) -> DatabaseSettings:
@@ -113,6 +121,13 @@ class Settings(BaseSettings):
         if self._r2 is None:
             self._r2 = R2Settings()
         return self._r2
+    
+    @property
+    def novu(self) -> NovuSettings:
+        """Lazy-loaded Novu settings"""
+        if self._novu is None:
+            self._novu = NovuSettings()
+        return self._novu
 
     @computed_field
     @property
