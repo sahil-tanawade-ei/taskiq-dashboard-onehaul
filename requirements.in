@@ -13,3 +13,4 @@ pyjwt
 loguru
 ruff
 cryptography
+git+ssh://git@github.com/Eagle-Inbrit/onehaul-back-utility.git@main#egg=onehaul-back-utility
