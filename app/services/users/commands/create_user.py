@@ -1,16 +1,15 @@
 from typing import Any
-
-from flower.api import BaseApiHandler
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppBusinessLogicError, AppError
+from app.extensions.base_command import BaseCommand
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.schemas.create_user import CreateUserRequest
 from app.services.users.schemas.user_schema import UserCreate
 from app.utils.password_manager import PasswordManager
 
 
-class CreateUser(BaseApiHandler):
+class CreateUser(BaseCommand):
     def __init__(self, db_session: AsyncSession, request: CreateUserRequest):
         self.request = request
         self.db_session = db_session

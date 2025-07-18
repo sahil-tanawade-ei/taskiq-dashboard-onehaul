@@ -147,7 +147,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
             "success": False,
             "error": {
                 "type": ErrorType.APP_INTERNAL_ERROR,
-                "message": "An unexpected error occurred.",
+                "message": f"An unexpected error occurred. {exc}",
                 "details": {}
             }
         }
