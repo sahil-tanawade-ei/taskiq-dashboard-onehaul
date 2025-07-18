@@ -42,6 +42,8 @@ class CreateTenantUser(BaseCommand):
             "name": user_data["name"], "email": user_data["email"],
             "primary_mobile_number": user_data.get("primary_mobile_number"),
             "primary_mobile_country_code": user_data.get("primary_mobile_country_code"),
+            "alternate_mobile_number": user_data.get("alternate_mobile_number"),
+            "alternate_mobile_country_code": user_data.get("alternate_mobile_country_code"),
             "password": self.__get_user_password()
         }
 

@@ -56,6 +56,8 @@ class TenantHelper:
                 "email": user.email,
                 "primary_mobile_number": user.primary_mobile_number,
                 "primary_mobile_country_code": user.primary_mobile_country_code,
+                "alternate_mobile_number": user.alternate_mobile_number,
+                "alternate_mobile_country_code": user.alternate_mobile_country_code
             },
             "employment_details": {
                 "employment_entity": {
