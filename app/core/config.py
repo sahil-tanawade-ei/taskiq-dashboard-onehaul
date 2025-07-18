@@ -55,6 +55,16 @@ class RedisSettings(BaseSettings):
         return self.REDIS_URL
 
 
+class R2Settings(BaseSettings):
+    model_config = get_base_config()
+
+    R2_COMMON_BUCKET: str = Field(..., alias="CLOUDFLARE_R2_COMMON_BUCKET")
+    R2_END_POINT_URL: str = Field(..., alias="CLOUDFLARE_R2_END_POINT_URL")
+    R2_ACCESS_KEY_ID: str = Field(..., alias="CLOUDFLARE_R2_ACCESS_KEY_ID")
+    R2_SECRET_ACCESS_KEY: str = Field(..., alias="CLOUDFLARE_R2_SECRET_ACCESS_KEY")
+    R2_COMMON_BUCKET_CDN_URL: str = Field(..., alias="CLOUDFLARE_R2_COMMON_BUCKET_CDN_URL")
+
+
 class Settings(BaseSettings):
     model_config = get_base_config()
 
@@ -72,6 +82,7 @@ class Settings(BaseSettings):
         self._database = None
         self._redis = None
         self._jwt = None
+        self._r2 = None
 
     @property
     def database(self) -> DatabaseSettings:
@@ -93,6 +104,13 @@ class Settings(BaseSettings):
         if self._jwt is None:
             self._jwt = JWTSettings()
         return self._jwt
+
+    @property
+    def r2(self) -> R2Settings:
+        """Lazy-loaded R2 settings"""
+        if self._r2 is None:
+            self._r2 = R2Settings()
+        return self._r2
 
     @computed_field
     @property

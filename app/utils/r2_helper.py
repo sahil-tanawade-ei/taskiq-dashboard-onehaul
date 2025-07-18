@@ -1,31 +1,10 @@
-import os
 import secrets
 from typing import Optional, Dict, Any
 import boto3
 from botocore.exceptions import BotoCoreError, ClientError
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from app.core.config import settings
 
-def get_env_file() -> str:
-    """Get environment file based on ENVIRONMENT variable"""
-    env = os.getenv('ENVIRONMENT', 'development')
-    return f".env.{env}"
-
-class R2Settings(BaseSettings):
-    CLOUDFLARE_R2_COMMON_BUCKET: str
-    CLOUDFLARE_R2_END_POINT_URL: str
-    CLOUDFLARE_R2_ACCESS_KEY_ID: str
-    CLOUDFLARE_R2_SECRET_ACCESS_KEY: str
-    CLOUDFLARE_R2_COMMON_BUCKET_CDN_URL: str
-
-    model_config = SettingsConfigDict(
-        env_file=get_env_file(),
-        env_file_encoding='utf-8',
-        case_sensitive=True,
-        extra='ignore'
-    )
-
-r2_settings = R2Settings()
-
+r2_settings = settings.r2
 
 def generate_object_key(file_name: str) -> str:
     """
@@ -38,13 +17,13 @@ def generate_object_key(file_name: str) -> str:
 def get_r2_client():
     return boto3.client(
         's3',
-        endpoint_url=r2_settings.CLOUDFLARE_R2_END_POINT_URL,
-        aws_access_key_id=r2_settings.CLOUDFLARE_R2_ACCESS_KEY_ID,
-        aws_secret_access_key=r2_settings.CLOUDFLARE_R2_SECRET_ACCESS_KEY,
+        endpoint_url=r2_settings.R2_END_POINT_URL,
+        aws_access_key_id=r2_settings.R2_ACCESS_KEY_ID,
+        aws_secret_access_key=r2_settings.R2_SECRET_ACCESS_KEY,
     )
 
-R2_BUCKET_NAME = r2_settings.CLOUDFLARE_R2_COMMON_BUCKET
-R2_CDN_URL = r2_settings.CLOUDFLARE_R2_COMMON_BUCKET_CDN_URL
+R2_BUCKET_NAME = r2_settings.R2_COMMON_BUCKET
+R2_CDN_URL = r2_settings.R2_COMMON_BUCKET_CDN_URL
 
 
 def generate_presigned_url(
