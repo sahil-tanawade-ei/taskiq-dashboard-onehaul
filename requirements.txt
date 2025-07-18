@@ -25,6 +25,12 @@ bcrypt==4.3.0
     # via -r requirements.in
 billiard==4.2.1
     # via celery
+boto3==1.39.8
+    # via -r requirements.in
+botocore==1.39.8
+    # via
+    #   boto3
+    #   s3transfer
 celery==5.5.3
     # via
     #   -r requirements.in
@@ -92,6 +98,10 @@ itsdangerous==2.2.0
     # via fastapi
 jinja2==3.1.6
     # via fastapi
+jmespath==1.0.1
+    # via
+    #   boto3
+    #   botocore
 kombu==5.5.4
     # via celery
 loguru==0.7.3
@@ -144,7 +154,9 @@ pygments==2.19.2
 pyjwt==2.10.1
     # via -r requirements.in
 python-dateutil==2.9.0.post0
-    # via celery
+    # via
+    #   botocore
+    #   celery
 python-dotenv==1.1.1
     # via
     #   -r requirements.in
@@ -173,6 +185,8 @@ rignore==0.6.2
     # via fastapi-cloud-cli
 ruff==0.12.4
     # via -r requirements.in
+s3transfer==0.13.0
+    # via boto3
 sentry-sdk==2.33.0
     # via fastapi-cloud-cli
 shellingham==1.5.4
@@ -214,7 +228,9 @@ tzdata==2025.2
 ujson==5.10.0
     # via fastapi
 urllib3==2.5.0
-    # via sentry-sdk
+    # via
+    #   botocore
+    #   sentry-sdk
 uvicorn[standard]==0.35.0
     # via
     #   fastapi
