@@ -6,6 +6,26 @@ from app.core.config import settings
 
 r2_settings = settings.r2
 
+# New function to get bucket name based on tenant
+def get_bucket_name(tenant: Optional[dict] = None) -> str:
+    """
+    Returns the appropriate bucket name. If tenant is provided with 'id',
+    returns tenant-specific bucket, else returns the common bucket.
+    """
+    if tenant and tenant.get('id'):
+        return f"{r2_settings.R2_TENANT_BUCKET_PREFIX}-{tenant['id']}"
+    return r2_settings.R2_COMMON_BUCKET
+
+# New function to get public URL based on tenant
+def get_public_url(object_key: str, tenant: Optional[dict] = None) -> str:
+    """
+    Returns the appropriate public URL. If tenant is provided with 'domain',
+    returns tenant-specific CDN URL, else returns the common CDN URL.
+    """
+    if tenant and tenant.get('domain'):
+        return f"https://cdn.{tenant['domain']}.{r2_settings.R2_TENANT_CDN_SUFFIX}/{object_key}"
+    return f"{r2_settings.R2_COMMON_BUCKET_CDN_URL}/{object_key}"
+
 def generate_object_key(file_name: str) -> str:
     """
     Generate a unique object key for uploads, e.g., uploads/<random>/<file_name>
@@ -31,19 +51,22 @@ def generate_presigned_url(
     content_type: str,
     expires_in: int = 3600,
     acl: str = "public-read",
-    metadata: Optional[dict[str, str]] = None
+    metadata: Optional[dict[str, str]] = None,
+    tenant: Optional[dict] = None  # New parameter
 ) -> Dict[str, Any]:
     """
     Generate a presigned URL for uploading a file to Cloudflare R2.
     Accepts file_name, generates a unique object key internally.
     Allows setting ACL and metadata.
+    If tenant (with keys id and domain) is provided, uses tenant-specific bucket and CDN URL.
     Returns the presigned URL, headers, public URL, object key, and provider.
     """
     client = get_r2_client()
     object_key = generate_object_key(file_name)
+    bucket_name = get_bucket_name(tenant)
     try:
         params = {
-            'Bucket': R2_BUCKET_NAME,
+            'Bucket': bucket_name,
             'Key': object_key,
             'ContentType': content_type,
             'ACL': acl,
@@ -59,8 +82,7 @@ def generate_presigned_url(
             'x-amz-acl': acl,
             'Content-Type': content_type,
         }
-        # Public URL (S3-compatible pattern)
-        public_url = f"{R2_CDN_URL}/{object_key}"
+        public_url = get_public_url(object_key, tenant)
         return {
             'url': url,
             'headers': headers,

@@ -59,10 +59,12 @@ class R2Settings(BaseSettings):
     model_config = get_base_config()
 
     R2_COMMON_BUCKET: str = Field(..., alias="CLOUDFLARE_R2_COMMON_BUCKET")
+    R2_TENANT_BUCKET_PREFIX: str = Field(..., alias="CLOUDFLARE_R2_TENANT_BUCKET_PREFIX")
     R2_END_POINT_URL: str = Field(..., alias="CLOUDFLARE_R2_END_POINT_URL")
     R2_ACCESS_KEY_ID: str = Field(..., alias="CLOUDFLARE_R2_ACCESS_KEY_ID")
     R2_SECRET_ACCESS_KEY: str = Field(..., alias="CLOUDFLARE_R2_SECRET_ACCESS_KEY")
     R2_COMMON_BUCKET_CDN_URL: str = Field(..., alias="CLOUDFLARE_R2_COMMON_BUCKET_CDN_URL")
+    R2_TENANT_CDN_SUFFIX: str = Field(..., alias="CLOUDFLARE_R2_TENANT_CDN_SUFFIX")
 
 
 class Settings(BaseSettings):
