@@ -48,7 +48,11 @@ banner = """
 
 def launch():
     import IPython
+    from traitlets.config import Config
 
+    cfg = Config()
+    cfg.InteractiveShellApp.extensions = ['autoreload']
+    cfg.InteractiveShellApp.exec_lines = ['%autoreload 2']
     # Automatically load classes from app/services/*
     base_package = "app.services"
     base_path = str(Path(__file__).resolve().parent.parent / "app" / "services")
