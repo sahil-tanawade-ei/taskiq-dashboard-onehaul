@@ -6,7 +6,7 @@ import httpx
 
 async def trigger(workflow_id: str, subscriber_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Trigger a workflow in Novu asynchronously and return a dict with status and transaction_id.
+    Trigger a workflow in Novu asynchronously and return with status and transaction_id.
     """
     async with Novu(
         secret_key=settings.novu.NOVU_SECRET_KEY,
