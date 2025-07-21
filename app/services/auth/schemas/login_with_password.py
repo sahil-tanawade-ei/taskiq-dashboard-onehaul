@@ -1,3 +1,5 @@
+from typing import Any
+
 from app.extensions.base_schema import BaseSchema
 
 
@@ -10,3 +12,4 @@ class LoginResponse(BaseSchema):
     user_id: int
     access_token: str
     success: bool | None = True
+    tenant_user: dict[str, Any]
