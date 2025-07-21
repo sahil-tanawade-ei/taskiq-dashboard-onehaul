@@ -11,12 +11,9 @@ class CreateNovuSubscriber(BaseCommand):
 
     async def execute(self) -> CreateNovuSubscriberResponse:
         subscriber_info = self.request_dto.model_dump()
+
         response = await create_subscriber(subscriber_info)
-        result = response.get("result")
-        if hasattr(result, "to_dict"):
-            result_data = result.to_dict()
-        elif hasattr(result, "__dict__"):
-            result_data = dict(result.__dict__)
-        else:
-            result_data = result
+
+        result_data = dict(response.__dict__)
+
         return CreateNovuSubscriberResponse(data=result_data) 

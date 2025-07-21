@@ -38,10 +38,7 @@ async def create_subscriber(subscriber_info: Dict[str, Any]) -> Dict[str, Any]:
         async_client=httpx.AsyncClient()
     ) as novu:
         payload = CreateSubscriberRequestDto(**subscriber_info)
+
         response = novu.subscribers.create(create_subscriber_request_dto=payload)
-        if hasattr(response, "to_dict"):
-            return response.to_dict()
-        elif hasattr(response, "__dict__"):
-            return dict(response.__dict__)
-        else:
-            return {"result": response}
+
+        return getattr(response, "result", None)
