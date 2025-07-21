@@ -66,6 +66,10 @@ class VerifyLoginOtp(BaseCommand):
             "success": True,
             "access_token": token_data["token"],
             "user_id": user.id,
+            "tenant_user": {
+                "id": tenant_user.id,
+                "allowed_platform_modes": tenant_user.allowed_platform_modes
+            }
         }
 
     def __validate_otp(self, otp: Otp) -> None:
