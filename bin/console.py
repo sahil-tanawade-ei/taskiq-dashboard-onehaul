@@ -4,10 +4,10 @@ import asyncio
 import sys
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parent.parent))
 from app.db.primary_db.engine import get_primary_session_for_cli
 
 # Append project root to path
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 # --- Core Imports ---
 # --- SQLAlchemy ---
@@ -48,7 +48,11 @@ banner = """
 
 def launch():
     import IPython
+    from traitlets.config import Config
 
+    cfg = Config()
+    cfg.InteractiveShellApp.extensions = ['autoreload']
+    cfg.InteractiveShellApp.exec_lines = ['%autoreload 2']
     # Automatically load classes from app/services/*
     base_package = "app.services"
     base_path = str(Path(__file__).resolve().parent.parent / "app" / "services")
