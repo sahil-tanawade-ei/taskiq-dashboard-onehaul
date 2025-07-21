@@ -1,9 +1,4 @@
-from fastapi.params import Depends
-from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.requests import Request
 from utility_app.services.locations.commands.list_locations import ListLocations
-
-from app.db.utility_db.engine import get_utility_db
 from app.services.locations.location_api_router import LocationAPIRouter
 from app.services.locations.schemas.list_locations import ListLocationsResponseDto, ListLocationsRequestDto
 
