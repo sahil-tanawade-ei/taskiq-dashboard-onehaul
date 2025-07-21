@@ -1,0 +1,25 @@
+from utility_app.constants.enums.location_enums import LocationType, LocationFacilityType
+from utility_app.extensions.base_schema import BaseSchema
+
+
+class TenantLocationCreate(BaseSchema):
+    name: str
+    display_name: str
+    type: LocationType
+    facility_type: LocationFacilityType | None | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    country_code: str | None = None
+    mobile_country_code: str | None = None
+    continent_id: int | None = None
+    country_id: int | None = None
+    region_id: int | None = None
+    sub_region_id: int | None = None
+    locality_id: int | None = None
+    sub_locality_id: int | None = None
+    city_id: int | None = None
+    postal_code: str | None = None
+    unlo_code: str | None = None
+    iata_code: str | None = None
+    time_zone: str | None = None
+    location_icon: str | None = None
