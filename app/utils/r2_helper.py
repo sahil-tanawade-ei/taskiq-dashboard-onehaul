@@ -1,6 +1,7 @@
 import secrets
 from typing import Optional, Dict, Any
 import boto3
+from botocore.client import Config
 from botocore.exceptions import BotoCoreError, ClientError
 from app.core.config import settings
 
@@ -40,6 +41,8 @@ def get_r2_client():
         endpoint_url=r2_settings.R2_END_POINT_URL,
         aws_access_key_id=r2_settings.R2_ACCESS_KEY_ID,
         aws_secret_access_key=r2_settings.R2_SECRET_ACCESS_KEY,
+        config=Config(signature_version='s3v4'),
+        region_name='auto'
     )
 
 R2_BUCKET_NAME = r2_settings.R2_COMMON_BUCKET
