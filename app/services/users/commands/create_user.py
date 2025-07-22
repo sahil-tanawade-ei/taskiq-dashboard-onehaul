@@ -17,22 +17,15 @@ class CreateUser(BaseCommand):
         self.user_repo = UserRepository(db_session=db_session)
 
     async def execute(self) -> dict[str, Any]:
-        try:
-            existing_user = await self.user_repo.find_by("email", self.request.email)
+        existing_user = await self.user_repo.find_by("email", self.request.email)
 
-            if existing_user is not None:
-                raise AppValidationError(details={"email": "Email is already registered"})
+        if existing_user is not None:
+            raise AppValidationError(details={"email": "Email is already registered"})
 
-            user_data = self.request.model_dump()
-            user_data["password"] = self.password_manager.hash_password(self.request.password)
+        user_data = self.request.model_dump()
+        user_data["password"] = self.password_manager.hash_password(self.request.password)
 
-            validated_dto = UserCreate.model_validate(user_data)
-            user = await self.user_repo.create_user(payload=validated_dto)
+        validated_dto = UserCreate.model_validate(user_data)
+        user = await self.user_repo.create_user(payload=validated_dto)
 
-            return self.__generate_response(user)
-        except AppError as e:
-            raise AppBusinessLogicError(f"Failed to create user: {e}") from e
-
-    @staticmethod
-    def __generate_response(user) -> dict[str, Any]:
         return {"id": user.id, "name": user.name, "email": user.email}
