@@ -19,6 +19,7 @@ from app.core.error_handler import (
 from app.core.jwt_auth import JwtAuthToken
 from app.core.redis_cache import redis_cache
 from app.db.primary_db.engine import get_primary_db
+from app.services.tenant.models.tenant import Tenant
 from app.services.tenant.repositories.tenant_repository import TenantRepository
 from app.services.users.commands.get_user_session import GetUserSession
 from app.services.users.schemas.get_user_session import GetUserSessionRequest
@@ -34,7 +35,7 @@ class AuthHandler:
     def __init__(self):
         self.security = HTTPBearer(auto_error=False)
         self._config_cache: dict[str, dict[str, Any]] = {}
-        self._config_cache_ttl = 24 * 3600  # 24 hours
+        self._config_cache_ttl = 24 * 3600
 
     async def __call__(
             self,
@@ -55,6 +56,12 @@ class AuthHandler:
 
         self._validate_http_method(request.method, api_config.get("method"))
 
+        request.state.db_session = db_session
+        request.state.platform_mode = x_platform_mode
+        request.state.current_tenant = await self.get_current_tenant(
+            db_session=db_session, x_tenant=x_tenant
+        )
+
         await self._handle_auth(
             request=request, db_session=db_session, api_config=api_config, credentials=credentials,
             path_info=path_info, platform_mode=x_platform_mode
@@ -62,25 +69,6 @@ class AuthHandler:
 
         if db_session.in_transaction():
             await db_session.rollback()
-
-        tenant_repo = TenantRepository(db_session)
-
-        current_tenant = await tenant_repo.find_by_subdomain(x_tenant)
-
-        if not current_tenant:
-            raise AppAuthorizationError(f"Tenant with subdomain '{x_tenant}' not found")
-
-        request.state.db_session = db_session
-        request.state.platform_mode = x_platform_mode
-        request.state.current_tenant = current_tenant
-
-        if db_session.in_transaction():
-            try:
-                await db_session.commit()
-            except Exception as e:
-                logger.error(f"Failed to commit transaction: {e}")
-                await db_session.rollback()
-                raise AppBusinessLogicError("Database transaction failed")
 
     @staticmethod
     def _parse_path(path: str) -> PathInfo:
@@ -179,6 +167,17 @@ class AuthHandler:
 
         if path_info.api_name != "get_user_session":
             await self._validate_user_session(request, db_session, decoded_data, platform_mode)
+
+    @staticmethod
+    async def get_current_tenant(db_session: AsyncSession, x_tenant: str | None = Header(alias="x-tenant")) -> Tenant:
+        tenant_repo = TenantRepository(db_session)
+
+        current_tenant = await tenant_repo.find_by_subdomain(x_tenant)
+
+        if not current_tenant:
+            raise AppAuthorizationError(f"Tenant with subdomain '{x_tenant}' not found")
+
+        return current_tenant
 
     @staticmethod
     def _decode_token(token: str) -> dict[str, Any]:
