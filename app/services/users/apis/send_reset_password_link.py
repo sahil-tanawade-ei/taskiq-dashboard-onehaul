@@ -1,5 +1,6 @@
 from starlette.requests import Request
 
+from app.db.transaction import transaction
 from app.services.users.commands.send_reset_password_link import SendResetPasswordLink
 from app.services.users.schemas.send_reset_password_link import (
     ResetPasswordLinkResponseDto,
@@ -9,11 +10,12 @@ from app.services.users.user_api_router import UserApiRouter
 
 router = UserApiRouter()
 
+
 @router.post("/send_reset_password_link", response_model=ResetPasswordLinkResponseDto)
 async def send_reset_password_link(request: Request, request_dto: SendResetPasswordLinkRequestDto):
     db_session = request.state.db_session
 
-    async with db_session.begin():
+    async with transaction(db_session):
         handler = SendResetPasswordLink(request_dto, db_session)
         response = await handler.execute()
         return response

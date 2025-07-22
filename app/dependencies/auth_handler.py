@@ -63,7 +63,9 @@ class AuthHandler:
         if db_session.in_transaction():
             await db_session.rollback()
 
-        current_tenant = await TenantRepository(db_session).find_by_subdomain(x_tenant)
+        tenant_repo = TenantRepository(db_session)
+
+        current_tenant = await tenant_repo.find_by_subdomain(x_tenant)
 
         if not current_tenant:
             raise AppAuthorizationError(f"Tenant with subdomain '{x_tenant}' not found")

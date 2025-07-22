@@ -7,6 +7,7 @@ from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import TenantUserLoginMethods, TenantUserOnboardingState
 from app.core.error_handler import AppBusinessLogicError
 from app.db.primary_db.engine import get_primary_db
+from app.db.transaction import transaction
 from app.extensions.base_schema import BaseSchema
 from app.internal.apis.base_internal_api_handler import BaseInternalApiHandler
 from app.services.tenant.models.tenant import Tenant
@@ -118,7 +119,8 @@ class OnboardTenant(BaseInternalApiHandler):
 
 
 @router.post("/onboard_tenant", status_code=201)
-async def onboard_tenant(request: OnboardTenantRequest, db_session: AsyncSession = Depends(get_primary_db)) -> dict[str, Any]:
-    async with db_session.begin():
+async def onboard_tenant(request: OnboardTenantRequest, db_session: AsyncSession = Depends(get_primary_db)) -> dict[
+    str, Any]:
+    async with transaction(db_session):
         await OnboardTenant(request=request, db_session=db_session).execute()
         return {"message": "Tenant onboarded successfully."}
