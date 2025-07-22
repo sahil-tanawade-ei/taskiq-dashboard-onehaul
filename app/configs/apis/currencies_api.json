@@ -1,0 +1,8 @@
+{
+  "list_currencies": {
+    "method": "POST",
+    "description": "List all currencies",
+    "access_type": "public"
+  }
+}
+

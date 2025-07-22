@@ -1,0 +1,7 @@
+{
+  "list_operators": {
+    "method": "POST",
+    "description": "List all Operators",
+    "access_type": "public"
+  }
+}
