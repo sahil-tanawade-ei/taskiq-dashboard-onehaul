@@ -19,8 +19,8 @@ from app.core.error_handler import (
 from app.core.jwt_auth import JwtAuthToken
 from app.core.redis_cache import redis_cache
 from app.db.primary_db.engine import get_primary_db
-from app.services.tenant.models.tenant import Tenant
 from app.services.tenant.repositories.tenant_repository import TenantRepository
+from app.services.tenant.schemas.tenant_schema import TenantRead
 from app.services.users.commands.get_user_session import GetUserSession
 from app.services.users.schemas.get_user_session import GetUserSessionRequest
 
@@ -58,6 +58,7 @@ class AuthHandler:
 
         request.state.db_session = db_session
         request.state.platform_mode = x_platform_mode
+
         request.state.current_tenant = await self.get_current_tenant(
             db_session=db_session, x_tenant=x_tenant
         )
@@ -169,7 +170,7 @@ class AuthHandler:
             await self._validate_user_session(request, db_session, decoded_data, platform_mode)
 
     @staticmethod
-    async def get_current_tenant(db_session: AsyncSession, x_tenant: str | None = Header(alias="x-tenant")) -> Tenant:
+    async def get_current_tenant(db_session: AsyncSession, x_tenant: str | None = Header(alias="x-tenant")) -> TenantRead:
         tenant_repo = TenantRepository(db_session)
 
         current_tenant = await tenant_repo.find_by_subdomain(x_tenant)
@@ -177,7 +178,7 @@ class AuthHandler:
         if not current_tenant:
             raise AppAuthorizationError(f"Tenant with subdomain '{x_tenant}' not found")
 
-        return current_tenant
+        return TenantRead.model_validate(current_tenant)
 
     @staticmethod
     def _decode_token(token: str) -> dict[str, Any]:
