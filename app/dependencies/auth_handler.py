@@ -74,6 +74,14 @@ class AuthHandler:
         request.state.platform_mode = x_platform_mode
         request.state.current_tenant = current_tenant
 
+        if db_session.in_transaction():
+            try:
+                await db_session.commit()
+            except Exception as e:
+                logger.error(f"Failed to commit transaction: {e}")
+                await db_session.rollback()
+                raise AppBusinessLogicError("Database transaction failed")
+
     @staticmethod
     def _parse_path(path: str) -> PathInfo:
         if not path or path == "/":
