@@ -19,6 +19,7 @@ from app.core.error_handler import (
 from app.core.jwt_auth import JwtAuthToken
 from app.core.redis_cache import redis_cache
 from app.db.primary_db.engine import get_primary_db
+from app.services.tenant.repositories.tenant_repository import TenantRepository
 from app.services.users.commands.get_user_session import GetUserSession
 from app.services.users.schemas.get_user_session import GetUserSessionRequest
 
@@ -40,6 +41,7 @@ class AuthHandler:
             request: Request,
             db_session: AsyncSession = Depends(get_primary_db),
             credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
+            x_tenant: str | None = Header(alias="x-tenant"),
             x_platform_mode: PlatformModes | None = Header(
                 default=PlatformModes.ADMIN_CENTER.value,
                 description="Platform mode (e.g. 'admin_center')",
@@ -53,7 +55,6 @@ class AuthHandler:
 
         self._validate_http_method(request.method, api_config.get("method"))
 
-        # Handle authentication and authorization
         await self._handle_auth(
             request=request, db_session=db_session, api_config=api_config, credentials=credentials,
             path_info=path_info, platform_mode=x_platform_mode
@@ -62,8 +63,14 @@ class AuthHandler:
         if db_session.in_transaction():
             await db_session.rollback()
 
+        current_tenant = TenantRepository(db_session).find_by_subdomain(x_tenant)
+
+        if not current_tenant:
+            raise AppAuthorizationError(f"Tenant with subdomain '{x_tenant}' not found")
+
         request.state.db_session = db_session
         request.state.platform_mode = x_platform_mode
+        request.state.current_tenant = current_tenant
 
     @staticmethod
     def _parse_path(path: str) -> PathInfo:
