@@ -88,3 +88,13 @@ class TenantRepository:
         except Exception as e:
             await self.db_session.rollback()
             raise AppDatabaseError(f"Unexpected error during tenant entity user creation: {e}") from e
+
+    async def find_by_subdomain(self, subdomain: str) -> Tenant | None:
+        try:
+            stmt = select(Tenant).where(Tenant.subdomain == subdomain)
+            result = await self.db_session.execute(stmt)
+            return result.scalars().first()
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Database error occurred while finding tenant by subdomain: {e!s}") from e
+        except Exception as e:
+            raise AppDatabaseError(f"Unexpected error during tenant lookup: {e!s}") from e

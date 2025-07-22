@@ -24,6 +24,7 @@ async def get_all_users():
     result = await session.execute(select(User))
     return result.scalars().all()
 
+
 async def find_user_by_email(email: str):
     session = await get_primary_session_for_cli()
     result = await session.execute(select(User).where(User.email == email))
@@ -46,6 +47,12 @@ banner = """
 • await find_user_by_email("test@example.com")
 """
 
+
+async def get_session_for_cli():
+    async with get_primary_session_for_cli() as session:
+        return session
+
+
 def launch():
     import IPython
     from traitlets.config import Config
@@ -61,7 +68,7 @@ def launch():
     user_ns = {
         # Asyncio + DB
         "asyncio": asyncio,
-        "get_session_for_cli": get_primary_session_for_cli,
+        "get_session_for_cli": get_session_for_cli,
 
         # SQLAlchemy
         "select": select,
@@ -82,6 +89,7 @@ def launch():
     }
 
     IPython.start_ipython(argv=[], user_ns=user_ns, banner1=banner)
+
 
 if __name__ == "__main__":
     launch()
