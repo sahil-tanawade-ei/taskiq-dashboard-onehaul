@@ -1,0 +1,8 @@
+{
+  "list_commodities": {
+    "method": "POST",
+    "description": "List all commodities",
+    "access_type": "public"
+  }
+}
+

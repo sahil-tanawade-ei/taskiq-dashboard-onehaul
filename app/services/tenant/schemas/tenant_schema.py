@@ -18,3 +18,12 @@ class TenantEntityCreate(BaseSchema):
 class TenantEntityUserCreate(BaseSchema):
     user_id: int
     tenant_entity_id: int
+
+
+class TenantRead(BaseSchema):
+    id: int
+    tenant_name: str
+    domain: str
+    subdomain: str
+    logo_url: str | None = None
+    oh_tenant_id: int

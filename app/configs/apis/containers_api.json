@@ -1,0 +1,8 @@
+{
+  "list_containers": {
+    "method": "POST",
+    "description": "List all containers",
+    "access_type": "public"
+  }
+}
+

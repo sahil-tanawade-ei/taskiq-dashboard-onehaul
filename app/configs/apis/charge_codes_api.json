@@ -1,0 +1,8 @@
+{
+  "list_charge_codes": {
+    "method": "POST",
+    "description": "List all charge codes",
+    "access_type": "public"
+  }
+}
+

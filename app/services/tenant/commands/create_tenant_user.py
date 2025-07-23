@@ -3,6 +3,7 @@ import string
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import BaseCommand
@@ -14,10 +15,11 @@ from app.services.users.schemas.create_user import CreateUserRequest
 
 
 class CreateTenantUser(BaseCommand):
-    def __init__(self, request_dto: CreateTenantUserRequestDto, db_session: AsyncSession):
+    def __init__(self, request: Request, request_dto: CreateTenantUserRequestDto, db_session: AsyncSession):
         self.request_dto = request_dto
         self.db_session = db_session
         self.tenant_user_repo = TenantUserRepository(self.db_session)
+        self.current_tenant = request.state.current_tenant
 
     async def validate_request(self):
         if (self.request_dto.employment_details.is_exclusive and
@@ -72,7 +74,7 @@ class CreateTenantUser(BaseCommand):
 
         tenant_user_create = {
             "user_id": user_id,
-            "tenant_id": 8,
+            "tenant_id": self.current_tenant.id,
             "employment_entity_id": employment_detail.employment_entity_id,
             "is_exclusive": employment_detail.is_exclusive,
             "exclusive_entity_id": employment_detail.exclusive_entity_id,

@@ -1,7 +1,7 @@
 from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.error_handler import AppBusinessLogicError, AppError
+from app.core.error_handler import AppBusinessLogicError, AppError, AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.schemas.create_user import CreateUserRequest
@@ -17,17 +17,15 @@ class CreateUser(BaseCommand):
         self.user_repo = UserRepository(db_session=db_session)
 
     async def execute(self) -> dict[str, Any]:
-        try:
-            user_data = self.request.model_dump()
-            user_data["password"] = self.password_manager.hash_password(self.request.password)
+        existing_user = await self.user_repo.find_by("email", self.request.email)
 
-            validated_dto = UserCreate.model_validate(user_data)
-            user = await self.user_repo.create_user(payload=validated_dto)
+        if existing_user is not None:
+            raise AppValidationError(details={"email": "Email is already registered"})
 
-            return self.__generate_response(user)
-        except AppError as e:
-            raise AppBusinessLogicError(f"Failed to create user: {e}") from e
+        user_data = self.request.model_dump()
+        user_data["password"] = self.password_manager.hash_password(self.request.password)
 
-    @staticmethod
-    def __generate_response(user) -> dict[str, Any]:
+        validated_dto = UserCreate.model_validate(user_data)
+        user = await self.user_repo.create_user(payload=validated_dto)
+
         return {"id": user.id, "name": user.name, "email": user.email}
