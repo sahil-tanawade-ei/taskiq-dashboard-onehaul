@@ -28,4 +28,11 @@ class CreateUser(BaseCommand):
         validated_dto = UserCreate.model_validate(user_data)
         user = await self.user_repo.create_user(payload=validated_dto)
 
-        return {"id": user.id, "name": user.name, "email": user.email}
+        return {
+            "id": user.id, 
+            "name": user.name, 
+            "email": user.email, 
+            "primary_mobile_country_code": user.primary_mobile_country_code,
+            "primary_mobile_number": user.primary_mobile_number,
+            "reference_id": user.reference_id
+        }
