@@ -1,5 +1,6 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
@@ -18,3 +19,18 @@ class TenantCurrencyRepository(BaseRepository):
             return TenantCurrencyRead.model_validate(tenant_currency)
         except SQLAlchemyError as e:
             raise AppDatabaseError(message="Failed to create tenant currency", details={"error": str(e)}) from e
+
+    async def get_existing_utility_currency_ids(self) -> list[int]:
+        try:
+            query = select(TenantCurrency.utility_currency_id).where(
+                TenantCurrency.utility_currency_id.is_not(None)
+            )
+
+            result = await self.db_session.execute(query)
+            return [row[0] for row in result.scalars().all()]
+
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                message="Failed to fetch existing utility currency IDs",
+                details={"error": str(e)},
+            ) from e
