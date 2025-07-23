@@ -1,0 +1,24 @@
+from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
+from app.services.currencies.schemas.tenant_currency import ListTenantCurrencyRead
+
+
+class DirectFilterFields(BaseSchema):
+    id: int | list[int] | None = None
+
+
+class IndirectFilterFields(BaseSchema):
+    search_query: str | None = None
+
+
+class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
+    pass
+
+
+# ========= DTOs =========
+
+class ListTenantCurrenciesRequestDto(BaseListRequestDto):
+    filters: AllowedFilterFields | None = None
+
+
+class ListTenantCurrenciesResponseDto(BaseListResponseDto):
+    data: list[ListTenantCurrencyRead] = []

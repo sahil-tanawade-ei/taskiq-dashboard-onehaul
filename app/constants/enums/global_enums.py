@@ -11,3 +11,11 @@ class PlatformModes(enum.Enum):
     ADMIN_CENTER = "admin_center"
     LOGISTICS = "logistics"
     ANALYTICS = "analytics"
+
+
+class MaxPageLimit(enum.IntEnum):
+    DEFAULT = 20
+    SMALL = 100
+    MEDIUM = 500
+    LARGE = 1000
+    MAX = 10000
