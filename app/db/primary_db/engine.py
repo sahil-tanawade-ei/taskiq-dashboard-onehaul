@@ -36,12 +36,10 @@ async def get_primary_db() -> AsyncGenerator[AsyncSession, None]:
 
 
 @asynccontextmanager
-async def get_primary_session_for_cli() -> AsyncGenerator[AsyncSession, None]:
-    async with async_session() as session:
-        try:
-            yield session
-        except Exception:
-            await session.rollback()
-            raise
-        finally:
-            await session.close()
+async def get_primary_db_session() -> AsyncGenerator[AsyncSession, None]:
+    db_gen = get_primary_db()
+    session = await anext(db_gen)
+    try:
+        yield session
+    finally:
+        await db_gen.aclose()
