@@ -53,7 +53,7 @@ class UpdateTenantUser(BaseCommand):
 
         password_login_detail = next(
             (
-                detail for detail in self.request_dto.login_details
+                detail for detail in (self.request_dto.login_details or [])
                 if detail.method_name == TenantLoginMethods.PASSWORD
             ),
             None
