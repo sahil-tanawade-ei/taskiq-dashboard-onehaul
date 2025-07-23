@@ -14,3 +14,10 @@ class PlatformModes(enum.Enum):
 
 class NovuWorkflows(enum.Enum):
     EMAIL_VERIFICATION_CODE = "email-verification-code"
+
+class MaxPageLimit(enum.IntEnum):
+    DEFAULT = 20
+    SMALL = 100
+    MEDIUM = 500
+    LARGE = 1000
+    MAX = 10000
