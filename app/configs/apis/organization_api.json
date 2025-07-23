@@ -1,0 +1,13 @@
+{
+    "create_organization": {
+    "method": "POST",
+    "description": "Create Organization",
+    "access_type": "public",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  }
+}
+
