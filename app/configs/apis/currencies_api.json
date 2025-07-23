@@ -23,6 +23,16 @@
         "allowed": true
       }
     }
+  },
+  "import_currencies": {
+    "method": "POST",
+    "description": "Import currencies from utility db",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }
 

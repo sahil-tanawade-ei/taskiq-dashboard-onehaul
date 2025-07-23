@@ -1,3 +1,5 @@
+from typing import cast
+
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -25,10 +27,8 @@ class TenantCurrencyRepository(BaseRepository):
             query = select(TenantCurrency.utility_currency_id).where(
                 TenantCurrency.utility_currency_id.is_not(None)
             )
-
             result = await self.db_session.execute(query)
-            return [row[0] for row in result.scalars().all()]
-
+            return cast(list[int], result.scalars().all())
         except SQLAlchemyError as e:
             raise AppDatabaseError(
                 message="Failed to fetch existing utility currency IDs",
