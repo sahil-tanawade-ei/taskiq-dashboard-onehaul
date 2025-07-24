@@ -3,13 +3,13 @@ from app.extensions.base_schema import BaseSchema
 from app.constants.enums.organization_enums import OrganizationState
 
 class BaseOrganizationUser(BaseSchema):
-    organization_id: str
-    organization_persona_id: str
+    organization_id: int
+    organization_persona_id: int
     user_id: int
 
-class CreateOrganizationModalUser(BaseOrganizationUser):
+
+class CreateOrganizationUserModal(BaseOrganizationUser):
     state: OrganizationState = OrganizationState.ACTIVE.value
 
-class ReadOrganizationModalUser(BaseOrganizationUser):
+class ReadOrganizationUserModal(BaseOrganizationUser):
     id: int
-    state: OrganizationState

@@ -1,8 +1,8 @@
-"""create organization service tables
+"""organization service
 
-Revision ID: 7a052c4e9fac
+Revision ID: 5bf26cff067e
 Revises: 1353a9b6b753
-Create Date: 2025-07-24 14:12:14.623397
+Create Date: 2025-07-24 16:05:10.386074
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '7a052c4e9fac'
+revision: str = '5bf26cff067e'
 down_revision: Union[str, None] = '1353a9b6b753'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -40,7 +40,7 @@ def upgrade() -> None:
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('organization_id', sa.Integer(), nullable=True),
     sa.Column('persona_type', sa.String(), nullable=True),
-    sa.Column('state', sa.Boolean(), nullable=True),
+    sa.Column('state', sa.String(), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('is_deleted', sa.Boolean(), server_default=sa.text('false'), nullable=False),
@@ -54,7 +54,7 @@ def upgrade() -> None:
     sa.Column('organization_id', sa.Integer(), nullable=True),
     sa.Column('organization_persona_id', sa.Integer(), nullable=True),
     sa.Column('user_id', sa.Integer(), nullable=True),
-    sa.Column('state', sa.Boolean(), nullable=True),
+    sa.Column('state', sa.String(), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('is_deleted', sa.Boolean(), server_default=sa.text('false'), nullable=False),

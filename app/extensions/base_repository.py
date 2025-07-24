@@ -1,6 +1,6 @@
 from collections.abc import Callable, Sequence
 from enum import Enum
-from typing import Any
+from typing import Any, Type
 
 from sqlalchemy import Row, RowMapping, Select, asc, desc, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -244,3 +244,21 @@ class BaseRepository:
         self.db_session.add(instance)
         await self.db_session.commit()
         return instance
+
+
+    async def include_entity(self, query: Select, entity_path: str) -> Select:
+        from sqlalchemy.orm import selectinload
+
+        parts = entity_path
+
+        current_model = self.model
+
+        current_option = selectinload(getattr(current_model, parts))
+        loader = current_option
+        for attr in parts[1:]:
+            current_model = getattr(current_model, attr).property.mapper.class_
+            loader = loader.selectinload(getattr(current_model, attr))
+
+        return query.options(current_option)
+
+

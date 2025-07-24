@@ -22,6 +22,8 @@ class ListOrganizationsRequestDto(BaseSchema):
     sort_by: str = "created_at"
     sort_order: str = "desc"
     pagination_data_required: bool = False
+    include_entities: Optional[List[str]] = None
+
 
 
 class ListOrganizationsResponseDto(BaseSchema):  # or BaseSchema if you extended BaseModel

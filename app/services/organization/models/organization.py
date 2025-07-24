@@ -16,11 +16,6 @@ class Organization(PrimaryDbBaseModel):
 
     country = relationship('TenantLocation')
 
-
     organization_users = relationship("OrganizationUser", back_populates="organization")
 
     organization_persona = relationship("OrganizationPersona", back_populates="organization")
-
-
-
-

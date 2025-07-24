@@ -1,5 +1,4 @@
 from app.extensions.base_repository import BaseRepository
-from app.services.organization.schemas.create_organization import CreateOrganizationRequestDto, CreateOrganizationResponseDto
 from app.services.organization.schemas.organization import CreateOrganizationModal, ReadOrganizationModal
 from app.services.organization.models.organization import Organization
 

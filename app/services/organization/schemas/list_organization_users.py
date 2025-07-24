@@ -1,9 +1,7 @@
-from typing import Any, Optional, List
+from typing import Optional, List
 
 from app.extensions.base_schema import BaseSchema
-from app.services.organization.models.organization_user import OrganizationUser
-from app.services.organization.schemas.organization_user import CreateOrganizationModalUser
-from app.services.organization.schemas.organization_user import ReadOrganizationModalUser
+from app.services.organization.schemas.organization_user import ReadOrganizationUserModal
 
 
 class DirectFilterFields(BaseSchema):
@@ -25,9 +23,10 @@ class ListOrganizationUsersRequestDto(BaseSchema):
     sort_by: str = "created_at"
     sort_order: str = "desc"
     pagination_data_required: bool = False
+    include_entities: Optional[List[str]] = None
 
 class ListOrganizationUsersResponseDto(BaseSchema):
-    data: Optional[List[ReadOrganizationModalUser]] | None = None
+    data: Optional[List[ReadOrganizationUserModal]] | None = None
     total_count: int
     page: int
     page_limit: int

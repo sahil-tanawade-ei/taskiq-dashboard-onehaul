@@ -14,7 +14,7 @@ class OrganizationUser(PrimaryDbBaseModel):
     organization_id = Column(Integer, ForeignKey("organizations.id"))
     organization_persona_id = Column(Integer, ForeignKey("organization_personas.id"))
     user_id = Column(Integer, ForeignKey("users.id"))
-    state = Column(Boolean, default=True)
+    state = Column(String)
 
     organization = relationship("Organization", back_populates="organization_users")
 
