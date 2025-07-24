@@ -16,7 +16,6 @@ import_all_models()
 sync_url = db_config.primary_db_url().replace("+asyncpg", "+psycopg2")
 
 config = context.config
-
 config.set_main_option("sqlalchemy.url", sync_url)
 
 if config.config_file_name:
