@@ -8,9 +8,10 @@ class CreateOrganizationRepository(BaseRepository):
         super().__init__(db_session, model='Organization')
 
     async def create_organization(
-            self, create_organization_dto: CreateOrganizationRequestDto
+            self, create_organization_dto: CreateOrganizationModal
     ) -> ReadOrganizationModal:
         try:
+
             payload = create_organization_dto.model_dump(exclude_none=True)
 
             payload = Organization(**payload)

@@ -9,15 +9,16 @@ class CreateOrganization(BaseCommand):
     def __init__(self, request_dto: CreateOrganizationRequestDto,
                  db_session: AsyncSession):
         self.request_dto = request_dto
-        self.organization_repository = CreateOrganizationRepository
+        self.organization_repository = CreateOrganizationRepository(db_session = db_session)
 
     async def execute(self) -> CreateOrganizationResponseDto:
+
         create_organization_dto = CreateOrganizationModal.model_validate(
             self.request_dto.model_dump(exclude_none=True)
         )
 
         tenant_currency = await self.organization_repository.create_organization(
-            dto=create_organization_dto
+            create_organization_dto = create_organization_dto
         )
 
-        return CreateTenantCurrencyResponse.model_validate(tenant_currency)
+        return CreateOrganizationResponseDto.model_validate(tenant_currency)
