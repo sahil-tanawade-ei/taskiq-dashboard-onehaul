@@ -2,9 +2,7 @@
 from sqlalchemy import Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
 from app.constants.enums.organization_enums import OrganizationState
-from app.services.locations.models.tenant_location import TenantLocation
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
-
 
 
 class Organization(PrimaryDbBaseModel):
@@ -16,7 +14,8 @@ class Organization(PrimaryDbBaseModel):
     country_id = Column(Integer, ForeignKey('tenant_locations.id'), nullable=False)
     state = Column(String, default=OrganizationState.ACTIVE.value, nullable=True, index=True)
 
-    country = relationship("app.services.tenant.models.tenant_location.TenantLocation", lazy="joined")
+    country = relationship('TenantLocation')
+
 
     organization_users = relationship("OrganizationUser", back_populates="organization")
 
