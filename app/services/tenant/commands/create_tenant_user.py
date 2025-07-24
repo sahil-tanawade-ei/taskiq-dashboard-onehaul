@@ -7,7 +7,9 @@ from starlette.requests import Request
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import BaseCommand
+from app.services.tenant.commands.create_novu_subscriber import CreateNovuSubscriber
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
+from app.services.tenant.schemas.create_novu_subscriber import CreateNovuSubscriberRequest
 from app.services.tenant.schemas.create_tenant_user import CreateTenantUserRequestDto
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
 from app.services.users.commands.create_user import CreateUser
@@ -34,8 +36,9 @@ class CreateTenantUser(BaseCommand):
 
         user_data = await self.__create_user()
         tenant_user = await self.__create_tenant_user(user_data["id"])
+        novu_subscriber = await self.__create_novu_subscriber(user_data)
 
-        return {"id": tenant_user.id}
+        return {"id": tenant_user.id, "subscriber_id": novu_subscriber["subscriber_id"]}
 
     async def __create_user(self) -> Any:
         user_data = self.request_dto.user_details.model_dump()
@@ -54,6 +57,20 @@ class CreateTenantUser(BaseCommand):
         user_data = await CreateUser(self.db_session, create_request_dto).execute()
 
         return user_data
+    
+    async def __create_novu_subscriber(self, user_data: dict[str, Any]) -> Any:
+        subscriber_info = {
+            "subscriber_id": f"{self.current_tenant.oh_tenant_id}:{user_data['reference_id']}",
+            "first_name": user_data["name"],
+            "email": user_data["email"],
+            "phone": f"{user_data['primary_mobile_country_code']}{user_data['primary_mobile_number']}"
+        }
+
+        create_novu_subscriber_dto = CreateNovuSubscriberRequest(**subscriber_info)
+
+        response = await CreateNovuSubscriber(request_dto=create_novu_subscriber_dto).execute()
+
+        return response.data
 
     def __get_user_password(self) -> str:
         login_details = self.request_dto.login_details

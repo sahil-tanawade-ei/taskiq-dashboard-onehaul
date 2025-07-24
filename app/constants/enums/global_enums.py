@@ -12,6 +12,8 @@ class PlatformModes(enum.Enum):
     LOGISTICS = "logistics"
     ANALYTICS = "analytics"
 
+class NovuWorkflows(enum.Enum):
+    EMAIL_VERIFICATION_CODE = "email-verification-code"
 
 class MaxPageLimit(enum.IntEnum):
     DEFAULT = 20

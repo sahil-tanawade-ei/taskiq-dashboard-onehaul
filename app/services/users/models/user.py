@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String
+import uuid
+from sqlalchemy import UUID, Column, Integer, String
 from sqlalchemy.orm import relationship, validates
 
 from app.constants.enums.user_enums import UserState
@@ -20,6 +21,7 @@ class User(PrimaryDbBaseModel):
     alternate_mobile_country_code = Column(String(5), nullable=True)
     oh_user_id = Column(Integer, unique=True, nullable=True)
     state = Column(String, default=UserState.ACTIVE.value, nullable=False, index=True)
+    reference_id = Column(UUID, default=uuid.uuid4, nullable=True, index=True, unique=True)
 
     user_sessions = relationship(UserSession, back_populates='user', cascade='all, delete-orphan')
     user_tokens = relationship("UserToken", back_populates='user', cascade='all, delete-orphan')
