@@ -15,7 +15,7 @@ class OtpRepositories(BaseRepository):
         super().__init__(db_session, model=Otp)
 
     async def create_otp(self, otp_data: OtpCreate) -> Otp:
-        otp = Otp(**otp_data.model_dump())
+        otp = Otp(**otp_data.to_dict())
         try:
             self.db_session.add(otp)
             await self.db_session.flush()
@@ -44,10 +44,10 @@ class OtpRepositories(BaseRepository):
         stmt = (
             select(Otp)
             .filter(
-                Otp.contact_type == data.contact_type.value,
+                Otp.contact_type == data.contact_type,
                 Otp.contact_value == data.contact_value,
-                Otp.purpose == data.purpose.value,
-                Otp.platform == data.platform.value,
+                Otp.purpose == data.purpose,
+                Otp.platform == data.platform,
                 Otp.is_used.is_(False),
                 Otp.expires_at > current_time
             )

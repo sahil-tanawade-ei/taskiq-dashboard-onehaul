@@ -12,7 +12,7 @@ class CreateTenantLocation(BaseCommand):
         self.tenant_location_repo = TenantLocationRepository(db_session)
 
     async def execute(self):
-        tenant_location_create_dto = self.request_dto.model_dump(exclude_none=True)
+        tenant_location_create_dto = self.request_dto.to_dict()
 
         tenant_location = await self.tenant_location_repo.create_tenant_location(
             tenant_location_create_dto

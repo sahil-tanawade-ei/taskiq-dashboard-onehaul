@@ -12,7 +12,7 @@ class BaseTenantCurrencySchema(BaseSchema):
 
 
 class TenantCurrencyCreate(BaseTenantCurrencySchema):
-    state: TenantCurrencyState = TenantCurrencyState.ACTIVE.value
+    state: TenantCurrencyState = TenantCurrencyState.ACTIVE
     utility_currency_id: int | None = None
 
 

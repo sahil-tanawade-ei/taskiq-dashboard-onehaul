@@ -48,7 +48,7 @@ class UpdateTenantUser(BaseCommand):
         if not self.request_dto.user_details:
             return
 
-        update_params = self.request_dto.user_details.model_dump(exclude_none=True, exclude={"location_id"})
+        update_params = self.request_dto.user_details.to_dict(exclude={"location_id"})
         update_params['id'] = user.id
 
         password_login_detail = next(
@@ -80,18 +80,18 @@ class UpdateTenantUser(BaseCommand):
 
     def __get_tenant_user_update_params(self) -> dict:
         if self.request_dto.employment_details is not None:
-            update_params = self.request_dto.employment_details.model_dump(exclude_none=True)
+            update_params = self.request_dto.employment_details.to_dict()
         else:
             update_params = {}
 
         if self.request_dto.platform_modes:
             update_params["allowed_platform_modes"] = [
-                mode.value for mode in self.request_dto.platform_modes
+                mode for mode in self.request_dto.platform_modes
             ]
 
         if self.request_dto.login_details:
             update_params["allowed_login_methods"] = [
-                detail.method_name.value for detail in self.request_dto.login_details
+                detail.method_name for detail in self.request_dto.login_details
             ]
 
         return update_params

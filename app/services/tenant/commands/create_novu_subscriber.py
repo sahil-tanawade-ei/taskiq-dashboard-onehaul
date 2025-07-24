@@ -10,7 +10,7 @@ class CreateNovuSubscriber(BaseCommand):
         self.request_dto = request_dto
 
     async def execute(self) -> CreateNovuSubscriberResponse:
-        subscriber_info = self.request_dto.model_dump()
+        subscriber_info = self.request_dto.to_dict()
 
         response = await create_subscriber(subscriber_info)
 
