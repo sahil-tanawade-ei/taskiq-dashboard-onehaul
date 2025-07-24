@@ -16,7 +16,7 @@ class UpdateUser(BaseCommand):
     async def execute(self):
         user = await self.user_repo.find_by_id(self.request_dto.id)
 
-        fields_to_update = self.request_dto.model_dump(exclude_none=True, exclude={"id", "password"})
+        fields_to_update = self.request_dto.to_dict(exclude={"id", "password"})
 
         user = await self.user_repo.update(user, **fields_to_update)
 

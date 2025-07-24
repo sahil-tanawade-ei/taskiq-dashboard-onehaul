@@ -15,7 +15,7 @@ class CreateTenantCurrency(BaseCommand):
 
     async def execute(self) -> CreateTenantCurrencyResponse:
         tenant_currency_create_dto = TenantCurrencyCreate.model_validate(
-            self.request_dto.model_dump(exclude_none=True)
+            self.request_dto.to_dict()
         )
 
         tenant_currency = await self.tenant_currency_repo.create_tenant_currency(

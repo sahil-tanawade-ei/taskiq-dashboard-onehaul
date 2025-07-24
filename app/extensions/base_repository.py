@@ -44,7 +44,7 @@ class BaseRepository:
         if not filters:
             return query
 
-        filters_dict = filters.model_dump(exclude_none=True)
+        filters_dict = filters.to_dict()
 
         for key in allowed_fields:
             if key in filters_dict and filters_dict[key] is not None:
@@ -70,7 +70,7 @@ class BaseRepository:
         if not filters:
             return query
 
-        filters = filters.model_dump(exclude_none=True)
+        filters = filters.to_dict()
 
         for key, value in filters.items():
             if key in allowed_fields:

@@ -22,7 +22,7 @@ class SendOtp(BaseCommand):
         otp = existing_otp
 
         if existing_otp is None:
-            otp_data = OtpCreate.model_validate(self.request.model_dump())
+            otp_data = OtpCreate.model_validate(self.request.to_dict())
 
             otp = await self.otp_repo.create_otp(otp_data)
 
@@ -33,5 +33,5 @@ class SendOtp(BaseCommand):
         return {"id": otp.reference_id}
 
     async def __find_exiting_otp(self) -> Otp | None:
-        existing_otp = await self.otp_repo.get_latest_otp(GetLatestOtp.model_validate(self.request.model_dump()))
+        existing_otp = await self.otp_repo.get_latest_otp(GetLatestOtp.model_validate(self.request.to_dict()))
         return existing_otp

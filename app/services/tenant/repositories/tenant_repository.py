@@ -20,7 +20,7 @@ class TenantRepository:
         self.db_session = db_session
 
     async def create_tenant(self, data: TenantCreate) -> Tenant:
-        tenant = Tenant(**data.model_dump())
+        tenant = Tenant(**data.to_dict())
 
         try:
             self.db_session.add(tenant)
@@ -40,7 +40,7 @@ class TenantRepository:
             result = await self.db_session.execute(stmt)
             tenant_user = result.scalars().first()
 
-            update_data = data.model_dump()
+            update_data = data.to_dict()
 
             if tenant_user:
                 for key, value in update_data.items():
@@ -63,7 +63,7 @@ class TenantRepository:
 
     async def create_tenant_entity(self, tenant: Tenant, data: TenantEntityCreate) -> TenantEntity:
         try:
-            tenant_entity = TenantEntity(**data.model_dump(), tenant_id=tenant.id)
+            tenant_entity = TenantEntity(**data.to_dict(), tenant_id=tenant.id)
             self.db_session.add(tenant_entity)
             await self.db_session.flush()
             return tenant_entity
@@ -77,7 +77,7 @@ class TenantRepository:
 
     async def create_tenant_entity_user(self, data: TenantEntityUserCreate) -> TenantEntityUser:
         try:
-            tenant_entity_user = TenantEntityUser(**data.model_dump())
+            tenant_entity_user = TenantEntityUser(**data.to_dict())
             self.db_session.add(tenant_entity_user)
             await self.db_session.flush()
 
