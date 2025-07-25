@@ -12,4 +12,4 @@ router = AuthApiRouter()
 @router.post("/login_with_microsoft", response_model=LoginWithMicrosoftResponse)
 async def login_with_microsoft(request: Request, request_dto: LoginWithMicrosoftRequest):
     db_session = request.state.db_session
-    return await LoginWithMicrosoft(request_dto, db_session).execute()
+    return await LoginWithMicrosoft(db_session, request_dto).execute()
