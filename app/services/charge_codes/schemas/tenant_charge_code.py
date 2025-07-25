@@ -28,3 +28,4 @@ class TenantChargeCodeCreate(BaseTenantChargeCode):
 class TenantChargeCodeRead(BaseTenantChargeCode):
     id: int
     state: ChargeCodeState
+    utility_charge_code_id: int = Field(default=None, exclude=True)
