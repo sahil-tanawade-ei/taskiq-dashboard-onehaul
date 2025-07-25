@@ -1,14 +1,15 @@
 from typing import Optional, List
 
-from app.extensions.base_schema import BaseSchema
-from app.services.organization.schemas.organization_user import ReadOrganizationUserModal
+from app.extensions.base_schema import BaseSchema, BaseListResponseDto
+from app.services.organization.schemas.organization import ReadOrganizationModal
+from app.services.organization.schemas.organization_user import  ReadOrganizationUserModal
+from app.services.users.schemas.user_schema import UserRead
 
 
 class DirectFilterFields(BaseSchema):
     id: int | None = None
     user_id: int | None = None
     organization_id: int | None = None
-
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
@@ -25,9 +26,9 @@ class ListOrganizationUsersRequestDto(BaseSchema):
     pagination_data_required: bool = False
     include_entities: Optional[List[str]] = None
 
-class ListOrganizationUsersResponseDto(BaseSchema):
-    data: Optional[List[ReadOrganizationUserModal]] | None = None
-    total_count: int
-    page: int
-    page_limit: int
-    total_pages: int
+class LisOrganizationRead(ReadOrganizationUserModal):
+    organization: ReadOrganizationModal | None = None
+    users: UserRead | None = None
+
+class ListOrganizationUsersResponseDto(BaseListResponseDto):
+    data: list[LisOrganizationRead] | None = None

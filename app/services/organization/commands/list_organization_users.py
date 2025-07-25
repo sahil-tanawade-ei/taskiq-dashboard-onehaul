@@ -1,17 +1,19 @@
 from pygments.lexer import include
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
 from app.extensions.base_command import BaseCommand
 from app.services.organization.models.organization_user import OrganizationUser
+from app.services.organization.schemas.organization import ReadOrganizationModal
 from app.services.organization.schemas.organization_user import ReadOrganizationUserModal
 from app.services.organization.repositories.organization_user_repository import OrganizationUserRepository
 from app.services.organization.schemas.list_organization_users import (
     DirectFilterFields,
     IndirectFilterFields,
-    ListOrganizationUsersRequestDto,
-    ListOrganizationUsersResponseDto,
+    ListOrganizationUsersResponseDto, LisOrganizationRead,ListOrganizationUsersRequestDto
 )
+from app.services.users.schemas.user_schema import UserRead
 
 
 class ListOrganizationUsers(BaseCommand):
@@ -34,6 +36,10 @@ class ListOrganizationUsers(BaseCommand):
             query, filters, allowed_fields=IndirectFilterFields.model_fields.keys()
         )
 
+        query = select(OrganizationUser).options(
+            joinedload(OrganizationUser.organization),
+            joinedload(OrganizationUser.user)
+        )
         # include_entities = self.request_dto.include_entities or []
         # if include_entities:
         #
@@ -47,8 +53,15 @@ class ListOrganizationUsers(BaseCommand):
         organization_users = await self.organization_user_repo.execute_query(query=query)
 
         return ListOrganizationUsersResponseDto(
-            data=[ReadOrganizationUserModal.model_validate(organization_user).model_dump() for organization_user in
-                  organization_users],
+            data=[
+                LisOrganizationRead(
+                    **ReadOrganizationUserModal.model_validate(organization_user).model_dump(),
+                    organization=ReadOrganizationModal.model_validate(
+                        organization_user.organization) if organization_user.organization else None,
+                    users=UserRead.model_validate(organization_user.user) if organization_user.user else None
+                )
+                for organization_user in organization_users
+            ],
             total_count=total_count,
             page=page,
             page_limit=page_limit,
