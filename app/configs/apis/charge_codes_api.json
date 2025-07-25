@@ -13,6 +13,16 @@
         "allowed": true
       }
     }
+  },
+  "list_tenant_charge_codes": {
+    "method": "POST",
+    "description": "List all charge codes for a tenant",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }
 
