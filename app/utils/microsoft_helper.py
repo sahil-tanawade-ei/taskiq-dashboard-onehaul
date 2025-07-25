@@ -29,8 +29,7 @@ class MicrosoftHelper:
             "redirect_uri": self.redirect_uri,
             "response_mode": "query",
             "scope": "User.Read",
-            "state": state,
-            "prompt": "consent"
+            "state": state
         }
 
         query_str = "&".join(f"{k}={v}" for k, v in query_params.items())
