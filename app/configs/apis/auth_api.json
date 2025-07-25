@@ -1,29 +1,38 @@
 {
-  "send_login_otp": {
-    "method": "POST",
-    "description": "Send a one-time password (OTP) for login",
-    "access_type": "public"
-  },
-  "verify_login_otp": {
-    "method": "POST",
-    "description": "Verify one-time password (OTP) for login",
-    "access_type": "public"
-  },
-  "login_with_password": {
-    "method": "POST",
-    "description": "Send a one-time password (OTP) for password reset",
-    "access_type": "public"
-  },
-  "validate_user": {
-    "method": "GET",
-    "description": "Validates user information",
-    "access_type": "public"
-  },
-  "logout": {
-    "method": "POST",
-    "description": "Logs out the user",
-    "access_type": "private",
-    "allowed_all_platform_modes": true
-  }
+    "send_login_otp": {
+        "method": "POST",
+        "description": "Send a one-time password (OTP) for login",
+        "access_type": "public"
+    },
+    "verify_login_otp": {
+        "method": "POST",
+        "description": "Verify one-time password (OTP) for login",
+        "access_type": "public"
+    },
+    "login_with_password": {
+        "method": "POST",
+        "description": "Send a one-time password (OTP) for password reset",
+        "access_type": "public"
+    },
+    "validate_user": {
+        "method": "GET",
+        "description": "Validates user information",
+        "access_type": "public"
+    },
+    "logout": {
+        "method": "POST",
+        "description": "Logs out the user",
+        "access_type": "private",
+        "allowed_all_platform_modes": true
+    },
+    "login_with_microsoft": {
+        "method": "POST",
+        "description": "Login with Microsoft",
+        "access_type": "public"
+    },
+    "verify_microsoft": {
+        "method": "POST",
+        "description": "Verify microsoft login and issue token",
+        "access_type": "public"
+    }
 }
-

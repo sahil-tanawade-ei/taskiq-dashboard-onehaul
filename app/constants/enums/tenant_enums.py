@@ -15,6 +15,7 @@ class TenantLoginMethods(enum.Enum):
 class TenantUserLoginMethods(enum.Enum):
     OTP = "otp"
     PASSWORD = "password"
+    SSO="sso"
     DEFAULT_LOGIN_METHOD = PASSWORD
 
 class TenantUserOnboardingState(enum.Enum):

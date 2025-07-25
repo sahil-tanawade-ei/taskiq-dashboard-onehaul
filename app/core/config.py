@@ -73,6 +73,13 @@ class NovuSettings(BaseSettings):
     NOVU_SECRET_KEY: str = Field(..., alias="NOVU_SECRET_KEY")
     NOVU_API_URL: str = Field(..., alias="NOVU_API_URL")
 
+class MicrosoftSettings(BaseSettings):
+    model_config = get_base_config()
+
+    MS_CLIENT_ID: str = Field(..., alias="MS_CLIENT_ID")
+    MS_CLIENT_SECRET: str = Field(..., alias="MS_CLIENT_SECRET")
+    MS_REDIRECT_URI: str = Field(..., alias="MS_REDIRECT_URI")
+
 
 class Settings(BaseSettings):
     model_config = get_base_config()
@@ -93,6 +100,7 @@ class Settings(BaseSettings):
         self._jwt = None
         self._r2 = None
         self._novu = None
+        self._microsoft = None
 
     @property
     def database(self) -> DatabaseSettings:
@@ -128,6 +136,13 @@ class Settings(BaseSettings):
         if self._novu is None:
             self._novu = NovuSettings()
         return self._novu
+    
+    @property
+    def microsoft(self) -> MicrosoftSettings:
+        """Lazy-loaded Microsoft settings"""
+        if self._microsoft is None:
+            self._microsoft = MicrosoftSettings()
+        return self._microsoft
 
     @computed_field
     @property
