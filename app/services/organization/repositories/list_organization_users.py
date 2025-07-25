@@ -14,6 +14,7 @@ from app.services.organization.schemas.list_organization_users import (
     ListOrganizationUsersRequestDto,
 )
 
+
 class ListOrganizationUsers(BaseCommand):
     def __init__(self, request_dto: ListOrganizationUsersRequestDto, db_session: AsyncSession):
         self.request_dto = request_dto
@@ -41,7 +42,7 @@ class ListOrganizationUsers(BaseCommand):
         organizations = await self.organization_repo.execute_query(query=query)
 
         return ListOrganizationUsersResponseDto(
-            data= [ ReadOrganizationUserModal.model_dump(organization) for organization in organizations ],
+            data=[ReadOrganizationUserModal.model_dump(organization) for organization in organizations],
             total_count=total_count,
             page=page,
             page_limit=page_limit,

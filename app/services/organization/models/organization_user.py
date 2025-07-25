@@ -1,7 +1,6 @@
 
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, Boolean
-from sqlalchemy.orm import relationship, validates
-from utility_app.constants.enums.location_enums import LocationType, LocationFacilityType
+from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy.orm import relationship
 
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 

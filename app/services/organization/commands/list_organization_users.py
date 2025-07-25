@@ -47,7 +47,8 @@ class ListOrganizationUsers(BaseCommand):
         organization_users = await self.organization_user_repo.execute_query(query=query)
 
         return ListOrganizationUsersResponseDto(
-            data= [ReadOrganizationUserModal.model_validate(organization_user).model_dump() for organization_user in organization_users ],
+            data=[ReadOrganizationUserModal.model_validate(organization_user).model_dump() for organization_user in
+                  organization_users],
             total_count=total_count,
             page=page,
             page_limit=page_limit,

@@ -1,8 +1,6 @@
-
 from sqlalchemy import Column, Integer, ForeignKey, Boolean, Enum, String
 from sqlalchemy.orm import relationship, validates
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
-
 
 from app.constants.enums.organization_enums import PersonaType
 

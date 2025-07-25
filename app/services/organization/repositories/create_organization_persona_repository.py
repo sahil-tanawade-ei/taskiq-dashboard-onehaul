@@ -1,7 +1,8 @@
-
 from app.extensions.base_repository import BaseRepository
-from app.services.organization.schemas.organization_persona import ReadOrganizationPersonaModal, CreateOrganizationPersonaModal
+from app.services.organization.schemas.organization_persona import ReadOrganizationPersonaModal, \
+    CreateOrganizationPersonaModal
 from app.services.organization.models.organization_persona import OrganizationPersona
+
 
 class CreateOrganizationPersonaRepository(BaseRepository):
     def __init__(self, db_session):

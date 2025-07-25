@@ -82,7 +82,6 @@ class BaseRepository:
 
         return query
 
-
     # = This method is used to apply sorting on a query.
     def apply_sorting(self, query: Select, sort_by: str, sort_order: str) -> Select:
         sort_column = getattr(self.model, sort_by, None)
@@ -245,7 +244,6 @@ class BaseRepository:
         await self.db_session.commit()
         return instance
 
-
     async def include_entity(self, query: Select, entity_path: str) -> Select:
         from sqlalchemy.orm import selectinload
 
@@ -260,5 +258,3 @@ class BaseRepository:
             loader = loader.selectinload(getattr(current_model, attr))
 
         return query.options(current_option)
-
-
