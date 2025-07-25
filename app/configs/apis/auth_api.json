@@ -27,7 +27,12 @@
     },
     "login_with_microsoft": {
         "method": "POST",
-        "description": "Send a one-time password (OTP) for password reset",
+        "description": "Login with Microsoft",
+        "access_type": "public"
+    },
+    "verify_microsoft": {
+        "method": "POST",
+        "description": "Verify microsoft login and issue token",
         "access_type": "public"
     }
 }

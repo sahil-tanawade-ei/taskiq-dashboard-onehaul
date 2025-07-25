@@ -64,7 +64,7 @@ class VerifyMicrosoft(BaseCommand):
             request_data, self.db_session, tenant_user=tenant_user
         ).execute()
 
-        token_data = self.__generate_token(session_data, user)
+        token_data = self._generate_token(session_data, user)
 
         try:
             return {
@@ -79,7 +79,7 @@ class VerifyMicrosoft(BaseCommand):
         except Exception as e:
             raise AppSerializationError(f"Failed to generate token or serialize response: {e}") from e
 
-    def __generate_token(self, session: dict[str, Any], user: User) -> dict[str, Any]:
+    def _generate_token(self, session: dict[str, Any], user: User) -> dict[str, Any]:
         request_data = {
             "user_id": user.id,
             "user_session_id": session['session_id']
