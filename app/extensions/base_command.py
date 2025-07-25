@@ -1,3 +1,6 @@
+from app.db.transaction import transaction
+
+
 class BaseCommand:
     async def validate_request(self):
         pass
@@ -9,14 +12,15 @@ class BaseCommand:
 from abc import ABC, abstractmethod
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from utility_app.db.engine import get_db_session
-
 
 class AsyncBaseCommand(ABC):
-    async def run(self):
-        async with get_db_session() as session:
-            return await self.execute(session)
+    def __init__(self, db_session: AsyncSession):
+        self.db_session = db_session
+
+    async def run(self) -> None:
+        async with transaction(self.db_session):
+            return await self.execute()
 
     @abstractmethod
-    async def execute(self, db_session: AsyncSession):
+    async def execute(self):
         ...
