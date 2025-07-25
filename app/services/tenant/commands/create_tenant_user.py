@@ -35,13 +35,14 @@ class CreateTenantUser(BaseCommand):
         await super().execute()
 
         user_data = await self.__create_user()
+
         tenant_user = await self.__create_tenant_user(user_data["id"])
         novu_subscriber = await self.__create_novu_subscriber(user_data)
 
         return {"id": tenant_user.id, "subscriber_id": novu_subscriber["subscriber_id"]}
 
     async def __create_user(self) -> Any:
-        user_data = self.request_dto.user_details.model_dump()
+        user_data = self.request_dto.user_details.to_dict()
 
         user_create_data = {
             "name": user_data["name"], "email": user_data["email"],
@@ -96,8 +97,8 @@ class CreateTenantUser(BaseCommand):
             "is_exclusive": employment_detail.is_exclusive,
             "exclusive_entity_id": employment_detail.exclusive_entity_id,
             "onboarding_state": "pending",
-            "allowed_login_methods": [login.method_name.value for login in self.request_dto.login_details],
-            "allowed_platform_modes": [mode.value for mode in self.request_dto.platform_modes],
+            "allowed_login_methods": [login.method_name for login in self.request_dto.login_details],
+            "allowed_platform_modes": [mode for mode in self.request_dto.platform_modes],
             "reporting_manager_id": employment_detail.reporting_manager_id,
         }
 

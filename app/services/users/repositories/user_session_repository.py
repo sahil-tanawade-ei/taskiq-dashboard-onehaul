@@ -23,9 +23,7 @@ class UserSessionRepository(BaseRepository):
 
     async def create_user_session(self, user: User, dto: UserSessionCreate) -> UserSession:
         try:
-            session_payload = dto.model_dump(exclude={"auth_mode", "platform"})
-            session_payload["auth_mode"] = dto.auth_mode.value
-            session_payload["platform"] = dto.platform.value
+            session_payload = dto.to_dict()
             session_payload['user'] = user
 
             user_session = UserSession(**session_payload)

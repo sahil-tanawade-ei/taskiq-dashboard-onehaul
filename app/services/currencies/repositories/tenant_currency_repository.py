@@ -16,7 +16,7 @@ class TenantCurrencyRepository(BaseRepository):
 
     async def create_tenant_currency(self, dto: TenantCurrencyCreate) -> TenantCurrencyRead:
         try:
-            tenant_currency = TenantCurrency(**TenantCurrencyCreate.model_dump(dto))
+            tenant_currency = TenantCurrency(**dto.to_dict())
             tenant_currency = await self.add_and_flush(tenant_currency)
             return TenantCurrencyRead.model_validate(tenant_currency)
         except SQLAlchemyError as e:

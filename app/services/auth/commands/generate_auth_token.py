@@ -18,7 +18,7 @@ class GenerateAuthToken(BaseCommand):
         self.db_session = db_session
 
     def execute(self) -> dict[str, Any]:
-        serialize_data = self.request.model_dump()
+        serialize_data = self.request.to_dict()
         token = JwtAuthToken.create_access_token(serialize_data)
 
         return {

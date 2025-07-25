@@ -19,8 +19,9 @@ class UserRepository(BaseRepository):
         self.db_session = db_session
 
     async def create_user(self, payload: UserCreate) -> User:
-        user_data = payload.model_dump(exclude={"password"})
+        user_data = payload.to_dict(exclude={"password"})
         user_data["hashed_password"] = payload.password
+
         user = User(**user_data)
         try:
             self.db_session.add(user)
@@ -81,7 +82,7 @@ class UserRepository(BaseRepository):
 
     async def update_user(self, user: User, payload: UserUpdate) -> User:
         try:
-            user_data = payload.model_dump(exclude={"password"})
+            user_data = payload.to_dict(exclude={"password"})
             for key, value in user_data.items():
                 setattr(user, key, value) if value else None
 

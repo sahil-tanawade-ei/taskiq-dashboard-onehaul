@@ -21,7 +21,7 @@ class TenantUserRepository(BaseRepository):
         super().__init__(db_session, model=TenantUser)
 
     async def create_tenant_user(self, payload: TenantUserCreate) -> TenantUser:
-        tenant_user_data = payload.model_dump()
+        tenant_user_data = payload.to_dict()
         tenant_user_data["state"] = "active"
         tenant_user = TenantUser(**tenant_user_data)
 

@@ -22,7 +22,7 @@ class CreateUser(BaseCommand):
         if existing_user is not None:
             raise AppValidationError(details={"email": "Email is already registered"})
 
-        user_data = self.request.model_dump()
+        user_data = self.request.to_dict()
         user_data["password"] = self.password_manager.hash_password(self.request.password)
 
         validated_dto = UserCreate.model_validate(user_data)

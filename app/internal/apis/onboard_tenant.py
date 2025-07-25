@@ -52,7 +52,7 @@ class OnboardTenant(BaseInternalApiHandler):
         self.tenant_repo = TenantRepository(db_session=db_session)
 
     async def execute(self) -> Tenant:
-        tenant_data = self.request.model_dump(exclude={"user", "primary_entity"})
+        tenant_data = self.request.to_dict(exclude={"user", "primary_entity"})
 
         tenant_dto = TenantCreate.model_validate(tenant_data)
 
@@ -69,7 +69,7 @@ class OnboardTenant(BaseInternalApiHandler):
         return tenant
 
     async def __create_user(self) -> dict[str, Any]:
-        create_user_data = self.request.user.model_dump(exclude={"allowed_login_methods"})
+        create_user_data = self.request.user.to_dict(exclude={"allowed_login_methods"})
         create_user_request = CreateUserRequest.model_validate(create_user_data)
 
         response = await CreateUser(db_session=self.db_session, request=create_user_request).execute()

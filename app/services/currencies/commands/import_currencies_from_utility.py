@@ -36,7 +36,7 @@ class ImportCurrenciesFromUtility(BaseCommand):
         )
 
         utility_currencies = await ListCurrencies(request_dto=list_currency_dto).run()
-        utility_currencies = utility_currencies.model_dump(exclude_none=True)
+        utility_currencies = utility_currencies.to_dict()
 
         return utility_currencies["data"] or []
 
