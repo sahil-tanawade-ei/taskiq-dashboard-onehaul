@@ -4,7 +4,7 @@ from app.extensions.base_command import BaseCommand
 from app.services.organization.schemas.create_organization import CreateOrganizationRequestDto, \
     CreateOrganizationResponseDto
 from app.services.organization.repositories.create_organization_repository import CreateOrganizationRepository
-from app.services.organization.schemas.organization import CreateOrganizationModal, ReadOrganizationModal
+from app.services.organization.schemas.organization import OrganizationCreate
 from app.services.organization.commands.create_organization_persona import CreateOrganizationPersona
 from app.services.organization.schemas.create_organization_persona import CreateOrganizationPersonaRequestDto
 
@@ -17,7 +17,7 @@ class CreateOrganization(BaseCommand):
         self.organization_repository = CreateOrganizationRepository(db_session=db_session)
 
     async def execute(self) -> CreateOrganizationResponseDto:
-        create_organization_dto = CreateOrganizationModal.model_validate(
+        create_organization_dto = OrganizationCreate.model_validate(
             self.request_dto.model_dump(exclude_none=True)
         )
 

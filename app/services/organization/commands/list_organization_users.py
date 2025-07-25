@@ -5,8 +5,8 @@ from sqlalchemy.orm import joinedload
 
 from app.extensions.base_command import BaseCommand
 from app.services.organization.models.organization_user import OrganizationUser
-from app.services.organization.schemas.organization import ReadOrganizationModal
-from app.services.organization.schemas.organization_user import ReadOrganizationUserModal
+from app.services.organization.schemas.organization import OrganizationRead
+from app.services.organization.schemas.organization_user import OrganizationUserRead
 from app.services.organization.repositories.organization_user_repository import OrganizationUserRepository
 from app.services.organization.schemas.list_organization_users import (
     DirectFilterFields,
@@ -55,8 +55,8 @@ class ListOrganizationUsers(BaseCommand):
         return ListOrganizationUsersResponseDto(
             data=[
                 LisOrganizationRead(
-                    **ReadOrganizationUserModal.model_validate(organization_user).model_dump(),
-                    organization=ReadOrganizationModal.model_validate(
+                    **OrganizationUserRead.model_validate(organization_user).model_dump(),
+                    organization=OrganizationRead.model_validate(
                         organization_user.organization) if organization_user.organization else None,
                     users=UserRead.model_validate(organization_user.user) if organization_user.user else None
                 )

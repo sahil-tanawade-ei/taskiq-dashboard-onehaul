@@ -1,7 +1,7 @@
 from typing import Any, Optional, List
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.models.organization import Organization
-from app.services.organization.schemas.organization import ReadOrganizationModal
+from app.services.organization.schemas.organization import OrganizationRead
 
 class DirectFilterFields(BaseSchema):
     id: int | None = None
@@ -27,7 +27,7 @@ class ListOrganizationsRequestDto(BaseSchema):
 
 
 class ListOrganizationsResponseDto(BaseSchema):  # or BaseSchema if you extended BaseModel
-    data: Optional[List[ReadOrganizationModal]] | None = None
+    data: Optional[List[OrganizationRead]] | None = None
     total_count: int
     page: int
     page_limit: int

@@ -1,5 +1,5 @@
 from app.extensions.base_repository import BaseRepository
-from app.services.organization.schemas.organization import CreateOrganizationModal, ReadOrganizationModal
+from app.services.organization.schemas.organization import OrganizationCreate, OrganizationRead
 from app.services.organization.models.organization import Organization
 
 class CreateOrganizationRepository(BaseRepository):
@@ -7,8 +7,8 @@ class CreateOrganizationRepository(BaseRepository):
         super().__init__(db_session, model='Organization')
 
     async def create_organization(
-            self, create_organization_dto: CreateOrganizationModal
-    ) -> ReadOrganizationModal:
+            self, create_organization_dto: OrganizationCreate
+    ) -> OrganizationRead:
         try:
 
             payload = create_organization_dto.model_dump(exclude_none=True)

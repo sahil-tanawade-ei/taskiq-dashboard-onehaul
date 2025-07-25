@@ -13,7 +13,7 @@ from app.services.organization.schemas.list_organizations import (
     ListOrganizationsResponseDto,
 )
 
-from app.services.organization.schemas.organization import ReadOrganizationModal
+from app.services.organization.schemas.organization import OrganizationRead
 
 
 class ListOrganizations(BaseCommand):
@@ -43,7 +43,7 @@ class ListOrganizations(BaseCommand):
         organizations = await self.organization_repo.execute_query(query=query)
 
         return ListOrganizationsResponseDto(
-            data=[ReadOrganizationModal.model_validate(organization).model_dump() for organization in organizations],
+            data=[OrganizationRead.model_validate(organization).model_dump() for organization in organizations],
             total_count=total_count,
             page=page,
             page_limit=page_limit,

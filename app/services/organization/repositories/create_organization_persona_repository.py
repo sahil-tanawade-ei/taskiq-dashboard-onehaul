@@ -1,6 +1,6 @@
 from app.extensions.base_repository import BaseRepository
-from app.services.organization.schemas.organization_persona import ReadOrganizationPersonaModal, \
-    CreateOrganizationPersonaModal
+from app.services.organization.schemas.organization_persona import OrganizationPersonaRead, \
+    OrganizationPersonaCreate
 from app.services.organization.models.organization_persona import OrganizationPersona
 
 
@@ -9,8 +9,8 @@ class CreateOrganizationPersonaRepository(BaseRepository):
         super().__init__(db_session, model='Organization')
 
     async def create_organization_persona(
-            self, create_organization_persona_dto: CreateOrganizationPersonaModal
-    ) -> ReadOrganizationPersonaModal:
+            self, create_organization_persona_dto: OrganizationPersonaCreate
+    ) -> OrganizationPersonaRead:
         try:
             payload = create_organization_persona_dto.model_dump(exclude_none=True)
 

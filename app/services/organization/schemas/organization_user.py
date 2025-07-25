@@ -7,8 +7,8 @@ class BaseOrganizationUser(BaseSchema):
     organization_persona_id: int
     user_id: int
 
-class CreateOrganizationUserModal(BaseOrganizationUser):
+class OrganizationUserCreate(BaseOrganizationUser):
     state: OrganizationState = OrganizationState.ACTIVE.value
 
-class ReadOrganizationUserModal(BaseOrganizationUser):
+class OrganizationUserRead(BaseOrganizationUser):
     id: int

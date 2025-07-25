@@ -9,9 +9,9 @@ class BaseOrganizationPersona(BaseSchema):
     persona_type: PersonaType | None = None
 
 
-class CreateOrganizationPersonaModal(BaseOrganizationPersona):
+class OrganizationPersonaCreate(BaseOrganizationPersona):
     state: OrganizationState = OrganizationState.ACTIVE.value
 
-class ReadOrganizationPersonaModal(BaseOrganizationPersona):
+class OrganizationPersonaRead(BaseOrganizationPersona):
     id: int
     state: OrganizationState

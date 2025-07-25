@@ -1,8 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import BaseCommand
-from app.services.organization.schemas.organization_persona import ReadOrganizationPersonaModal, \
-    CreateOrganizationPersonaModal
+from app.services.organization.schemas.organization_persona import OrganizationPersonaRead, \
+    OrganizationPersonaCreate
 from app.services.organization.repositories.create_organization_persona_repository import \
     CreateOrganizationPersonaRepository
 from app.services.organization.schemas.create_organization_persona import CreateOrganizationPersonaResponseDto, \
@@ -16,7 +16,7 @@ class CreateOrganizationPersona(BaseCommand):
         self.organization_repository = CreateOrganizationPersonaRepository(db_session=db_session)
 
     async def execute(self) -> CreateOrganizationPersonaResponseDto:
-        create_organization_dto = CreateOrganizationPersonaModal.model_validate(
+        create_organization_dto = OrganizationPersonaCreate.model_validate(
             self.request_dto.model_dump(exclude_none=True)
         )
 

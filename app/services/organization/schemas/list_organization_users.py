@@ -1,8 +1,8 @@
 from typing import Optional, List
 
 from app.extensions.base_schema import BaseSchema, BaseListResponseDto
-from app.services.organization.schemas.organization import ReadOrganizationModal
-from app.services.organization.schemas.organization_user import  ReadOrganizationUserModal
+from app.services.organization.schemas.organization import OrganizationRead
+from app.services.organization.schemas.organization_user import  OrganizationUserRead
 from app.services.users.schemas.user_schema import UserRead
 
 
@@ -26,8 +26,8 @@ class ListOrganizationUsersRequestDto(BaseSchema):
     pagination_data_required: bool = False
     include_entities: Optional[List[str]] = None
 
-class LisOrganizationRead(ReadOrganizationUserModal):
-    organization: ReadOrganizationModal | None = None
+class LisOrganizationRead(OrganizationUserRead):
+    organization: OrganizationRead | None = None
     users: UserRead | None = None
 
 class ListOrganizationUsersResponseDto(BaseListResponseDto):

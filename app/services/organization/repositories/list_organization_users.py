@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import BaseCommand
 from app.services.organization.models.organization import Organization
-from app.services.organization.schemas.organization_user import ReadOrganizationUserModal
+from app.services.organization.schemas.organization_user import OrganizationUserRead
 
 from app.services.organization.repositories.organization_repository import OrganizationRepository
 from app.services.organization.schemas.list_organization_users import (
@@ -42,7 +42,7 @@ class ListOrganizationUsers(BaseCommand):
         organizations = await self.organization_repo.execute_query(query=query)
 
         return ListOrganizationUsersResponseDto(
-            data=[ReadOrganizationUserModal.model_dump(organization) for organization in organizations],
+            data=[OrganizationUserRead.model_dump(organization) for organization in organizations],
             total_count=total_count,
             page=page,
             page_limit=page_limit,

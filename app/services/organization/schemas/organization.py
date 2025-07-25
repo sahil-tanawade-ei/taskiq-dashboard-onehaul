@@ -8,9 +8,10 @@ class BaseOrganization(BaseSchema):
     trade_name: str
     country_id: Optional[int] = None
 
-class CreateOrganizationModal(BaseOrganization):
+class OrganizationCreate(BaseOrganization):
     state: OrganizationState = OrganizationState.ACTIVE.value
 
-class ReadOrganizationModal(BaseOrganization):
+class OrganizationRead(BaseOrganization):
     id: int
     state: OrganizationState
+
