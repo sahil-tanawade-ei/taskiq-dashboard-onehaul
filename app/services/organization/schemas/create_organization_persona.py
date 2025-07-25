@@ -1,4 +1,6 @@
 from typing import Optional
+
+from app.constants.enums.organization_enums import PersonaType
 from app.extensions.base_schema import BaseSchema
 
 class CreateOrganizationPersonaResponseDto(BaseSchema):
@@ -8,5 +10,5 @@ class CreateOrganizationPersonaResponseDto(BaseSchema):
 
 class CreateOrganizationPersonaRequestDto(BaseSchema):
         organization_id: int
-        persona_type: Optional[str] = None
+        persona_type: PersonaType | None = None
 
