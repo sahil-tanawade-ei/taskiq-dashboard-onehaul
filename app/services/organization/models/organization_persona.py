@@ -16,7 +16,7 @@ class OrganizationPersona(PrimaryDbBaseModel):
     state = Column(String, nullable=False, index=True)
 
     organization = relationship("Organization", back_populates="organization_personas")
-    organization_users = relationship("OrganizationUser", back_populates="organization_personas")
+    organization_users = relationship("OrganizationUser", back_populates="organization_persona")
 
     __table_args__ = (
         UniqueConstraint('organization_id', 'persona_type', name='uq_organization_persona_unique'),

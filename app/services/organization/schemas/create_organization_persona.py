@@ -1,14 +1,11 @@
-from typing import Optional
-
-from app.constants.enums.organization_enums import PersonaType
+from app.constants.enums.organization_enums import OrganizationPersonaType
 from app.extensions.base_schema import BaseSchema
 
-class CreateOrganizationPersonaResponseDto(BaseSchema):
-        organization_id: int
-        id: int
-        persona_type: str
 
 class CreateOrganizationPersonaRequestDto(BaseSchema):
-        organization_id: int
-        persona_type: PersonaType | None = None
+    organization_id: int
+    persona_type: OrganizationPersonaType
 
+
+class CreateOrganizationPersonaResponseDto(BaseSchema):
+    id: int
