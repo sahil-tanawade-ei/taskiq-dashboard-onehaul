@@ -9,6 +9,16 @@
       }
     }
   },
+  "create_organization_user": {
+    "method": "POST",
+    "description": "Create Organization User",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
   "list_organizations": {
     "method": "POST",
     "description": "List Organizations",

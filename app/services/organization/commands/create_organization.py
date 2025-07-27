@@ -13,7 +13,6 @@ class CreateOrganization(AsyncBaseCommand):
     def __init__(self, request_dto: CreateOrganizationRequestDto, db_session: AsyncSession):
         super().__init__(db_session)
         self.request_dto = request_dto
-        self.db_session = db_session
         self.organization_repo = OrganizationRepository(db_session=db_session)
 
     async def execute(self) -> CreateOrganizationResponseDto:
