@@ -11,4 +11,4 @@ router = OrganizationApiRouter()
 @router.post("/list_organization_users", response_model=ListOrganizationUsersResponseDto)
 async def list_organizations(request: Request, request_dto: ListOrganizationUsersRequestDto):
     db_session = request.state.db_session
-    return await ListOrganizationUsers(request_dto, db_session).execute()
+    return await ListOrganizationUsers(request_dto, db_session).run()
