@@ -6,6 +6,16 @@ class OrganizationState(Enum):
     INACTIVE = 'inactive'
 
 
-class PersonaType(Enum):
+class OrganizationPersonaType(Enum):
     SELLER = 'seller'
     BUYER = 'buyer'
+
+
+class OrganizationPersonaState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
+
+
+class OrganizationUserState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
