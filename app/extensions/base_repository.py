@@ -1,6 +1,6 @@
 from collections.abc import Callable, Sequence
 from enum import Enum
-from typing import Any
+from typing import Any, Type
 
 from sqlalchemy import Row, RowMapping, Select, asc, desc, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -87,7 +87,6 @@ class BaseRepository:
         if except_ids:
             return query.where(~self._get_model().id.in_(except_ids))
         return query
-
 
     # = This method is used to apply sorting on a query.
     def apply_sorting(self, query: Select, sort_by: str, sort_order: str) -> Select:
