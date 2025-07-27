@@ -82,6 +82,12 @@ class BaseRepository:
 
         return query
 
+    # = This method is used to apply a filter to exclude specific IDs from a query.
+    def apply_except_ids_filter(self, query: Select, except_ids: list[int]) -> Select:
+        if except_ids:
+            return query.where(~self._get_model().id.in_(except_ids))
+        return query
+
     # = This method is used to apply sorting on a query.
     def apply_sorting(self, query: Select, sort_by: str, sort_order: str) -> Select:
         sort_column = getattr(self.model, sort_by, None)

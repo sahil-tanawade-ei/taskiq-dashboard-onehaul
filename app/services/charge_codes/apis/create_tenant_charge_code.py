@@ -15,4 +15,4 @@ async def create_tenant_charge_code(request: Request, request_dto: CreateTenantC
 
     async with transaction(db_session):
         command = CreateTenantChargeCode(request_dto=request_dto, db_session=db_session)
-        return await command.execute()
+        return await command.run()
