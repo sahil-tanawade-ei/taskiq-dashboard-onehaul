@@ -15,4 +15,4 @@ async def import_currencies_from_utility(request: Request):
 
     async with transaction(db_session):
         command = ImportCurrenciesFromUtility(db_session=db_session)
-        return await command.execute()
+        return await command.run()
