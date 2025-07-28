@@ -225,7 +225,7 @@ class BaseRepository:
         result = await self.db_session.execute(query)
         return result.scalar_one()
 
-    async def find_or_initialized_by(self, **filters):
+    async def find_or_initialized_by(self, filters):
         model = self._get_model()
         query = select(model)
         for key, value in filters.items():
@@ -236,7 +236,7 @@ class BaseRepository:
             return instance
         return model(**filters)
 
-    async def find_or_create_by(self, **filters):
+    async def find_or_create_by(self, filters):
         model = self._get_model()
         query = select(model)
         for key, value in filters.items():
