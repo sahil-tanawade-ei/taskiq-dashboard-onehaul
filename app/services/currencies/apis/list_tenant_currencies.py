@@ -13,4 +13,4 @@ async def list_tenant_currencies(request: Request, request_dto: ListTenantCurren
     db_session = request.state.db_session
 
     command = ListTenantCurrencies(request_dto=request_dto, db_session=db_session)
-    return await command.execute()
+    return await command.run()

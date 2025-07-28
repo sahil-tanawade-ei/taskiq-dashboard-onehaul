@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
-from app.extensions.base_command import BaseCommand
+from app.extensions.base_command import AsyncBaseCommand
 from app.services.currencies.models.tenant_currency import TenantCurrency
 from app.services.currencies.repositories.tenant_currency_repository import TenantCurrencyRepository
 from app.services.currencies.schemas.list_tenant_currencies import ListTenantCurrenciesRequestDto, \
@@ -9,8 +9,9 @@ from app.services.currencies.schemas.list_tenant_currencies import ListTenantCur
 from app.services.currencies.schemas.tenant_currency import ListTenantCurrencyRead
 
 
-class ListTenantCurrencies(BaseCommand):
+class ListTenantCurrencies(AsyncBaseCommand):
     def __init__(self, request_dto: ListTenantCurrenciesRequestDto, db_session: AsyncSession):
+        super().__init__(db_session=db_session, with_transaction=False)
         self.request_dto = request_dto
         self.tenant_currency_repo = TenantCurrencyRepository(db_session=db_session)
 

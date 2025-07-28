@@ -6,25 +6,24 @@ from utility_app.services.currencies.schemas.list_currencies import ListCurrenci
 
 from app.constants.enums.global_enums import MaxPageLimit
 from app.db.transaction import transaction
-from app.extensions.base_command import BaseCommand
+from app.extensions.base_command import AsyncBaseCommand
 from app.services.currencies.commands.create_tenant_currency import CreateTenantCurrency
 from app.services.currencies.repositories.tenant_currency_repository import TenantCurrencyRepository
 from app.services.currencies.schemas.create_tenant_currency import CreateTenantCurrencyRequest
 from app.services.currencies.schemas.import_currencies_from_utility import ImportCurrenciesFromUtilityResponse
 
 
-class ImportCurrenciesFromUtility(BaseCommand):
+class ImportCurrenciesFromUtility(AsyncBaseCommand):
     def __init__(self, db_session: AsyncSession):
-        self.db_session = db_session
+        super().__init__(db_session=db_session)
         self.tenant_currency_repo = TenantCurrencyRepository(db_session)
 
     async def execute(self) -> ImportCurrenciesFromUtilityResponse:
-        async with transaction(self.db_session):
-            existing_utility_currency_ids = await self.tenant_currency_repo.get_existing_utility_currency_ids()
+        existing_utility_currency_ids = await self.tenant_currency_repo.get_existing_utility_currency_ids()
 
-            utility_currencies = await self._get_utility_currencies(existing_utility_currency_ids)
+        utility_currencies = await self._get_utility_currencies(existing_utility_currency_ids)
 
-            return await self._import_utility_currencies(utility_currencies)
+        return await self._import_utility_currencies(utility_currencies)
 
     @staticmethod
     async def _get_utility_currencies(utility_currency_ids: list[int]) -> list[dict[str, Any]]:
