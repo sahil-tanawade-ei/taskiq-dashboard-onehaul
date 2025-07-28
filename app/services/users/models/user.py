@@ -27,9 +27,9 @@ class User(PrimaryDbBaseModel):
     user_tokens = relationship("UserToken", back_populates='user', cascade='all, delete-orphan')
 
     def __repr__(self):
-        return (f"<User(id={self.id}, name={self.name}, email={self.email}, state={self.state},"
-                f" primary_mobile_number={self.primary_mobile_number}, primary_mobile_country_code={self.primary_mobile_country_code})>"
-                f", oh_user_id={self.oh_user_id})>")
+        return (f"<User(id={self.id}, name={self.name}, email={self.email}, state={self.state}, "
+                f"primary_mobile_number={self.primary_mobile_number}, primary_mobile_country_code={self.primary_mobile_country_code}, "
+                f"oh_user_id={self.oh_user_id}, reference_id={self.reference_id})>")
 
     @validates('state')
     def validate_state(self, _, value):

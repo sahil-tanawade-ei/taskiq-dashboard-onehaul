@@ -1,10 +1,11 @@
 from datetime import datetime
 
-from pydantic import BaseModel, EmailStr
+from pydantic import UUID4, BaseModel, EmailStr
 
 from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import TenantUserLoginMethods
 from app.extensions.base_schema import BaseSchema
+from app.services.tenant.schemas.tenant_schema import TenantRead
 
 
 class GetUserSessionRequest(BaseSchema):
@@ -34,6 +35,7 @@ class UserResponse(BaseSchema):
     email: EmailStr
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
+    reference_id: UUID4
 
 
 class TenantEntityResponse(BaseSchema):
@@ -48,3 +50,4 @@ class GetUserSessionResponse(BaseModel):
     tenant_user: TenantUserResponse
     user: UserResponse
     tenant_entities: list[TenantEntityResponse]
+    tenant: TenantRead

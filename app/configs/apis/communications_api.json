@@ -1,0 +1,15 @@
+{
+    "register_fcm_device": {
+        "method": "POST",
+        "description": "Register FCM Device",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    }
+}
