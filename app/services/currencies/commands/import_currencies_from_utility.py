@@ -43,7 +43,7 @@ class ImportCurrenciesFromUtility(AsyncBaseCommand):
         for currency in currencies:
             currency["utility_currency_id"] = currency["id"]
             dto = CreateTenantCurrencyRequest.model_validate(currency)
-            await CreateTenantCurrency(request_dto=dto, db_session=self.db_session).execute()
+            await CreateTenantCurrency(request_dto=dto, db_session=self.db_session).run()
 
         return ImportCurrenciesFromUtilityResponse(
             success=True,

@@ -1,7 +1,32 @@
 {
-  "list_operators": {
+  "create_tenant_operator": {
     "method": "POST",
-    "description": "List all Operators",
-    "access_type": "public"
+    "description": "Create a new tenant operator",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "list_tenant_operators": {
+    "method": "POST",
+    "description": "List all tenant operators",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "import_operators": {
+    "method": "POST",
+    "description": "Import operators from utility db",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }

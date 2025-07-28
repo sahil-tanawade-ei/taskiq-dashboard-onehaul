@@ -1,0 +1,24 @@
+from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
+from app.services.operators.schemas.tenant_operator import TenantOperatorRead
+
+
+class DirectFilterFields(BaseSchema):
+    id: int | list[int] | None = None
+
+
+class IndirectFilterFields(BaseSchema):
+    search_query: str | None = None
+
+
+class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
+    pass
+
+
+# ========= DTOs =========
+
+class ListTenantOperatorsRequestDto(BaseListRequestDto):
+    filters: AllowedFilterFields | None = None
+
+
+class ListTenantOperatorsResponseDto(BaseListResponseDto):
+    data: list[TenantOperatorRead] = []

@@ -1,9 +1,4 @@
 {
-  "list_containers": {
-    "method": "POST",
-    "description": "List all containers",
-    "access_type": "public"
-  },
   "create_tenant_container": {
     "method": "POST",
     "description": "Create a new tenant container",
