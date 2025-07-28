@@ -14,6 +14,7 @@ from app.services.tenant.schemas.create_tenant_user import CreateTenantUserReque
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
 from app.services.users.commands.create_user import CreateUser
 from app.services.users.schemas.create_user import CreateUserRequest
+from app.utils.novu_helper import get_novu_subscriber_id
 
 
 class CreateTenantUser(BaseCommand):
@@ -61,7 +62,7 @@ class CreateTenantUser(BaseCommand):
     
     async def __create_novu_subscriber(self, user_data: dict[str, Any]) -> Any:
         subscriber_info = {
-            "subscriber_id": f"{self.current_tenant.oh_tenant_id}:{user_data['reference_id']}",
+            "subscriber_id": get_novu_subscriber_id(self.current_tenant.oh_tenant_id, user_data['reference_id']),
             "first_name": user_data["name"],
             "email": user_data["email"],
             "phone": f"{user_data['primary_mobile_country_code']}{user_data['primary_mobile_number']}"

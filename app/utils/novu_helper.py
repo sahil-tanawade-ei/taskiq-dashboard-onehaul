@@ -1,6 +1,8 @@
 from typing import Dict, Any
+
+from pydantic import UUID4
 from app.core.config import settings
-from novu_py import Novu, TriggerEventRequestDto, CreateSubscriberRequestDto
+from novu_py import Novu, TriggerEventRequestDto, CreateSubscriberRequestDto, UpdateSubscriberChannelRequestDto
 import httpx
 
 
@@ -42,3 +44,21 @@ async def create_subscriber(subscriber_info: Dict[str, Any]) -> Dict[str, Any]:
         response = novu.subscribers.create(create_subscriber_request_dto=payload)
 
         return getattr(response, "result", None)
+
+async def update_subscriber_credentials(subscriber_id: str, subscriber_credentials_info: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Create a subscriber in Novu asynchronously.
+    Accepts a dictionary with subscriber fields (subscriber_id, email, first_name, last_name, phone, avatar, etc).
+    """
+    async with Novu(
+        secret_key=settings.novu.NOVU_SECRET_KEY,
+        async_client=httpx.AsyncClient()
+    ) as novu:
+        payload = UpdateSubscriberChannelRequestDto(**subscriber_credentials_info)
+
+        response = novu.subscribers.credentials.update(subscriber_id=subscriber_id, update_subscriber_channel_request_dto=payload)
+
+        return getattr(response, "result", None)
+
+def get_novu_subscriber_id(oh_tenant_id:int, user_reference_id:UUID4) -> str:
+    return f"{oh_tenant_id}:{user_reference_id}"
