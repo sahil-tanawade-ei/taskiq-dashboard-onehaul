@@ -81,6 +81,7 @@ class TenantHelper:
                         "method_name": method
                     } for method in tenant_user.allowed_login_methods
                 ],
+                "allowed_login_methods": tenant_user.allowed_login_methods,
                 "platform_modes": tenant_user.allowed_platform_modes,
                 "onboarding_state": tenant_user.onboarding_state,
                 "created_at": tenant_user.created_at.isoformat(),
