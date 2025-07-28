@@ -42,7 +42,7 @@ class ImportContainersFromUtility(AsyncBaseCommand):
         for container in containers:
             container["utility_container_id"] = container["id"]
             dto = CreateTenantContainerRequest.model_validate(container)
-            await CreateTenantContainer(request_dto=dto, db_session=self.db_session).execute()
+            await CreateTenantContainer(request_dto=dto, db_session=self.db_session).run()
 
         return ImportContainersFromUtilityResponse(
             success=True,
