@@ -1,9 +1,4 @@
 {
-  "list_currencies": {
-    "method": "POST",
-    "description": "List all currencies",
-    "access_type": "public"
-  },
   "create_tenant_currency": {
     "method": "POST",
     "description": "Create a new tenant currency",
