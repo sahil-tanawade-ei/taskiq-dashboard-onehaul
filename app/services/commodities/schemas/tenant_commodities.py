@@ -1,4 +1,4 @@
-from app.constants.enums.tenant_commodity_enums import TenantCommodityState
+from app.constants.enums.commodity_enums import TenantCommodityState
 from app.extensions.base_schema import BaseSchema
 
 

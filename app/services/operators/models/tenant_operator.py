@@ -2,7 +2,7 @@ from sqlalchemy import Column, Integer, String, Float, ARRAY, Boolean
 from sqlalchemy.orm import validates
 from utility_app.constants.enums.operator_enums import OperatorType
 
-from app.constants.enums.tenant_operator import TenantOperatorState
+from app.constants.enums.operator_enums import TenantOperatorState
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 

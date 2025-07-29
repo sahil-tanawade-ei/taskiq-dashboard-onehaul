@@ -1,4 +1,4 @@
-from app.constants.enums.tenant_currency_enums import TenantCurrencyState
+from app.constants.enums.currency_enums import TenantCurrencyState
 from app.extensions.base_schema import BaseSchema
 
 

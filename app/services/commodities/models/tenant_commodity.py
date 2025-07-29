@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String, Float, ARRAY, Boolean
 from sqlalchemy.orm import validates
 
-from app.constants.enums.tenant_commodity_enums import TenantCommodityState
+from app.constants.enums.commodity_enums import TenantCommodityState
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 

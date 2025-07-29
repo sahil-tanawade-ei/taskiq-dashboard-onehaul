@@ -1,7 +1,7 @@
 from utility_app.constants.enums.operator_enums import OperatorType
 from utility_app.extensions.base_schema import BaseSchema
 
-from app.constants.enums.tenant_operator import TenantOperatorState
+from app.constants.enums.operator_enums import TenantOperatorState
 
 
 class BaseTenantOperator(BaseSchema):
