@@ -2,9 +2,9 @@ from utility_app.services.commodities.commands.list_commodities import ListCommo
 from utility_app.services.commodities.schemas.list_commodities import ListCommoditiesResponseDto, \
     ListCommoditiesRequestDto
 
-from app.services.commodities.commodity_api_router import CommodityAPIRouter
+from app.services.commodities.commodity_api_router import CommodityApiRouter
 
-router = CommodityAPIRouter()
+router = CommodityApiRouter()
 
 
 @router.post("/list_commodities", response_model=ListCommoditiesResponseDto)

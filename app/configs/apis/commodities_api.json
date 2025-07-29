@@ -3,6 +3,16 @@
     "method": "POST",
     "description": "List all commodities",
     "access_type": "public"
+  },
+  "create_tenant_commodity": {
+    "method": "POST",
+    "description": "Create a new tenant commodity",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }
 

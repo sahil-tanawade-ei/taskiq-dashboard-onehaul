@@ -1,0 +1,36 @@
+from typing import cast
+
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+
+from app.core.error_handler import AppDatabaseError
+from app.extensions.base_repository import BaseRepository
+from app.services.commodities.models.tenant_commodity import TenantCommodity
+from app.services.commodities.schemas.tenant_commodities import TenantCommodityCreate, TenantCommodityRead
+
+
+class TenantCommodityRepository(BaseRepository):
+    def __init__(self, db_session: AsyncSession):
+        super().__init__(db_session=db_session, model=TenantCommodity)
+
+    async def create_tenant_commodity(self, dto: TenantCommodityCreate) -> TenantCommodityRead:
+        try:
+            tenant_commodity = TenantCommodity(**dto.to_dict())
+            tenant_commodity = await self.add_and_flush(tenant_commodity)
+            return TenantCommodityRead.model_validate(tenant_commodity)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(message="Failed to create tenant commodity", details={"error": str(e)}) from e
+
+    async def get_existing_utility_commodity_ids(self) -> list[int]:
+        try:
+            query = select(TenantCommodity.utility_commodity_id).where(
+                TenantCommodity.utility_commodity_id.is_not(None)
+            )
+            result = await self.db_session.execute(query)
+            return cast(list[int], result.scalars().all())
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                message="Failed to fetch existing utility commodity IDs",
+                details={"error": str(e)},
+            ) from e

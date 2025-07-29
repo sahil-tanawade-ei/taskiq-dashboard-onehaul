@@ -1,6 +1,6 @@
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.tenant_container_enums import TenantContainerState
+from app.constants.enums.container_enums import TenantContainerState
 from app.extensions.base_schema import BaseSchema
 
 

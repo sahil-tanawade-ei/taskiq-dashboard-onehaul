@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import validates
 
-from app.constants.enums.tenant_currency_enums import TenantCurrencyState
+from app.constants.enums.currency_enums import TenantCurrencyState
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
