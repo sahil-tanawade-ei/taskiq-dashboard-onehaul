@@ -8,6 +8,14 @@ class RateAdditionMode(Enum):
     SL_INTEGRATION = "sl_integration"
 
 
+class RateSource(Enum):
+    DEAL = "deal"
+    CONTRACT = "contract"
+    CUSTOMER_CONTRACT = "customer_contract"
+    QUOTATION = "quotation"
+    NAMED_CONTRACT = "named_account_contract"
+
+
 class RateDetailState(Enum):
     DRAFT = "draft"
     ACTIVE = "active"

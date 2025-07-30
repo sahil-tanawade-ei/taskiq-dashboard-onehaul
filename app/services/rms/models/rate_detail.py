@@ -1,6 +1,7 @@
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, String, DateTime, Integer
+from dateutil.parser.isoparser import isoparse
+from sqlalchemy import ForeignKey, String, DateTime, Integer, event
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from utility_app.constants.enums.global_enums import ServiceType
@@ -59,3 +60,11 @@ class RateDetail(PrimaryDbBaseModel):
         if value not in ServiceType._value2member_map_:
             raise AppValidationError(f"Primary service {value} is not valid")
         return value
+
+
+@event.listens_for(RateDetail, "before_insert")
+def parse_datetime_fields(mapper, connection, target):
+    if isinstance(target.source_valid_from, str):
+        target.source_valid_from = isoparse(target.source_valid_from)
+    if isinstance(target.source_valid_to, str):
+        target.source_valid_to = isoparse(target.source_valid_to)
