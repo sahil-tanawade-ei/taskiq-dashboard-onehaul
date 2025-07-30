@@ -3,6 +3,8 @@ from typing import cast
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy import func, or_
+from sqlalchemy.sql.selectable import Select
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
@@ -34,3 +36,12 @@ class TenantCurrencyRepository(BaseRepository):
                 message="Failed to fetch existing utility currency IDs",
                 details={"error": str(e)},
             ) from e
+
+    @staticmethod
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        return query.where(
+            or_(
+                TenantCurrency.name.ilike(f"%{search_query}%"),
+                TenantCurrency.alphabetic_code.ilike(f"%{search_query}%")
+            )
+        )
