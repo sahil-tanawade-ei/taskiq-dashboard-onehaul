@@ -60,15 +60,7 @@ class TenantLocation(PrimaryDbBaseModel):
                                 backref="sub_locality_children")
 
     def __repr__(self):
-        return (
-            f"<Location {self.name}>, ID: {self.id}, Type: {self.type}, Facility Type: {self.facility_type}>,"
-            f" Latitude: {self.latitude}, Longitude: {self.longitude}>, Country Code: {self.country_code},"
-            f" Mobile Country Code: {self.mobile_country_code}>, Continent ID: {self.continent_id},"
-            f" Country ID: {self.country_id}>, Region ID: {self.region_id}, Sub-region ID: {self.sub_region_id}>,"
-            f" Locality ID: {self.locality_id}, Sub-locality ID: {self.sub_locality_id}>, Postal Code: {self.postal_code},"
-            f" UNLO Code: {self.unlo_code}>, IATA Code: {self.iata_code}>, Time Zone: {self.time_zone}>,"
-            f" Location Icon: {self.location_icon}>, Data Source: {self.data_source}>, Data Source ID: {self.data_source_id}>,"
-        )
+        return f"<TenantLocation(id={self.id}, name={self.name}, type={self.type}, display_name={self.display_name})>"
 
     @validates("type")
     def validate_type(self, key, value):
