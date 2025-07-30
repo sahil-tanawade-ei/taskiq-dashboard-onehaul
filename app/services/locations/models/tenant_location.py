@@ -36,12 +36,6 @@ class TenantLocation(PrimaryDbBaseModel):
     time_zone = Column(String, nullable=True)
     location_icon = Column(String, nullable=True)
 
-    data_source = Column(String, nullable=True)
-    data_source_id = Column(String, nullable=True)
-
-    owner_id = Column(Integer, nullable=True, index=True)
-    owner_type = Column(String, nullable=True, index=True)
-
     # =========================== Relationships =========================
 
     continent = relationship("TenantLocation", remote_side="TenantLocation.id",
@@ -89,24 +83,3 @@ class TenantLocation(PrimaryDbBaseModel):
 
         if value is not None and value.value not in LocationFacilityType._value2member_map_:
             raise ValueError(f"Invalid facility type: {value} for location type: {self.type}")
-
-    @validates("continent_id")
-    def validate_continent_id(self, key, value):
-        if self.type != LocationType.CONTINENT.value and value is None:
-            raise ValueError("Continent ID must be provided for location.")
-
-    @validates("country_id")
-    def validate_country_id(self, key, value):
-        if self.type not in [LocationType.COUNTRY.value, LocationType.CONTINENT.value] and value is None:
-            raise ValueError("Country ID must be provided for location.")
-        return value
-
-    @validates("region_id")
-    def validate_region_id(self, key, value):
-        if self.type not in [
-            LocationType.COUNTRY.value,
-            LocationType.CONTINENT.value,
-            LocationType.REGION.value,
-        ] and value is None:
-            raise ValueError("Region ID must be provided for location.")
-        return value
