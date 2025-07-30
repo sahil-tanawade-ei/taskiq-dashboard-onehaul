@@ -4,10 +4,12 @@ from pydantic import BaseModel, ConfigDict
 
 
 class BaseSchema(BaseModel):
-    model_config = ConfigDict(from_attributes=True, use_enum_values=True)
+    model_config = ConfigDict(
+        from_attributes=True, use_enum_values=True, populate_by_name=True
+    )
 
     def to_dict(self, **kwargs) -> dict[str, Any]:
-        return self.model_dump(mode="json", exclude_none=True, by_alias=True, **kwargs)
+        return self.model_dump(mode="json", exclude_none=True, **kwargs)
 
 
 class BaseListRequestDto(BaseSchema):

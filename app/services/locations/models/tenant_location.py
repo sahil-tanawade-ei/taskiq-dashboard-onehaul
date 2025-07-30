@@ -1,77 +1,94 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey
-from sqlalchemy.orm import relationship, validates
-from utility_app.constants.enums.location_enums import LocationType, LocationFacilityType
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
+from sqlalchemy import Integer, String, Float, ForeignKey
 
+from utility_app.constants.enums.location_enums import LocationType, LocationFacilityType
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
 class TenantLocation(PrimaryDbBaseModel):
     __tablename__ = "tenant_locations"
 
-    id = Column(Integer, primary_key=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
 
-    name = Column(String, nullable=False)
-    display_name = Column(String, nullable=False)
-    type = Column(String, nullable=False, index=True)
-    facility_type = Column(String, nullable=True, index=True)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    display_name: Mapped[str] = mapped_column(String, nullable=False)
+    type: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    facility_type: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
 
-    latitude = Column(Float, nullable=True)
-    longitude = Column(Float, nullable=True)
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
 
-    country_code = Column(String, nullable=True)
-    mobile_country_code = Column(String, nullable=True)
+    country_code: Mapped[str | None] = mapped_column(String, nullable=True)
+    mobile_country_code: Mapped[str | None] = mapped_column(String, nullable=True)
 
-    continent_id = Column(Integer, ForeignKey("tenant_locations.id"), nullable=True, index=True)
-    country_id = Column(Integer, ForeignKey("tenant_locations.id"), nullable=True, index=True)
-    region_id = Column(Integer, ForeignKey("tenant_locations.id"), nullable=True, index=True)
-    sub_region_id = Column(Integer, ForeignKey("tenant_locations.id"), nullable=True, index=True)
-    locality_id = Column(Integer, ForeignKey("tenant_locations.id"), nullable=True, index=True)
-    sub_locality_id = Column(Integer, ForeignKey("tenant_locations.id"), nullable=True, index=True)
-    city_id = Column(Integer, ForeignKey("tenant_locations.id"), nullable=True, index=True)
+    continent_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
+    country_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
+    region_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
+    sub_region_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
+    locality_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
+    sub_locality_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
+    city_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
 
-    postal_code = Column(String, nullable=True, index=True)
-    unlo_code = Column(String, nullable=True)
-    iata_code = Column(String, nullable=True)
+    postal_code: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    unlo_code: Mapped[str | None] = mapped_column(String, nullable=True)
+    iata_code: Mapped[str | None] = mapped_column(String, nullable=True)
 
-    time_zone = Column(String, nullable=True)
-    location_icon = Column(String, nullable=True)
+    time_zone: Mapped[str | None] = mapped_column(String, nullable=True)
+    location_icon: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    utility_location_id: Mapped[int | None] = mapped_column(nullable=True, index=True)
 
     # =========================== Relationships =========================
 
-    continent = relationship("TenantLocation", remote_side="TenantLocation.id",
-                             foreign_keys="TenantLocation.continent_id",
-                             backref="continent_children")
-    country = relationship("TenantLocation", remote_side="TenantLocation.id", foreign_keys="TenantLocation.country_id",
-                           backref="country_children")
-    region = relationship("TenantLocation", remote_side="TenantLocation.id", foreign_keys="TenantLocation.region_id",
-                          backref="region_children")
-    sub_region = relationship("TenantLocation", remote_side="TenantLocation.id",
-                              foreign_keys="TenantLocation.sub_region_id",
-                              backref="sub_region_children")
-    city = relationship("TenantLocation", remote_side="TenantLocation.id", foreign_keys="TenantLocation.city_id",
-                        backref="city_children")
+    continent: Mapped["TenantLocation"] = relationship(
+        remote_side="TenantLocation.id",
+        foreign_keys="[TenantLocation.continent_id]",
+        backref="continent_children"
+    )
+    country: Mapped["TenantLocation"] = relationship(
+        remote_side="TenantLocation.id",
+        foreign_keys="[TenantLocation.country_id]",
+        backref="country_children"
+    )
+    region: Mapped["TenantLocation"] = relationship(
+        remote_side="TenantLocation.id",
+        foreign_keys="[TenantLocation.region_id]",
+        backref="region_children"
+    )
+    sub_region: Mapped["TenantLocation"] = relationship(
+        remote_side="TenantLocation.id",
+        foreign_keys="[TenantLocation.sub_region_id]",
+        backref="sub_region_children"
+    )
+    locality: Mapped["TenantLocation"] = relationship(
+        remote_side="TenantLocation.id",
+        foreign_keys="[TenantLocation.locality_id]",
+        backref="locality_children"
+    )
+    sub_locality: Mapped["TenantLocation"] = relationship(
+        remote_side="TenantLocation.id",
+        foreign_keys="[TenantLocation.sub_locality_id]",
+        backref="sub_locality_children"
+    )
+    city: Mapped["TenantLocation"] = relationship(
+        remote_side="TenantLocation.id",
+        foreign_keys="[TenantLocation.city_id]",
+        backref="city_children"
+    )
 
-    locality = relationship("TenantLocation", remote_side="TenantLocation.id",
-                            foreign_keys="TenantLocation.locality_id",
-                            backref="locality_children")
-
-    sub_locality = relationship("TenantLocation", remote_side="TenantLocation.id",
-                                foreign_keys="TenantLocation.sub_locality_id",
-                                backref="sub_locality_children")
-
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"<TenantLocation(id={self.id}, name={self.name}, type={self.type}, display_name={self.display_name})>"
 
     @validates("type")
-    def validate_type(self, key, value):
+    def validate_type(self, key: str, value: str) -> str:
         if value not in LocationType._value2member_map_:
             raise ValueError(f"Invalid location type: {value}")
         return value
 
     @validates("facility_type")
-    def validate_facility_type(self, key, value):
-        if self.type != LocationType.FACILITY.value and value is None:
+    def validate_facility_type(self, key: str, value: str | None) -> str | None:
+        if self.type == LocationType.FACILITY.value and value is None:
             raise ValueError("Facility type must be provided for facility locations.")
-
-        if value is not None and value.value not in LocationFacilityType._value2member_map_:
+        if value is not None and value not in LocationFacilityType._value2member_map_:
             raise ValueError(f"Invalid facility type: {value} for location type: {self.type}")
+        return value
