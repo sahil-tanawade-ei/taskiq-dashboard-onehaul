@@ -96,3 +96,17 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
         if value not in SeaFclFreightRateState._value2member_map_:
             raise AppValidationError(f"State {value} is not valid")
         return value
+
+    @validates("origin_location_id", "destination_location_id")
+    def validate_location_id(self, key, value):
+        if self.origin_location_id == self.destination_location_id:
+            raise AppValidationError("Origin and destination locations cannot be the same.")
+        return value
+
+    @validates("pol_location_id1", "pol_location_id2", "pod_location_id1", "pod_location_id2")
+    def validate_port_location_id(self, key, value):
+        if value is not None and value == self.origin_location_id:
+            raise AppValidationError(f"{key} cannot be the same as origin location.")
+        if value is not None and value == self.destination_location_id:
+            raise AppValidationError(f"{key} cannot be the same as destination location.")
+        return value
