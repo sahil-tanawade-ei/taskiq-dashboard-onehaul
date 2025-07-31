@@ -2,7 +2,7 @@ from utility_app.constants.enums.location_enums import LocationType, LocationFac
 from utility_app.extensions.base_schema import BaseSchema
 
 
-class TenantLocationCreate(BaseSchema):
+class BaseTenantLocation(BaseSchema):
     name: str
     display_name: str
     type: LocationType
@@ -23,3 +23,29 @@ class TenantLocationCreate(BaseSchema):
     iata_code: str | None = None
     time_zone: str | None = None
     location_icon: str | None = None
+
+
+class TenantLocationCreate(BaseTenantLocation):
+    pass
+
+
+class TenantLocationRead(BaseTenantLocation):
+    id: int
+    utility_location_id: int | None = None
+
+
+class TenantLocationCreateFromUtility(BaseSchema):
+    name: str
+    display_name: str
+    type: LocationType
+    facility_type: LocationFacilityType | None | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    country_code: str | None = None
+    mobile_country_code: str | None = None
+    postal_code: str | None = None
+    unlo_code: str | None = None
+    iata_code: str | None = None
+    time_zone: str | None = None
+    location_icon: str | None = None
+    utility_location_id: int

@@ -1,0 +1,15 @@
+{
+  "create_rate_detail": {
+    "method": "POST",
+    "description": "Create a new rate detail",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
+  }
+}

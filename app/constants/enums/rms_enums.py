@@ -1,0 +1,60 @@
+from enum import Enum
+
+
+class RateAdditionMode(Enum):
+    QUICK_ADD = "quick_add"
+    MANUAL_BULK_ADD = "manual_bulk_add"
+    SHEET_UPLOAD = "sheet_upload"
+    SL_INTEGRATION = "sl_integration"
+
+
+class RateSource(Enum):
+    DEAL = "deal"
+    CONTRACT = "contract"
+    CUSTOMER_CONTRACT = "customer_contract"
+    QUOTATION = "quotation"
+    NAMED_CONTRACT = "named_account_contract"
+
+
+class RateDetailState(Enum):
+    DRAFT = "draft"
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class RateDocumentState(Enum):
+    DRAFT = "draft"
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class RateDocumentType(Enum):
+    RATE_SOURCE_PROOF = "rate_source_proof"
+    RATE_REFERENCE_DOCUMENT = "rate_reference_document"
+
+
+class SeaFclFreightRateMovementType(Enum):
+    DIRECT = "direct_shipment"
+    TRANS = "trans_shipment"
+
+
+class SeaFclFreightRateValidityBasis(Enum):
+    SAILING = "sailing"
+    GATE_IN = "gate_in"
+    BOOKING_DATE = "booking_date"
+
+
+class SeaFclFreightRatePaymentTerm(Enum):
+    PREPAID = "prepaid"
+    COLLECT = "collect"
+
+
+class SeaFclFreightRateState(Enum):
+    DRAFT = "draft"
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class SeaFclFreightRateChargeSate(Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
