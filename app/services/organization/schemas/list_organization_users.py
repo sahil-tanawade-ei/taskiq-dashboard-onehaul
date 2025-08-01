@@ -2,7 +2,6 @@ from typing import Optional, List
 
 from app.constants.enums.organization_enums import OrganizationState
 from app.extensions.base_schema import BaseSchema, BaseListResponseDto, BaseListRequestDto
-from app.services.organization.schemas.organization import OrganizationRead
 from app.services.organization.schemas.organization_user import OrganizationUserRead
 from app.services.users.schemas.user_schema import UserRead
 
@@ -23,7 +22,7 @@ class AllFilterFields(DirectFilterFields, IndirectFilterFields):
 
 
 class ListOrganizationUsersRequestDto(BaseListRequestDto):
-    pass
+    filters: AllFilterFields | None = None
 
 
 class LisOrganizationUserRead(OrganizationUserRead):
