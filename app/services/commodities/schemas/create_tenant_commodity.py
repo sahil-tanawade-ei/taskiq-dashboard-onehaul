@@ -2,9 +2,9 @@ from app.extensions.base_schema import BaseSchema
 
 
 class CreateTenantCommodityRequest(BaseSchema):
-    section: str
-    chapter: str
-    heading: str
+    section: str | None = None
+    chapter: str | None = None
+    heading: str | None = None
     sub_heading: str | None = None
     code: str
     description: str | None = None

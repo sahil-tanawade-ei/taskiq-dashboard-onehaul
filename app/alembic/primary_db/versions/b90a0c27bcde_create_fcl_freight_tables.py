@@ -79,9 +79,12 @@ def upgrade() -> None:
     op.create_index(op.f('ix_rate_documents_is_deleted'), 'rate_documents', ['is_deleted'], unique=False)
     op.create_index(op.f('ix_rate_documents_rate_detail_id'), 'rate_documents', ['rate_detail_id'], unique=False)
     op.create_index(op.f('ix_rate_documents_state'), 'rate_documents', ['state'], unique=False)
+
+    op.execute(sa.text("CREATE SEQUENCE IF NOT EXISTS sea_fcl_freight_rates_serial_id_seq START 10000"))
+
     op.create_table('sea_fcl_freight_rates',
     sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('serial_id', sa.Integer(), nullable=False),
+    sa.Column('serial_id', sa.Integer(),server_default=sa.text("nextval('sea_fcl_freight_rates_serial_id_seq')"), nullable=False),
     sa.Column('rate_detail_id', sa.Integer(), nullable=False),
     sa.Column('movement_type', sa.String(), nullable=False),
     sa.Column('movement_via_location_id', sa.Integer(), nullable=True),
@@ -207,6 +210,7 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_sea_fcl_freight_rates_container_id'), table_name='sea_fcl_freight_rates')
     op.drop_index(op.f('ix_sea_fcl_freight_rates_commodity_id'), table_name='sea_fcl_freight_rates')
     op.drop_table('sea_fcl_freight_rates')
+    op.execute(sa.text("DROP SEQUENCE IF EXISTS sea_fcl_freight_rates_serial_id_seq"))
     op.drop_index(op.f('ix_rate_documents_state'), table_name='rate_documents')
     op.drop_index(op.f('ix_rate_documents_rate_detail_id'), table_name='rate_documents')
     op.drop_index(op.f('ix_rate_documents_is_deleted'), table_name='rate_documents')

@@ -18,7 +18,7 @@ class AsyncBaseCommand(ABC):
         self.db_session = db_session
         self.with_transaction = with_transaction
 
-    async def run(self) -> None:
+    async def run(self):
         if self.with_transaction:
             async with transaction(self.db_session):
                 return await self.execute()
