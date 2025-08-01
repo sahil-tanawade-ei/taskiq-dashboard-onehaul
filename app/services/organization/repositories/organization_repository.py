@@ -9,8 +9,7 @@ from app.services.organization.models.organization import Organization
 
 
 class OrganizationRepository(BaseRepository):
-    def \
-            __init__(self, db_session):
+    def __init__(self, db_session):
         super().__init__(db_session, model=Organization)
 
     async def create_organization(self, dto: OrganizationCreate) -> OrganizationRead:
