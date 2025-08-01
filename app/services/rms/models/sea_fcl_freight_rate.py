@@ -1,7 +1,8 @@
-from typing import TYPE_CHECKING
+from datetime import datetime
 
+from dateutil.parser import isoparse
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-from sqlalchemy import String, Integer, Float, ForeignKey
+from sqlalchemy import String, Integer, Float, ForeignKey, DateTime, Sequence, event
 from sqlalchemy.dialects.postgresql import JSONB
 
 from utility_app.constants.enums.global_enums import TradeType
@@ -19,7 +20,11 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     __tablename__ = "sea_fcl_freight_rates"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    serial_id: Mapped[int] = mapped_column(nullable=False, index=True)
+
+    serial_id_seq = Sequence("sea_fcl_freight_rates_serial_id_seq", start=10000)
+    serial_id: Mapped[int] = mapped_column(
+        serial_id_seq, server_default=serial_id_seq.next_value(), nullable=False, index=True, unique=True
+    )
     rate_detail_id: Mapped[int] = mapped_column(ForeignKey("rate_details.id"), nullable=False, index=True)
     movement_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
     movement_via_location_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True,
@@ -46,9 +51,9 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     trade_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     version_number: Mapped[float] = mapped_column(nullable=False)
-    validity_start_date: Mapped[int] = mapped_column(nullable=False)
-    validity_end_date: Mapped[int] = mapped_column(nullable=False)
-    validity_basis: Mapped[str] = mapped_column(String, nullable=False)
+    validity_start_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+    validity_end_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+    validity_basis: Mapped[str] = mapped_column(String, nullable=True)
     payment_term: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     origin_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
@@ -105,19 +110,4 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     def validate_state(self, key, value: str) -> str:
         if value not in SeaFclFreightRateState._value2member_map_:
             raise AppValidationError(f"State {value} is not valid")
-        return value
-
-    @validates("origin_location_id", "destination_location_id")
-    def validate_location_id(self, key, value: int) -> int:
-        if self.origin_location_id == self.destination_location_id:
-            raise AppValidationError("Origin and destination locations cannot be the same.")
-        return value
-
-    @validates("pol_location_id1", "pol_location_id2", "pod_location_id1", "pod_location_id2")
-    def validate_port_location_id(self, key, value: int | None) -> int | None:
-        if value is not None:
-            if value == self.origin_location_id:
-                raise AppValidationError(f"{key} cannot be the same as origin location.")
-            if value == self.destination_location_id:
-                raise AppValidationError(f"{key} cannot be the same as destination location.")
         return value

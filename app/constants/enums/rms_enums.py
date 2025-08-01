@@ -58,3 +58,14 @@ class SeaFclFreightRateState(Enum):
 class SeaFclFreightRateChargeSate(Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
+
+class SeaFclFreightRateFreeDaysType(Enum):
+    SPLIT = "split"
+    COMBINED = "combined"
+
+
+class SeaFclFreightRateTransportationMode(Enum):
+    ROAD = "road"
+    RAIL = "rail"
+    BARGE = "barge"
