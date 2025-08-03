@@ -1,0 +1,31 @@
+from datetime import datetime
+
+from utility_app.constants.enums.global_enums import ServiceType
+
+from app.constants.enums.rms_enums import RateSource
+from app.extensions.base_schema import BaseSchema
+from app.services.organization.schemas.organization import OrganizationReadSummary
+from app.services.organization.schemas.organization_user import OrganizationUserWithUserRead
+from app.services.rms.schemas.rate_document import RateDocumentSummary
+from app.services.tenant.schemas.tenant_entity import TenantEntityReadSummary
+from app.services.users.schemas.user_schema import UserRead
+
+
+class GetRateDetailRequest(BaseSchema):
+    id: int
+
+
+class GetRateDetailResponse(BaseSchema):
+    id: int
+    organization: OrganizationReadSummary
+    organization_user: OrganizationUserWithUserRead
+    rate_source: RateSource
+    rate_source_id: str
+    source_valid_from: datetime | None = None
+    source_valid_to: datetime | None = None
+    procuring_entity: TenantEntityReadSummary
+    procured_by_user: UserRead
+    added_by_user: UserRead
+    remarks: str | None = None
+    primary_service: ServiceType
+    rate_proofs: list[RateDocumentSummary] | None = None

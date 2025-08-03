@@ -15,3 +15,8 @@ class OrganizationCreate(BaseOrganization):
 class OrganizationRead(BaseOrganization):
     id: int
     state: OrganizationState
+
+class OrganizationReadSummary(BaseSchema):
+    id: int
+    legal_name: str
+    trade_name: str

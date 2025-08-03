@@ -1,5 +1,6 @@
 from app.extensions.base_schema import BaseSchema
 from app.constants.enums.organization_enums import OrganizationState
+from app.services.users.schemas.user_schema import UserRead
 
 
 class BaseOrganizationUser(BaseSchema):
@@ -15,3 +16,9 @@ class OrganizationUserCreate(BaseOrganizationUser):
 class OrganizationUserRead(BaseOrganizationUser):
     id: int
     state: OrganizationState
+
+
+class OrganizationUserWithUserRead(BaseSchema):
+    id: int
+    organization_id: int
+    user: UserRead
