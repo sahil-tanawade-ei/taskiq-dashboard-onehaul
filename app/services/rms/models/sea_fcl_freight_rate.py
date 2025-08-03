@@ -1,8 +1,7 @@
 from datetime import datetime
 
-from dateutil.parser import isoparse
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-from sqlalchemy import String, Integer, Float, ForeignKey, DateTime, Sequence, event
+from sqlalchemy import String, ForeignKey, DateTime, Sequence
 from sqlalchemy.dialects.postgresql import JSONB
 
 from utility_app.constants.enums.global_enums import TradeType
