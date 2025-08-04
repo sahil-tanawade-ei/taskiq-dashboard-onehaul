@@ -1,7 +1,9 @@
 import secrets
+
 import httpx
-from app.core.config import settings
 from msal import ConfidentialClientApplication
+
+from app.core.config import settings
 
 microsoft_settings = settings.microsoft
 

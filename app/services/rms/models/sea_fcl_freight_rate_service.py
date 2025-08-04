@@ -1,11 +1,14 @@
 import uuid
 
 from sqlalchemy import ForeignKey, UniqueConstraint, Uuid
-from sqlalchemy.orm import Mapped, mapped_column, validates, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateServiceState, SeaFclFreightRateServicePaymentTerm, \
-    SeaFclFreightRateServiceApplicableAt
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateServiceApplicableAt,
+    SeaFclFreightRateServicePaymentTerm,
+    SeaFclFreightRateServiceState,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 

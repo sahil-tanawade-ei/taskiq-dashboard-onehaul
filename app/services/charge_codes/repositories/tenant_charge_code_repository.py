@@ -31,5 +31,5 @@ class TenantChargeCodeRepository(BaseRepository):
             result = await self.db_session.execute(query)
             return cast(list[int], result.scalars().all())
         except SQLAlchemyError as e:
-            message = f"Failed to fetch tenant charge code ids"
+            message = "Failed to fetch tenant charge code ids"
             raise AppDatabaseError(message=message, details={"error": str(e)}) from e

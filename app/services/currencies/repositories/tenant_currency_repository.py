@@ -1,9 +1,9 @@
 from typing import cast
 
+from sqlalchemy import or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import func, or_
 from sqlalchemy.sql.selectable import Select
 
 from app.core.error_handler import AppDatabaseError

@@ -2,8 +2,8 @@ from typing import Any
 
 from pydantic import model_serializer
 
-from app.extensions.base_schema import BaseSchema
 from app.constants.enums.organization_enums import OrganizationState
+from app.extensions.base_schema import BaseSchema
 from app.services.users.schemas.user_schema import UserRead, UserReadSummary
 
 

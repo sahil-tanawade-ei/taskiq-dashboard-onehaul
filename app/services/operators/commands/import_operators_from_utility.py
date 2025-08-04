@@ -9,7 +9,9 @@ from app.extensions.base_command import AsyncBaseCommand
 from app.services.operators.commands.create_tenant_operator import CreateTenantOperator
 from app.services.operators.repositories.tenant_operator_repository import TenantOperatorRepository
 from app.services.operators.schemas.create_tenant_operator import CreateTenantOperatorRequest
-from app.services.operators.schemas.import_operators_from_utility import ImportOperatorsFromUtilityResponse
+from app.services.operators.schemas.import_operators_from_utility import (
+    ImportOperatorsFromUtilityResponse,
+)
 
 
 class ImportOperatorsFromUtility(AsyncBaseCommand):

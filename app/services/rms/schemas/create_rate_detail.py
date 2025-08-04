@@ -1,8 +1,9 @@
 from datetime import datetime
 
-from app.constants.enums.rms_enums import RateAdditionMode, RateSource, RateDocumentType
-from app.extensions.base_schema import BaseSchema
 from utility_app.constants.enums.global_enums import ServiceType
+
+from app.constants.enums.rms_enums import RateAdditionMode, RateDocumentType, RateSource
+from app.extensions.base_schema import BaseSchema
 
 
 class RateDetailRateProof(BaseSchema):

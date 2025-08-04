@@ -1,14 +1,16 @@
 import secrets
-from typing import Optional, Dict, Any
+from typing import Any
+
 import boto3
 from botocore.client import Config
 from botocore.exceptions import BotoCoreError, ClientError
+
 from app.core.config import settings
 
 r2_settings = settings.r2
 
 # New function to get bucket name based on tenant
-def get_bucket_name(tenant: Optional[dict] = None) -> str:
+def get_bucket_name(tenant: dict | None = None) -> str:
     """
     Returns the appropriate bucket name. If tenant is provided with 'id',
     returns tenant-specific bucket, else returns the common bucket.
@@ -18,7 +20,7 @@ def get_bucket_name(tenant: Optional[dict] = None) -> str:
     return r2_settings.R2_COMMON_BUCKET
 
 # New function to get public URL based on tenant
-def get_public_url(object_key: str, tenant: Optional[dict] = None) -> str:
+def get_public_url(object_key: str, tenant: dict | None = None) -> str:
     """
     Returns the appropriate public URL. If tenant is provided with 'domain',
     returns tenant-specific CDN URL, else returns the common CDN URL.
@@ -54,9 +56,9 @@ def generate_presigned_url(
     content_type: str,
     expires_in: int = 3600,
     acl: str = "public-read",
-    metadata: Optional[dict[str, str]] = None,
-    tenant: Optional[dict] = None  # New parameter
-) -> Dict[str, Any]:
+    metadata: dict[str, str] | None = None,
+    tenant: dict | None = None  # New parameter
+) -> dict[str, Any]:
     """
     Generate a presigned URL for uploading a file to Cloudflare R2.
     Accepts file_name, generates a unique object key internally.

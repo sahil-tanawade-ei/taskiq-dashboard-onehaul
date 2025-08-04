@@ -3,7 +3,7 @@ from starlette.requests import Request
 
 from app.services.rms.commands.get_rate_detail import GetRateDetail
 from app.services.rms.rms_api_router import RmsApiRouter
-from app.services.rms.schemas.get_rate_detail import GetRateDetailResponse, GetRateDetailRequest
+from app.services.rms.schemas.get_rate_detail import GetRateDetailRequest, GetRateDetailResponse
 
 router = RmsApiRouter()
 

@@ -2,7 +2,10 @@ from starlette.requests import Request
 
 from app.services.auth.auth_api_router import AuthApiRouter
 from app.services.auth.commands.login_with_microsoft import LoginWithMicrosoft
-from app.services.auth.schemas.login_with_microsoft import LoginWithMicrosoftRequest, LoginWithMicrosoftResponse
+from app.services.auth.schemas.login_with_microsoft import (
+    LoginWithMicrosoftRequest,
+    LoginWithMicrosoftResponse,
+)
 
 # ======= Api Endpoint =======
 

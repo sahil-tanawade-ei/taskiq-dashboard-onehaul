@@ -1,7 +1,6 @@
-from typing import Optional
 
+from app.constants.enums.organization_enums import OrganizationPersonaType, OrganizationState
 from app.extensions.base_schema import BaseSchema
-from app.constants.enums.organization_enums import OrganizationState, OrganizationPersonaType
 
 
 class BaseOrganizationPersona(BaseSchema):

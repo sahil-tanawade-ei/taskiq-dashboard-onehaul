@@ -1,10 +1,13 @@
-import uuid
 from datetime import datetime
-from sqlalchemy import ForeignKey, DateTime, String, Uuid
+
+from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
-from app.constants.enums.rms_enums import SeaFclFreightRateValidityBasis, SeaFclFreightRateVersionState
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateVersionState,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 

@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship, validates
+
 from app.constants.enums.organization_enums import OrganizationState
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 

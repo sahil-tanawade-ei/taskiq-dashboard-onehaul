@@ -1,11 +1,11 @@
+from sqlalchemy import or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.sql.selectable import Select
-from sqlalchemy import func, or_
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.organization.schemas.organization import OrganizationCreate, OrganizationRead
 from app.services.organization.models.organization import Organization
+from app.services.organization.schemas.organization import OrganizationCreate, OrganizationRead
 
 
 class OrganizationRepository(BaseRepository):

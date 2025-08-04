@@ -1,4 +1,4 @@
-from utility_app.constants.enums.location_enums import LocationType, LocationFacilityType
+from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 from utility_app.extensions.base_schema import BaseSchema
 
 

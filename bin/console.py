@@ -2,8 +2,9 @@ import asyncio
 import sys
 from pathlib import Path
 
-from sqlalchemy import insert, delete, update, text
+from sqlalchemy import delete, insert, text, update
 from sqlalchemy.future import select
+
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from app.core.autoload import auto_import_classes

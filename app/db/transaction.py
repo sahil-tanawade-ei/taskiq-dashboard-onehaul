@@ -1,6 +1,7 @@
+from collections.abc import Awaitable, Callable
 from contextlib import asynccontextmanager
 from functools import wraps
-from typing import Callable, Awaitable, Any
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 

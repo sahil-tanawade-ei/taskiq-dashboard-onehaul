@@ -1,11 +1,8 @@
-from typing import Optional, List
 
-from pydantic import EmailStr
 
 from app.constants.enums.organization_enums import OrganizationState
-from app.extensions.base_schema import BaseSchema, BaseListResponseDto, BaseListRequestDto
-from app.services.organization.schemas.organization_user import OrganizationUserRead, OrganizationUserWithUserRead
-from app.services.users.schemas.user_schema import UserRead
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
+from app.services.organization.schemas.organization_user import OrganizationUserWithUserRead
 
 
 class DirectFilterFields(BaseSchema):

@@ -4,8 +4,12 @@ from sqlalchemy.future import select
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.operators.models.tenant_operator import TenantOperator
 from app.services.operators.repositories.tenant_operator_repository import TenantOperatorRepository
-from app.services.operators.schemas.list_tenant_operators import ListTenantOperatorsRequestDto, \
-    ListTenantOperatorsResponseDto, DirectFilterFields, IndirectFilterFields
+from app.services.operators.schemas.list_tenant_operators import (
+    DirectFilterFields,
+    IndirectFilterFields,
+    ListTenantOperatorsRequestDto,
+    ListTenantOperatorsResponseDto,
+)
 from app.services.operators.schemas.tenant_operator import TenantOperatorRead
 
 

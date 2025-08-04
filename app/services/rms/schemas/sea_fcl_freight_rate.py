@@ -1,16 +1,18 @@
 from datetime import datetime
 
-from pydantic import field_validator, model_validator
+from pydantic import BaseModel, field_validator, model_validator
 from utility_app.constants.enums.global_enums import TradeType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateMovementType, SeaFclFreightRatePaymentTerm, \
-    SeaFclFreightRateValidityBasis, SeaFclFreightRateFreeDaysType, SeaFclFreightRateState, \
-    SeaFclFreightRateTransportationMode
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateFreeDaysType,
+    SeaFclFreightRateMovementType,
+    SeaFclFreightRatePaymentTerm,
+    SeaFclFreightRateState,
+    SeaFclFreightRateTransportationMode,
+    SeaFclFreightRateValidityBasis,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
-
-from pydantic import BaseModel, field_validator, model_validator
-from typing import Optional
 
 
 class SeaFclFreightRateFreeDays(BaseModel):
@@ -21,7 +23,7 @@ class SeaFclFreightRateFreeDays(BaseModel):
 
     @classmethod
     @field_validator("detention_free_days", "demurrage_free_days", "total_free_days", mode="before")
-    def validate_free_days(cls, value: Optional[int]) -> Optional[int]:
+    def validate_free_days(cls, value: int | None) -> int | None:
         if value is not None and value < 0:
             raise AppValidationError("Free days cannot be negative")
         return value

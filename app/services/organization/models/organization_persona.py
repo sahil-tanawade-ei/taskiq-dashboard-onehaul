@@ -1,10 +1,9 @@
-from sqlalchemy import Column, Integer, ForeignKey, Boolean, Enum, String, UniqueConstraint
+from sqlalchemy import Column, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import relationship, validates
 
+from app.constants.enums.organization_enums import OrganizationPersonaState, OrganizationPersonaType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
-
-from app.constants.enums.organization_enums import OrganizationPersonaState, OrganizationPersonaType
 
 
 class OrganizationPersona(PrimaryDbBaseModel):

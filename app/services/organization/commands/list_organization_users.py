@@ -4,12 +4,17 @@ from sqlalchemy.orm import selectinload
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization_user import OrganizationUser
-from app.services.organization.schemas.organization_user import OrganizationUserRead, OrganizationUserWithUserRead
-from app.services.organization.repositories.organization_user_repository import OrganizationUserRepository
+from app.services.organization.repositories.organization_user_repository import (
+    OrganizationUserRepository,
+)
 from app.services.organization.schemas.list_organization_users import (
     DirectFilterFields,
     IndirectFilterFields,
-    ListOrganizationUsersResponseDto, ListOrganizationUsersRequestDto
+    ListOrganizationUsersRequestDto,
+    ListOrganizationUsersResponseDto,
+)
+from app.services.organization.schemas.organization_user import (
+    OrganizationUserWithUserRead,
 )
 
 

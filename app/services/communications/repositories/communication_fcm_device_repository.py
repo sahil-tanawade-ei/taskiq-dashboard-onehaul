@@ -4,7 +4,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.communications.models.communication_fcm_device import CommunicationFcmDevice
-from app.services.communications.schemas.communication_fcm_device import CommunicationFcmDeviceCreate, CommunicationFcmDeviceRead
+from app.services.communications.schemas.communication_fcm_device import (
+    CommunicationFcmDeviceCreate,
+    CommunicationFcmDeviceRead,
+)
 
 
 class CommunicationFcmDeviceRepository(BaseRepository):

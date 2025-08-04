@@ -1,7 +1,7 @@
 import uuid
 
-from sqlalchemy.orm import Mapped, mapped_column, validates, relationship
-from sqlalchemy import Integer, ForeignKey, String, Uuid
+from sqlalchemy import ForeignKey, String, Uuid
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.rms_enums import SeaFclFreightRateChargeSate
 from app.core.error_handler import AppValidationError

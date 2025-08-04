@@ -1,7 +1,7 @@
+from sqlalchemy import ForeignKey, Sequence, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-from sqlalchemy import String, ForeignKey, Sequence
-
 from utility_app.constants.enums.global_enums import TradeType
+
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateState,

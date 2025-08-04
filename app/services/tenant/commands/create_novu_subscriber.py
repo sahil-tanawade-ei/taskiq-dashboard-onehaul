@@ -5,6 +5,7 @@ from app.services.tenant.schemas.create_novu_subscriber import (
 )
 from app.utils.novu_helper import create_subscriber
 
+
 class CreateNovuSubscriber(BaseCommand):
     def __init__(self, request_dto: CreateNovuSubscriberRequest):
         self.request_dto = request_dto

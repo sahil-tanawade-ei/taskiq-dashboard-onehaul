@@ -2,8 +2,10 @@ from starlette.requests import Request
 
 from app.services.currencies.commands.list_tenant_currencies import ListTenantCurrencies
 from app.services.currencies.currency_api_router import CurrencyApiRouter
-from app.services.currencies.schemas.list_tenant_currencies import ListTenantCurrenciesResponseDto, \
-    ListTenantCurrenciesRequestDto
+from app.services.currencies.schemas.list_tenant_currencies import (
+    ListTenantCurrenciesRequestDto,
+    ListTenantCurrenciesResponseDto,
+)
 
 router = CurrencyApiRouter()
 

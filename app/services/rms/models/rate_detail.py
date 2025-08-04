@@ -1,10 +1,10 @@
 from datetime import datetime
 
 from dateutil.parser.isoparser import isoparse
-from sqlalchemy import ForeignKey, String, DateTime, Integer, event
+from sqlalchemy import DateTime, ForeignKey, String, event
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-
 from utility_app.constants.enums.global_enums import ServiceType
+
 from app.constants.enums.rms_enums import RateDetailState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel

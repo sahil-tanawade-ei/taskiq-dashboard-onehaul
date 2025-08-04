@@ -2,9 +2,11 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.organization.schemas.organization_persona import OrganizationPersonaRead, \
-    OrganizationPersonaCreate
 from app.services.organization.models.organization_persona import OrganizationPersona
+from app.services.organization.schemas.organization_persona import (
+    OrganizationPersonaCreate,
+    OrganizationPersonaRead,
+)
 
 
 class OrganizationPersonaRepository(BaseRepository):

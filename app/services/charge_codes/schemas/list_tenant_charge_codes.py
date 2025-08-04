@@ -1,4 +1,4 @@
-from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
 
 

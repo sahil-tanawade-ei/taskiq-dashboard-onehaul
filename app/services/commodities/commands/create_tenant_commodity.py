@@ -1,9 +1,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.commodities.repositories.tenant_commodity_repository import TenantCommodityRepository
-from app.services.commodities.schemas.create_tenant_commodity import CreateTenantCommodityRequest, \
-    CreateTenantCommodityResponse
+from app.services.commodities.repositories.tenant_commodity_repository import (
+    TenantCommodityRepository,
+)
+from app.services.commodities.schemas.create_tenant_commodity import (
+    CreateTenantCommodityRequest,
+    CreateTenantCommodityResponse,
+)
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityCreate
 
 
