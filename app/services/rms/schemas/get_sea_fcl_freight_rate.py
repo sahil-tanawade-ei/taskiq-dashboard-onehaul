@@ -1,8 +1,12 @@
+from utility_app.constants.enums.global_enums import TradeType
+
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
-    SeaFclFreightRateTransportationMode,
+    SeaFclFreightRateTransportationMode, SeaFclFreightRateState,
 )
 from app.extensions.base_schema import BaseSchema
+from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary
+from app.services.containers.schemas.tenant_container import TenantContainerReadSummary
 from app.services.locations.schemas.tenant_location import TenantLocationReadSummary
 from app.services.operators.schemas.tenant_operator import TenantOperatorReadSummary
 
@@ -21,19 +25,19 @@ class GetSeaFclFreightRateResponse(BaseSchema):
     # Origin locations
     origin_location: TenantLocationReadSummary
     origin_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
-    pol_location_id1: TenantLocationReadSummary | None = None
+    pol_location1: TenantLocationReadSummary | None = None
     origin_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
-    pol_location_id2: TenantLocationReadSummary | None = None
+    pol_location2: TenantLocationReadSummary | None = None
 
     # Destination locations
-    pod_location_id1: TenantLocationReadSummary | None = None
+    pod_location1: TenantLocationReadSummary | None = None
     pod_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
-    pod_location_id2: TenantLocationReadSummary | None = None
+    pod_location2: TenantLocationReadSummary | None = None
     pod_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
-    destination_location_id: TenantLocationReadSummary
+    destination_location: TenantLocationReadSummary
 
-    operator_id: TenantOperatorReadSummary
-    commodity_id: int
-    container_id: int
-    trade_type: str
-    state: str
+    operator: TenantOperatorReadSummary
+    commodity: TenantCommodityReadSummary
+    container: TenantContainerReadSummary
+    trade_type: TradeType
+    state: SeaFclFreightRateState

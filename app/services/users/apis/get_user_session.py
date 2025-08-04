@@ -1,4 +1,3 @@
-
 from starlette.requests import Request
 
 from app.services.users.commands.get_user_session import GetUserSession
@@ -18,7 +17,11 @@ async def get_user_session(fastapi_request: Request):
     try:
         user_session_id = fastapi_request.state.session_id
         request_dto = GetUserSessionRequest.model_validate(
-            {"session_id": user_session_id, "platform_mode": fastapi_request.state.platform_mode}
+            {
+                "session_id": user_session_id,
+                "platform_mode": fastapi_request.state.platform_mode,
+                "tenant_entity_id": fastapi_request.state.current_tenant_entity_id
+            }
         )
         handler = GetUserSession(payload=request_dto, db_session=db_session)
         response = await handler.execute()

@@ -19,7 +19,7 @@ class RateDetail(PrimaryDbBaseModel):
     organization_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
     organization_user_id: Mapped[int] = mapped_column(ForeignKey("organization_users.id"), nullable=False, index=True)
     rate_source: Mapped[str] = mapped_column(String, nullable=False, index=True)
-    rate_source_id: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    rate_source_id: Mapped[str] = mapped_column(String, nullable=True, index=True)
     source_valid_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     source_valid_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     procuring_entity_id: Mapped[int] = mapped_column(ForeignKey("tenant_entities.id"), nullable=False, index=True)

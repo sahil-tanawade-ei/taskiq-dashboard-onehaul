@@ -5,7 +5,7 @@ from app.services.rms.commands.create_sea_fcl_freight_rate import CreateSeaFclFr
 from app.services.rms.rms_api_router import RmsApiRouter
 from app.services.rms.schemas.create_sea_fcl_freight_rate import (
     CreateSeaFreightRateRequest,
-    CreateSeaFreightRateResponse,
+    CreateSeaFreightRateResponse
 )
 
 router = RmsApiRouter()

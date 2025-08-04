@@ -48,7 +48,7 @@ class AuthHandler:
                 description="Platform mode (e.g. 'admin_center')",
                 alias="x-platform-mode"
             ),
-            x_tenant_entity: str | None = Header(alias="x-tenant-entity")
+            x_tenant_entity: str | None = Header(default=None, alias="x-tenant-entity")
     ):
         request_path = request.url.path
         path_info = self._parse_path(request_path)

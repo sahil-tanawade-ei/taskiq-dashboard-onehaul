@@ -8,7 +8,7 @@ from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
     SeaFclFreightRateRepository,
 )
-from app.services.rms.schemas.get_sea_fcl_freight_rate import GetSeaFclFreightRateRequest
+from app.services.rms.schemas.get_sea_fcl_freight_rate import GetSeaFclFreightRateRequest, GetSeaFclFreightRateResponse
 
 
 class GetSeaFclFreightRate(AsyncBaseCommand):
@@ -17,7 +17,7 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
         self.request_dto = request_dto
         self.sea_fcl_freight_rate_repo = SeaFclFreightRateRepository(db_session=db_session)
 
-    async def execute(self):
+    async def execute(self) -> GetSeaFclFreightRateResponse:
         query = select(SeaFclFreightRate).options(
             selectinload(SeaFclFreightRate.origin_location),
             selectinload(SeaFclFreightRate.pol_location1),
@@ -38,4 +38,4 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
         if sea_fcl_freight_rate is None:
             raise AppValidationError(f"Sea FCL freight rate with id {self.request_dto.id} does not exist.")
 
-        return sea_fcl_freight_rate
+        return GetSeaFclFreightRateResponse.model_validate(sea_fcl_freight_rate)
