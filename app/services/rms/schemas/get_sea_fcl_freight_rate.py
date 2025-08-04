@@ -25,14 +25,14 @@ class GetSeaFclFreightRateResponse(BaseSchema):
     # Origin locations
     origin_location: TenantLocationReadSummary
     origin_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
-    pol_location_id1: TenantLocationReadSummary | None = None
+    pol_location1: TenantLocationReadSummary | None = None
     origin_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
-    pol_location_id2: TenantLocationReadSummary | None = None
+    pol_location2: TenantLocationReadSummary | None = None
 
     # Destination locations
-    pod_location_id1: TenantLocationReadSummary | None = None
+    pod_location1: TenantLocationReadSummary | None = None
     pod_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
-    pod_location_id2: TenantLocationReadSummary | None = None
+    pod_location2: TenantLocationReadSummary | None = None
     pod_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
     destination_location: TenantLocationReadSummary
 
