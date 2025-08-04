@@ -58,5 +58,25 @@
         "allowed": true
       }
     }
+  },
+  "create_entity_user_functional_mapping": {
+    "method": "POST",
+    "description": "Create Entity User Functional Mapping",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+    "deactivate_tenant_entity_user": {
+    "method": "POST",
+    "description": "Deactivate Tenant Entity User",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }
