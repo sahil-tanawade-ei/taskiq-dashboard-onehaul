@@ -23,6 +23,7 @@ class OrganizationUserRead(BaseOrganizationUser):
 
 
 class OrganizationUserWithUserRead(BaseOrganizationUser):
+    id: int
     user: UserRead
 
     @model_serializer
