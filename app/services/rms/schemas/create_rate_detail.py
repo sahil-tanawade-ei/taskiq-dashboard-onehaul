@@ -16,10 +16,9 @@ class CreateRateDetailRequest(BaseSchema):
     organization_id: int
     organization_user_id: int
     rate_source: RateSource
-    rate_source_id: str
+    rate_source_id: str | None = None
     source_valid_from: datetime | None = None
     source_valid_to: datetime | None = None
-    procuring_entity_id: int
     procured_by_user_id: int
     owning_entity_id: int | None = None
     remarks: str | None = None
