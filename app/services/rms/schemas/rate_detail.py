@@ -11,7 +11,7 @@ class BaseRateDetail(BaseSchema):
     organization_id: int
     organization_user_id: int
     rate_source: RateSource
-    rate_source_id: str
+    rate_source_id: str | None = None
     source_valid_from: datetime | None = None
     source_valid_to: datetime | None = None
     procuring_entity_id: int

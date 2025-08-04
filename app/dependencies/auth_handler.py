@@ -47,7 +47,8 @@ class AuthHandler:
                 default=PlatformModes.ADMIN_CENTER.value,
                 description="Platform mode (e.g. 'admin_center')",
                 alias="x-platform-mode"
-            )
+            ),
+            x_tenant_entity: str | None = Header(alias="x-tenant-entity")
     ):
         request_path = request.url.path
         path_info = self._parse_path(request_path)
@@ -62,6 +63,8 @@ class AuthHandler:
         request.state.current_tenant = await self.get_current_tenant(
             db_session=db_session, x_tenant=x_tenant
         )
+
+        request.state.current_tenant_entity_id = x_tenant_entity
 
         await self._handle_auth(
             request=request, db_session=db_session, api_config=api_config, credentials=credentials,
@@ -170,7 +173,9 @@ class AuthHandler:
             await self._validate_user_session(request, db_session, decoded_data, platform_mode)
 
     @staticmethod
-    async def get_current_tenant(db_session: AsyncSession, x_tenant: str | None = Header(alias="x-tenant")) -> TenantRead:
+    async def get_current_tenant(
+            db_session: AsyncSession, x_tenant: str | None = Header(alias="x-tenant")
+    ) -> TenantRead:
         tenant_repo = TenantRepository(db_session)
 
         current_tenant = await tenant_repo.find_by_subdomain(x_tenant)
@@ -214,7 +219,11 @@ class AuthHandler:
             if cached_session:
                 session_data = json.loads(cached_session)
             else:
-                payload = GetUserSessionRequest(session_id=session_id, platform_mode=platform_mode)
+                payload = GetUserSessionRequest(
+                    session_id=session_id, platform_mode=platform_mode,
+                    tenant_entity_id=request.state.current_tenant_entity_id
+                )
+
                 session_data = await GetUserSession(payload=payload, db_session=db_session).execute()
 
                 await redis_cache.set(redis_key, json.dumps(session_data, default=str), expire=3600 * 8)
