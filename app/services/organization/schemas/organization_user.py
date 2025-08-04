@@ -1,5 +1,10 @@
-from app.extensions.base_schema import BaseSchema
+from typing import Any
+
+from pydantic import model_serializer
+
 from app.constants.enums.organization_enums import OrganizationState
+from app.extensions.base_schema import BaseSchema
+from app.services.users.schemas.user_schema import UserRead, UserReadSummary
 
 
 class BaseOrganizationUser(BaseSchema):
@@ -15,3 +20,25 @@ class OrganizationUserCreate(BaseOrganizationUser):
 class OrganizationUserRead(BaseOrganizationUser):
     id: int
     state: OrganizationState
+
+
+class OrganizationUserWithUserRead(BaseOrganizationUser):
+    user: UserRead
+
+    @model_serializer
+    def flatten_user(self) -> dict[str, Any]:
+        base = {k: v for k, v in vars(self).items() if k != "user"}
+        user_data = self.user.to_dict()
+        return {**base, **user_data}
+
+
+class OrganizationUserReadSummary(BaseSchema):
+    id: int
+    state: OrganizationState
+    user: UserReadSummary
+
+    @model_serializer
+    def flatten_user(self) -> dict[str, Any]:
+        base = {k: v for k, v in vars(self).items() if k != "user"}
+        user_data = self.user.to_dict()
+        return {**base, **user_data}

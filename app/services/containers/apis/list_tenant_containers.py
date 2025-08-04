@@ -2,8 +2,10 @@ from starlette.requests import Request
 
 from app.services.containers.commands.list_tenant_containers import ListTenantContainers
 from app.services.containers.container_api_router import ContainerApiRouter
-from app.services.containers.schemas.list_tenant_containers import ListTenantContainersResponseDto, \
-    ListTenantContainersRequestDto
+from app.services.containers.schemas.list_tenant_containers import (
+    ListTenantContainersRequestDto,
+    ListTenantContainersResponseDto,
+)
 
 router = ContainerApiRouter()
 

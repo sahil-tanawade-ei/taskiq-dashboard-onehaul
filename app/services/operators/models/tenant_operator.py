@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ARRAY, Boolean
+from sqlalchemy import Boolean, Column, Integer, String
 from sqlalchemy.orm import validates
 from utility_app.constants.enums.operator_enums import OperatorType
 

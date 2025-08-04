@@ -1,9 +1,11 @@
 from fastapi import Request
 
 from app.services.organization.commands.list_organization_users import ListOrganizationUsers
-from app.services.organization.schemas.list_organization_users import ListOrganizationUsersResponseDto, \
-    ListOrganizationUsersRequestDto
 from app.services.organization.organization_api_router import OrganizationApiRouter
+from app.services.organization.schemas.list_organization_users import (
+    ListOrganizationUsersRequestDto,
+    ListOrganizationUsersResponseDto,
+)
 
 router = OrganizationApiRouter()
 

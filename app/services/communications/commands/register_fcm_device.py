@@ -3,11 +3,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.communications.repositories.communication_fcm_device_repository import CommunicationFcmDeviceRepository
-from app.services.communications.schemas.communication_fcm_device import CommunicationFcmDeviceCreate
-from app.services.communications.schemas.register_fcm_device import RegisterFcmDeviceRequest, RegisterFcmDeviceResponse
+from app.services.communications.repositories.communication_fcm_device_repository import (
+    CommunicationFcmDeviceRepository,
+)
+from app.services.communications.schemas.communication_fcm_device import (
+    CommunicationFcmDeviceCreate,
+)
+from app.services.communications.schemas.register_fcm_device import (
+    RegisterFcmDeviceRequest,
+    RegisterFcmDeviceResponse,
+)
+from app.utils.novu_helper import get_novu_subscriber_id, update_subscriber_credentials
 
-from app.utils.novu_helper import update_subscriber_credentials, get_novu_subscriber_id
 
 class RegisterFcmDevice(AsyncBaseCommand):
     def __init__(self, request: Request, request_dto: RegisterFcmDeviceRequest,

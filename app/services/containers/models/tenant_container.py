@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ARRAY
+from sqlalchemy import ARRAY, Column, Float, Integer, String
 from sqlalchemy.orm import validates
 from utility_app.constants.enums.global_enums import ServiceType
 

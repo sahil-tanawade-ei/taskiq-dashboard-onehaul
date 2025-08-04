@@ -1,4 +1,3 @@
-from app.constants.enums.global_enums import PlatformModes
 from app.extensions.base_schema import BaseSchema
 
 

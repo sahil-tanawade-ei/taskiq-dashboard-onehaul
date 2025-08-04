@@ -3,7 +3,10 @@ from starlette.requests import Request
 from app.db.transaction import transaction
 from app.services.auth.auth_api_router import AuthApiRouter
 from app.services.auth.commands.verify_microsoft import VerifyMicrosoft
-from app.services.auth.schemas.verify_microsoft import VerifyMicrosoftRequest, VerifyMicrosoftResponse
+from app.services.auth.schemas.verify_microsoft import (
+    VerifyMicrosoftRequest,
+    VerifyMicrosoftResponse,
+)
 
 # ======= Api Endpoint =======
 

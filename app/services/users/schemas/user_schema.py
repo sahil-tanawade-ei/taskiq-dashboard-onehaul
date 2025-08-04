@@ -17,6 +17,7 @@ class UserCreate(BaseSchema):
     password: str | None = None
     oh_user_id: int | None = None
 
+
 class UserUpdate(BaseSchema):
     id: int
     name: str | None = None
@@ -39,3 +40,9 @@ class UserSessionCreate(BaseSchema):
     user_ip: str
     user_agent: str
     expires_at: datetime | None = None
+
+
+class UserReadSummary(BaseSchema):
+    id: int
+    name: str | None = None
+    email: EmailStr | None = None

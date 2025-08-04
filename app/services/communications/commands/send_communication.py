@@ -1,5 +1,8 @@
 from app.extensions.base_command import BaseCommand
-from app.services.communications.schemas.send_communication import SendCommunicationRequest, SendCommunicationResponse
+from app.services.communications.schemas.send_communication import (
+    SendCommunicationRequest,
+    SendCommunicationResponse,
+)
 from app.utils.novu_helper import trigger
 
 

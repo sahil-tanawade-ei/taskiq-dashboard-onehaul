@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, ARRAY
+from sqlalchemy import ARRAY, Boolean, Column, Integer, String
 from sqlalchemy.orm import validates
 from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes, ChargeCodeState
 

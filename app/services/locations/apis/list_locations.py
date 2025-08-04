@@ -1,5 +1,8 @@
 from utility_app.services.locations.commands.list_locations import ListLocations
-from utility_app.services.locations.schemas.list_locations import ListLocationsRequestDto, ListLocationsResponseDto
+from utility_app.services.locations.schemas.list_locations import (
+    ListLocationsRequestDto,
+    ListLocationsResponseDto,
+)
 
 from app.services.locations.location_api_router import LocationAPIRouter
 

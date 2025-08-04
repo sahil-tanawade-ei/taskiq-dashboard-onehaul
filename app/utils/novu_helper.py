@@ -1,12 +1,18 @@
-from typing import Dict, Any
+from typing import Any
 
-from pydantic import UUID4
-from app.core.config import settings
-from novu_py import Novu, TriggerEventRequestDto, CreateSubscriberRequestDto, UpdateSubscriberChannelRequestDto
 import httpx
+from novu_py import (
+    CreateSubscriberRequestDto,
+    Novu,
+    TriggerEventRequestDto,
+    UpdateSubscriberChannelRequestDto,
+)
+from pydantic import UUID4
+
+from app.core.config import settings
 
 
-async def trigger(workflow_id: str, subscriber_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+async def trigger(workflow_id: str, subscriber_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     """
     Trigger a workflow in Novu asynchronously and return with status and transaction_id.
     """
@@ -30,7 +36,7 @@ async def trigger(workflow_id: str, subscriber_id: str, payload: Dict[str, Any])
             'transaction_id': transaction_id
         }
 
-async def create_subscriber(subscriber_info: Dict[str, Any]) -> Dict[str, Any]:
+async def create_subscriber(subscriber_info: dict[str, Any]) -> dict[str, Any]:
     """
     Create a subscriber in Novu asynchronously.
     Accepts a dictionary with subscriber fields (subscriber_id, email, first_name, last_name, phone, avatar, etc).
@@ -45,7 +51,7 @@ async def create_subscriber(subscriber_info: Dict[str, Any]) -> Dict[str, Any]:
 
         return getattr(response, "result", None)
 
-async def update_subscriber_credentials(subscriber_id: str, subscriber_credentials_info: Dict[str, Any]) -> Dict[str, Any]:
+async def update_subscriber_credentials(subscriber_id: str, subscriber_credentials_info: dict[str, Any]) -> dict[str, Any]:
     """
     Create a subscriber in Novu asynchronously.
     Accepts a dictionary with subscriber fields (subscriber_id, email, first_name, last_name, phone, avatar, etc).

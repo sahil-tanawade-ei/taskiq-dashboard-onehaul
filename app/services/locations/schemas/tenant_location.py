@@ -1,4 +1,4 @@
-from utility_app.constants.enums.location_enums import LocationType, LocationFacilityType
+from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 from utility_app.extensions.base_schema import BaseSchema
 
 
@@ -49,3 +49,11 @@ class TenantLocationCreateFromUtility(BaseSchema):
     time_zone: str | None = None
     location_icon: str | None = None
     utility_location_id: int
+
+
+class TenantLocationReadSummary(BaseSchema):
+    id: int
+    name: str
+    display_name: str
+    type: LocationType
+    facility_type: LocationFacilityType | None = None

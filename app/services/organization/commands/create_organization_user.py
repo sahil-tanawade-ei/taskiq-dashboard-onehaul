@@ -1,9 +1,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.organization.repositories.organization_user_repository import OrganizationUserRepository
-from app.services.organization.schemas.create_organization_user import CreateOrganizationUserRequest, \
-    CreateOrganizationUserResponse
+from app.services.organization.repositories.organization_user_repository import (
+    OrganizationUserRepository,
+)
+from app.services.organization.schemas.create_organization_user import (
+    CreateOrganizationUserRequest,
+    CreateOrganizationUserResponse,
+)
 from app.services.organization.schemas.organization_user import OrganizationUserCreate
 
 

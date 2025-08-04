@@ -1,7 +1,8 @@
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.error_handler import AppBusinessLogicError, AppError, AppValidationError
+from app.core.error_handler import AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.schemas.create_user import CreateUserRequest

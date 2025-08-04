@@ -2,8 +2,11 @@ from sqlalchemy.future import select
 
 from app.extensions.base_repository import BaseRepository
 from app.services.locations.models.tenant_location import TenantLocation
-from app.services.locations.schemas.tenant_location import TenantLocationCreate, TenantLocationRead, \
-    TenantLocationCreateFromUtility
+from app.services.locations.schemas.tenant_location import (
+    TenantLocationCreate,
+    TenantLocationCreateFromUtility,
+    TenantLocationRead,
+)
 
 
 class TenantLocationRepository(BaseRepository):

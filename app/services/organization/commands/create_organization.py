@@ -2,10 +2,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.commands.create_organization_persona import CreateOrganizationPersona
-from app.services.organization.schemas.create_organization import CreateOrganizationRequestDto, \
-    CreateOrganizationResponseDto
 from app.services.organization.repositories.organization_repository import OrganizationRepository
-from app.services.organization.schemas.create_organization_persona import CreateOrganizationPersonaRequestDto
+from app.services.organization.schemas.create_organization import (
+    CreateOrganizationRequestDto,
+    CreateOrganizationResponseDto,
+)
+from app.services.organization.schemas.create_organization_persona import (
+    CreateOrganizationPersonaRequestDto,
+)
 from app.services.organization.schemas.organization import OrganizationCreate
 
 

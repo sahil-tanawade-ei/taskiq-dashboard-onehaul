@@ -1,9 +1,12 @@
 from starlette.requests import Request
+
 from app.db.transaction import transaction
 from app.services.commodities.commands.create_tenant_commodity import CreateTenantCommodity
 from app.services.commodities.commodity_api_router import CommodityApiRouter
-from app.services.commodities.schemas.create_tenant_commodity import CreateTenantCommodityResponse, \
-    CreateTenantCommodityRequest
+from app.services.commodities.schemas.create_tenant_commodity import (
+    CreateTenantCommodityRequest,
+    CreateTenantCommodityResponse,
+)
 
 router = CommodityApiRouter()
 

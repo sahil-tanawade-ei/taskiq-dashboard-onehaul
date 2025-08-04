@@ -1,9 +1,8 @@
-from typing import Optional, List
+
 
 from app.constants.enums.organization_enums import OrganizationState
-from app.extensions.base_schema import BaseSchema, BaseListResponseDto, BaseListRequestDto
-from app.services.organization.schemas.organization_user import OrganizationUserRead
-from app.services.users.schemas.user_schema import UserRead
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
+from app.services.organization.schemas.organization_user import OrganizationUserWithUserRead
 
 
 class DirectFilterFields(BaseSchema):
@@ -25,9 +24,5 @@ class ListOrganizationUsersRequestDto(BaseListRequestDto):
     filters: AllFilterFields | None = None
 
 
-class LisOrganizationUserRead(OrganizationUserRead):
-    user: UserRead | None = None
-
-
 class ListOrganizationUsersResponseDto(BaseListResponseDto):
-    data: list[LisOrganizationUserRead] = []
+    data: list[OrganizationUserWithUserRead] = []
