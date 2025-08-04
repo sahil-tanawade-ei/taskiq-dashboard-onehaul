@@ -6,7 +6,6 @@ from utility_app.constants.enums.global_enums import TradeType
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateFreeDaysType,
     SeaFclFreightRateMovementType,
-    SeaFclFreightRatePaymentTerm,
     SeaFclFreightRateState,
     SeaFclFreightRateTransportationMode,
     SeaFclFreightRateValidityBasis,
@@ -64,7 +63,6 @@ class BaseSeaFclFreightRate(BaseSchema):
     validity_start_date: datetime | None = None
     validity_end_date: datetime | None = None
     validity_basis: SeaFclFreightRateValidityBasis | None = None
-    payment_term: SeaFclFreightRatePaymentTerm
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
 
