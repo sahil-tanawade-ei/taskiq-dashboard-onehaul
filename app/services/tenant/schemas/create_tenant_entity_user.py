@@ -1,14 +1,14 @@
-from app.extensions.base_schema import BaseSchema
 from app.constants.enums.tenant_enums import TenantEntityUserState
+from app.extensions.base_schema import BaseSchema
 
 
-class RequestTenantEntityUserDto(BaseSchema):
+class CreateTenantEntityUserRequest(BaseSchema):
     tenant_entity_id: int
     user_id: int
-    state: str | None = TenantEntityUserState.ACTIVE
+    state: str = TenantEntityUserState.ACTIVE
 
 
-class ResponseTenantEntityUserDto(BaseSchema):
+class CreateTenantEntityUserResponse(BaseSchema):
     id: int
     tenant_entity_id: int
     user_id: int

@@ -1,6 +1,5 @@
-from app.constants.enums.tenant_enums import TenantUserOnboardingState
-from app.extensions.base_schema import BaseSchema
 from app.constants.enums.tenant_enums import TenantEntityUserState
+from app.extensions.base_schema import BaseSchema
 
 
 class TenantEntityUserCreate(BaseSchema):

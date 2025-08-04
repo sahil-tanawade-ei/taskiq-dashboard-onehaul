@@ -59,9 +59,9 @@
       }
     }
   },
-  "create_entity_user_functional_mapping": {
+  "create_tenant_user_functional_mapping": {
     "method": "POST",
-    "description": "Create Entity User Functional Mapping",
+    "description": "Create Tenant User Functional Mapping",
     "access_type": "private",
     "platform_modes": {
       "admin_center": {
@@ -69,8 +69,8 @@
       }
     }
   },
-    "deactivate_tenant_entity_user": {
-    "method": "POST",
+  "deactivate_tenant_entity_user": {
+    "method": "PATCH",
     "description": "Deactivate Tenant Entity User",
     "access_type": "private",
     "platform_modes": {
