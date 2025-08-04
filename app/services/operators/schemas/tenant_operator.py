@@ -23,3 +23,9 @@ class TenantOperatorCreate(BaseTenantOperator):
 class TenantOperatorRead(BaseTenantOperator):
     id: int
     state: TenantOperatorState
+
+class TenantOperatorReadSummary(BaseSchema):
+    id: int
+    name: str
+    type: OperatorType
+    code: str

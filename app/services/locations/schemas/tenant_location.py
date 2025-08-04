@@ -49,3 +49,11 @@ class TenantLocationCreateFromUtility(BaseSchema):
     time_zone: str | None = None
     location_icon: str | None = None
     utility_location_id: int
+
+
+class TenantLocationReadSummary(BaseSchema):
+    id: int
+    name: str
+    display_name: str
+    type: LocationType
+    facility_type: LocationFacilityType | None = None

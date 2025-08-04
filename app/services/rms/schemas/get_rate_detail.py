@@ -5,7 +5,7 @@ from utility_app.constants.enums.global_enums import ServiceType
 from app.constants.enums.rms_enums import RateSource
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization import OrganizationReadSummary
-from app.services.organization.schemas.organization_user import OrganizationUserWithUserRead
+from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
 from app.services.rms.schemas.rate_document import RateDocumentSummary
 from app.services.tenant.schemas.tenant_entity import TenantEntityReadSummary
 from app.services.users.schemas.user_schema import UserRead
@@ -18,7 +18,7 @@ class GetRateDetailRequest(BaseSchema):
 class GetRateDetailResponse(BaseSchema):
     id: int
     organization: OrganizationReadSummary
-    organization_user: OrganizationUserWithUserRead
+    organization_user: OrganizationUserReadSummary
     rate_source: RateSource
     rate_source_id: str
     source_valid_from: datetime | None = None
