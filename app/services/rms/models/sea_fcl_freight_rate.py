@@ -1,14 +1,9 @@
-from datetime import datetime
-
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-from sqlalchemy import String, ForeignKey, DateTime, Sequence
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import String, ForeignKey, Sequence
 
 from utility_app.constants.enums.global_enums import TradeType
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
-    SeaFclFreightRateValidityBasis,
-    SeaFclFreightRatePaymentTerm,
     SeaFclFreightRateState,
 )
 from app.core.error_handler import AppValidationError
@@ -26,8 +21,9 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     )
     rate_detail_id: Mapped[int] = mapped_column(ForeignKey("rate_details.id"), nullable=False, index=True)
     movement_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
-    movement_via_location_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True,
-                                                                 index=True)
+    movement_via_location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("tenant_locations.id"), nullable=True, index=True
+    )
 
     # ========== origin locations ==========
     origin_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
@@ -48,16 +44,6 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     commodity_id: Mapped[int] = mapped_column(ForeignKey("tenant_commodities.id"), nullable=False, index=True)
     container_id: Mapped[int] = mapped_column(ForeignKey("tenant_containers.id"), nullable=False, index=True)
     trade_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
-
-    version_number: Mapped[float] = mapped_column(nullable=False)
-    validity_start_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
-    validity_end_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
-    validity_basis: Mapped[str] = mapped_column(String, nullable=True)
-    payment_term: Mapped[str] = mapped_column(String, nullable=False, index=True)
-
-    origin_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
-    destination_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
-
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     # ========== Relationships ==========
@@ -91,18 +77,6 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     def validate_trade_type(self, key, value: str) -> str:
         if value not in TradeType._value2member_map_:
             raise AppValidationError(f"Trade type {value} is not valid")
-        return value
-
-    @validates("validity_basis")
-    def validate_validity_basis(self, key, value: str) -> str:
-        if value not in SeaFclFreightRateValidityBasis._value2member_map_:
-            raise AppValidationError(f"Validity basis {value} is not valid")
-        return value
-
-    @validates("payment_term")
-    def validate_payment_term(self, key, value: str) -> str:
-        if value not in SeaFclFreightRatePaymentTerm._value2member_map_:
-            raise AppValidationError(f"Payment term {value} is not valid")
         return value
 
     @validates("state")
