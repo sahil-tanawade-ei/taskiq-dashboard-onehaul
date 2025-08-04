@@ -24,7 +24,7 @@ class DeactivateTenantEntityUser(BaseCommand):
                 TenantEntityUser.user_id == self.request_dto.user_id
             )
         )
-        breakpoint()
+
         result = await self.db_session.execute(query)
 
         tenant_entity_user = result.scalar_one_or_none()
