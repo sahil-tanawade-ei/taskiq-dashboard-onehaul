@@ -6,10 +6,8 @@ from utility_app.constants.enums.global_enums import TradeType
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateFreeDaysType,
     SeaFclFreightRateMovementType,
-    SeaFclFreightRatePaymentTerm,
     SeaFclFreightRateState,
-    SeaFclFreightRateTransportationMode,
-    SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateTransportationMode, SeaFclFreightRateValidityBasis
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
@@ -46,7 +44,7 @@ class SeaFclFreightRateFreeDays(BaseModel):
 class BaseSeaFclFreightRate(BaseSchema):
     rate_detail_id: int
     movement_type: SeaFclFreightRateMovementType
-    movement_via_location_id: str | None = None
+    movement_via_location_id: int | None = None
     origin_location_id: int
     origin_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
     pol_location_id1: int | None = None
@@ -61,20 +59,8 @@ class BaseSeaFclFreightRate(BaseSchema):
     commodity_id: int
     container_id: int
     trade_type: TradeType
-    validity_start_date: datetime | None = None
-    validity_end_date: datetime | None = None
-    validity_basis: SeaFclFreightRateValidityBasis | None = None
-    payment_term: SeaFclFreightRatePaymentTerm
-    origin_free_days: SeaFclFreightRateFreeDays | None = None
-    destination_free_days: SeaFclFreightRateFreeDays | None = None
 
     @model_validator(mode="after")
-    def validate_validity(self):
-        if self.validity_start_date and self.validity_end_date:
-            if self.validity_start_date >= self.validity_end_date:
-                raise AppValidationError("Validity start date must be before validity end date")
-        return self
-
     def validate_transportation_modes(self):
         if self.origin_transportation_mode_leg1 and self.pol_location_id1 is None:
             raise AppValidationError(
@@ -93,15 +79,14 @@ class BaseSeaFclFreightRate(BaseSchema):
             raise AppValidationError(
                 "POD Location ID 2 must be provided if POD transportation mode leg 2 is specified"
             )
+        return self
 
 
 class SeaFclFreightRateCreate(BaseSeaFclFreightRate):
-    version_number: float = 0.1
     state: SeaFclFreightRateState = SeaFclFreightRateState.DRAFT
 
 
 class SeaFclFreightRateRead(BaseSeaFclFreightRate):
     id: int
-    version_number: float
     serial_id: int
     state: SeaFclFreightRateState

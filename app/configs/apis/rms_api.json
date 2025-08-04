@@ -37,5 +37,18 @@
         "allowed": true
       }
     }
+  },
+  "get_sea_fcl_freight_rate": {
+    "method": "GET",
+    "description": "Retrieve FCL freight rates",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

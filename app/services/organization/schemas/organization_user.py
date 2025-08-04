@@ -28,7 +28,7 @@ class OrganizationUserWithUserRead(BaseOrganizationUser):
     @model_serializer
     def flatten_user(self) -> dict[str, Any]:
         base = {k: v for k, v in vars(self).items() if k != "user"}
-        user_data = self.user.to_dict()
+        user_data = self.user.to_dict(exclude={"id", "state"})
         return {**base, **user_data}
 
 

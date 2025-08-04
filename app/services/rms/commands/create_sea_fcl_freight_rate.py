@@ -61,7 +61,6 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
             db_session=self.db_session
         ).run()
 
-
         mapping_dict = {
             item.utility_location_id: item.tenant_location_id
             for item in tenant_location_mapping.locations
@@ -75,4 +74,3 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
                 updated_data[field] = mapping_dict[utility_location_id]
 
         return SeaFclFreightRateCreate.model_validate(updated_data)
-
