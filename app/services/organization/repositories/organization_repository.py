@@ -1,4 +1,6 @@
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.sql.selectable import Select
+from sqlalchemy import func, or_
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
@@ -17,3 +19,12 @@ class OrganizationRepository(BaseRepository):
             return organization
         except SQLAlchemyError as e:
             raise AppDatabaseError(message="Failed to create organization", details={"error": str(e)})
+
+    @staticmethod
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        return query.where(
+            or_(
+                Organization.legal_name.ilike(f"%{search_query}%"),
+                Organization.trade_name.ilike(f"%{search_query}%")
+            )
+        )
