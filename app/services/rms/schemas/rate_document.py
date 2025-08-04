@@ -15,3 +15,9 @@ class RateDocumentCreate(BaseRateDocument):
 class RateDocumentRead(BaseRateDocument):
     id: int
     state: RateDocumentState
+
+
+class RateDocumentSummary(BaseSchema):
+    id: int
+    document_type: RateDocumentType
+    document_url: str

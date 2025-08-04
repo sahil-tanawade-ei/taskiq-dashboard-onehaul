@@ -2,8 +2,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.currencies.repositories.tenant_currency_repository import TenantCurrencyRepository
-from app.services.currencies.schemas.create_tenant_currency import CreateTenantCurrencyRequest, \
-    CreateTenantCurrencyResponse
+from app.services.currencies.schemas.create_tenant_currency import (
+    CreateTenantCurrencyRequest,
+    CreateTenantCurrencyResponse,
+)
 from app.services.currencies.schemas.tenant_currency import TenantCurrencyCreate
 
 

@@ -3,12 +3,18 @@ from starlette.requests import Request
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.locations.commands.find_or_create_tenant_location import FindOrCreateTenantLocation
+from app.services.locations.commands.find_or_create_tenant_location import (
+    FindOrCreateTenantLocation,
+)
 from app.services.locations.schemas.find_or_create_location import FindOrCreateLocationRequestDto
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
-from app.services.rms.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.schemas.create_sea_fcl_freight_rate import CreateSeaFreightRateRequest, \
-    CreateSeaFreightRateResponse
+from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.schemas.create_sea_fcl_freight_rate import (
+    CreateSeaFreightRateRequest,
+    CreateSeaFreightRateResponse,
+)
 from app.services.rms.schemas.sea_fcl_freight_rate import SeaFclFreightRateCreate
 
 

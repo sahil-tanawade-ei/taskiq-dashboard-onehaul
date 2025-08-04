@@ -25,3 +25,13 @@ class TenantCommodityCreate(BaseTenantCommodity):
 class TenantCommodityRead(BaseTenantCommodity):
     id: int
     state: TenantCommodityState
+
+
+class TenantCommodityReadSummary(BaseSchema):
+    id: int
+    section: str | None = None
+    chapter: str | None = None
+    heading: str | None = None
+    sub_heading: str | None = None
+    code: str
+    description: str | None = None

@@ -1,5 +1,7 @@
-from typing import Dict, Any
+from typing import Any
+
 from app.extensions.base_schema import BaseSchema
+
 
 class CreateNovuSubscriberRequest(BaseSchema):
     subscriber_id: str
@@ -10,4 +12,4 @@ class CreateNovuSubscriberRequest(BaseSchema):
     avatar: str | None = None
 
 class CreateNovuSubscriberResponse(BaseSchema):
-    data: Dict[str, Any]
+    data: dict[str, Any]

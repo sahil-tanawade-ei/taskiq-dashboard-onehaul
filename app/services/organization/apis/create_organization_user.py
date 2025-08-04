@@ -3,8 +3,10 @@ from starlette.requests import Request
 from app.db.transaction import transaction
 from app.services.organization.commands.create_organization_user import CreateOrganizationUser
 from app.services.organization.organization_api_router import OrganizationApiRouter
-from app.services.organization.schemas.create_organization_user import CreateOrganizationUserResponse, \
-    CreateOrganizationUserRequest
+from app.services.organization.schemas.create_organization_user import (
+    CreateOrganizationUserRequest,
+    CreateOrganizationUserResponse,
+)
 
 router = OrganizationApiRouter()
 

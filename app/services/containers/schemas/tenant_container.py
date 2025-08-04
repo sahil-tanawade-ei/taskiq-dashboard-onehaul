@@ -31,3 +31,10 @@ class TenantContainerCreate(BaseTenantContainer):
 class TenantContainerRead(BaseTenantContainer):
     id: int
     state: TenantContainerState
+
+
+class TenantContainerReadSummary(BaseSchema):
+    id: int
+    name: str
+    container_size: str
+    container_type: str

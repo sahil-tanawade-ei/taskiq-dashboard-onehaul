@@ -1,10 +1,10 @@
 from datetime import datetime
 
 from dateutil.parser.isoparser import isoparse
-from sqlalchemy import ForeignKey, String, DateTime, Integer, event
+from sqlalchemy import DateTime, ForeignKey, String, event
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-
 from utility_app.constants.enums.global_enums import ServiceType
+
 from app.constants.enums.rms_enums import RateDetailState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
@@ -31,7 +31,8 @@ class RateDetail(PrimaryDbBaseModel):
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     # ========== Relationships ==========
-    service_provider: Mapped["Organization"] = relationship()
+    organization: Mapped["Organization"] = relationship()
+    organization_user: Mapped["OrganizationUser"] = relationship(foreign_keys=[organization_user_id])
     procuring_entity: Mapped["TenantEntity"] = relationship(foreign_keys=[procuring_entity_id])
     procured_by_user: Mapped["User"] = relationship(foreign_keys=[procured_by_user_id])
     added_by_user: Mapped["User"] = relationship(foreign_keys=[added_by_user_id])

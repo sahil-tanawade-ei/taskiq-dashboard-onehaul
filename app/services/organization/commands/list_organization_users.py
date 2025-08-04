@@ -4,14 +4,18 @@ from sqlalchemy.orm import selectinload
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization_user import OrganizationUser
-from app.services.organization.schemas.organization_user import OrganizationUserRead
-from app.services.organization.repositories.organization_user_repository import OrganizationUserRepository
+from app.services.organization.repositories.organization_user_repository import (
+    OrganizationUserRepository,
+)
 from app.services.organization.schemas.list_organization_users import (
     DirectFilterFields,
     IndirectFilterFields,
-    ListOrganizationUsersResponseDto, LisOrganizationUserRead, ListOrganizationUsersRequestDto
+    ListOrganizationUsersRequestDto,
+    ListOrganizationUsersResponseDto,
 )
-from app.services.users.schemas.user_schema import UserRead
+from app.services.organization.schemas.organization_user import (
+    OrganizationUserWithUserRead,
+)
 
 
 class ListOrganizationUsers(AsyncBaseCommand):
@@ -48,10 +52,7 @@ class ListOrganizationUsers(AsyncBaseCommand):
 
         return ListOrganizationUsersResponseDto(
             data=[
-                LisOrganizationUserRead(
-                    **OrganizationUserRead.model_validate(organization_user).to_dict(),
-                    user=UserRead.model_validate(organization_user.user)
-                )
+                OrganizationUserWithUserRead.model_validate(organization_user)
                 for organization_user in organization_users
             ],
             total_count=total_count,

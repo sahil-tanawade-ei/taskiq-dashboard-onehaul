@@ -24,5 +24,18 @@
         "allowed": true
       }
     }
+  },
+  "get_rate_detail": {
+    "method": "GET",
+    "description": "Retrieve rate details",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

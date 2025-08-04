@@ -7,7 +7,10 @@ from sqlalchemy.future import select
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.commodities.models.tenant_commodity import TenantCommodity
-from app.services.commodities.schemas.tenant_commodities import TenantCommodityCreate, TenantCommodityRead
+from app.services.commodities.schemas.tenant_commodities import (
+    TenantCommodityCreate,
+    TenantCommodityRead,
+)
 
 
 class TenantCommodityRepository(BaseRepository):

@@ -4,8 +4,12 @@ from sqlalchemy.future import select
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.currencies.models.tenant_currency import TenantCurrency
 from app.services.currencies.repositories.tenant_currency_repository import TenantCurrencyRepository
-from app.services.currencies.schemas.list_tenant_currencies import ListTenantCurrenciesRequestDto, \
-    ListTenantCurrenciesResponseDto, DirectFilterFields, IndirectFilterFields
+from app.services.currencies.schemas.list_tenant_currencies import (
+    DirectFilterFields,
+    IndirectFilterFields,
+    ListTenantCurrenciesRequestDto,
+    ListTenantCurrenciesResponseDto,
+)
 from app.services.currencies.schemas.tenant_currency import ListTenantCurrencyRead
 
 

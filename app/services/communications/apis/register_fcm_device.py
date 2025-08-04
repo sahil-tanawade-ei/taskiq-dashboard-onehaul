@@ -3,7 +3,10 @@ from starlette.requests import Request
 from app.db.transaction import transaction
 from app.services.communications.commands.register_fcm_device import RegisterFcmDevice
 from app.services.communications.communication_api_router import CommunicationApiRouter
-from app.services.communications.schemas.register_fcm_device import RegisterFcmDeviceRequest, RegisterFcmDeviceResponse
+from app.services.communications.schemas.register_fcm_device import (
+    RegisterFcmDeviceRequest,
+    RegisterFcmDeviceResponse,
+)
 
 router = CommunicationApiRouter()
 

@@ -44,11 +44,6 @@ class SeaFclFreightRateValidityBasis(Enum):
     BOOKING_DATE = "booking_date"
 
 
-class SeaFclFreightRatePaymentTerm(Enum):
-    PREPAID = "prepaid"
-    COLLECT = "collect"
-
-
 class SeaFclFreightRateState(Enum):
     DRAFT = "draft"
     ACTIVE = "active"
@@ -69,3 +64,23 @@ class SeaFclFreightRateTransportationMode(Enum):
     ROAD = "road"
     RAIL = "rail"
     BARGE = "barge"
+
+
+class SeaFclFreightRateVersionState(Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class SeaFclFreightRateServiceState(Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class SeaFclFreightRateServicePaymentTerm(Enum):
+    PREPAID = "prepaid"
+    COLLECT = "collect"
+
+
+class SeaFclFreightRateServiceApplicableAt(Enum):
+    ORIGIN = "origin"
+    DESTINATION = "destination"

@@ -4,8 +4,12 @@ from sqlalchemy.future import select
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization import Organization
 from app.services.organization.repositories.organization_repository import OrganizationRepository
-from app.services.organization.schemas.list_organizations import ListOrganizationsRequestDto, \
-    ListOrganizationsResponseDto, DirectFilterFields, IndirectFilterFields
+from app.services.organization.schemas.list_organizations import (
+    DirectFilterFields,
+    IndirectFilterFields,
+    ListOrganizationsRequestDto,
+    ListOrganizationsResponseDto,
+)
 from app.services.organization.schemas.organization import OrganizationRead
 
 

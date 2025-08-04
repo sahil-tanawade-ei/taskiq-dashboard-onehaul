@@ -1,0 +1,41 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+from sqlalchemy.orm import selectinload
+
+from app.core.error_handler import AppValidationError
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
+from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.schemas.get_sea_fcl_freight_rate import GetSeaFclFreightRateRequest
+
+
+class GetSeaFclFreightRate(AsyncBaseCommand):
+    def __init__(self, request_dto: GetSeaFclFreightRateRequest, db_session: AsyncSession):
+        super().__init__(db_session=db_session, with_transaction=False)
+        self.request_dto = request_dto
+        self.sea_fcl_freight_rate_repo = SeaFclFreightRateRepository(db_session=db_session)
+
+    async def execute(self):
+        query = select(SeaFclFreightRate).options(
+            selectinload(SeaFclFreightRate.origin_location),
+            selectinload(SeaFclFreightRate.pol_location1),
+            selectinload(SeaFclFreightRate.pol_location2),
+            selectinload(SeaFclFreightRate.pod_location1),
+            selectinload(SeaFclFreightRate.pod_location2),
+            selectinload(SeaFclFreightRate.destination_location),
+            selectinload(SeaFclFreightRate.operator),
+            selectinload(SeaFclFreightRate.commodity),
+            selectinload(SeaFclFreightRate.container),
+        ).where(
+            SeaFclFreightRate.id == self.request_dto.id
+        )
+
+        result = await self.db_session.execute(query)
+        sea_fcl_freight_rate = result.scalars().first()
+
+        if sea_fcl_freight_rate is None:
+            raise AppValidationError(f"Sea FCL freight rate with id {self.request_dto.id} does not exist.")
+
+        return sea_fcl_freight_rate

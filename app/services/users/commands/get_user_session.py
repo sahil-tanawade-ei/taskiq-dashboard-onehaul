@@ -34,15 +34,15 @@ class GetUserSession(BaseCommand):
 
         session = await self.__find_session_or_raise()
 
-        tenant_user = await self.__find_tenant_user_or_raise(session.user_id)
+        tenant_user = await self._find_tenant_user_or_raise(session.user_id)
 
-        self.__validate_tenant_user_login(tenant_user)
+        self._validate_tenant_user_login(tenant_user)
 
         allowed_platform_modes = tenant_user.allowed_platform_modes or []
 
-        self.__validate_platform_mode(allowed_platform_modes)
+        self._validate_platform_mode(allowed_platform_modes)
 
-        self.__validate_session_mapping(session)
+        self._validate_session_mapping(session)
 
         response = await self.__generate_response(session, tenant_user)
 
@@ -51,11 +51,12 @@ class GetUserSession(BaseCommand):
     def _get_cached_key(self) -> str:
         session_id = getattr(self.payload, 'session_id', None)
         platform_mode = getattr(self.payload, 'platform_mode', None)
+        tenant_entity_id = getattr(self.payload, 'tenant_entity_id', None)
 
         if session_id is None or platform_mode is None:
             raise AppValidationError("Session ID and platform mode are required for caching")
 
-        return f"user_session:{session_id}:{platform_mode}"
+        return f"user_session:{session_id}:{platform_mode}:{tenant_entity_id}"
 
     async def _find_cached_session(self) -> dict[str, Any]:
         cached_key = self._get_cached_key()
@@ -84,7 +85,7 @@ class GetUserSession(BaseCommand):
 
         return session
 
-    async def __find_tenant_user_or_raise(self, user_id) -> Any:
+    async def _find_tenant_user_or_raise(self, user_id) -> Any:
         tenant_user = await self.tenant_user_repo.find_tenant_user_with_user(user_id=user_id)
 
         if tenant_user is None:
@@ -93,11 +94,11 @@ class GetUserSession(BaseCommand):
         return tenant_user
 
     @staticmethod
-    def __validate_tenant_user_login(tenant_user) -> None:
+    def _validate_tenant_user_login(tenant_user) -> None:
         if not tenant_user.can_login():
             raise AppValidationError("Tenant user is not allowed to login")
 
-    def __validate_platform_mode(self, allowed_platform_modes: list[str]) -> None:
+    def _validate_platform_mode(self, allowed_platform_modes: list[str]) -> None:
         if self.payload.platform_mode is None:
             raise AppValidationError("Platform mode is required for session validation")
 
@@ -105,7 +106,7 @@ class GetUserSession(BaseCommand):
             raise AppValidationError(
                 f"Platform mode {self.payload.platform_mode} is not allowed for this tenant user")
 
-    def __validate_session_mapping(self, session: UserSession) -> None:
+    def _validate_session_mapping(self, session: UserSession) -> None:
         mappings = session.user_session_mappings
 
         for mapping in mappings:

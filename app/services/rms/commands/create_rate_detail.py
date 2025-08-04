@@ -4,7 +4,10 @@ from starlette.requests import Request
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_document import CreatRateDocument
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
-from app.services.rms.schemas.create_rate_detail import CreateRateDetailRequest, CreateRateDetailResponse
+from app.services.rms.schemas.create_rate_detail import (
+    CreateRateDetailRequest,
+    CreateRateDetailResponse,
+)
 from app.services.rms.schemas.create_rate_document import CreateRateDocumentRequest
 from app.services.rms.schemas.rate_detail import RateDetailCreate
 
@@ -15,10 +18,15 @@ class CreateRateDetail(AsyncBaseCommand):
         self.request_dto = request_dto
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
         self.current_user = request.state.current_user
+        self.current_tenant_entity_id = request.state.current_tenant_entity_id
 
     async def execute(self) -> CreateRateDetailResponse:
         create_dto = RateDetailCreate.model_validate(
-            {**self.request_dto.to_dict(), "added_by_user_id": self.current_user['id']}
+            {
+                **self.request_dto.to_dict(),
+                "added_by_user_id": self.current_user['id'],
+                "procuring_entity_id": self.current_tenant_entity_id
+            }
         )
 
         rate_detail = await self.rate_detail_repo.create_rate_detail(create_dto)

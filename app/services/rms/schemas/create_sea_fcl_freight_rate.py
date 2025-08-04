@@ -1,5 +1,7 @@
 from app.extensions.base_schema import BaseSchema
-from app.services.rms.schemas.sea_fcl_freight_rate import SeaFclFreightRateFreeDays, BaseSeaFclFreightRate
+from app.services.rms.schemas.sea_fcl_freight_rate import (
+    BaseSeaFclFreightRate,
+)
 
 
 class CreateSeaFreightRateRequest(BaseSeaFclFreightRate):

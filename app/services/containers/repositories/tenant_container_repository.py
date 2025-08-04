@@ -7,7 +7,10 @@ from sqlalchemy.future import select
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.containers.models.tenant_container import TenantContainer
-from app.services.containers.schemas.tenant_container import TenantContainerCreate, TenantContainerRead
+from app.services.containers.schemas.tenant_container import (
+    TenantContainerCreate,
+    TenantContainerRead,
+)
 
 
 class TenantContainerRepository(BaseRepository):

@@ -1,5 +1,5 @@
-from app.extensions.base_schema import BaseSchema
 from app.constants.enums.organization_enums import OrganizationState
+from app.extensions.base_schema import BaseSchema
 
 
 class BaseOrganization(BaseSchema):
@@ -15,3 +15,8 @@ class OrganizationCreate(BaseOrganization):
 class OrganizationRead(BaseOrganization):
     id: int
     state: OrganizationState
+
+class OrganizationReadSummary(BaseSchema):
+    id: int
+    legal_name: str
+    trade_name: str
