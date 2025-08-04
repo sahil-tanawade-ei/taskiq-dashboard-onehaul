@@ -16,7 +16,6 @@ class TenantEntityUserRead(BaseSchema):
     state: TenantEntityUserState
 
 
-
 class TenantEntityUserUpdate(BaseSchema):
     id: int
     state: TenantEntityUserState
