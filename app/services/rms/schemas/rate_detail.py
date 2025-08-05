@@ -20,11 +20,10 @@ class BaseRateDetail(BaseSchema):
     owning_entity_id: int | None = None
     remarks: str | None = None
     primary_service: ServiceType
-    state: str = RateDetailState.ACTIVE
 
 
 class RateDetailCreate(BaseRateDetail):
-    state: str = RateDetailState.ACTIVE
+    state: str = RateDetailState.CREATED
 
 
 class RateDetailRead(RateDetailCreate):

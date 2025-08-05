@@ -52,7 +52,7 @@ class BaseSeaFclFreightRate(BaseSchema):
 
 
 class SeaFclFreightRateCreate(BaseSeaFclFreightRate):
-    state: SeaFclFreightRateState = SeaFclFreightRateState.DRAFT
+    state: SeaFclFreightRateState = SeaFclFreightRateState.CREATED
 
 
 class SeaFclFreightRateRead(BaseSeaFclFreightRate):

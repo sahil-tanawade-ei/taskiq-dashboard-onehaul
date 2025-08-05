@@ -3,7 +3,7 @@ import uuid
 from sqlalchemy import ForeignKey, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
-from app.constants.enums.rms_enums import SeaFclFreightRateChargeSate
+from app.constants.enums.rms_enums import SeaFclFreightRateChargeState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
@@ -26,7 +26,7 @@ class SeaFclFreightRateCharge(PrimaryDbBaseModel):
     currency_id: Mapped[int] = mapped_column(ForeignKey('tenant_currencies.id'), nullable=False)
     unit: Mapped[str] = mapped_column(String, nullable=False)
     value: Mapped[int] = mapped_column(nullable=False)
-    included_charge_ids: Mapped[str | None] = mapped_column(String, nullable=True)
+    included_charge_ids: Mapped[list[int] | None] = mapped_column(String, nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
     reference_id: Mapped[uuid.UUID] = mapped_column(Uuid, default=uuid.uuid4, nullable=False, index=True)
 
@@ -46,6 +46,6 @@ class SeaFclFreightRateCharge(PrimaryDbBaseModel):
 
     @validates("state")
     def validate_state(self, key, value: str) -> str:
-        if value not in SeaFclFreightRateChargeSate._value2member_map_:
+        if value not in SeaFclFreightRateChargeState._value2member_map_:
             raise AppValidationError(f"State {value} is not valid")
         return value
