@@ -29,7 +29,6 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
 
         try:
             await self.add_and_flush(tenant_user_functional_mapping)
-            breakpoint()
             return TenantUserFunctionalMappingRead.model_validate(tenant_user_functional_mapping)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Database error occurred while creating tenant: {e!s}") from e
@@ -54,7 +53,7 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during tenant update: {e!s}") from e
 
-    async def get_tenant_user_functional_mapping_tenant_user_id(self,
+    async def fetch_by_tenant_user_id(self,
                                                                 tenant_user_id: int) -> list[
         TenantUserFunctionalMappingEntityRead]:
 
