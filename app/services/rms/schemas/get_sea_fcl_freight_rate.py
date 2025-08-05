@@ -44,3 +44,4 @@ class GetSeaFclFreightRateResponse(BaseSchema):
     trade_type: TradeType
     services: list[SeaFclFreightRateServiceReadSummary]
     state: SeaFclFreightRateState
+    current_version_id: int | None = None
