@@ -1,11 +1,15 @@
 from starlette.requests import Request
 
 from app.db.transaction import transaction
-from app.services.tenant.schemas.update_tenant_user_functional_mapping import UpdateTenantUserFunctionalMappingResponse, \
-UpdateTenantUserFunctionalMappingRequest
-
+from app.services.tenant.commands.update_tenant_user_functional_mapping import (
+    UpdateTenantUserFunctionalMapping,
+)
+from app.services.tenant.schemas.update_tenant_user_functional_mapping import (
+    UpdateTenantUserFunctionalMappingRequest,
+    UpdateTenantUserFunctionalMappingResponse,
+)
 from app.services.tenant.tenant_api_router import TenantApiRouter
-from app.services.tenant.commands.update_tenant_user_functional_mapping import UpdateTenantUserFunctionalMapping
+
 router = TenantApiRouter()
 
 

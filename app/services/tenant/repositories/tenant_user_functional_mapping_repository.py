@@ -6,9 +6,12 @@ from sqlalchemy.orm import joinedload
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
-from app.services.tenant.schemas.get_tenant_user_functional_mapping import GetTenantUserFunctionalMappingResponse
-from app.services.tenant.schemas.tenant_user_functional_mapping import TenantUserFunctionalMappingRead, \
-    TenantUserFunctionalMappingCreate, TenantUserFunctionalMappingUpdate, TenantUserFunctionalMappingEntityRead
+from app.services.tenant.schemas.tenant_user_functional_mapping import (
+    TenantUserFunctionalMappingCreate,
+    TenantUserFunctionalMappingEntityRead,
+    TenantUserFunctionalMappingRead,
+    TenantUserFunctionalMappingUpdate,
+)
 
 
 class TenantUserFunctionalMappingRepository(BaseRepository):

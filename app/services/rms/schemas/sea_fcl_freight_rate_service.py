@@ -1,10 +1,11 @@
-from pydantic import Field, computed_field
+from pydantic import computed_field
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateServicePaymentTerm,
-    SeaFclFreightRateServiceState, SeaFclFreightRateServices,
+    SeaFclFreightRateServices,
+    SeaFclFreightRateServiceState,
 )
 from app.extensions.base_schema import BaseSchema
 
@@ -26,10 +27,11 @@ class SeaFclFreightRateServiceRead(BaseSeaFclFreightRateService):
     id: int
     state: SeaFclFreightRateServiceState
 
+
 class SeaFclFreightRateServiceReadSummary(BaseSchema):
     id: int
-    service_type: ServiceType = Field(..., exclude=True)
-    applicable_at: SeaFclFreightRateServiceApplicableAt = Field(..., exclude=True)
+    service_type: ServiceType
+    applicable_at: SeaFclFreightRateServiceApplicableAt
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_type: str | None = None
 
