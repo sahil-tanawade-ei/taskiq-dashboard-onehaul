@@ -1,9 +1,10 @@
+from app.constants.enums.rms_enums import SeaFclFreightRateServices
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.sea_fcl_freight_rate import BaseSeaFclFreightRate
 
 
 class CreateSeaFreightRateRequest(BaseSeaFclFreightRate):
-    pass
+    services: list[SeaFclFreightRateServices]
 
 
 class CreateSeaFreightRateResponse(BaseSchema):

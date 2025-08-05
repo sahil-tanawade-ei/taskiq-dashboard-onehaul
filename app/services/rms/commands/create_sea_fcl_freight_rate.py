@@ -1,12 +1,22 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateServiceApplicableAt,
+    SeaFclFreightRateServices,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.find_or_create_tenant_location import (
     FindOrCreateTenantLocation,
 )
 from app.services.locations.schemas.find_or_create_location import FindOrCreateLocationRequestDto
+from app.services.rms.commands.create_sea_fcl_freight_rate_service import (
+    CreateSeaFclFreightRateService,
+)
+from app.services.rms.commands.create_sea_fcl_freight_rate_version import (
+    CreateSeaFclFreightRateVersion,
+)
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
     SeaFclFreightRateRepository,
@@ -14,6 +24,12 @@ from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
 from app.services.rms.schemas.create_sea_fcl_freight_rate import (
     CreateSeaFreightRateRequest,
     CreateSeaFreightRateResponse,
+)
+from app.services.rms.schemas.create_sea_fcl_freight_rate_service import (
+    CreateSeaFclFreightRateServiceRequest,
+)
+from app.services.rms.schemas.create_sea_fcl_freight_rate_version import (
+    CreateSeaFclFreightRateVersionRequest,
 )
 from app.services.rms.schemas.sea_fcl_freight_rate import SeaFclFreightRateCreate
 
@@ -36,14 +52,21 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
         sea_fcl_freight_rate = await self.sea_fcl_freight_rate_repo.create_sea_fcl_freight(create_dto)
 
+        rate_version = await self._create_rate_version(sea_fcl_freight_rate)
+
+
+        await self.sea_fcl_freight_rate_repo.update_current_version_id(
+            sea_fcl_freight_rate.id, rate_version.id
+        )
+
+        await self._create_sea_fcl_freight_rate_services(sea_fcl_freight_rate, rate_version)
+
         return CreateSeaFreightRateResponse.model_validate(sea_fcl_freight_rate)
 
     async def _get_create_dto(self) -> SeaFclFreightRateCreate:
         location_fields = {
-            'origin_location_id', 'destination_location_id',
-            'pol_location_id1', 'pol_location_id2',
-            'pod_location_id1', 'pod_location_id2',
-            'movement_via_location_id'
+            'origin_location_id', 'destination_location_id', 'pol_location_id1', 'pol_location_id2',
+            'pod_location_id1', 'pod_location_id2', 'movement_via_location_id'
         }
 
         locations = self.request_dto.to_dict(include=location_fields)
@@ -51,14 +74,12 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
         current_tenant = self.request.state.current_tenant
 
-        find_location_dto = FindOrCreateLocationRequestDto.model_validate({
-            'tenant_id': current_tenant.id,
-            'utility_location_ids': utility_location_ids
-        })
+        find_location_dto = FindOrCreateLocationRequestDto.model_validate(
+            {'tenant_id': current_tenant.id, 'utility_location_ids': utility_location_ids}
+        )
 
         tenant_location_mapping = await FindOrCreateTenantLocation(
-            request_dto=find_location_dto,
-            db_session=self.db_session
+            request_dto=find_location_dto, db_session=self.db_session
         ).run()
 
         mapping_dict = {
@@ -74,3 +95,30 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
                 updated_data[field] = mapping_dict[utility_location_id]
 
         return SeaFclFreightRateCreate.model_validate(updated_data)
+
+    async def _create_sea_fcl_freight_rate_services(self, freight_rate, rate_version):
+        for service in self.request_dto.services:
+            if service == SeaFclFreightRateServices.SEA_FCL_FREIGHT.value:
+                service_type = service
+                applicable_at = SeaFclFreightRateServiceApplicableAt.NOT_SPECIFIED.value
+            else:
+                try:
+                    applicable_at, service_type = str(service).split('_', maxsplit=1)
+                except ValueError:
+                    raise AppValidationError(f"Invalid service format: {service.value}")
+
+            service_dto = CreateSeaFclFreightRateServiceRequest.model_validate({
+                'sea_fcl_freight_rate_id': freight_rate.id,
+                'sea_fcl_freight_rate_version_id': rate_version.id,
+                'service_type': service_type,
+                'applicable_at': applicable_at
+            })
+
+            await CreateSeaFclFreightRateService(request_dto=service_dto, db_session=self.db_session).run()
+
+    async def _create_rate_version(self, sea_fcl_freight_rate):
+        create_dto = CreateSeaFclFreightRateVersionRequest.model_validate(
+            {"sea_fcl_freight_rate_id": sea_fcl_freight_rate.id}
+        )
+
+        return await CreateSeaFclFreightRateVersion(request_dto=create_dto, db_session=self.db_session).run()
