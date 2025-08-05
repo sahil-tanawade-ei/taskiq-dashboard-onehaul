@@ -1,4 +1,3 @@
-
 from pydantic import Field
 from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes, ChargeCodeState
 from utility_app.constants.enums.global_enums import ServiceType, TradeType
@@ -27,3 +26,9 @@ class TenantChargeCodeRead(BaseTenantChargeCode):
     id: int
     state: ChargeCodeState
     utility_charge_code_id: int = Field(default=None, exclude=True)
+
+
+class TenantChargeCodeReadSummary(BaseSchema):
+    id: int
+    name: str
+    code: str = Field(..., alias='charge_code')
