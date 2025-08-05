@@ -2,8 +2,11 @@ from datetime import datetime
 
 from pydantic import field_validator, model_validator
 
-from app.constants.enums.rms_enums import SeaFclFreightRateVersionState, SeaFclFreightRateValidityBasis, \
-    SeaFclFreightRateFreeDaysType
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateFreeDaysType,
+    SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateVersionState,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
 

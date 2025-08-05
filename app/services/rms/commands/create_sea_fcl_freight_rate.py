@@ -1,15 +1,22 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app.constants.enums.rms_enums import SeaFclFreightRateServices, SeaFclFreightRateServiceApplicableAt
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateServiceApplicableAt,
+    SeaFclFreightRateServices,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.find_or_create_tenant_location import (
     FindOrCreateTenantLocation,
 )
 from app.services.locations.schemas.find_or_create_location import FindOrCreateLocationRequestDto
-from app.services.rms.commands.create_sea_fcl_freight_rate_service import CreateSeaFclFreightRateService
-from app.services.rms.commands.create_sea_fcl_freight_rate_version import CreateSeaFclFreightRateVersion
+from app.services.rms.commands.create_sea_fcl_freight_rate_service import (
+    CreateSeaFclFreightRateService,
+)
+from app.services.rms.commands.create_sea_fcl_freight_rate_version import (
+    CreateSeaFclFreightRateVersion,
+)
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
     SeaFclFreightRateRepository,
@@ -18,8 +25,12 @@ from app.services.rms.schemas.create_sea_fcl_freight_rate import (
     CreateSeaFreightRateRequest,
     CreateSeaFreightRateResponse,
 )
-from app.services.rms.schemas.create_sea_fcl_freight_rate_service import CreateSeaFclFreightRateServiceRequest
-from app.services.rms.schemas.create_sea_fcl_freight_rate_version import CreateSeaFclFreightRateVersionRequest
+from app.services.rms.schemas.create_sea_fcl_freight_rate_service import (
+    CreateSeaFclFreightRateServiceRequest,
+)
+from app.services.rms.schemas.create_sea_fcl_freight_rate_version import (
+    CreateSeaFclFreightRateVersionRequest,
+)
 from app.services.rms.schemas.sea_fcl_freight_rate import SeaFclFreightRateCreate
 
 
@@ -93,7 +104,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
             else:
                 try:
                     applicable_at, service_type = str(service).split('_', maxsplit=1)
-                except ValueError as e:
+                except ValueError:
                     raise AppValidationError(f"Invalid service format: {service.value}")
 
             service_dto = CreateSeaFclFreightRateServiceRequest.model_validate({

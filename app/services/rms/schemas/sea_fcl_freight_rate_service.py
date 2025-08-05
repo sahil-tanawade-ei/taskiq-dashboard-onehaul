@@ -1,7 +1,10 @@
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, SeaFclFreightRateServicePaymentTerm, \
-    SeaFclFreightRateServiceState
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateServiceApplicableAt,
+    SeaFclFreightRateServicePaymentTerm,
+    SeaFclFreightRateServiceState,
+)
 from app.extensions.base_schema import BaseSchema
 
 

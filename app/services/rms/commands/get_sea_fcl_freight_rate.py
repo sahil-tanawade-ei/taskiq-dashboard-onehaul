@@ -8,7 +8,10 @@ from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
     SeaFclFreightRateRepository,
 )
-from app.services.rms.schemas.get_sea_fcl_freight_rate import GetSeaFclFreightRateRequest, GetSeaFclFreightRateResponse
+from app.services.rms.schemas.get_sea_fcl_freight_rate import (
+    GetSeaFclFreightRateRequest,
+    GetSeaFclFreightRateResponse,
+)
 
 
 class GetSeaFclFreightRate(AsyncBaseCommand):

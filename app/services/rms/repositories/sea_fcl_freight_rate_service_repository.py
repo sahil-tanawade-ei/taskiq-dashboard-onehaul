@@ -2,8 +2,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
-from app.services.rms.schemas.sea_fcl_freight_rate_service import SeaFclFreightRateServiceCreate, \
-    SeaFclFreightRateServiceRead
+from app.services.rms.schemas.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateServiceCreate,
+    SeaFclFreightRateServiceRead,
+)
 
 
 class SeaFclFreightRateServiceRepository(BaseRepository):

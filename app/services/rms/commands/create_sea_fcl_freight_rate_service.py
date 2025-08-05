@@ -1,9 +1,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.rms.repositories.sea_fcl_freight_rate_service_repository import SeaFclFreightRateServiceRepository
-from app.services.rms.schemas.create_sea_fcl_freight_rate_service import CreateSeaFclFreightRateServiceRequest, \
-    CreateSeaFclFreightRatesServiceResponse
+from app.services.rms.repositories.sea_fcl_freight_rate_service_repository import (
+    SeaFclFreightRateServiceRepository,
+)
+from app.services.rms.schemas.create_sea_fcl_freight_rate_service import (
+    CreateSeaFclFreightRateServiceRequest,
+    CreateSeaFclFreightRatesServiceResponse,
+)
 from app.services.rms.schemas.sea_fcl_freight_rate_service import SeaFclFreightRateServiceCreate
 
 

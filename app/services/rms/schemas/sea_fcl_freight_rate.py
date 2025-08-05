@@ -1,16 +1,15 @@
-from datetime import datetime
 
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import model_validator
 from utility_app.constants.enums.global_enums import TradeType
 
 from app.constants.enums.rms_enums import (
-    SeaFclFreightRateFreeDaysType,
     SeaFclFreightRateMovementType,
     SeaFclFreightRateState,
-    SeaFclFreightRateTransportationMode, SeaFclFreightRateValidityBasis
+    SeaFclFreightRateTransportationMode,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
+
 
 class BaseSeaFclFreightRate(BaseSchema):
     rate_detail_id: int
