@@ -31,12 +31,15 @@ class TenantUser(PrimaryDbBaseModel):
     is_blocked = Column(Boolean, default=False, nullable=False, index=True)
     reporting_manager_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
 
+
     # ========== Relationships ==========
     tenant = relationship('Tenant', back_populates='tenant_users')
     user = relationship('User', foreign_keys='TenantUser.user_id')
     reporting_manager = relationship('User', foreign_keys='TenantUser.reporting_manager_id')
     employment_entity = relationship('TenantEntity', foreign_keys='TenantUser.employment_entity_id')
     exclusive_entity = relationship('TenantEntity', foreign_keys='TenantUser.exclusive_entity_id')
+
+    tenant_user_functional_mappings = relationship('TenantUserFunctionalMapping', back_populates='tenant_user')
 
     # =========== Indexes ===============
 

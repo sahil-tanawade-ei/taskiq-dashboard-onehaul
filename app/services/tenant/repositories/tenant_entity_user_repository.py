@@ -17,7 +17,7 @@ class TenantEntityUserRepository(BaseRepository):
         super().__init__(db_session=db_session, model=TenantEntityUser)
 
     async def create_tenant_entity_user(self, data: TenantEntityUserCreate) -> TenantEntityUserRead:
-
+        breakpoint()
         tenant_entity_user = await self.find_or_initialized_by(
             {"user_id": data.user_id, "tenant_entity_id": data.tenant_entity_id}
         )

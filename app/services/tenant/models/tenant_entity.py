@@ -21,6 +21,8 @@ class TenantEntity(PrimaryDbBaseModel):
         'TenantEntityUser', back_populates='tenant_entity', cascade='all, delete-orphan'
     )
 
+    tenant_user_functional_mappings = relationship('TenantUserFunctionalMapping', back_populates='tenant_entity')
+
     def __repr__(self):
         return (f"<TenantEntity(id={self.id}, tenant_id={self.tenant_id}, legal_name='{self.legal_name}', "
                 f"short_name='{self.short_name}', is_primary={self.is_primary}, state='{self.state}')>")
