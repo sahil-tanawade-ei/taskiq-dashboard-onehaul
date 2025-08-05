@@ -1,0 +1,23 @@
+from datetime import datetime
+
+from app.constants.enums.rms_enums import SeaFclFreightRateValidityBasis, \
+    SeaFclFreightRateVersionState
+from app.extensions.base_schema import BaseSchema
+from app.services.rms.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateFreeDays
+
+
+class CreateSeaFclFreightRateVersionRequest(BaseSchema):
+    sea_fcl_freight_rate_id: int
+    version: float = 0.1
+    validity_start_date: datetime | None = None
+    validity_end_date: datetime | None = None
+    validity_basis: SeaFclFreightRateValidityBasis | None = None
+    origin_free_days: SeaFclFreightRateFreeDays | None = None
+    destination_free_days: SeaFclFreightRateFreeDays | None = None
+    state: SeaFclFreightRateVersionState = SeaFclFreightRateVersionState.ACTIVE
+
+
+class CreateSeaFclFreightRateVersionResponse(BaseSchema):
+    id: int
+    sea_fcl_freight_rate_id: int
+    version_number: float

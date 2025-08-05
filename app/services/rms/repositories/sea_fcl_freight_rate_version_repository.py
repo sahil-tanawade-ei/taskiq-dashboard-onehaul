@@ -1,0 +1,21 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.extensions.base_repository import BaseRepository
+from app.services.rms.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
+from app.services.rms.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateVersionCreate, \
+    SeaFclFreightRateVersionRead
+
+
+class SeaFclFreightRateVersionRepository(BaseRepository):
+    def __init__(self, db_session: AsyncSession):
+        super().__init__(db_session=db_session, model=SeaFclFreightRateVersion)
+
+    async def create_fcl_freight_rate_version(
+            self, create_dto: SeaFclFreightRateVersionCreate
+    ) -> SeaFclFreightRateVersionRead:
+        try:
+            sea_fcl_freight_rate_version = SeaFclFreightRateVersion(**create_dto.to_dict())
+            await self.add_and_flush(sea_fcl_freight_rate_version)
+            return SeaFclFreightRateVersionRead.model_validate(sea_fcl_freight_rate_version)
+        except Exception as e:
+            raise e
