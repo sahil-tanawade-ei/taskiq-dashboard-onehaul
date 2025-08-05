@@ -1,3 +1,4 @@
+from enum import Enum
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict
@@ -8,8 +9,14 @@ class BaseSchema(BaseModel):
         from_attributes=True, use_enum_values=True, populate_by_name=True
     )
 
-    def to_dict(self, **kwargs) -> dict[str, Any]:
-        return self.model_dump(mode="json", exclude_none=True, **kwargs)
+    def to_dict(self, mode: str = "json", **kwargs) -> dict[str, Any]:
+        data = self.model_dump(mode=mode, exclude_none=True, **kwargs)
+
+        if mode == "python":
+            for k, v in data.items():
+                if isinstance(v, Enum):
+                    data[k] = v.value
+        return data
 
 
 class BaseListRequestDto(BaseSchema):

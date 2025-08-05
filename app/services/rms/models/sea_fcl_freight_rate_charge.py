@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import ForeignKey, String, Uuid
+from sqlalchemy import ForeignKey, String, Uuid, ARRAY, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.rms_enums import SeaFclFreightRateChargeState
@@ -26,7 +26,7 @@ class SeaFclFreightRateCharge(PrimaryDbBaseModel):
     currency_id: Mapped[int] = mapped_column(ForeignKey('tenant_currencies.id'), nullable=False)
     unit: Mapped[str] = mapped_column(String, nullable=False)
     value: Mapped[int] = mapped_column(nullable=False)
-    included_charge_ids: Mapped[list[int] | None] = mapped_column(String, nullable=True)
+    included_charge_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
     reference_id: Mapped[uuid.UUID] = mapped_column(Uuid, default=uuid.uuid4, nullable=False, index=True)
 

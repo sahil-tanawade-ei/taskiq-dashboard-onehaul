@@ -1,0 +1,63 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+from dateutil.parser import parse
+
+from app.core.error_handler import AppValidationError
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.commands.create_sea_fcl_freight_rate_charge import CreateSeaFclFreightRateCharge
+from app.services.rms.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
+from app.services.rms.repositories.sea_fcl_freight_rate_service_repository import SeaFclFreightRateServiceRepository
+from app.services.rms.repositories.sea_fcl_freight_rate_version_repository import SeaFclFreightRateVersionRepository
+from app.services.rms.schemas.create_sea_fcl_freight_rate_attributes import CreateSeaFclFreightRateAttributesRequest, \
+    CreateSeaFclFreightRateAttributesResponse
+from app.services.rms.schemas.create_sea_fcl_freight_rate_charge import CreateSeaFclFreightRateChargeRequest
+from app.services.rms.schemas.sea_fcl_freight_rate_service import SeaFclFreightRateServiceUpdate
+from app.services.rms.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateVersionUpdate
+
+
+class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
+    def __init__(self, request_dto: CreateSeaFclFreightRateAttributesRequest, db_session: AsyncSession):
+        super().__init__(db_session=db_session)
+        self.request_dto = request_dto
+        self.fcl_freight_rate_repo = SeaFclFreightRateRepository(db_session=db_session)
+        self.fcl_freight_rate_version_repo = SeaFclFreightRateVersionRepository(db_session=db_session)
+        self.fcl_freight_rate_service_repo = SeaFclFreightRateServiceRepository(db_session=db_session)
+
+    async def execute(self) -> CreateSeaFclFreightRateAttributesResponse:
+        fcl_freight_rate = await self.fcl_freight_rate_repo.find_by('id', self.request_dto.sea_fcl_freight_rate_id)
+
+        if not fcl_freight_rate:
+            raise AppValidationError(details={"sea_fcl_freight_rate_id": "invalid sea fcl freight rate id"})
+
+        await self._update_rate_version(fcl_freight_rate)
+        await self._update_rate_services()
+
+        return CreateSeaFclFreightRateAttributesResponse(
+            sea_fcl_freight_rate_id=self.request_dto.sea_fcl_freight_rate_id
+        )
+
+    async def _update_rate_version(self, fcl_freight_rate):
+        update_dto = SeaFclFreightRateVersionUpdate.model_validate(
+            {
+                "id": fcl_freight_rate.current_version_id,
+                **self.request_dto.to_dict(mode='python')
+            }
+        )
+        await self.fcl_freight_rate_version_repo.update_fcl_freight_rate_version(update_dto=update_dto)
+
+    async def _update_rate_services(self):
+        for service in self.request_dto.services:
+            update_dto = SeaFclFreightRateServiceUpdate.model_validate(service)
+            await self.fcl_freight_rate_service_repo.update_fcl_freight_rate_service(update_dto=update_dto)
+            await self._create_or_update_rate_service_charges(service_dto=service)
+
+    async def _create_or_update_rate_service_charges(self, service_dto):
+        for charge in service_dto.charges:
+            create_dto = CreateSeaFclFreightRateChargeRequest.model_validate(
+                {
+                    **charge.to_dict(),
+                    'sea_fcl_freight_rate_service_id': service_dto.id,
+                    'sea_fcl_freight_rate_id': self.request_dto.sea_fcl_freight_rate_id
+                }
+            )
+
+            await CreateSeaFclFreightRateCharge(request_dto=create_dto, db_session=self.db_session).run()

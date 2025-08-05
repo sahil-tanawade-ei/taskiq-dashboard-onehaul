@@ -122,6 +122,17 @@ class BaseRepository:
         result = await self.db_session.execute(query)
         return result.scalar_one_or_none()
 
+    async def find_by_filter(self, **filters) -> Any:
+        model = self._get_model()
+        query = select(model)
+
+        for key, value in filters.items():
+            column = self._get_column(key)
+            query = query.where(column == value)
+
+        result = await self.db_session.execute(query)
+        return result.scalar_one_or_none()
+
     # = This method is used to add an instance to the session and flush it.
     async def add_and_flush(self, instance):
         self.db_session.add(instance)
@@ -186,13 +197,6 @@ class BaseRepository:
 
     async def last(self, model):
         query = select(model).order_by(model.id.desc())
-        result = await self.db_session.execute(query)
-        return result.scalar_one_or_none()
-
-    async def find_by_filter(self, model, **filters):
-        query = select(model)
-        for key, value in filters.items():
-            query = query.where(getattr(model, key) == value)
         result = await self.db_session.execute(query)
         return result.scalar_one_or_none()
 

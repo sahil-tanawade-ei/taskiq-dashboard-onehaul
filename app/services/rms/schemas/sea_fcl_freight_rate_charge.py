@@ -1,3 +1,5 @@
+import uuid
+
 from app.constants.enums.rms_enums import SeaFclFreightRateChargeState
 from app.extensions.base_schema import BaseSchema
 
@@ -11,7 +13,7 @@ class SeaFclFreightRateChargeCreate(BaseSchema):
     unit: str
     value: int
     included_charge_ids: list[int] | None = None
-    state: SeaFclFreightRateChargeState.ACTIVE
+    state: str = SeaFclFreightRateChargeState.ACTIVE
     reference_id: str | None = None
 
 
@@ -25,5 +27,5 @@ class SeaFclFreightRateChargeRead(BaseSchema):
     unit: str
     value: int
     included_charge_ids: list[int] | None = None
-    reference_id: str
+    reference_id: uuid.UUID
     state: SeaFclFreightRateChargeState

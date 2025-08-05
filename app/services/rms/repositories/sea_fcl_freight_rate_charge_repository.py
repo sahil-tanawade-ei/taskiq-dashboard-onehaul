@@ -8,10 +8,21 @@ class SeaFclFreightRateChargeRepository(BaseRepository):
     def __init__(self, db_session):
         super().__init__(db_session=db_session, model=SeaFclFreightRateCharge)
 
-    async def create(self, create_dto: SeaFclFreightRateChargeCreate) -> SeaFclFreightRateChargeRead:
-        try:
-            sea_fcl_freight_rate_charge = SeaFclFreightRateCharge(**create_dto.to_dict())
-            await self.add_and_flush(sea_fcl_freight_rate_charge)
-            return SeaFclFreightRateChargeRead.model_validate(sea_fcl_freight_rate_charge)
-        except Exception as e:
-            raise e
+    async def create(
+            self, create_dto: SeaFclFreightRateChargeCreate
+    ) -> SeaFclFreightRateChargeRead:
+        charge = await self.find_or_initialized_by({
+            "sea_fcl_freight_rate_id": create_dto.sea_fcl_freight_rate_id,
+            "sea_fcl_freight_rate_service_id": create_dto.sea_fcl_freight_rate_service_id,
+            "charge_code_id": create_dto.charge_code_id
+        })
+
+        exclude_keys = {"sea_fcl_freight_rate_id", "sea_fcl_freight_rate_service_id", "charge_code_id"}
+        update_data = create_dto.to_dict(exclude=exclude_keys)
+
+        for key, value in update_data.items():
+            setattr(charge, key, value)
+
+        await self.add_and_flush(charge)
+
+        return SeaFclFreightRateChargeRead.model_validate(charge)
