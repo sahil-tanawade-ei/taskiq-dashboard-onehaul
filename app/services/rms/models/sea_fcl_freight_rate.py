@@ -51,6 +51,7 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     # ========== Relationships ==========
+    rate_detail: Mapped["RateDetail"] = relationship()
     origin_location: Mapped["TenantLocation"] = relationship(foreign_keys=[origin_location_id])
     pol_location1: Mapped["TenantLocation"] = relationship(foreign_keys=[pol_location_id1])
     pol_location2: Mapped["TenantLocation"] = relationship(foreign_keys=[pol_location_id2])

@@ -38,6 +38,9 @@ class RateDetail(PrimaryDbBaseModel):
     added_by_user: Mapped["User"] = relationship(foreign_keys=[added_by_user_id])
     owning_entity: Mapped["TenantEntity"] = relationship(foreign_keys=[owning_entity_id])
     rate_documents: Mapped[list["RateDocument"]] = relationship(back_populates="rate_detail")
+    sea_fcl_freight_rates: Mapped[list["SeaFclFreightRate"]] = relationship(
+        back_populates="rate_detail", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return (

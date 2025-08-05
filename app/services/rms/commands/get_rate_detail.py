@@ -25,6 +25,7 @@ class GetRateDetail(AsyncBaseCommand):
                 selectinload(RateDetail.procured_by_user),
                 selectinload(RateDetail.rate_documents),
                 selectinload(RateDetail.added_by_user),
+                selectinload(RateDetail.sea_fcl_freight_rates),
             )
             .where(RateDetail.id == self.request_dto.id)
         )
