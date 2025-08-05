@@ -1,9 +1,10 @@
+from pydantic import Field, computed_field
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateServicePaymentTerm,
-    SeaFclFreightRateServiceState,
+    SeaFclFreightRateServiceState, SeaFclFreightRateServices,
 )
 from app.extensions.base_schema import BaseSchema
 
@@ -24,3 +25,18 @@ class SeaFclFreightRateServiceCreate(BaseSeaFclFreightRateService):
 class SeaFclFreightRateServiceRead(BaseSeaFclFreightRateService):
     id: int
     state: SeaFclFreightRateServiceState
+
+class SeaFclFreightRateServiceReadSummary(BaseSchema):
+    id: int
+    service_type: ServiceType = Field(..., exclude=True)
+    applicable_at: SeaFclFreightRateServiceApplicableAt = Field(..., exclude=True)
+    payment_term: SeaFclFreightRateServicePaymentTerm | None = None
+    rate_source_type: str | None = None
+
+    @computed_field
+    @property
+    def service_name(self) -> str:
+        if self.service_type == ServiceType.SEA_FCL_FREIGHT.value:
+            return SeaFclFreightRateServices.SEA_FCL_FREIGHT.value
+        else:
+            return f"{self.applicable_at}_{self.service_type}"

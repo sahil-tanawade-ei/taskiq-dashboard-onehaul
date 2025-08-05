@@ -44,6 +44,10 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     commodity_id: Mapped[int] = mapped_column(ForeignKey("tenant_commodities.id"), nullable=False, index=True)
     container_id: Mapped[int] = mapped_column(ForeignKey("tenant_containers.id"), nullable=False, index=True)
     trade_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    current_version_id: Mapped[int | None] = mapped_column(
+        ForeignKey("sea_fcl_freight_rate_versions.id"),
+        nullable=True, index=True
+    )
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     # ========== Relationships ==========
@@ -57,6 +61,17 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     commodity: Mapped["TenantCommodity"] = relationship(foreign_keys=[commodity_id])
     container: Mapped["TenantContainer"] = relationship(foreign_keys=[container_id])
     charges: Mapped[list["SeaFclFreightRateCharge"]] = relationship(back_populates="sea_fcl_freight_rate")
+    current_rate_version: Mapped["SeaFclFreightRateVersion"] = relationship(
+        "SeaFclFreightRateVersion",
+        primaryjoin="SeaFclFreightRate.current_version_id == SeaFclFreightRateVersion.id"
+    )
+    current_rate_services: Mapped[list["SeaFclFreightRateService"]] = relationship(
+        "SeaFclFreightRateService",
+        primaryjoin=(
+            "SeaFclFreightRate.id == foreign(SeaFclFreightRateService.sea_fcl_freight_rate_id)"
+            "and SeaFclFreightRate.current_version_id == foreign(SeaFclFreightRateService.rate_version_id)"
+        )
+    )
 
     def __repr__(self):
         return (
