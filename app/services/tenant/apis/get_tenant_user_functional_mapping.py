@@ -12,7 +12,7 @@ router = TenantApiRouter()
 from app.services.tenant.commands.get_tenant_user_functional_mapping import GetTenantUserFunctionalMapping
 
 
-@router.get("/get_tenant_user_functional_mapping", response_model= list[GetTenantUserFunctionalMappingResponse])
+@router.get("/get_tenant_user_functional_mapping", response_model= GetTenantUserFunctionalMappingResponse)
 async def create_tenant_user_functional_mapping(request: Request, tenant_user_id: int = Query(...)):
     db_session = request.state.db_session
 
