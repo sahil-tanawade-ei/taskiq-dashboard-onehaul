@@ -1,14 +1,16 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-
-from app.services.tenant.schemas.update_tenant_user_functional_mapping import UpdateTenantUserFunctionalMappingRequest, \
-    UpdateTenantUserFunctionalMappingResponse
-
-from app.services.tenant.repositories.tenant_user_functional_mapping_repository import \
-    TenantUserFunctionalMappingRepository
-from app.services.tenant.schemas.tenant_user_functional_mapping import TenantUserFunctionalMappingRead, \
-    TenantUserFunctionalMappingUpdate
+from app.services.tenant.repositories.tenant_user_functional_mapping_repository import (
+    TenantUserFunctionalMappingRepository,
+)
+from app.services.tenant.schemas.tenant_user_functional_mapping import (
+    TenantUserFunctionalMappingUpdate,
+)
+from app.services.tenant.schemas.update_tenant_user_functional_mapping import (
+    UpdateTenantUserFunctionalMappingRequest,
+    UpdateTenantUserFunctionalMappingResponse,
+)
 
 
 class UpdateTenantUserFunctionalMapping(AsyncBaseCommand):

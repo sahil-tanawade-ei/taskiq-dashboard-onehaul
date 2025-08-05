@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import EmailStr
+from pydantic import EmailStr, computed_field
 
 from app.constants.enums.global_enums import Platform
 from app.constants.enums.user_session_enums import UserSessionAuthMode
@@ -32,6 +32,11 @@ class UserRead(BaseSchema):
     email: EmailStr | None = None
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
+
+    @computed_field
+    @property
+    def user_id(self) -> int:
+        return self.id
 
 
 class UserSessionCreate(BaseSchema):

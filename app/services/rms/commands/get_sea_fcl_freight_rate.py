@@ -31,12 +31,13 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
             selectinload(SeaFclFreightRate.operator),
             selectinload(SeaFclFreightRate.commodity),
             selectinload(SeaFclFreightRate.container),
-        ).where(
-            SeaFclFreightRate.id == self.request_dto.id
-        )
+            selectinload(SeaFclFreightRate.current_rate_services),
+        ).where(SeaFclFreightRate.id == self.request_dto.id)
 
         result = await self.db_session.execute(query)
         sea_fcl_freight_rate = result.scalars().first()
+
+        sea_fcl_freight_rate.services = sea_fcl_freight_rate.current_rate_services
 
         if sea_fcl_freight_rate is None:
             raise AppValidationError(f"Sea FCL freight rate with id {self.request_dto.id} does not exist.")

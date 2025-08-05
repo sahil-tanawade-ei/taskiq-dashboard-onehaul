@@ -1,4 +1,3 @@
-
 from pydantic import model_validator
 from utility_app.constants.enums.global_enums import TradeType
 
@@ -60,3 +59,8 @@ class SeaFclFreightRateRead(BaseSeaFclFreightRate):
     id: int
     serial_id: int
     state: SeaFclFreightRateState
+
+
+class SeaFclFreightRateReadSummary(BaseSchema):
+    id: int
+    serial_id: int

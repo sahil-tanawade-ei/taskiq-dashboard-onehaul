@@ -7,6 +7,7 @@ from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization import OrganizationReadSummary
 from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
 from app.services.rms.schemas.rate_document import RateDocumentSummary
+from app.services.rms.schemas.sea_fcl_freight_rate import SeaFclFreightRateReadSummary
 from app.services.tenant.schemas.tenant_entity import TenantEntityReadSummary
 from app.services.users.schemas.user_schema import UserRead
 
@@ -20,7 +21,7 @@ class GetRateDetailResponse(BaseSchema):
     organization: OrganizationReadSummary
     organization_user: OrganizationUserReadSummary
     rate_source: RateSource
-    rate_source_id: str
+    rate_source_id: str | None = None
     source_valid_from: datetime | None = None
     source_valid_to: datetime | None = None
     procuring_entity: TenantEntityReadSummary
@@ -29,3 +30,4 @@ class GetRateDetailResponse(BaseSchema):
     remarks: str | None = None
     primary_service: ServiceType
     rate_proofs: list[RateDocumentSummary] | None = None
+    sea_fcl_freight_rates: list[SeaFclFreightRateReadSummary] | None = None
