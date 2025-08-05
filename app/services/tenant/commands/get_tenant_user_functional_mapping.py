@@ -14,12 +14,7 @@ class GetTenantUserFunctionalMapping(AsyncBaseCommand):
         self.request_dto = request_dto
         self.tenant_entity_user_repo = TenantUserFunctionalMappingRepository(db_session=db_session)
 
-    async def execute(self) -> list[GetTenantUserFunctionalMappingResponse]:
+    async def execute(self) -> GetTenantUserFunctionalMappingResponse:
         response = await self.tenant_entity_user_repo.fetch_by_tenant_user_id(
             tenant_user_id=self.request_dto.tenant_user_id)
-        return [
-            GetTenantUserFunctionalMappingResponse(
-                mappings=[TenantUserFunctionalMappingResponse.model_validate(r)]
-            )
-            for r in response
-        ]
+        return GetTenantUserFunctionalMappingResponse( data= [TenantUserFunctionalMappingResponse.model_validate(r) for r in response])
