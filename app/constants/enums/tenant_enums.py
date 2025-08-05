@@ -35,3 +35,7 @@ class TenantEntityState(enum.Enum):
 class TenantEntityUserState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
+class TenantEntityUserFunctionalMappingState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"

@@ -78,5 +78,25 @@
         "allowed": true
       }
     }
+  },
+    "update_tenant_user_functional_mapping": {
+    "method": "PATCH",
+    "description": "Update Tenant User Functional Mapping",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+   "get_tenant_user_functional_mapping": {
+    "method": "GET",
+    "description": "GET Tenant User Functional Mapping",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }
