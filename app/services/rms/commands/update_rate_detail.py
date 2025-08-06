@@ -3,7 +3,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
-from app.services.rms.schemas.update_rate_detail import UpdateRateDetailRequest, UpdateRateDetailResponse
+from app.services.rms.schemas.update_rate_detail import (
+    UpdateRateDetailRequest,
+    UpdateRateDetailResponse,
+)
 
 
 class UpdateRateDetail(AsyncBaseCommand):
