@@ -6,20 +6,26 @@ from sqlalchemy.future import select
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
-from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeCreate
+from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeCreate, TenantChargeCodeRead
 
 
 class TenantChargeCodeRepository(BaseRepository):
     def __init__(self, db_session):
         super().__init__(db_session, model=TenantChargeCode)
 
-    async def create_tenant_charge_code(self, dto: TenantChargeCodeCreate):
+    async def create_tenant_charge_code(self, dto: TenantChargeCodeCreate) -> TenantChargeCodeRead:
         tenant_charge_code = TenantChargeCode(**dto.to_dict())
+        tenant_charge_code = await self.find_or_initialized_by({"code": tenant_charge_code.code})
 
+        update_fields = dto.to_dict(exclude_unset=True)
+
+        for field, value in update_fields.items():
+            setattr(tenant_charge_code, field, value)
         try:
-            tenant_charge_code = await self.add_and_flush(tenant_charge_code)
-            return tenant_charge_code
+            await self.add_and_flush(tenant_charge_code)
+            return TenantChargeCodeRead.model_validate(tenant_charge_code)
         except Exception as e:
+
             raise AppDatabaseError(message="Failed to create tenant charge code", details={"error": str(e)})
 
     async def get_existing_utility_charge_code_ids(self) -> list[int]:
@@ -29,6 +35,7 @@ class TenantChargeCodeRepository(BaseRepository):
             )
 
             result = await self.db_session.execute(query)
+
             return cast(list[int], result.scalars().all())
         except SQLAlchemyError as e:
             message = "Failed to fetch tenant charge code ids"

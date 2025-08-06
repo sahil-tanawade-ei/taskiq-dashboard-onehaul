@@ -1,0 +1,31 @@
+from sqlalchemy import select
+from sqlalchemy.exc import DatabaseError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.extensions.base_repository import BaseRepository
+from app.services.charge_codes.models.tenant_charge_code_service import TenantChargeCodeService
+from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceCreate, \
+    TenantChargeCodeServiceRead
+
+
+class TenantChargeCodeServiceRepository(BaseRepository):
+    def __init__(self, db_session: AsyncSession):
+        super().__init__(db_session, model=TenantChargeCodeService)
+
+    async def create_charge_code_service(self, dto: TenantChargeCodeServiceCreate) -> TenantChargeCodeServiceRead:
+
+        charge_code_service_dto = TenantChargeCodeService(**dto.to_dict())
+        charge_code_service = await self.find_or_initialized_by(
+            {"service_type": charge_code_service_dto.service_type,
+             "tenant_charge_code_id": charge_code_service_dto.tenant_charge_code_id
+             })
+
+        update_fields = dto.to_dict(exclude_unset=True)
+
+        for field, value in update_fields.items():
+            setattr(charge_code_service, field, value)
+        try:
+            await self.add_and_flush(charge_code_service)
+            return TenantChargeCodeServiceRead.model_validate(charge_code_service)
+        except DatabaseError as e:
+            raise e

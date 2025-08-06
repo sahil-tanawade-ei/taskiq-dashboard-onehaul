@@ -1,6 +1,8 @@
 from sqlalchemy import ARRAY, Boolean, Column, Integer, String
-from sqlalchemy.orm import validates
-from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes, ChargeCodeState
+from sqlalchemy.orm import validates, Mapped, mapped_column, relationship
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
+
+from app.constants.enums.charge_code_enums import ApplicableUnitTypes, TenantChargeCodeState
 
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
@@ -8,23 +10,26 @@ from app.extensions.base_model_mixin import PrimaryDbBaseModel
 class TenantChargeCode(PrimaryDbBaseModel):
     __tablename__ = "tenant_charge_codes"
 
-    id = Column(Integer, primary_key=True)
-    name = Column(String, nullable=False)
-    description = Column(String, nullable=False)
-    code = Column(String, nullable=False)
-    service_type = Column(String, nullable=False, index=True)
-    applicable_units = Column(ARRAY(String), nullable=True)
-    default_unit = Column(String, nullable=False)
-    is_mandatory = Column(Boolean, nullable=False, default=False, index=True)
-    trade_type = Column(String, nullable=False)
-    incoterm = Column(String, nullable=True)
-    state = Column(String, nullable=False, index=True)
-    utility_charge_code_id = Column(Integer, nullable=True, index=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    code: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    description: Mapped[str] = mapped_column(String, nullable=True)
+    applied_at: Mapped[str] = mapped_column(String, nullable=True)
+    default_unit: Mapped[str] = mapped_column(String, nullable=False)
+    applicable_units: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=True)
+    calculation_detail: Mapped[str] = mapped_column(String, nullable=True)
+    state: Mapped[str] = mapped_column(String, nullable=False)
+    utility_charge_code_id: Mapped[int] = mapped_column(Integer, nullable=True)
+
+    services: Mapped[list["TenantChargeCodeService"]] = relationship(
+        "TenantChargeCodeService", back_populates="tenant_charge_code", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
-        return f"<ChargeCode(id={self.id}, name={self.name}, code={self.code}, service_type={self.service_type}, " \
-               f"default_unit={self.default_unit}, is_mandatory={self.is_mandatory}, trade_type={self.trade_type}, " \
-               f"incoterm={self.incoterm}, state={self.state})>"
+        return (
+            f"<ChargeCode(id={self.id}, name='{self.name}', short_code='{self.code}', "
+            f"applicability='{self.applied_at}', default_unit='{self.default_unit}')>"
+        )
 
     @validates("default_unit")
     def validate_default_unit(self, key, value):
@@ -42,6 +47,14 @@ class TenantChargeCode(PrimaryDbBaseModel):
 
     @validates("state")
     def validate_state(self, key, value):
-        if value not in ChargeCodeState._value2member_map_:
+        if value not in TenantChargeCodeState._value2member_map_:
             raise ValueError("Invalid state value")
+        return value
+
+    @validates("applied_at")
+    def validate_applied_at(self, key, value):
+        if value is None:
+            return value
+        if value not in ChargeCodeApplicability._value2member_map_:
+            raise ValueError("Invalid applicability value")
         return value
