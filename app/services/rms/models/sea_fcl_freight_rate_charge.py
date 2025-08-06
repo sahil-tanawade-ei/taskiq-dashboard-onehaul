@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import ForeignKey, String, Uuid, ARRAY, Integer
+from sqlalchemy import ARRAY, ForeignKey, Integer, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.rms_enums import SeaFclFreightRateChargeState

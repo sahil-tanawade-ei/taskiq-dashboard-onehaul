@@ -3,8 +3,12 @@ from datetime import datetime
 from pydantic import computed_field
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateValidityBasis, SeaFclFreightRateServicePaymentTerm, \
-    SeaFclFreightRateServiceApplicableAt, SeaFclFreightRateServices
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateServiceApplicableAt,
+    SeaFclFreightRateServicePaymentTerm,
+    SeaFclFreightRateServices,
+    SeaFclFreightRateValidityBasis,
+)
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateFreeDays
 

@@ -13,7 +13,6 @@ from app.services.rms.schemas.get_sea_fcl_freight_rate import (
     GetSeaFclFreightRateRequest,
     GetSeaFclFreightRateResponse,
 )
-from app.services.rms.schemas.sea_fcl_freight_rate import SeaFclFreightRateRead
 
 
 class GetSeaFclFreightRate(AsyncBaseCommand):
@@ -23,7 +22,6 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
         self.sea_fcl_freight_rate_repo = SeaFclFreightRateRepository(db_session=db_session)
 
     async def execute(self) -> GetSeaFclFreightRateResponse:
-        from sqlalchemy.orm import selectinload
 
         query = select(SeaFclFreightRate).options(
             selectinload(SeaFclFreightRate.movement_via_location),

@@ -2,14 +2,23 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
-from app.constants.enums.rms_enums import SeaFclFreightRateServiceState, SeaFclFreightRateChargeState
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateChargeState,
+    SeaFclFreightRateServiceState,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
-from app.services.rms.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.schemas.get_sea_fcl_freight_rate_attributes import GetSeaFclFreightRateAttributesResponse, \
-    GetSeaFclFreightRateAttributesRequest, ResponseSeaFclFreightRateServiceCharge, ResponseSeaFclFreightRateService
+from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.schemas.get_sea_fcl_freight_rate_attributes import (
+    GetSeaFclFreightRateAttributesRequest,
+    GetSeaFclFreightRateAttributesResponse,
+    ResponseSeaFclFreightRateService,
+    ResponseSeaFclFreightRateServiceCharge,
+)
 
 
 class GetSeaFclFreightRateAttributes(AsyncBaseCommand):

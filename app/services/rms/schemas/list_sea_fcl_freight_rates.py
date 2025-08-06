@@ -1,5 +1,5 @@
 from app.constants.enums.rms_enums import SeaFclFreightRateState
-from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.rms.schemas.sea_fcl_freight_rate import SeaFclFreightRateRead
 
 

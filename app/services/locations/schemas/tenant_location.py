@@ -76,7 +76,8 @@ class ListTenantLocationRead(BaseSchema):
     @computed_field
     @property
     def region_display_code(self) -> str | None:
-        return self.region.display_code if self.region else 'REX'
+        # return self.region.display_code if self.region else None
+        return "REX"
 
     @computed_field
     @property
