@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
+from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.find_or_create_tenant_location import (
@@ -97,7 +98,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         for service in services:
             if service == 'sea_fcl_freight':
                 service_type = service
-                applicable_at = None
+                applicable_at = SeaFclFreightRateServiceApplicableAt.NOT_SPECIFIED.value
             else:
                 try:
                     applicable_at, service_type = str(service).split('_', maxsplit=1)

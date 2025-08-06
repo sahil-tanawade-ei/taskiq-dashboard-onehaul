@@ -13,7 +13,7 @@ class BaseSeaFclFreightRateService(BaseSchema):
     sea_fcl_freight_rate_id: int
     sea_fcl_freight_rate_version_id: int
     service_type: ServiceType
-    applicable_at: SeaFclFreightRateServiceApplicableAt
+    applicable_at: SeaFclFreightRateServiceApplicableAt | None = None
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_type: str | None = None
     rate_source_id: int | None = None
