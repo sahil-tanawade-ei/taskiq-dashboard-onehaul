@@ -1,4 +1,3 @@
-from typing import Any
 
 from sqlalchemy.ext.asyncio.session import AsyncSession
 

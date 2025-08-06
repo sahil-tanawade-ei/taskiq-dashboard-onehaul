@@ -87,9 +87,3 @@ class SeaFclFreightRateServiceApplicableAt(Enum):
     ORIGIN = "origin"
     DESTINATION = "destination"
     NOT_SPECIFIED = "not_specified"
-
-
-class SeaFclFreightRateServices(Enum):
-    ORIGIN_FCL_LOCAL = "origin_sea_fcl_local"
-    DESTINATION_FCL_LOCAL = "destination_sea_fcl_local"
-    SEA_FCL_FREIGHT = "sea_fcl_freight"

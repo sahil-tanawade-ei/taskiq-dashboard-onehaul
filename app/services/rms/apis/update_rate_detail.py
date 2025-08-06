@@ -3,7 +3,10 @@ from starlette.requests import Request
 from app.db.transaction import transaction
 from app.services.rms.commands.update_rate_detail import UpdateRateDetail
 from app.services.rms.rms_api_router import RmsApiRouter
-from app.services.rms.schemas.update_rate_detail import UpdateRateDetailResponse, UpdateRateDetailRequest
+from app.services.rms.schemas.update_rate_detail import (
+    UpdateRateDetailRequest,
+    UpdateRateDetailResponse,
+)
 
 router = RmsApiRouter()
 
