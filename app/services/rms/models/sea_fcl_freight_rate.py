@@ -58,6 +58,7 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     pod_location1: Mapped["TenantLocation"] = relationship(foreign_keys=[pod_location_id1])
     pod_location2: Mapped["TenantLocation"] = relationship(foreign_keys=[pod_location_id2])
     destination_location: Mapped["TenantLocation"] = relationship(foreign_keys=[destination_location_id])
+    movement_via_location: Mapped["TenantLocation"] = relationship(foreign_keys=[movement_via_location_id])
     operator: Mapped["TenantOperator"] = relationship(foreign_keys=[operator_id])
     commodity: Mapped["TenantCommodity"] = relationship(foreign_keys=[commodity_id])
     container: Mapped["TenantContainer"] = relationship(foreign_keys=[container_id])
