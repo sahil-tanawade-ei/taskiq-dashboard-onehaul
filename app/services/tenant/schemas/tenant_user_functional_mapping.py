@@ -1,32 +1,28 @@
-
 from app.constants.enums.global_enums import PlatformModes
-from app.constants.enums.tenant_enums import TenantEntityUserFunctionalMappingState
+from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
 from app.extensions.base_schema import BaseSchema
-from app.services.tenant.schemas.tenant_entity import TenantEntityRead
 
 
-class TenantUserFunctionalMappingCreate(BaseSchema):
+class BaseTenantUserFunctionalMapping(BaseSchema):
     tenant_entity_id: int
     tenant_user_id: int
-    platform_mode: str | PlatformModes
-    state: str = TenantEntityUserFunctionalMappingState.ACTIVE
+    platform_mode: PlatformModes
 
 
-class TenantUserFunctionalMappingEntityRead(BaseSchema):
+class TenantUserFunctionalMappingCreate(BaseTenantUserFunctionalMapping):
+    state: TenantUserFunctionalMappingState = TenantUserFunctionalMappingState.ACTIVE
+
+
+class TenantUserFunctionalMappingEntityRead(BaseTenantUserFunctionalMapping):
     id: int
-    tenant_entity_id: int
-    tenant_user_id: int
-    state: str | TenantEntityUserFunctionalMappingState
-    platform_mode: str | PlatformModes
-    tenant_entity: TenantEntityRead | None = None
+    state: TenantUserFunctionalMappingState
 
-class TenantUserFunctionalMappingRead(BaseSchema):
+
+class TenantUserFunctionalMappingRead(BaseTenantUserFunctionalMapping):
     id: int
-    tenant_entity_id: int
-    tenant_user_id: int
-    state: str | TenantEntityUserFunctionalMappingState
-    platform_mode: str | PlatformModes
+    state: TenantUserFunctionalMappingState
+
 
 class TenantUserFunctionalMappingUpdate(BaseSchema):
     id: int
-    state: str | TenantEntityUserFunctionalMappingState
+    state: TenantUserFunctionalMappingState
