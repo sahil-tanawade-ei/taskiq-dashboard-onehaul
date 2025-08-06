@@ -95,3 +95,22 @@ class ListSeaFclFreightRateRead(BaseSchema):
     # services: list[SeaFclFreightRateServiceReadSummary]
     # state: SeaFclFreightRateState
     # current_version_id: int | None = None
+
+
+class SeaFclFreightRateUpdate(BaseSchema):
+    movement_type: SeaFclFreightRateMovementType | None = None
+    movement_via_location_id: int | None = None
+    origin_location_id: int | None = None
+    origin_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
+    pol_location_id1: int | None = None
+    origin_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
+    pol_location_id2: int | None = None
+    pod_location_id1: int | None = None
+    pod_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
+    pod_location_id2: int | None = None
+    pod_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
+    destination_location_id: int | None = None
+    operator_id: int | None = None
+    commodity_id: int | None = None
+    container_id: int | None = None
+    trade_type: TradeType | None = None
