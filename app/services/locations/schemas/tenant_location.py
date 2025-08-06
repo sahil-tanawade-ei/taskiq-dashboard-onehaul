@@ -1,5 +1,7 @@
+from pydantic import Field, computed_field
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
-from utility_app.extensions.base_schema import BaseSchema
+
+from app.extensions.base_schema import BaseSchema
 
 
 class BaseTenantLocation(BaseSchema):
@@ -57,3 +59,26 @@ class TenantLocationReadSummary(BaseSchema):
     display_name: str
     type: LocationType
     facility_type: LocationFacilityType | None = None
+
+
+class ListTenantLocationRead(BaseSchema):
+    id: int
+    type: LocationType
+    facility_type: LocationFacilityType | None = None
+    postal_code: str | None = None
+    display_name: str
+    unlo_code: str | None = None
+    country_code: str | None = None
+    location_icon: str | None = None
+    region: TenantLocationRead | None = Field(default=None, exclude=True)
+    sub_region: TenantLocationRead | None = Field(default=None, exclude=True)
+
+    @computed_field
+    @property
+    def region_display_code(self) -> str | None:
+        return self.region.display_code if self.region else 'REX'
+
+    @computed_field
+    @property
+    def sub_region_display_name(self) -> str | None:
+        return self.sub_region.display_name if self.sub_region else 'Ex Sub Region'
