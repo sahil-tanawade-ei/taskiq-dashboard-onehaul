@@ -4,7 +4,7 @@ from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
 from app.services.rms.schemas.sea_fcl_freight_rate_version import (
     SeaFclFreightRateVersionCreate,
-    SeaFclFreightRateVersionRead,
+    SeaFclFreightRateVersionRead, SeaFclFreightRateVersionUpdate,
 )
 
 
@@ -19,5 +19,22 @@ class SeaFclFreightRateVersionRepository(BaseRepository):
             sea_fcl_freight_rate_version = SeaFclFreightRateVersion(**create_dto.to_dict())
             await self.add_and_flush(sea_fcl_freight_rate_version)
             return SeaFclFreightRateVersionRead.model_validate(sea_fcl_freight_rate_version)
+        except Exception as e:
+            raise e
+
+    async def update_fcl_freight_rate_version(
+            self, update_dto: SeaFclFreightRateVersionUpdate
+    ) -> SeaFclFreightRateVersionRead:
+        try:
+            fcl_freight_rate_version = await self.find_by('id', update_dto.id)
+
+            if not fcl_freight_rate_version:
+                raise ValueError("Sea FCL Freight Rate Version not found")
+
+            for key, value in update_dto.to_dict(mode='python', exclude_unset=True).items():
+                setattr(fcl_freight_rate_version, key, value)
+
+            await self.db_session.flush()
+            return SeaFclFreightRateVersionRead.model_validate(fcl_freight_rate_version)
         except Exception as e:
             raise e

@@ -50,5 +50,31 @@
         "allowed": true
       }
     }
+  },
+  "create_sea_fcl_freight_rate_attributes": {
+    "method": "POST",
+    "description": "Create attributes for a sea FCL freight rate",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "get_sea_fcl_freight_rate_attributes": {
+    "method": "GET",
+    "description": "Retrieve attributes for a sea FCL freight rate",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

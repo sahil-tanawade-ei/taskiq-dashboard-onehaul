@@ -1,0 +1,20 @@
+from starlette.requests import Request
+
+from app.db.transaction import transaction
+from app.services.rms.commands.create_sea_fcl_freight_rate_attributes import CreateSeaFclFreightRateAttributes
+from app.services.rms.rms_api_router import RmsApiRouter
+from app.services.rms.schemas.create_sea_fcl_freight_rate_attributes import CreateSeaFclFreightRateAttributesResponse, \
+    CreateSeaFclFreightRateAttributesRequest
+
+router = RmsApiRouter()
+
+
+@router.post("/create_sea_fcl_freight_rate_attributes", response_model=CreateSeaFclFreightRateAttributesResponse)
+async def create_sea_fcl_freight_rate_attributes(
+        request: Request, request_dto: CreateSeaFclFreightRateAttributesRequest
+) -> CreateSeaFclFreightRateAttributesResponse:
+    db_session = request.state.db_session
+
+    async with transaction(db_session):
+        command = CreateSeaFclFreightRateAttributes(request_dto=request_dto, db_session=db_session)
+        return await command.run()

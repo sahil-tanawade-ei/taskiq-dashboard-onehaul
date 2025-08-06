@@ -17,6 +17,7 @@ class BaseSeaFclFreightRateService(BaseSchema):
     applicable_at: SeaFclFreightRateServiceApplicableAt
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_type: str | None = None
+    rate_source_id: int | None = None
 
 
 class SeaFclFreightRateServiceCreate(BaseSeaFclFreightRateService):
@@ -42,3 +43,10 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
             return SeaFclFreightRateServices.SEA_FCL_FREIGHT.value
         else:
             return f"{self.applicable_at}_{self.service_type}"
+
+
+class SeaFclFreightRateServiceUpdate(BaseSchema):
+    id: int
+    payment_term: SeaFclFreightRateServicePaymentTerm | None = None
+    rate_source_type: str | None = None
+    rate_source_id: int | None = None

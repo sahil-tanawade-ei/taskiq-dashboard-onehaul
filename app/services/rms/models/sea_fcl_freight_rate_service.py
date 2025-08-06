@@ -27,6 +27,7 @@ class SeaFclFreightRateService(PrimaryDbBaseModel):
     applicable_at: Mapped[str] = mapped_column(nullable=False)
     payment_term: Mapped[str] = mapped_column(nullable=True)
     rate_source_type: Mapped[str] = mapped_column(nullable=True)
+    rate_source_id: Mapped[int] = mapped_column(nullable=True)
     state: Mapped[str] = mapped_column(nullable=False, index=True)
     reference_id: Mapped[uuid.UUID] = mapped_column(Uuid, default=uuid.uuid4, nullable=False, index=True)
 
@@ -43,7 +44,7 @@ class SeaFclFreightRateService(PrimaryDbBaseModel):
     sea_fcl_freight_rate_version: Mapped["SeaFclFreightRateVersion"] = relationship(
         foreign_keys=[sea_fcl_freight_rate_version_id]
     )
-    sea_fcl_freight_rate_charges: Mapped["SeaFclFreightRateCharge"] = relationship(
+    sea_fcl_freight_rate_charges: Mapped[list["SeaFclFreightRateCharge"]] = relationship(
         back_populates="sea_fcl_freight_rate_service",
         cascade="all, delete-orphan"
     )
