@@ -1,10 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app.constants.enums.rms_enums import (
-    SeaFclFreightRateServiceApplicableAt,
-    SeaFclFreightRateServices,
-)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.find_or_create_tenant_location import (
@@ -54,7 +50,6 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
         rate_version = await self._create_rate_version(sea_fcl_freight_rate)
 
-
         await self.sea_fcl_freight_rate_repo.update_current_version_id(
             sea_fcl_freight_rate.id, rate_version.id
         )
@@ -97,15 +92,17 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         return SeaFclFreightRateCreate.model_validate(updated_data)
 
     async def _create_sea_fcl_freight_rate_services(self, freight_rate, rate_version):
-        for service in self.request_dto.services:
-            if service == SeaFclFreightRateServices.SEA_FCL_FREIGHT.value:
+        services = ['origin_sea_fcl_local', 'destination_sea_fcl_local', 'sea_fcl_freight']
+
+        for service in services:
+            if service == 'sea_fcl_freight':
                 service_type = service
-                applicable_at = SeaFclFreightRateServiceApplicableAt.NOT_SPECIFIED.value
+                applicable_at = None
             else:
                 try:
                     applicable_at, service_type = str(service).split('_', maxsplit=1)
                 except ValueError:
-                    raise AppValidationError(f"Invalid service format: {service.value}")
+                    raise AppValidationError(f"Invalid service format: {service}")
 
             service_dto = CreateSeaFclFreightRateServiceRequest.model_validate({
                 'sea_fcl_freight_rate_id': freight_rate.id,
