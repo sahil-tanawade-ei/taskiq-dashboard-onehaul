@@ -26,6 +26,20 @@ class RateDetailCreate(BaseRateDetail):
     state: str = RateDetailState.CREATED
 
 
-class RateDetailRead(RateDetailCreate):
+class RateDetailRead(BaseRateDetail):
     id: int
     state: str
+
+
+class RateDetailUpdate(BaseSchema):
+    rate_addition_mode: RateAdditionMode | None = None
+    organization_id: int | None = None
+    organization_user_id: int | None = None
+    rate_source: RateSource | None = None
+    rate_source_id: str | None = None
+    source_valid_from: datetime | None = None
+    source_valid_to: datetime | None = None
+    procuring_entity_id: int | None = None
+    procured_by_user_id: int | None = None
+    remarks: str | None = None
+    primary_service: ServiceType | None = None
