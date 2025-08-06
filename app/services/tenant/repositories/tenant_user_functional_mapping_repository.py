@@ -18,14 +18,18 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
         super().__init__(db_session=db_session, model=TenantUserFunctionalMapping)
 
-    async def create_tenant_user_functional_mapping(self,
-                                                    data: TenantUserFunctionalMappingCreate) -> TenantUserFunctionalMappingRead:
+    async def create_tenant_user_functional_mapping(
+            self, create_dto: TenantUserFunctionalMappingCreate
+    ) -> TenantUserFunctionalMappingRead:
         tenant_user_functional_mapping = await self.find_or_initialized_by(
-            {"tenant_user_id": data.tenant_user_id, "tenant_entity_id": data.tenant_entity_id,
-             "platform_mode": data.platform_mode}
+            {
+                "tenant_user_id": create_dto.tenant_user_id,
+                "tenant_entity_id": create_dto.tenant_entity_id,
+                "platform_mode": create_dto.platform_mode
+            }
         )
 
-        update_fields = data.to_dict(exclude_unset=True)
+        update_fields = create_dto.to_dict(exclude_unset=True)
 
         for field, value in update_fields.items():
             setattr(tenant_user_functional_mapping, field, value)
@@ -38,17 +42,17 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during tenant creation: {e!s}") from e
 
-    async def update_tenant_user_functional_mapping(self,
-                                                    data: TenantUserFunctionalMappingUpdate) -> TenantUserFunctionalMappingRead:
-        tenant_user_functional_mapping = await self.find_by_id(data.id)
+    async def update_tenant_user_functional_mapping(
+            self, update_dto: TenantUserFunctionalMappingUpdate
+    ) -> TenantUserFunctionalMappingRead:
+        tenant_user_functional_mapping = await self.find_by_id(update_dto.id)
 
-        update_fields = data.to_dict(exclude_unset=True, exclude={"id"})
+        update_fields = update_dto.to_dict(exclude_unset=True, exclude={"id"})
 
         for field, value in update_fields.items():
             setattr(tenant_user_functional_mapping, field, value)
 
         try:
-            self.db_session.add(tenant_user_functional_mapping)
             await self.db_session.flush()
             return TenantUserFunctionalMappingRead.model_validate(tenant_user_functional_mapping)
         except SQLAlchemyError as e:
@@ -56,16 +60,14 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during tenant update: {e!s}") from e
 
-    async def fetch_by_tenant_user_id(self,
-                                                                tenant_user_id: int) -> list[
-        TenantUserFunctionalMappingEntityRead]:
-
+    async def fetch_by_tenant_user_id(self, tenant_user_id: int) -> list[TenantUserFunctionalMappingEntityRead]:
         try:
             stmt = (
                 select(TenantUserFunctionalMapping)
                 .options(joinedload(TenantUserFunctionalMapping.tenant_entity))
                 .where(TenantUserFunctionalMapping.tenant_user_id == tenant_user_id)
             )
+
             result = await self.db_session.execute(stmt)
             mappings = result.scalars().all()
 

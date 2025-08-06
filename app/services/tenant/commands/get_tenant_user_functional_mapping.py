@@ -13,11 +13,15 @@ from app.services.tenant.schemas.get_tenant_user_functional_mapping import (
 
 class GetTenantUserFunctionalMapping(AsyncBaseCommand):
     def __init__(self, request_dto: GetTenantUserFunctionalMappingRequest, db_session: AsyncSession):
-        super().__init__(db_session=db_session)
+        super().__init__(db_session=db_session, with_transaction=False)
         self.request_dto = request_dto
-        self.tenant_entity_user_repo = TenantUserFunctionalMappingRepository(db_session=db_session)
+        self.functional_mapping_repo = TenantUserFunctionalMappingRepository(db_session=db_session)
 
     async def execute(self) -> GetTenantUserFunctionalMappingResponse:
-        response = await self.tenant_entity_user_repo.fetch_by_tenant_user_id(
-            tenant_user_id=self.request_dto.tenant_user_id)
-        return GetTenantUserFunctionalMappingResponse( data= [TenantUserFunctionalMappingResponse.model_validate(r) for r in response])
+        response = await self.functional_mapping_repo.fetch_by_tenant_user_id(
+            tenant_user_id=self.request_dto.tenant_user_id
+        )
+
+        return GetTenantUserFunctionalMappingResponse(
+            data=[TenantUserFunctionalMappingResponse.model_validate(r) for r in response]
+        )
