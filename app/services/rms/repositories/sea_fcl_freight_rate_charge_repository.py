@@ -1,7 +1,9 @@
 from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.sea_fcl_freight_rate_charge import SeaFclFreightRateCharge
-from app.services.rms.schemas.sea_fcl_freight_rate_charge import SeaFclFreightRateChargeCreate, \
-    SeaFclFreightRateChargeRead
+from app.services.rms.schemas.sea_fcl_freight_rate_charge import (
+    SeaFclFreightRateChargeCreate,
+    SeaFclFreightRateChargeRead,
+)
 
 
 class SeaFclFreightRateChargeRepository(BaseRepository):

@@ -4,7 +4,8 @@ from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
 from app.services.rms.schemas.sea_fcl_freight_rate_version import (
     SeaFclFreightRateVersionCreate,
-    SeaFclFreightRateVersionRead, SeaFclFreightRateVersionUpdate,
+    SeaFclFreightRateVersionRead,
+    SeaFclFreightRateVersionUpdate,
 )
 
 

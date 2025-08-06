@@ -1,4 +1,3 @@
-from app.constants.enums.rms_enums import SeaFclFreightRateChargeState
 from app.extensions.base_schema import BaseSchema
 
 

@@ -2,11 +2,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.charge_codes.repositories.tenant_charge_code_repository import TenantChargeCodeRepository
-from app.services.rms.repositories.sea_fcl_freight_rate_charge_repository import SeaFclFreightRateChargeRepository
-from app.services.rms.repositories.sea_fcl_freight_rate_service_repository import SeaFclFreightRateServiceRepository
-from app.services.rms.schemas.create_sea_fcl_freight_rate_charge import CreateSeaFclFreightRateChargeRequest, \
-    CreateFclFreightRateChargeResponse
+from app.services.charge_codes.repositories.tenant_charge_code_repository import (
+    TenantChargeCodeRepository,
+)
+from app.services.rms.repositories.sea_fcl_freight_rate_charge_repository import (
+    SeaFclFreightRateChargeRepository,
+)
+from app.services.rms.repositories.sea_fcl_freight_rate_service_repository import (
+    SeaFclFreightRateServiceRepository,
+)
+from app.services.rms.schemas.create_sea_fcl_freight_rate_charge import (
+    CreateFclFreightRateChargeResponse,
+    CreateSeaFclFreightRateChargeRequest,
+)
 from app.services.rms.schemas.sea_fcl_freight_rate_charge import SeaFclFreightRateChargeCreate
 
 

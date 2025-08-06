@@ -1,7 +1,6 @@
 from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
 from app.extensions.base_schema import BaseSchema
-from app.services.tenant.schemas.tenant_entity import TenantEntityRead
 
 
 class BaseTenantUserFunctionalMapping(BaseSchema):
