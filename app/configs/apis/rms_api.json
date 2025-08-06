@@ -76,5 +76,18 @@
         "allowed": true
       }
     }
+  },
+  "update_rate_detail": {
+    "method": "PUT",
+    "description": "Update an existing rate detail",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
