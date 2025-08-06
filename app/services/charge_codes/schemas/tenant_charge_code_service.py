@@ -9,6 +9,8 @@ class BaseTenantChargeCodeService(BaseSchema):
     service_charge_type: str
     service_charge_tag: str | None = None
     utility_charge_code_service_id: int | None = None
+    is_mandatory: bool | None = None
+    is_default_service_charge: bool | None = None
 
 
 class TenantChargeCodeServiceCreate(BaseTenantChargeCodeService):

@@ -68,14 +68,29 @@ class ImportChargeCodesFromUtility(AsyncBaseCommand):
 
     async def _import_utility_charge_code_services(self, tenant_charge_code, services):
         for service in services:
-            service["tenant_charge_code_id"] = tenant_charge_code.id
+            # Create a clean copy and overwrite required fields
+            cleaned_service = {
+                "service_type": service.get("service_type"),
+                "service_charge_type": service.get("service_charge_type"),
+                "service_charge_tag": service.get("service_charge_tag"),
+                "state": service.get("state", "active"),  # default to active if not given
+                "is_default_service_charge": service.get("is_default_service_charge", False),
+                "is_mandatory": service.get("is_mandatory", False),
+                "utility_charge_code_service_id": service["id"],  # source service id
+                "tenant_charge_code_id": tenant_charge_code.id,  # freshly created charge code ID
+            }
 
-            service["utility_charge_code_service_id"] = service['id']
-            dto = CreateTenantChargeCodeServiceRequest.model_validate(service)
-            # import ipdb; ipdb.set_trace()
+            dto = CreateTenantChargeCodeServiceRequest.model_validate(cleaned_service)
+
             try:
-                tenant_charge_code = await CreateTenantChargeCodeService(request_dto=dto, db_session=self.db_session).run()
-            except:
-                pass
+                await CreateTenantChargeCodeService(
+                    request_dto=dto,
+                    db_session=self.db_session
+                ).run()
+            except Exception as e:
+                # Optional: log the specific failure or continue
+                print(f"Failed to import service {service.get('id')}: {e}")
+                raise e  # or `continue` if you want to skip errors
+
 
 

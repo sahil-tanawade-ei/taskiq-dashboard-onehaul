@@ -1,5 +1,6 @@
 from typing import cast
 
+from sqlalchemy import Select, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
 
@@ -40,3 +41,12 @@ class TenantChargeCodeRepository(BaseRepository):
         except SQLAlchemyError as e:
             message = "Failed to fetch tenant charge code ids"
             raise AppDatabaseError(message=message, details={"error": str(e)}) from e
+
+    @staticmethod
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        return query.where(
+            or_(
+                TenantChargeCode.name.ilike(f"%{search_query}%"),
+                TenantChargeCode.code.ilike(f"%{search_query}%")
+            )
+        )
