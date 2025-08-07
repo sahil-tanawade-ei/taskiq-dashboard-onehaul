@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy.orm import selectinload
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
@@ -10,7 +11,7 @@ from app.services.charge_codes.schemas.list_tenant_charge_codes import (
     DirectFilterFields,
     IndirectFilterFields,
     ListTenantChargeCodesRequestDto,
-    ListTenantChargeCodesResponseDto,
+    ListTenantChargeCodesResponseDto, ListTenantChargeCodeServices,
 )
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
 
@@ -28,7 +29,9 @@ class ListTenantChargeCodes(AsyncBaseCommand):
         sort_by = self.request_dto.sort_by
         sort_order = self.request_dto.sort_order
 
-        query = select(TenantChargeCode)
+        query = select(TenantChargeCode).options(
+            selectinload(TenantChargeCode.services)
+        )
 
         query = self.tenant_charge_code_repo.apply_direct_filter(
             query, filters, allowed_fields=DirectFilterFields.model_fields.keys()
@@ -45,9 +48,10 @@ class ListTenantChargeCodes(AsyncBaseCommand):
         query = self.tenant_charge_code_repo.apply_sorting(query, sort_by, sort_order)
 
         tenant_charge_codes = await self.tenant_charge_code_repo.execute_query(query=query)
-
         return ListTenantChargeCodesResponseDto(
-            data=[TenantChargeCodeRead.model_validate(charge_code) for charge_code in tenant_charge_codes],
+            data=[
+                ListTenantChargeCodeServices.model_validate(charge_code) for charge_code in tenant_charge_codes
+            ],
             total_count=total_count,
             page=page,
             page_limit=page_limit,
