@@ -1,22 +1,15 @@
 from datetime import datetime
 
-from pydantic import model_validator
-from utility_app.constants.enums.global_enums import TradeType
+from pydantic import model_validator, computed_field, Field
+from utility_app.constants.enums.global_enums import TradeType, ServiceType
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateState,
-    SeaFclFreightRateTransportationMode, SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateTransportationMode, SeaFclFreightRateValidityBasis, SeaFclFreightRateChargeState,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
-from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary
-from app.services.containers.schemas.tenant_container import TenantContainerReadSummary
-from app.services.locations.schemas.tenant_location import TenantLocationReadSummary, ListTenantLocationRead, \
-    TenantLocationRead
-from app.services.operators.schemas.tenant_operator import TenantOperatorReadSummary
-from app.services.rms.schemas.sea_fcl_freight_rate_service import SeaFclFreightRateServiceReadSummary
-from app.services.users.schemas.user_schema import UserReadSummary
 
 
 class BaseSeaFclFreightRate(BaseSchema):
@@ -73,37 +66,6 @@ class SeaFclFreightRateRead(BaseSeaFclFreightRate):
 class SeaFclFreightRateReadSummary(BaseSchema):
     id: int
     serial_id: int
-
-
-class SeaFclFreightRateValidities(BaseSchema):
-    validity_start_date: datetime | None = None
-    validity_end_date: datetime | None = None
-    validity_basis: SeaFclFreightRateValidityBasis | None = None
-
-
-class SeaFclFreightRateTotalPrice(BaseSchema):
-    total_price: float
-    currency: str | None = None
-    unit: str | None = None
-
-
-class ListSeaFclFreightRateRead(BaseSchema):
-    id: int
-    serial_id: int
-    rate_detail_id: int
-    version_number: float
-    rate_validities: SeaFclFreightRateValidities | None = None
-    origin_seaport: ListTenantLocationRead
-    destination_seaport: ListTenantLocationRead
-    origin_location: TenantLocationRead | None = None
-    destination_location: TenantLocationRead | None = None
-    services: list[SeaFclFreightRateServiceReadSummary] = []
-    operator: TenantOperatorReadSummary
-    commodity: TenantCommodityReadSummary
-    container: TenantContainerReadSummary
-    total_freight_price: SeaFclFreightRateTotalPrice
-    total_price: SeaFclFreightRateTotalPrice
-    added_by_user: UserReadSummary
 
 
 class SeaFclFreightRateUpdate(BaseSchema):

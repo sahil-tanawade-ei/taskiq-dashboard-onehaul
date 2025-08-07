@@ -69,3 +69,10 @@ class SeaFclFreightRateVersionUpdate(BaseSchema):
     validity_basis: SeaFclFreightRateValidityBasis | None = None
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
+
+
+class SeaFclFreightRateVersionValidities(BaseSchema):
+    validity_start_date: datetime | None = None
+    validity_end_date: datetime | None = None
+    validity_basis: SeaFclFreightRateValidityBasis | None = None
+

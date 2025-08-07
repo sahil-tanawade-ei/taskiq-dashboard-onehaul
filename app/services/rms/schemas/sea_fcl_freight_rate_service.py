@@ -7,7 +7,10 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateServiceState,
 )
 from app.extensions.base_schema import BaseSchema
+from app.services.rms.schemas.sea_fcl_freight_rate_charge import SeaFclFreightRateChargeRead
 
+
+# =============================== Base & Create Schemas =================================
 
 class BaseSeaFclFreightRateService(BaseSchema):
     sea_fcl_freight_rate_id: int
@@ -23,6 +26,8 @@ class SeaFclFreightRateServiceCreate(BaseSeaFclFreightRateService):
     state: SeaFclFreightRateServiceState = SeaFclFreightRateServiceState.ACTIVE
 
 
+# =============================== Read Schemas =================================
+
 class SeaFclFreightRateServiceRead(BaseSeaFclFreightRateService):
     id: int
     state: SeaFclFreightRateServiceState
@@ -36,6 +41,7 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
     rate_source_type: str | None = None
     rate_source_id: int | None = None
     is_mandatory: bool = False
+    sea_fcl_freight_rate_charges: list[SeaFclFreightRateChargeRead] | None = None
 
     @computed_field
     @property
@@ -50,6 +56,8 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
             return 'destination_locals'
         return None
 
+
+# =============================== Update Schemas =================================
 
 class SeaFclFreightRateServiceUpdate(BaseSchema):
     id: int

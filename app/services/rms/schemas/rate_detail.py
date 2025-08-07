@@ -4,6 +4,7 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.rms_enums import RateAdditionMode, RateDetailState, RateSource
 from app.extensions.base_schema import BaseSchema
+from app.services.users.schemas.user_schema import UserReadSummary
 
 
 class BaseRateDetail(BaseSchema):
@@ -29,6 +30,11 @@ class RateDetailCreate(BaseRateDetail):
 class RateDetailRead(BaseRateDetail):
     id: int
     state: str
+
+
+class RateDetailReadSummary(BaseSchema):
+    id: int
+    added_by_user: UserReadSummary | None = None
 
 
 class RateDetailUpdate(BaseSchema):
