@@ -40,13 +40,13 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
     @property
     def service_name(self) -> str | None:
         if self.service_type == ServiceType.SEA_FCL_FREIGHT.value:
-            return 'Ocean Freight'
+            return 'ocean_freight'
         elif (self.service_type == ServiceType.SEA_FCL_LOCAL.value and
               self.applicable_at == SeaFclFreightRateServiceApplicableAt.ORIGIN.value):
-            return 'Origin Locals'
+            return 'origin_locals'
         elif (self.service_type == ServiceType.SEA_FCL_LOCAL.value and
               self.applicable_at == SeaFclFreightRateServiceApplicableAt.DESTINATION.value):
-            return 'Destination Locals'
+            return 'destination_locals'
         return None
 
 
