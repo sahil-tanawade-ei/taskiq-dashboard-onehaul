@@ -35,6 +35,7 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_type: str | None = None
     rate_source_id: int | None = None
+    is_mandatory: bool = False
 
     @computed_field
     @property
