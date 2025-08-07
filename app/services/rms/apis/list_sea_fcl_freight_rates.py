@@ -2,8 +2,10 @@ from starlette.requests import Request
 
 from app.services.rms.commands.list_sea_fcl_freight_rates import ListSeaFclFreightRates
 from app.services.rms.rms_api_router import RmsApiRouter
-from app.services.rms.schemas.list_sea_fcl_freight_rates import ListSeaFclFreightRateResponse, \
-    ListSeaFclFreightRateRequest
+from app.services.rms.schemas.list_sea_fcl_freight_rates import (
+    ListSeaFclFreightRateRequest,
+    ListSeaFclFreightRateResponse,
+)
 
 router = RmsApiRouter()
 

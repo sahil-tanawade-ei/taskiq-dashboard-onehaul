@@ -2,8 +2,10 @@ from starlette.requests import Request
 
 from app.services.commodities.commands.list_tenant_commodities import ListTenantCommodities
 from app.services.commodities.commodity_api_router import CommodityApiRouter
-from app.services.commodities.schemas.list_tenant_commodities import ListTenantCommoditiesRequestDto, \
-    ListTenantCommoditiesResponseDto
+from app.services.commodities.schemas.list_tenant_commodities import (
+    ListTenantCommoditiesRequestDto,
+    ListTenantCommoditiesResponseDto,
+)
 
 router = CommodityApiRouter()
 

@@ -1,8 +1,10 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.currencies.schemas.convert_tenant_currency import ConvertTenantCurrencyRequest, \
-    ConvertTenantCurrencyResponse
+from app.services.currencies.schemas.convert_tenant_currency import (
+    ConvertTenantCurrencyRequest,
+    ConvertTenantCurrencyResponse,
+)
 
 
 class ConvertTenantCurrency(AsyncBaseCommand):

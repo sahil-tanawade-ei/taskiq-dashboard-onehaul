@@ -9,7 +9,6 @@ from app.constants.enums.rms_enums import (
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.sea_fcl_freight_rate_charge import SeaFclFreightRateChargeRead
 
-
 # =============================== Base & Create Schemas =================================
 
 class BaseSeaFclFreightRateService(BaseSchema):
