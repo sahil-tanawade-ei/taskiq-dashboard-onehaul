@@ -22,7 +22,7 @@ class TenantChargeCode(PrimaryDbBaseModel):
     utility_charge_code_id: Mapped[int] = mapped_column(Integer, nullable=True)
 
     services: Mapped[list["TenantChargeCodeService"]] = relationship(
-        "TenantChargeCodeService", back_populates="tenant_charge_code", cascade="all, delete-orphan"
+        "TenantChargeCodeService", back_populates="tenant_charge_code"
     )
 
     def __repr__(self) -> str:
