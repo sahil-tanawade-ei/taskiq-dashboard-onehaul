@@ -7,7 +7,10 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateServiceState,
 )
 from app.extensions.base_schema import BaseSchema
+from app.services.rms.schemas.sea_fcl_freight_rate_charge import SeaFclFreightRateChargeRead
 
+
+# =============================== Base & Create Schemas =================================
 
 class BaseSeaFclFreightRateService(BaseSchema):
     sea_fcl_freight_rate_id: int
@@ -23,6 +26,8 @@ class SeaFclFreightRateServiceCreate(BaseSeaFclFreightRateService):
     state: SeaFclFreightRateServiceState = SeaFclFreightRateServiceState.ACTIVE
 
 
+# =============================== Read Schemas =================================
+
 class SeaFclFreightRateServiceRead(BaseSeaFclFreightRateService):
     id: int
     state: SeaFclFreightRateServiceState
@@ -35,20 +40,24 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_type: str | None = None
     rate_source_id: int | None = None
+    is_mandatory: bool = False
+    sea_fcl_freight_rate_charges: list[SeaFclFreightRateChargeRead] | None = None
 
     @computed_field
     @property
     def service_name(self) -> str | None:
         if self.service_type == ServiceType.SEA_FCL_FREIGHT.value:
-            return 'Ocean Freight'
+            return 'ocean_freight'
         elif (self.service_type == ServiceType.SEA_FCL_LOCAL.value and
               self.applicable_at == SeaFclFreightRateServiceApplicableAt.ORIGIN.value):
-            return 'Origin Locals'
+            return 'origin_locals'
         elif (self.service_type == ServiceType.SEA_FCL_LOCAL.value and
               self.applicable_at == SeaFclFreightRateServiceApplicableAt.DESTINATION.value):
-            return 'Destination Locals'
+            return 'destination_locals'
         return None
 
+
+# =============================== Update Schemas =================================
 
 class SeaFclFreightRateServiceUpdate(BaseSchema):
     id: int

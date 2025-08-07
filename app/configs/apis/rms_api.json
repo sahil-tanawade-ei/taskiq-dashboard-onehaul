@@ -102,5 +102,18 @@
         "allowed": true
       }
     }
+  },
+  "list_sea_fcl_freight_rates": {
+    "method": "POST",
+    "description": "List all sea FCL freight rates",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

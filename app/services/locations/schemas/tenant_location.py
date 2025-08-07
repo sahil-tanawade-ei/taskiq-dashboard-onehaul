@@ -72,6 +72,7 @@ class ListTenantLocationRead(BaseSchema):
     location_icon: str | None = None
     region: TenantLocationRead | None = Field(default=None, exclude=True)
     sub_region: TenantLocationRead | None = Field(default=None, exclude=True)
+    country: TenantLocationRead | None = None
 
     @computed_field
     @property

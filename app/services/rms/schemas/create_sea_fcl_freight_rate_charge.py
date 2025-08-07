@@ -5,7 +5,7 @@ class CreateSeaFclFreightRateChargeRequest(BaseSchema):
     sea_fcl_freight_rate_id: int
     sea_fcl_freight_rate_service_id: int
     charge_code_id: int
-    currency_id: int
+    currency: str
     unit: str
     value: int
     included_charge_ids: list[int] | None = None

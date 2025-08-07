@@ -28,9 +28,9 @@ class GetSeaFclFreightRateResponse(BaseSchema):
 
     # Origin locations
     origin_location: ListTenantLocationRead
-    origin_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
+    pol_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
     pol_location1: ListTenantLocationRead | None = None
-    origin_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
+    pol_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
     pol_location2: ListTenantLocationRead | None = None
 
     # Destination locations

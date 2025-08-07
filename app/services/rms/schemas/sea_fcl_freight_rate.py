@@ -1,10 +1,12 @@
-from pydantic import model_validator
-from utility_app.constants.enums.global_enums import TradeType
+from datetime import datetime
+
+from pydantic import model_validator, computed_field, Field
+from utility_app.constants.enums.global_enums import TradeType, ServiceType
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateState,
-    SeaFclFreightRateTransportationMode,
+    SeaFclFreightRateTransportationMode, SeaFclFreightRateValidityBasis, SeaFclFreightRateChargeState,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
@@ -15,9 +17,9 @@ class BaseSeaFclFreightRate(BaseSchema):
     movement_type: SeaFclFreightRateMovementType
     movement_via_location_id: int | None = None
     origin_location_id: int
-    origin_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
+    pol_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
     pol_location_id1: int | None = None
-    origin_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
+    pol_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
     pol_location_id2: int | None = None
     pod_location_id1: int | None = None
     pod_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
@@ -31,11 +33,11 @@ class BaseSeaFclFreightRate(BaseSchema):
 
     @model_validator(mode="after")
     def validate_transportation_modes(self):
-        if self.origin_transportation_mode_leg1 and self.pol_location_id1 is None:
+        if self.pol_transportation_mode_leg1 and self.pol_location_id1 is None:
             raise AppValidationError(
                 "POL Location ID 1 must be provided if origin transportation mode leg 1 is specified"
             )
-        if self.origin_transportation_mode_leg2 and self.pol_location_id2 is None:
+        if self.pol_transportation_mode_leg2 and self.pol_location_id2 is None:
             raise AppValidationError(
                 "POL Location ID 2 must be provided if origin transportation mode leg 2 is specified"
             )
@@ -66,44 +68,13 @@ class SeaFclFreightRateReadSummary(BaseSchema):
     serial_id: int
 
 
-class ListSeaFclFreightRateRead(BaseSchema):
-    pass
-    # id: int
-    # serial_id: int
-    # rate_detail_id: int
-    # movement_type: SeaFclFreightRateMovementType
-    # movement_via_location: TenantLocationReadSummary | None = None
-    #
-    # # Origin locations
-    # origin_location: TenantLocationReadSummary
-    # origin_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
-    # pol_location1: TenantLocationReadSummary | None = None
-    # origin_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
-    # pol_location2: TenantLocationReadSummary | None = None
-    #
-    # # Destination locations
-    # pod_location1: TenantLocationReadSummary | None = None
-    # pod_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
-    # pod_location2: TenantLocationReadSummary | None = None
-    # pod_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
-    # destination_location: TenantLocationReadSummary
-    #
-    # operator: TenantOperatorReadSummary
-    # commodity: TenantCommodityReadSummary
-    # container: TenantContainerReadSummary
-    # trade_type: TradeType
-    # services: list[SeaFclFreightRateServiceReadSummary]
-    # state: SeaFclFreightRateState
-    # current_version_id: int | None = None
-
-
 class SeaFclFreightRateUpdate(BaseSchema):
     movement_type: SeaFclFreightRateMovementType | None = None
     movement_via_location_id: int | None = None
     origin_location_id: int | None = None
-    origin_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
+    pol_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
     pol_location_id1: int | None = None
-    origin_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
+    pol_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
     pol_location_id2: int | None = None
     pod_location_id1: int | None = None
     pod_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
