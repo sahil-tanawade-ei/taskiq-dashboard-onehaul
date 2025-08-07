@@ -3,6 +3,7 @@ from sqlalchemy.orm import validates, Mapped, mapped_column, relationship
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
 from app.constants.enums.charge_code_enums import ApplicableUnitTypes, TenantChargeCodeState
+from app.core.error_handler import AppValidationError
 
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
@@ -19,7 +20,7 @@ class TenantChargeCode(PrimaryDbBaseModel):
     applicable_units: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=True)
     calculation_detail: Mapped[str] = mapped_column(String, nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=False)
-    utility_charge_code_id: Mapped[int] = mapped_column(Integer, nullable=True)
+    utility_charge_code_id: Mapped[int] = mapped_column(Integer, nullable=True, index=True)
 
     services: Mapped[list["TenantChargeCodeService"]] = relationship(
         "TenantChargeCodeService", back_populates="tenant_charge_code"
@@ -42,19 +43,17 @@ class TenantChargeCode(PrimaryDbBaseModel):
         valid_units = ApplicableUnitTypes._value2member_map_
 
         if not all(unit in valid_units for unit in value):
-            raise ValueError("Invalid applicable unit(s)")
+            raise AppValidationError("Invalid applicable unit(s) ")
         return value
 
     @validates("state")
     def validate_state(self, key, value):
         if value not in TenantChargeCodeState._value2member_map_:
-            raise ValueError("Invalid state value")
+            raise AppValidationError("Invalid state value")
         return value
 
     @validates("applied_at")
     def validate_applied_at(self, key, value):
-        if value is None:
-            return value
         if value not in ChargeCodeApplicability._value2member_map_:
-            raise ValueError("Invalid applicability value")
+            raise AppValidationError("Invalid applicability value")
         return value

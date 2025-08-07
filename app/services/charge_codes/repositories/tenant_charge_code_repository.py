@@ -15,8 +15,7 @@ class TenantChargeCodeRepository(BaseRepository):
         super().__init__(db_session, model=TenantChargeCode)
 
     async def create_tenant_charge_code(self, dto: TenantChargeCodeCreate) -> TenantChargeCodeRead:
-        tenant_charge_code = TenantChargeCode(**dto.to_dict())
-        tenant_charge_code = await self.find_or_initialized_by({"code": tenant_charge_code.code})
+        tenant_charge_code = await self.find_or_initialized_by({"code": dto.code})
 
         update_fields = dto.to_dict(exclude_unset=True)
 

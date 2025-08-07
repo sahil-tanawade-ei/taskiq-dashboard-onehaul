@@ -5,7 +5,6 @@ from app.extensions.base_schema import BaseSchema
 class BaseTenantChargeCodeService(BaseSchema):
     tenant_charge_code_id: int
     service_type: str
-    service_type: str
     service_charge_type: str
     service_charge_tag: str | None = None
     utility_charge_code_service_id: int | None = None
@@ -14,7 +13,7 @@ class BaseTenantChargeCodeService(BaseSchema):
 
 
 class TenantChargeCodeServiceCreate(BaseTenantChargeCodeService):
-    state: TenantChargeCodeServiceState = TenantChargeCodeServiceState.ACTIVE.value
+    state: TenantChargeCodeServiceState = TenantChargeCodeServiceState.ACTIVE
 
 
 class TenantChargeCodeServiceRead(BaseTenantChargeCodeService):

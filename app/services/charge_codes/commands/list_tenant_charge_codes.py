@@ -11,7 +11,7 @@ from app.services.charge_codes.schemas.list_tenant_charge_codes import (
     DirectFilterFields,
     IndirectFilterFields,
     ListTenantChargeCodesRequestDto,
-    ListTenantChargeCodesResponseDto,
+    ListTenantChargeCodesResponseDto, ListTenantChargeCodeServices,
 )
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
 
@@ -30,7 +30,7 @@ class ListTenantChargeCodes(AsyncBaseCommand):
         sort_order = self.request_dto.sort_order
 
         query = select(TenantChargeCode).options(
-            selectinload(TenantChargeCode.services)  # Adjust attribute name as per your model
+            selectinload(TenantChargeCode.services)
         )
 
         query = self.tenant_charge_code_repo.apply_direct_filter(
@@ -48,13 +48,9 @@ class ListTenantChargeCodes(AsyncBaseCommand):
         query = self.tenant_charge_code_repo.apply_sorting(query, sort_by, sort_order)
 
         tenant_charge_codes = await self.tenant_charge_code_repo.execute_query(query=query)
-
         return ListTenantChargeCodesResponseDto(
             data=[
-                TenantChargeCodeRead.model_validate({
-                    **charge_code.__dict__,
-                    "services": charge_code.services
-                }) for charge_code in tenant_charge_codes
+                ListTenantChargeCodeServices.model_validate(charge_code) for charge_code in tenant_charge_codes
             ],
             total_count=total_count,
             page=page,

@@ -16,7 +16,7 @@ class BaseTenantChargeCode(BaseSchema):
 
 
 class TenantChargeCodeCreate(BaseTenantChargeCode):
-    state: TenantChargeCodeState = TenantChargeCodeState.ACTIVE.value
+    state: TenantChargeCodeState = TenantChargeCodeState.ACTIVE
 
 
 class TenantChargeCodeUpdate(BaseTenantChargeCode):
@@ -27,4 +27,3 @@ class TenantChargeCodeUpdate(BaseTenantChargeCode):
 class TenantChargeCodeRead(BaseTenantChargeCode):
     id: int
     state: TenantChargeCodeState
-    services: list[TenantChargeCodeServiceRead] | None = None
