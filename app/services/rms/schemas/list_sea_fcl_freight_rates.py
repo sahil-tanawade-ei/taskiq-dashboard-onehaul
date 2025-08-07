@@ -1,6 +1,6 @@
 from app.constants.enums.rms_enums import SeaFclFreightRateState
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
-from app.services.rms.schemas.sea_fcl_freight_rate import SeaFclFreightRateRead
+from app.services.rms.schemas.sea_fcl_freight_rate import SeaFclFreightRateRead, ListSeaFclFreightRateRead
 
 
 class DirectFilterFields(BaseSchema):
@@ -16,9 +16,9 @@ class AllFilterFields(DirectFilterFields, IndirectFilterFields):
     pass
 
 
-class ListSeaFclFreightRateRequestDto(BaseListRequestDto):
+class ListSeaFclFreightRateRequest(BaseListRequestDto):
     filters: AllFilterFields | None = None
 
 
-class ListSeaFclFreightRateResponseDto(BaseListResponseDto):
-    data: list[SeaFclFreightRateRead] = []
+class ListSeaFclFreightRateResponse(BaseListResponseDto):
+    data: list[ListSeaFclFreightRateRead] = []

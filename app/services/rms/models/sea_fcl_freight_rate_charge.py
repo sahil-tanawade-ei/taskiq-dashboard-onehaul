@@ -23,7 +23,7 @@ class SeaFclFreightRateCharge(PrimaryDbBaseModel):
 
     charge_code: Mapped[str] = mapped_column(String, nullable=False)
     charge_code_id: Mapped[int] = mapped_column(ForeignKey('tenant_charge_codes.id'), nullable=False)
-    currency_id: Mapped[int] = mapped_column(ForeignKey('tenant_currencies.id'), nullable=False)
+    currency: Mapped[str] = mapped_column(String, nullable=True)
     unit: Mapped[str] = mapped_column(String, nullable=False)
     value: Mapped[int] = mapped_column(nullable=False)
     included_charge_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
@@ -40,7 +40,7 @@ class SeaFclFreightRateCharge(PrimaryDbBaseModel):
         return (
             f"<SeaFclFreightRateCharge(id={self.id}, sea_fcl_freight_rate_id={self.sea_fcl_freight_rate_id}, "
             f"charge_code={self.charge_code}, charge_code_id={self.charge_code_id}, "
-            f"currency_id={self.currency_id}, unit={self.unit}, value={self.value}, "
+            f"currency={self.currency}, unit={self.unit}, value={self.value}, "
             f"included_charge_ids={self.included_charge_ids}, state={self.state})>"
         )
 
