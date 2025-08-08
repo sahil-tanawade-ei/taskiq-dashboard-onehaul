@@ -1,8 +1,10 @@
 from datetime import datetime
 
+from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes
+
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateServicePaymentTerm,
-    SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateValidityBasis, SeaFclFreightRateServiceRateSourceType,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateFreeDays
@@ -11,7 +13,7 @@ from app.services.rms.schemas.sea_fcl_freight_rate_version import SeaFclFreightR
 class RequestSeaFclFreightRateServiceCharge(BaseSchema):
     charge_code_id: int
     currency: str
-    unit: str
+    unit: ApplicableUnitTypes
     value: int
     included_charge_ids: list[int] | None = None
 
@@ -20,7 +22,7 @@ class RequestSeaFclFreightRateService(BaseSchema):
     id: int
     payment_term: SeaFclFreightRateServicePaymentTerm
     rate_source_id: int | None = None
-    rate_source_type: str | None = None
+    rate_source_type: SeaFclFreightRateServiceRateSourceType | None = None
     charges: list[RequestSeaFclFreightRateServiceCharge] | None = None
 
 

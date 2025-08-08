@@ -43,11 +43,11 @@ class TenantChargeCodeRepository(BaseRepository):
             message = "Failed to fetch tenant charge code ids"
             raise AppDatabaseError(message=message, details={"error": str(e)}) from e
 
-    async def find_by_service_type(self, service_type: ServiceType, charge_code_id: int) -> TenantChargeCodeRead | None:
+    async def find_by_service_type(self, service_type: str, charge_code_id: int) -> TenantChargeCodeRead | None:
         query = (
             select(TenantChargeCode)
             .join(TenantChargeCodeService)
-            .where(TenantChargeCodeService.service_type == service_type.value)
+            .where(TenantChargeCodeService.service_type == service_type)
             .where(TenantChargeCode.id == charge_code_id)
         )
 
