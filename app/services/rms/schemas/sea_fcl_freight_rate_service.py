@@ -4,10 +4,11 @@ from utility_app.constants.enums.global_enums import ServiceType
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateServicePaymentTerm,
-    SeaFclFreightRateServiceState,
+    SeaFclFreightRateServiceState, SeaFclFreightRateServiceRateSourceType,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.sea_fcl_freight_rate_charge import SeaFclFreightRateChargeRead
+
 
 # =============================== Base & Create Schemas =================================
 
@@ -17,12 +18,12 @@ class BaseSeaFclFreightRateService(BaseSchema):
     service_type: ServiceType
     applicable_at: SeaFclFreightRateServiceApplicableAt | None = None
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
-    rate_source_type: str | None = None
     rate_source_id: int | None = None
 
 
 class SeaFclFreightRateServiceCreate(BaseSeaFclFreightRateService):
     state: SeaFclFreightRateServiceState = SeaFclFreightRateServiceState.ACTIVE
+    rate_source_type: SeaFclFreightRateServiceRateSourceType = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT
 
 
 # =============================== Read Schemas =================================
@@ -30,6 +31,7 @@ class SeaFclFreightRateServiceCreate(BaseSeaFclFreightRateService):
 class SeaFclFreightRateServiceRead(BaseSeaFclFreightRateService):
     id: int
     state: SeaFclFreightRateServiceState
+    rate_source_type: SeaFclFreightRateServiceRateSourceType
 
 
 class SeaFclFreightRateServiceReadSummary(BaseSchema):
@@ -37,7 +39,7 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
     service_type: ServiceType
     applicable_at: SeaFclFreightRateServiceApplicableAt
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
-    rate_source_type: str | None = None
+    rate_source_type: SeaFclFreightRateServiceRateSourceType
     rate_source_id: int | None = None
     is_mandatory: bool = False
     sea_fcl_freight_rate_charges: list[SeaFclFreightRateChargeRead] | None = None
@@ -61,5 +63,5 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
 class SeaFclFreightRateServiceUpdate(BaseSchema):
     id: int
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
-    rate_source_type: str | None = None
+    rate_source_type: SeaFclFreightRateServiceRateSourceType
     rate_source_id: int | None = None

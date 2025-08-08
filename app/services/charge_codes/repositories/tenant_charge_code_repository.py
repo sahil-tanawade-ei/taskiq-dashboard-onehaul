@@ -1,12 +1,14 @@
+from collections.abc import Sequence
 from typing import cast
-
 from sqlalchemy import Select, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
+from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
+from app.services.charge_codes.models.tenant_charge_code_service import TenantChargeCodeService
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeCreate, TenantChargeCodeRead
 
 
@@ -40,6 +42,25 @@ class TenantChargeCodeRepository(BaseRepository):
         except SQLAlchemyError as e:
             message = "Failed to fetch tenant charge code ids"
             raise AppDatabaseError(message=message, details={"error": str(e)}) from e
+
+    async def find_by_service_type(self, service_type: ServiceType, charge_code_id: int) -> TenantChargeCodeRead | None:
+        query = (
+            select(TenantChargeCode)
+            .join(TenantChargeCodeService)
+            .where(TenantChargeCodeService.service_type == service_type.value)
+            .where(TenantChargeCode.id == charge_code_id)
+        )
+
+        try:
+            result = await self.execute_query(query)
+            if result:
+                return TenantChargeCodeRead.model_validate(result[0])
+            return None
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                message="Failed to fetch tenant charge codes by service type",
+                details={"error": str(e)},
+            ) from e
 
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
