@@ -8,9 +8,8 @@ from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
 from app.services.tenant.schemas.tenant_user_functional_mapping import (
     TenantUserFunctionalMappingCreate,
-    TenantUserFunctionalMappingEntityRead,
     TenantUserFunctionalMappingRead,
-    TenantUserFunctionalMappingUpdate,
+    TenantUserFunctionalMappingUpdate, TenantUserFunctionalMappingWithEntityRead,
 )
 
 
@@ -60,7 +59,7 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during tenant update: {e!s}") from e
 
-    async def fetch_by_tenant_user_id(self, tenant_user_id: int) -> list[TenantUserFunctionalMappingEntityRead]:
+    async def fetch_by_tenant_user_id(self, tenant_user_id: int) -> list[TenantUserFunctionalMappingWithEntityRead]:
         try:
             stmt = (
                 select(TenantUserFunctionalMapping)
@@ -71,7 +70,7 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
             result = await self.db_session.execute(stmt)
             mappings = result.scalars().all()
 
-            return [TenantUserFunctionalMappingEntityRead.model_validate(m) for m in mappings]
+            return [TenantUserFunctionalMappingWithEntityRead.model_validate(m) for m in mappings]
 
         except SQLAlchemyError as e:
             raise AppDatabaseError(

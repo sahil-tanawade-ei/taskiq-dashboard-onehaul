@@ -14,4 +14,4 @@ class TenantUserFunctionalMappingResponse(TenantUserFunctionalMappingRead):
 
 
 class GetTenantUserFunctionalMappingResponse(BaseSchema):
-    data: list[TenantUserFunctionalMappingResponse] | None = None
+    data: list[TenantUserFunctionalMappingResponse] = []
