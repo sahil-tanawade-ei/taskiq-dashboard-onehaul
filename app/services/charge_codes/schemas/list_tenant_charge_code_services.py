@@ -1,6 +1,5 @@
 from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
-from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
-from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceRead
+from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceWithChargeRead
 
 
 class DirectFilterFields(BaseSchema):
@@ -23,9 +22,6 @@ class ListTenantChargeCodeServicesRequest(BaseListRequestDto):
     filters: AllowedFilterFields | None = None
 
 
-class TenantChargeCodeServicesObj(TenantChargeCodeServiceRead):
-    tenant_charge_code: TenantChargeCodeRead
-
 
 class ListTenantChargeCodeServicesResponse(BaseListResponseDto):
-    data: list[TenantChargeCodeServicesObj] | None = None
+    data: list[TenantChargeCodeServiceWithChargeRead] | None = None

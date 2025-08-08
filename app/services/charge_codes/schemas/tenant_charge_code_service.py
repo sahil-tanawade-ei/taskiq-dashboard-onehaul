@@ -1,5 +1,6 @@
 from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState
 from app.extensions.base_schema import BaseSchema
+from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
 
 
 class BaseTenantChargeCodeService(BaseSchema):
@@ -19,3 +20,7 @@ class TenantChargeCodeServiceCreate(BaseTenantChargeCodeService):
 class TenantChargeCodeServiceRead(BaseTenantChargeCodeService):
     id: int
     state: TenantChargeCodeServiceState
+
+
+class TenantChargeCodeServiceWithChargeRead(TenantChargeCodeServiceRead):
+    tenant_charge_code: TenantChargeCodeRead

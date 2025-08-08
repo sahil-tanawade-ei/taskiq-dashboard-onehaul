@@ -8,7 +8,8 @@ from app.services.charge_codes.repositories.tenant_charge_code_service_repositor
     TenantChargeCodeServiceRepository
 
 from app.services.charge_codes.schemas.list_tenant_charge_code_services import ListTenantChargeCodeServicesResponse, \
-    DirectFilterFields, IndirectFilterFields, ListTenantChargeCodeServicesRequest, TenantChargeCodeServicesObj
+    DirectFilterFields, IndirectFilterFields, ListTenantChargeCodeServicesRequest
+from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceWithChargeRead
 
 
 class ListTenantChargeCodeServices(AsyncBaseCommand):
@@ -45,7 +46,8 @@ class ListTenantChargeCodeServices(AsyncBaseCommand):
 
         return ListTenantChargeCodeServicesResponse(
             data=[
-                TenantChargeCodeServicesObj.model_validate(code_services) for code_services in tenant_charge_code_services
+                TenantChargeCodeServiceWithChargeRead.model_validate(code_services) for code_services in
+                tenant_charge_code_services
             ],
             total_count=total_count,
             page=page,
