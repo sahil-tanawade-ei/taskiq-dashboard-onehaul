@@ -1,6 +1,7 @@
 import uuid
 
 from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes
+
 from app.constants.enums.rms_enums import SeaFclFreightRateChargeState
 from app.extensions.base_schema import BaseSchema
 

@@ -4,7 +4,8 @@ from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateServicePaymentTerm,
-    SeaFclFreightRateValidityBasis, SeaFclFreightRateServiceRateSourceType,
+    SeaFclFreightRateServiceRateSourceType,
+    SeaFclFreightRateValidityBasis,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateFreeDays

@@ -1,7 +1,6 @@
-from utility_app.constants.enums.charge_code_enums import *
-
-
 from enum import Enum
+
+from utility_app.constants.enums.charge_code_enums import *
 
 
 class TenantChargeCodeState(Enum):

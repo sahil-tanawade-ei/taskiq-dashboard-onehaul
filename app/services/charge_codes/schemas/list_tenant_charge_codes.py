@@ -4,6 +4,7 @@ from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, 
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
 from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceRead
 
+
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     code: str | None = None

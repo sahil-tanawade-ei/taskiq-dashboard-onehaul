@@ -1,13 +1,15 @@
-from sqlalchemy import select, Select, or_
-from sqlalchemy.exc import DatabaseError, SQLAlchemyError
+from sqlalchemy import Select, or_
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
 from app.services.charge_codes.models.tenant_charge_code_service import TenantChargeCodeService
-from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceCreate, \
-    TenantChargeCodeServiceRead
+from app.services.charge_codes.schemas.tenant_charge_code_service import (
+    TenantChargeCodeServiceCreate,
+    TenantChargeCodeServiceRead,
+)
 
 
 class TenantChargeCodeServiceRepository(BaseRepository):

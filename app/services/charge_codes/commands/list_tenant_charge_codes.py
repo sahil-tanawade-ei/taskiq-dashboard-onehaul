@@ -10,10 +10,10 @@ from app.services.charge_codes.repositories.tenant_charge_code_repository import
 from app.services.charge_codes.schemas.list_tenant_charge_codes import (
     DirectFilterFields,
     IndirectFilterFields,
+    ListTenantChargeCodeServices,
     ListTenantChargeCodesRequestDto,
-    ListTenantChargeCodesResponseDto, ListTenantChargeCodeServices,
+    ListTenantChargeCodesResponseDto,
 )
-from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
 
 
 class ListTenantChargeCodes(AsyncBaseCommand):

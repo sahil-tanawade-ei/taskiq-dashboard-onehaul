@@ -1,6 +1,9 @@
+from app.constants.enums.charge_code_enums import (
+    ApplicableUnitTypes,
+    ChargeCodeApplicability,
+    TenantChargeCodeState,
+)
 from app.extensions.base_schema import BaseSchema
-from app.constants.enums.charge_code_enums import  ApplicableUnitTypes, \
-    ChargeCodeApplicability, TenantChargeCodeState
 
 
 class BaseTenantChargeCode(BaseSchema):

@@ -1,15 +1,17 @@
-from collections.abc import Sequence
 from typing import cast
+
 from sqlalchemy import Select, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
-from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
 from app.services.charge_codes.models.tenant_charge_code_service import TenantChargeCodeService
-from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeCreate, TenantChargeCodeRead
+from app.services.charge_codes.schemas.tenant_charge_code import (
+    TenantChargeCodeCreate,
+    TenantChargeCodeRead,
+)
 
 
 class TenantChargeCodeRepository(BaseRepository):

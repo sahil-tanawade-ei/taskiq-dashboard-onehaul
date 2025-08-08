@@ -3,7 +3,7 @@ from datetime import datetime
 from app.constants.enums.rms_enums import SeaFclFreightRateValidityBasis
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.sea_fcl_freight_rate_service import (
-    SeaFclFreightRateServiceReadSummary, SeaFclFreightRateServiceReadSummaryWithCharges,
+    SeaFclFreightRateServiceReadSummaryWithCharges,
 )
 from app.services.rms.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateFreeDays
 

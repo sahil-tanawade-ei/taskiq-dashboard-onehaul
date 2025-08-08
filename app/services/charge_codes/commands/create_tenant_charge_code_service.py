@@ -2,10 +2,16 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.charge_codes.repositories.tenant_charge_code_service_repository import \
-    TenantChargeCodeServiceRepository
-from app.services.charge_codes.schemas.create_tenant_charge_code_service import CreateTenantChargeCodeServiceRequest, CreateTenantChargeCodeServiceResponse
-from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceCreate
+from app.services.charge_codes.repositories.tenant_charge_code_service_repository import (
+    TenantChargeCodeServiceRepository,
+)
+from app.services.charge_codes.schemas.create_tenant_charge_code_service import (
+    CreateTenantChargeCodeServiceRequest,
+    CreateTenantChargeCodeServiceResponse,
+)
+from app.services.charge_codes.schemas.tenant_charge_code_service import (
+    TenantChargeCodeServiceCreate,
+)
 
 
 class CreateTenantChargeCodeService(AsyncBaseCommand):
