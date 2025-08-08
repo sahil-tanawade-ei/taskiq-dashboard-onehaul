@@ -4,10 +4,16 @@ from app.services.commodities.schemas.tenant_commodities import TenantCommodityR
 
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
+    chapter: str | None = None
+    heading: str | None = None
+    sub_heading: str | None = None
 
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
+    chapter_not_null: bool | None = None
+    heading_not_null: bool | None = None
+    sub_heading_not_null: bool | None = None
 
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
