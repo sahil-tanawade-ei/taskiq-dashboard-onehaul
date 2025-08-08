@@ -1,7 +1,7 @@
 from pydantic import EmailStr
 
 from app.constants.enums.global_enums import PlatformModes
-from app.constants.enums.tenant_enums import TenantLoginMethods
+from app.constants.enums.tenant_enums import TenantUserLoginMethods
 from app.extensions.base_schema import BaseSchema
 
 
@@ -25,7 +25,7 @@ class RequestEmploymentDetailsDto(BaseSchema):
 
 
 class RequestLoginDetailsDto(BaseSchema):
-    method_name: TenantLoginMethods
+    method_name: TenantUserLoginMethods
     password: str | None = None
     send_password_link: bool = False
 
