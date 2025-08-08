@@ -1,7 +1,6 @@
 from app.extensions.base_schema import BaseSchema
-from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState, ApplicableUnitTypes, \
+from app.constants.enums.charge_code_enums import  ApplicableUnitTypes, \
     ChargeCodeApplicability, TenantChargeCodeState
-from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceRead
 
 
 class BaseTenantChargeCode(BaseSchema):
