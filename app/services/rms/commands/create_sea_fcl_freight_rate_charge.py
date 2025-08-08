@@ -36,8 +36,8 @@ class CreateSeaFclFreightRateCharge(AsyncBaseCommand):
                 details={"sea_fcl_freight_rate_service_id": "invalid sea fcl freight rate service id"}
             )
 
-        tenant_charge_code = await self.tenant_charge_code_repo.find_by_filter(
-            id=self.request_dto.charge_code_id,
+        tenant_charge_code = await self.tenant_charge_code_repo.find_by_service_type(
+            charge_code_id=self.request_dto.charge_code_id,
             service_type=sea_fcl_freight_rate_service.service_type,
         )
 

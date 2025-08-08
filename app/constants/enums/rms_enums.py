@@ -87,3 +87,9 @@ class SeaFclFreightRateServiceApplicableAt(Enum):
     ORIGIN = "origin"
     DESTINATION = "destination"
     NOT_SPECIFIED = "not_specified"
+
+
+class SeaFclFreightRateServiceRateSourceType(Enum):
+    MANUAL_INPUT = "manual_input"
+    INCLUDED_IN_FREIGHT = "included_in_sea_fcl_freight"
+    LINKED_SHEET = "linked_sheet"

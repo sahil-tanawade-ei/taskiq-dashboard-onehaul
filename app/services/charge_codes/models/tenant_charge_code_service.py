@@ -1,11 +1,10 @@
+from sqlalchemy import Boolean, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-from sqlalchemy import String, Boolean, ForeignKey, Integer
+from utility_app.constants.enums.global_enums import ServiceType
 
+from app.constants.enums.charge_code_enums import ServiceChargeType, TenantChargeCodeServiceState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
-
-from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState, ServiceChargeType
-from utility_app.constants.enums.global_enums import ServiceType
 
 
 class TenantChargeCodeService(PrimaryDbBaseModel):
@@ -34,7 +33,7 @@ class TenantChargeCodeService(PrimaryDbBaseModel):
     @validates("state")
     def validate_state(self, key, value):
         if value not in TenantChargeCodeServiceState._value2member_map_:
-            raise AppValidationError(f"Invalid state value")
+            raise AppValidationError("Invalid state value")
         return value
 
     @validates("service_charge_type")

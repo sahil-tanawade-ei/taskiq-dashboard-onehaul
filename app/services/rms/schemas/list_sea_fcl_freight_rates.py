@@ -13,7 +13,7 @@ from app.services.locations.schemas.tenant_location import ListTenantLocationRea
 from app.services.operators.schemas.tenant_operator import TenantOperatorReadSummary
 from app.services.rms.schemas.rate_detail import RateDetailReadSummary
 from app.services.rms.schemas.sea_fcl_freight_rate_service import (
-    SeaFclFreightRateServiceReadSummary,
+    SeaFclFreightRateServiceReadSummaryWithCharges,
 )
 from app.services.rms.schemas.sea_fcl_freight_rate_version import (
     SeaFclFreightRateVersionRead,
@@ -62,7 +62,7 @@ class ListSeaFclFreightRateRead(BaseSchema):
     commodity: TenantCommodityReadSummary
     container: TenantContainerReadSummary
 
-    current_rate_services: list[SeaFclFreightRateServiceReadSummary] = Field(default=[], alias="services")
+    current_rate_services: list[SeaFclFreightRateServiceReadSummaryWithCharges] = Field(default=[], alias="services")
     current_rate_version: SeaFclFreightRateVersionRead = Field(..., exclude=True)
     rate_detail: RateDetailReadSummary = Field(..., exclude=True)
 

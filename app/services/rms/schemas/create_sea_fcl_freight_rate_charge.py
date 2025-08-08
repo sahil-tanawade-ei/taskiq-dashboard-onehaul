@@ -1,15 +1,10 @@
+
 from app.extensions.base_schema import BaseSchema
+from app.services.rms.schemas.sea_fcl_freight_rate_charge import BaseSeaFclFreightRateCharge
 
 
-class CreateSeaFclFreightRateChargeRequest(BaseSchema):
-    sea_fcl_freight_rate_id: int
-    sea_fcl_freight_rate_service_id: int
-    charge_code_id: int
-    currency: str
-    unit: str
-    value: int
-    included_charge_ids: list[int] | None = None
-    reference_id: str | None = None
+class CreateSeaFclFreightRateChargeRequest(BaseSeaFclFreightRateCharge):
+    pass
 
 
 class CreateFclFreightRateChargeResponse(BaseSchema):

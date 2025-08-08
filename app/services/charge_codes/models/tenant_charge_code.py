@@ -1,10 +1,9 @@
-from sqlalchemy import ARRAY, Boolean, Column, Integer, String
-from sqlalchemy.orm import validates, Mapped, mapped_column, relationship
+from sqlalchemy import ARRAY, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
 from app.constants.enums.charge_code_enums import ApplicableUnitTypes, TenantChargeCodeState
 from app.core.error_handler import AppValidationError
-
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 

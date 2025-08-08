@@ -1,5 +1,5 @@
-from app.extensions.base_schema import BaseSchema
 from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState
+from app.extensions.base_schema import BaseSchema
 
 
 class CreateTenantChargeCodeServiceRequest(BaseSchema):

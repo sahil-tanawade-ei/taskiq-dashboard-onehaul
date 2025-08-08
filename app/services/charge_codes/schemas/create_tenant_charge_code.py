@@ -1,5 +1,7 @@
-from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes, ChargeCodeApplicability
-from utility_app.constants.enums.global_enums import ServiceType, TradeType
+from utility_app.constants.enums.charge_code_enums import (
+    ApplicableUnitTypes,
+    ChargeCodeApplicability,
+)
 
 from app.constants.enums.charge_code_enums import TenantChargeCodeState
 from app.extensions.base_schema import BaseSchema

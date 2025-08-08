@@ -4,12 +4,18 @@ from sqlalchemy.orm import selectinload
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.models.tenant_charge_code_service import TenantChargeCodeService
-from app.services.charge_codes.repositories.tenant_charge_code_service_repository import \
-    TenantChargeCodeServiceRepository
-
-from app.services.charge_codes.schemas.list_tenant_charge_code_services import ListTenantChargeCodeServicesResponse, \
-    DirectFilterFields, IndirectFilterFields, ListTenantChargeCodeServicesRequest
-from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceWithChargeRead
+from app.services.charge_codes.repositories.tenant_charge_code_service_repository import (
+    TenantChargeCodeServiceRepository,
+)
+from app.services.charge_codes.schemas.list_tenant_charge_code_services import (
+    DirectFilterFields,
+    IndirectFilterFields,
+    ListTenantChargeCodeServicesRequest,
+    ListTenantChargeCodeServicesResponse,
+)
+from app.services.charge_codes.schemas.tenant_charge_code_service import (
+    TenantChargeCodeServiceWithChargeRead,
+)
 
 
 class ListTenantChargeCodeServices(AsyncBaseCommand):
