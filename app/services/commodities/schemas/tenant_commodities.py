@@ -15,6 +15,8 @@ class BaseTenantCommodity(BaseSchema):
     dg_class: str | None = None
     dg_subclass: str | None = None
     packing_type: str | None = None
+    code_type: str | None = None
+    code_source: str | None = None
 
 
 class TenantCommodityCreate(BaseTenantCommodity):
