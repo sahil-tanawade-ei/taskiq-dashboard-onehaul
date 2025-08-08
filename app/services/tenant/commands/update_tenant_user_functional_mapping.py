@@ -20,9 +20,11 @@ class UpdateTenantUserFunctionalMapping(AsyncBaseCommand):
         self.tenant_entity_user_repo = TenantUserFunctionalMappingRepository(self.db_session)
 
     async def execute(self) -> UpdateTenantUserFunctionalMappingResponse:
-        data = TenantUserFunctionalMappingUpdate(**self.request_dto.to_dict())
-        response = await self.tenant_entity_user_repo.update_tenant_user_functional_mapping(
-            data=data
+        update_dto = TenantUserFunctionalMappingUpdate.model_validate(self.request_dto)
+
+        functional_mapping = await (
+            self.tenant_entity_user_repo.
+            update_tenant_user_functional_mapping(update_dto=update_dto)
         )
 
-        return UpdateTenantUserFunctionalMappingResponse.model_validate(response)
+        return UpdateTenantUserFunctionalMappingResponse.model_validate(functional_mapping)
