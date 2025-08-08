@@ -9,7 +9,8 @@ from app.services.tenant.models.tenant_user_functional_mapping import TenantUser
 from app.services.tenant.schemas.tenant_user_functional_mapping import (
     TenantUserFunctionalMappingCreate,
     TenantUserFunctionalMappingRead,
-    TenantUserFunctionalMappingUpdate, TenantUserFunctionalMappingWithEntityRead,
+    TenantUserFunctionalMappingUpdate,
+    TenantUserFunctionalMappingWithEntityRead,
 )
 
 
