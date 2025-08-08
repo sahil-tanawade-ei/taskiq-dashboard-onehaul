@@ -70,13 +70,20 @@ class BaseRepository:
         if not filters:
             return query
 
-        filters = filters.to_dict()
+        filters_dict = filters.to_dict()
 
-        for key, value in filters.items():
-            if key in allowed_fields:
+        for key, value in filters_dict.items():
+            if key not in allowed_fields:
+                continue
+
+            if key.endswith('_not_null'):
+                method: Callable | None = getattr(self, 'apply_not_null_filter', None)
+                if callable(method):
+                    key = key[:-len('_not_null')]
+                    query = method(query, key, value)
+            else:
                 method_name = f"apply_{key}_filter"
                 method: Callable | None = getattr(self, method_name, None)
-
                 if callable(method):
                     query = method(query, value)
 
@@ -87,6 +94,14 @@ class BaseRepository:
         if except_ids:
             return query.where(~self._get_model().id.in_(except_ids))
         return query
+
+    def apply_not_null_filter(self, query: Select, column_name: str, value: bool) -> Select:
+        column = self._get_column(column_name)
+
+        if value:
+            return query.where(column.is_not(None))
+        else:
+            return query.where(~column.is_not(None))
 
     # = This method is used to apply sorting on a query.
     def apply_sorting(self, query: Select, sort_by: str, sort_order: str) -> Select:
