@@ -1,4 +1,6 @@
-from pydantic import computed_field
+from email.policy import default
+
+from pydantic import computed_field, Field
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.rms_enums import (
@@ -42,10 +44,8 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
     rate_source_type: SeaFclFreightRateServiceRateSourceType
     rate_source_id: int | None = None
     is_mandatory: bool = False
-    sea_fcl_freight_rate_charges: list[SeaFclFreightRateChargeRead] | None = None
 
     @computed_field
-    @property
     def service_name(self) -> str | None:
         if self.service_type == ServiceType.SEA_FCL_FREIGHT.value:
             return 'ocean_freight'
@@ -56,6 +56,10 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
               self.applicable_at == SeaFclFreightRateServiceApplicableAt.DESTINATION.value):
             return 'destination_locals'
         return None
+
+
+class SeaFclFreightRateServiceReadSummaryWithCharges(SeaFclFreightRateServiceReadSummary):
+    sea_fcl_freight_rate_charges: list[SeaFclFreightRateChargeRead] | None = Field(..., alias='charges')
 
 
 # =============================== Update Schemas =================================

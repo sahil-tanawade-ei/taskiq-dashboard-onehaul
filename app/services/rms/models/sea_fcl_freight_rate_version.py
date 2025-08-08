@@ -29,6 +29,11 @@ class SeaFclFreightRateVersion(PrimaryDbBaseModel):
 
     # =================== Relationships =====================
     sea_fcl_freight_rate: Mapped["SeaFclFreightRate"] = relationship(foreign_keys=[sea_fcl_freight_rate_id])
+    services: Mapped[list["SeaFclFreightRateService"]] = relationship(
+        "SeaFclFreightRateService",
+        back_populates="sea_fcl_freight_rate_version",
+        cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return (
