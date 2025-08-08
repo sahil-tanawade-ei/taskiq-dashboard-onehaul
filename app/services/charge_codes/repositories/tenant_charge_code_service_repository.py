@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
+from app.services.charge_codes.models import tenant_charge_code
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
 from app.services.charge_codes.models.tenant_charge_code_service import TenantChargeCodeService
 from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceCreate, \
@@ -32,7 +33,7 @@ class TenantChargeCodeServiceRepository(BaseRepository):
 
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
-        return query.join(TenantChargeCode, TenantChargeCode.id == TenantChargeCodeService.tenant_charge_code_id).where(
+        return query.join(tenant_charge_code).where(
             or_(
                 TenantChargeCode.name.ilike(f"%{search_query}%"),
                 TenantChargeCode.code.ilike(f"%{search_query}%")
