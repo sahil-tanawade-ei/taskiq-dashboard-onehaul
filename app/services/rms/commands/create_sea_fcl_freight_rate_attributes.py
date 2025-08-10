@@ -2,6 +2,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.commands.check_sea_fcl_freight_rate_conflict import (
+    CheckSeaFclFreightRateConflict,
+)
 from app.services.rms.commands.create_sea_fcl_freight_rate_charge import (
     CreateSeaFclFreightRateCharge,
 )
@@ -42,8 +45,17 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
         await self._update_rate_version(fcl_freight_rate)
         await self._update_rate_services()
 
+        conflicted_rate = await self._check_for_conflicts(fcl_freight_rate)
+
+        is_conflict = conflicted_rate is not None
+
+        if not is_conflict:
+            await self._activate_fcl_freight_rate(fcl_freight_rate)
+
         return CreateSeaFclFreightRateAttributesResponse(
-            sea_fcl_freight_rate_id=self.request_dto.sea_fcl_freight_rate_id
+            sea_fcl_freight_rate_id=self.request_dto.sea_fcl_freight_rate_id,
+            is_conflict=is_conflict,
+            conflicted_rate_id=conflicted_rate.id if conflicted_rate else None
         )
 
     async def _update_rate_version(self, fcl_freight_rate):
@@ -72,3 +84,16 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
             )
 
             await CreateSeaFclFreightRateCharge(request_dto=create_dto, db_session=self.db_session).run()
+
+    async def _check_for_conflicts(self, fcl_freight_rate):
+        conflict_command = CheckSeaFclFreightRateConflict(
+            sea_fcl_freight_rate_id=fcl_freight_rate.id,
+            db_session=self.db_session
+        )
+
+        conflict_response = await conflict_command.run()
+
+        return conflict_response
+
+    async def _activate_fcl_freight_rate(self, fcl_freight_rate):
+        await self.fcl_freight_rate_repo.mark_as_active(fcl_freight_rate)

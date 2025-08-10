@@ -17,7 +17,7 @@ class SeaFclFreightRateVersionRepository(BaseRepository):
             self, create_dto: SeaFclFreightRateVersionCreate
     ) -> SeaFclFreightRateVersionRead:
         try:
-            sea_fcl_freight_rate_version = SeaFclFreightRateVersion(**create_dto.to_dict())
+            sea_fcl_freight_rate_version = SeaFclFreightRateVersion(**create_dto.to_dict(mode='python'))
             await self.add_and_flush(sea_fcl_freight_rate_version)
             return SeaFclFreightRateVersionRead.model_validate(sea_fcl_freight_rate_version)
         except Exception as e:

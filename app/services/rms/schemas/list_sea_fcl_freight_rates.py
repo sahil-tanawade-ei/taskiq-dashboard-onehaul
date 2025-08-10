@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import Field, computed_field
 from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import LocationFacilityType
@@ -25,11 +27,30 @@ from app.utils.currency_conversion import get_converted_amount
 
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
+    serial_id: int | list[int] | None = None
+    rate_detail_id: int | list[int] | None = None
+    origin_location_id: int | list[int] | None = None
+    destination_location_id: int | list[int] | None = None
+    pol_location_id1: int | list[int] | None = None
+    pod_location_id1: int | list[int] | None = None
+    pol_location_id2: int | list[int] | None = None
+    pod_location_id2: int | list[int] | None = None
+    operator_id: int | list[int] | None = None
+    commodity_id: int | list[int] | None = None
+    container_id: int | list[int] | None = None
+    organization_id: int | list[int] | None = None
     state: SeaFclFreightRateState | list[SeaFclFreightRateState] | None = None
+
+
+class RequestValidityOverlap(BaseSchema):
+    validity_start_date: datetime
+    validity_end_date: datetime
 
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
+    except_ids: list[int] | None = None
+    validity_overlap: RequestValidityOverlap | None = None
 
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):

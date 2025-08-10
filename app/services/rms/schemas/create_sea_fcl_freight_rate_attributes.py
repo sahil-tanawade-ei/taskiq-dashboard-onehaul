@@ -40,3 +40,5 @@ class CreateSeaFclFreightRateAttributesRequest(BaseSchema):
 
 class CreateSeaFclFreightRateAttributesResponse(BaseSchema):
     sea_fcl_freight_rate_id: int
+    is_conflict: bool = False
+    conflicted_rate_id: int | None = None

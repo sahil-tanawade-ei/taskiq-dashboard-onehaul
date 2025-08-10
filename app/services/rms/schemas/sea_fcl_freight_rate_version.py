@@ -10,6 +10,7 @@ from app.constants.enums.rms_enums import (
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
 
+# =============================== Base Schemas =================================
 
 class SeaFclFreightRateFreeDays(BaseSchema):
     type: SeaFclFreightRateFreeDaysType
@@ -39,7 +40,18 @@ class SeaFclFreightRateFreeDays(BaseSchema):
         return self
 
 
-class SeaFclFreightRateVersionCreate(BaseSchema):
+class SeaFclFreightRateVersionValidation(BaseSchema):
+    @model_validator(mode="after")
+    def validate_dates(self):
+        if self.validity_start_date and self.validity_end_date and self.validity_start_date >= self.validity_end_date:
+            raise AppValidationError("Validity start date must be before validity end date")
+        return self
+
+
+# =============================== Create Schemas =================================
+
+
+class SeaFclFreightRateVersionCreate(SeaFclFreightRateVersionValidation):
     sea_fcl_freight_rate_id: int
     version_number: float = 0.1
     validity_start_date: datetime | None = None
@@ -49,6 +61,8 @@ class SeaFclFreightRateVersionCreate(BaseSchema):
     destination_free_days: SeaFclFreightRateFreeDays | None = None
     state: SeaFclFreightRateVersionState = SeaFclFreightRateVersionState.ACTIVE
 
+
+# =============================== Read Schemas =================================
 
 class SeaFclFreightRateVersionRead(BaseSchema):
     id: int
@@ -62,17 +76,18 @@ class SeaFclFreightRateVersionRead(BaseSchema):
     state: SeaFclFreightRateVersionState
 
 
-class SeaFclFreightRateVersionUpdate(BaseSchema):
+class SeaFclFreightRateVersionValidities(BaseSchema):
+    validity_start_date: datetime | None = None
+    validity_end_date: datetime | None = None
+    validity_basis: SeaFclFreightRateValidityBasis | None = None
+
+
+# =============================== Update Schemas =================================
+
+class SeaFclFreightRateVersionUpdate(SeaFclFreightRateVersionValidation):
     id: int
     validity_start_date: datetime | None = None
     validity_end_date: datetime | None = None
     validity_basis: SeaFclFreightRateValidityBasis | None = None
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
-
-
-class SeaFclFreightRateVersionValidities(BaseSchema):
-    validity_start_date: datetime | None = None
-    validity_end_date: datetime | None = None
-    validity_basis: SeaFclFreightRateValidityBasis | None = None
-

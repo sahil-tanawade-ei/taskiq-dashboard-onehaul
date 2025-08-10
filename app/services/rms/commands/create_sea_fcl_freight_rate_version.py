@@ -19,6 +19,7 @@ class CreateSeaFclFreightRateVersion(AsyncBaseCommand):
 
     async def execute(self) -> CreateSeaFclFreightRateVersionResponse:
         create_dto = SeaFclFreightRateVersionCreate.model_validate(self.request_dto)
+        create_dto.version_number = self.request_dto.version
 
         sea_fcl_freight_rate_version = await self.sea_fcl_freight_rate_version_repo.create_fcl_freight_rate_version(
             create_dto=create_dto

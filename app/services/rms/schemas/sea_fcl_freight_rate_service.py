@@ -1,4 +1,3 @@
-
 from pydantic import Field, computed_field
 from utility_app.constants.enums.global_enums import ServiceType
 
@@ -67,4 +66,5 @@ class SeaFclFreightRateServiceUpdate(BaseSchema):
     id: int
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_type: SeaFclFreightRateServiceRateSourceType
+    sea_fcl_freight_rate_version_id: int | None = None
     rate_source_id: int | None = None
