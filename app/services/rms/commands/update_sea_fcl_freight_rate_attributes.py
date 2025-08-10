@@ -3,18 +3,38 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.rms.commands.create_sea_fcl_freight_rate_charge import CreateSeaFclFreightRateCharge
-from app.services.rms.commands.create_sea_fcl_freight_rate_service import CreateSeaFclFreightRateService
-from app.services.rms.commands.create_sea_fcl_freight_rate_version import CreateSeaFclFreightRateVersion
-from app.services.rms.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.repositories.sea_fcl_freight_rate_service_repository import SeaFclFreightRateServiceRepository
-from app.services.rms.repositories.sea_fcl_freight_rate_version_repository import SeaFclFreightRateVersionRepository
-from app.services.rms.schemas.create_sea_fcl_freight_rate_charge import CreateSeaFclFreightRateChargeRequest
-from app.services.rms.schemas.create_sea_fcl_freight_rate_service import CreateSeaFclFreightRateServiceRequest
-from app.services.rms.schemas.create_sea_fcl_freight_rate_version import CreateSeaFclFreightRateVersionRequest
+from app.services.rms.commands.create_sea_fcl_freight_rate_charge import (
+    CreateSeaFclFreightRateCharge,
+)
+from app.services.rms.commands.create_sea_fcl_freight_rate_service import (
+    CreateSeaFclFreightRateService,
+)
+from app.services.rms.commands.create_sea_fcl_freight_rate_version import (
+    CreateSeaFclFreightRateVersion,
+)
+from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.repositories.sea_fcl_freight_rate_service_repository import (
+    SeaFclFreightRateServiceRepository,
+)
+from app.services.rms.repositories.sea_fcl_freight_rate_version_repository import (
+    SeaFclFreightRateVersionRepository,
+)
+from app.services.rms.schemas.create_sea_fcl_freight_rate_charge import (
+    CreateSeaFclFreightRateChargeRequest,
+)
+from app.services.rms.schemas.create_sea_fcl_freight_rate_service import (
+    CreateSeaFclFreightRateServiceRequest,
+)
+from app.services.rms.schemas.create_sea_fcl_freight_rate_version import (
+    CreateSeaFclFreightRateVersionRequest,
+)
 from app.services.rms.schemas.sea_fcl_freight_rate_service import SeaFclFreightRateServiceUpdate
-from app.services.rms.schemas.update_sea_fcl_freight_rate_attributes import UpdateSeaFclFreightRateAttributesRequest, \
-    UpdateSeaFclFreightRateAttributesResponse
+from app.services.rms.schemas.update_sea_fcl_freight_rate_attributes import (
+    UpdateSeaFclFreightRateAttributesRequest,
+    UpdateSeaFclFreightRateAttributesResponse,
+)
 
 
 class UpdateSeaFclFreightRateAttributes(AsyncBaseCommand):

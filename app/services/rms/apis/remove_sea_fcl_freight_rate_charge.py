@@ -1,10 +1,14 @@
 from starlette.requests import Request
 
 from app.db.transaction import transaction
-from app.services.rms.commands.remove_sea_fcl_freight_rate_charge import RemoveSeaFclFreightRateCharge
+from app.services.rms.commands.remove_sea_fcl_freight_rate_charge import (
+    RemoveSeaFclFreightRateCharge,
+)
 from app.services.rms.rms_api_router import RmsApiRouter
-from app.services.rms.schemas.remove_sea_fcl_freight_rate_charge import RemoveSeaFclFreightRateChargeResponse, \
-    RemoveSeaFclFreightRateChargeRequest
+from app.services.rms.schemas.remove_sea_fcl_freight_rate_charge import (
+    RemoveSeaFclFreightRateChargeRequest,
+    RemoveSeaFclFreightRateChargeResponse,
+)
 
 router = RmsApiRouter()
 

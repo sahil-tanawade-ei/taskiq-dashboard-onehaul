@@ -1,5 +1,5 @@
+from sqlalchemy import Boolean, Index, Integer, String, text
 from sqlalchemy.orm import Mapped, mapped_column, validates
-from sqlalchemy import Boolean, Integer, String, Index, text
 
 from app.constants.enums.commodity_enums import TenantCommodityState
 from app.extensions.base_model_mixin import PrimaryDbBaseModel

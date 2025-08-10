@@ -2,7 +2,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.rms.commands.check_sea_fcl_freight_rate_conflict import CheckSeaFclFreightRateConflict
+from app.services.rms.commands.check_sea_fcl_freight_rate_conflict import (
+    CheckSeaFclFreightRateConflict,
+)
 from app.services.rms.commands.create_sea_fcl_freight_rate_charge import (
     CreateSeaFclFreightRateCharge,
 )

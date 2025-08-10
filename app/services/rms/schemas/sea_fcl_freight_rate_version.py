@@ -9,9 +9,6 @@ from app.constants.enums.rms_enums import (
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
-from app.services.users.schemas.update_user import UpdateUserRequestDto
-from app.services.users.schemas.user_schema import UserUpdate
-
 
 # =============================== Base Schemas =================================
 

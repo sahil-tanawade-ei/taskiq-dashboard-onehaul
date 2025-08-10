@@ -1,14 +1,13 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Select, or_, and_, cast, Date
+from sqlalchemy import Date, Select, and_, cast
 
 from app.constants.enums.rms_enums import SeaFclFreightRateState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
-from app.services.rms.schemas.list_sea_fcl_freight_rates import RequestValidityOverlap
 from app.services.rms.schemas.sea_fcl_freight_rate import (
     SeaFclFreightRateCreate,
     SeaFclFreightRateRead,
