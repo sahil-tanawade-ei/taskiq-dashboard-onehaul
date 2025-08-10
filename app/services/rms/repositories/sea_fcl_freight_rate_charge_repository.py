@@ -1,3 +1,4 @@
+from app.constants.enums.rms_enums import SeaFclFreightRateChargeState
 from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.sea_fcl_freight_rate_charge import SeaFclFreightRateCharge
 from app.services.rms.schemas.sea_fcl_freight_rate_charge import (
@@ -26,5 +27,11 @@ class SeaFclFreightRateChargeRepository(BaseRepository):
             setattr(charge, key, value)
 
         await self.add_and_flush(charge)
+
+        return SeaFclFreightRateChargeRead.model_validate(charge)
+
+    async def mark_as_inactive(self, charge: SeaFclFreightRateCharge) -> SeaFclFreightRateChargeRead:
+        charge.state = SeaFclFreightRateChargeState.INACTIVE.value
+        await self.db_session.flush()
 
         return SeaFclFreightRateChargeRead.model_validate(charge)
