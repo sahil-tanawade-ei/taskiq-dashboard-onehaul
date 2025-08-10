@@ -24,7 +24,7 @@ class BaseRateDetail(BaseSchema):
 
 
 class RateDetailCreate(BaseRateDetail):
-    state: str = RateDetailState.CREATED
+    state: str = RateDetailState.ACTIVE
 
 
 class RateDetailRead(BaseRateDetail):
