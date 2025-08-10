@@ -1,9 +1,13 @@
-from sqlalchemy import Select, or_, and_
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import Select, or_, and_, cast, Date
 
 from app.constants.enums.rms_enums import SeaFclFreightRateState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
+from app.services.rms.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
 from app.services.rms.schemas.list_sea_fcl_freight_rates import RequestValidityOverlap
 from app.services.rms.schemas.sea_fcl_freight_rate import (
     SeaFclFreightRateCreate,
@@ -57,12 +61,19 @@ class SeaFclFreightRateRepository(BaseRepository):
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
 
     @staticmethod
-    def apply_validity_overlap_filter(query: Select, validity_overlap: RequestValidityOverlap) -> Select:
-        version = SeaFclFreightRate.current_rate_version
+    def apply_validity_overlap_filter(query: Select, validity_overlap: dict[str, Any]) -> Select:
+        start_date = validity_overlap["validity_start_date"]
+        end_date = validity_overlap["validity_end_date"]
+
+        if isinstance(start_date, str):
+            start_date = datetime.fromisoformat(start_date)
+        if isinstance(end_date, str):
+            end_date = datetime.fromisoformat(end_date)
 
         overlap_condition = and_(
-            version.validity_start_date <= validity_overlap.validity_end_date,
-            version.validity_end_date >= validity_overlap.validity_start_date
+            cast(SeaFclFreightRateVersion.validity_start_date, Date) <= end_date.date(),
+            cast(SeaFclFreightRateVersion.validity_end_date, Date) >= start_date.date()
         )
 
-        return query.join(version).where(overlap_condition)
+        return query.join(SeaFclFreightRate.current_rate_version).where(overlap_condition)
+

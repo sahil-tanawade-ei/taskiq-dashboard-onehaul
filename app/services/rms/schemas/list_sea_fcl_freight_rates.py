@@ -49,6 +49,7 @@ class RequestValidityOverlap(BaseSchema):
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
+    except_ids: list[int] | None = None
     validity_overlap: RequestValidityOverlap | None = None
 
 
