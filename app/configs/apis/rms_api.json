@@ -115,5 +115,18 @@
         "allowed": true
       }
     }
+  },
+  "update_sea_fcl_freight_rate_attributes": {
+    "method": "PUT",
+    "description": "Update attributes for a sea FCL freight rate",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
