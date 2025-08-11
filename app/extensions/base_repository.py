@@ -58,8 +58,6 @@ class BaseRepository:
                         query = query.where(column == value.value)
                     elif isinstance(value, list):
                         query = query.where(column.in_(value))
-                    elif isinstance(value, str):
-                        query = query.where(column.ilike(f"%{value}%"))
                     else:
                         query = query.where(column == value)
 
