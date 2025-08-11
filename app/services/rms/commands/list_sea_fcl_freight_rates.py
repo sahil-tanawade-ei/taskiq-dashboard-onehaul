@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.locations.models.tenant_location import TenantLocation
 from app.services.rms.models.rate_detail import RateDetail
 from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
@@ -34,12 +35,18 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
         query = select(SeaFclFreightRate).options(
             selectinload(SeaFclFreightRate.rate_detail)
             .selectinload(RateDetail.added_by_user),
-            selectinload(SeaFclFreightRate.origin_location),
-            selectinload(SeaFclFreightRate.pol_location1),
-            selectinload(SeaFclFreightRate.pol_location2),
-            selectinload(SeaFclFreightRate.pod_location1),
-            selectinload(SeaFclFreightRate.pod_location2),
-            selectinload(SeaFclFreightRate.destination_location),
+            selectinload(SeaFclFreightRate.origin_location)
+            .selectinload(TenantLocation.country),
+            selectinload(SeaFclFreightRate.pol_location1)
+            .selectinload(TenantLocation.country),
+            selectinload(SeaFclFreightRate.pol_location2)
+            .selectinload(TenantLocation.country),
+            selectinload(SeaFclFreightRate.pod_location1)
+            .selectinload(TenantLocation.country),
+            selectinload(SeaFclFreightRate.pod_location2)
+            .selectinload(TenantLocation.country),
+            selectinload(SeaFclFreightRate.destination_location)
+            .selectinload(TenantLocation.country),
             selectinload(SeaFclFreightRate.operator),
             selectinload(SeaFclFreightRate.commodity),
             selectinload(SeaFclFreightRate.container),
