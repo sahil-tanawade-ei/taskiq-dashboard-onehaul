@@ -65,6 +65,7 @@ class ListSeaFclFreightRateRequest(BaseListRequestDto):
 class ListSeaFclFreightRateTotalPriceRead(BaseSchema):
     total_price: float
     currency: str | None = None
+    unit: str = "per_container"
 
 
 class ListSeaFclFreightRateRead(BaseSchema):
