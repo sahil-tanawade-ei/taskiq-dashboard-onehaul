@@ -59,6 +59,12 @@ class SeaFclFreightRateRepository(BaseRepository):
 
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
 
+    async def mark_as_inactive(self, sea_fcl_freight_rate: SeaFclFreightRate) -> SeaFclFreightRateRead:
+        sea_fcl_freight_rate.state = SeaFclFreightRateState.INACTIVE.value
+        updated_sea_fcl_freight_rate = await self.add_and_flush(sea_fcl_freight_rate)
+
+        return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
+
     @staticmethod
     def apply_validity_overlap_filter(query: Select, validity_overlap: dict[str, Any]) -> Select:
         start_date = validity_overlap["validity_start_date"]

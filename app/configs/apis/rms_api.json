@@ -141,5 +141,18 @@
         "allowed": true
       }
     }
+  },
+  "deactivate_sea_fcl_freight_rates": {
+    "method": "PATCH",
+    "description": "Deactivate a sea FCL freight rates",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
