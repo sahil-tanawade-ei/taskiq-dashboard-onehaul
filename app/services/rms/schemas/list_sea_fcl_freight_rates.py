@@ -86,6 +86,7 @@ class ListSeaFclFreightRateRead(BaseSchema):
     current_rate_services: list[SeaFclFreightRateServiceReadSummaryWithCharges] = Field(default=[], alias="services")
     current_rate_version: SeaFclFreightRateVersionRead = Field(..., exclude=True)
     rate_detail: RateDetailReadSummary = Field(..., exclude=True)
+    updated_at: datetime | None = None
 
     @computed_field
     def version_number(self) -> float:
