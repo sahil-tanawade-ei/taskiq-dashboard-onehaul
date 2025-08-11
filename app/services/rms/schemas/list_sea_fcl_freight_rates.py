@@ -72,6 +72,7 @@ class ListSeaFclFreightRateRead(BaseSchema):
     id: int
     serial_id: int
     rate_detail_id: int
+    state: SeaFclFreightRateState
 
     origin_location_data: ListTenantLocationRead | None = Field(default=None, alias="origin_location", exclude=True)
     destination_location_data: ListTenantLocationRead | None = Field(default=None, alias="destination_location",
