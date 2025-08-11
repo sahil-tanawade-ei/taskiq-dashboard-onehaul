@@ -8,4 +8,4 @@ class ResolveSeaFclFreightRateConflictRequest(BaseSchema):
 
 
 class ResolveSeaFclFreightRateConflictResponse(BaseSchema):
-    pass
+    message: str = "Conflict resolved successfully"

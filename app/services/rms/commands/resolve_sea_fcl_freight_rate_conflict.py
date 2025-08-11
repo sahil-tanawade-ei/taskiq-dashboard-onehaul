@@ -2,7 +2,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.schemas.resolve_sea_fcl_freight_rate_conflict import ResolveSeaFclFreightRateConflictRequest
+from app.services.rms.schemas.resolve_sea_fcl_freight_rate_conflict import ResolveSeaFclFreightRateConflictRequest, \
+    ResolveSeaFclFreightRateConflictResponse
 
 
 class ResolveSeaFclFreightRateConflict(AsyncBaseCommand):
@@ -11,7 +12,7 @@ class ResolveSeaFclFreightRateConflict(AsyncBaseCommand):
         self.request_dto = request_dto
         self.fcl_freight_repo = SeaFclFreightRateRepository(db_session=db_session)
 
-    async def execute(self):
+    async def execute(self) -> ResolveSeaFclFreightRateConflictResponse:
         """
         1. find sea fcl freight rate  and  conflicted rate by id
         2. using current rate version check for validities overlap
@@ -23,4 +24,3 @@ class ResolveSeaFclFreightRateConflict(AsyncBaseCommand):
 
         """
         pass
-

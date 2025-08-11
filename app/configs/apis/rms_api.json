@@ -154,5 +154,18 @@
         "allowed": true
       }
     }
+  },
+  "resolve_sea_fcl_freight_rate_conflict": {
+    "method": "POST",
+    "description": "Resolve Sea FCL freight rate conflict",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
