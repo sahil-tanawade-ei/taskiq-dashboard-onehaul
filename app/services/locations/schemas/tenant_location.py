@@ -66,6 +66,7 @@ class ListTenantLocationRead(BaseSchema):
     type: LocationType
     facility_type: LocationFacilityType | None = None
     postal_code: str | None = None
+    name: str
     display_name: str
     unlo_code: str | None = None
     country_code: str | None = None
