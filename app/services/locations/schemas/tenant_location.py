@@ -59,6 +59,7 @@ class TenantLocationReadSummary(BaseSchema):
     display_name: str
     type: LocationType
     facility_type: LocationFacilityType | None = None
+    country_flag: str = "https://cdn.onehaul.io/statics/countries/ind.svg"
 
 
 class ListTenantLocationRead(BaseSchema):
