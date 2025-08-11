@@ -70,9 +70,9 @@ class ListTenantLocationRead(BaseSchema):
     unlo_code: str | None = None
     country_code: str | None = None
     location_icon: str | None = None
-    region: TenantLocationRead | None = Field(default=None, exclude=True)
-    sub_region: TenantLocationRead | None = Field(default=None, exclude=True)
-    country: TenantLocationRead | None = None
+    region: TenantLocationReadSummary | None = Field(default=None, exclude=True)
+    sub_region: TenantLocationReadSummary | None = Field(default=None, exclude=True)
+    country: TenantLocationReadSummary | None = None
 
     @computed_field
     @property
