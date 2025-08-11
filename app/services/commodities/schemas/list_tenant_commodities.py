@@ -14,6 +14,7 @@ class IndirectFilterFields(BaseSchema):
     chapter_not_null: bool | None = None
     heading_not_null: bool | None = None
     sub_heading_not_null: bool | None = None
+    group_type: str | None = None
 
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):

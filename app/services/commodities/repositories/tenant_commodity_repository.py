@@ -1,5 +1,6 @@
 from typing import cast
 
+from sqlalchemy import Select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -37,3 +38,31 @@ class TenantCommodityRepository(BaseRepository):
                 message="Failed to fetch existing utility commodity IDs",
                 details={"error": str(e)},
             ) from e
+
+    @staticmethod
+    def apply_group_type_filter(query: Select, group_type: str | None) -> Select:
+        if not group_type:
+            return query
+
+        filters = {
+            "chapter": [
+                TenantCommodity.chapter.is_not(None),
+                TenantCommodity.heading.is_(None),
+                TenantCommodity.sub_heading.is_(None)
+            ],
+            "heading": [
+                TenantCommodity.chapter.is_not(None),
+                TenantCommodity.heading.is_not(None),
+                TenantCommodity.sub_heading.is_(None)
+            ],
+            "sub_heading": [
+                TenantCommodity.chapter.is_not(None),
+                TenantCommodity.heading.is_not(None),
+                TenantCommodity.sub_heading.is_not(None)
+            ]
+        }
+
+        if group_type in filters:
+            return query.where(*filters[group_type])
+
+        return query
