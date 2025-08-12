@@ -29,9 +29,7 @@ class OrganizationUserRepository(BaseRepository):
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
         search_term = f"%{search_query}%"
-
-        # Ensure the join to User is in place
-        query = query.join(User, OrganizationUser.user_id == User.id)
+        query = query.join(OrganizationUser.user)
 
         return query.where(
             or_(

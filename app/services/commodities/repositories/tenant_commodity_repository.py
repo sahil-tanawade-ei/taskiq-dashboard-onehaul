@@ -40,6 +40,12 @@ class TenantCommodityRepository(BaseRepository):
             ) from e
 
     @staticmethod
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        return query.where(
+            TenantCommodity.description.ilike(f"%{search_query}%")
+        )
+
+    @staticmethod
     def apply_group_type_filter(query: Select, group_type: str | None) -> Select:
         if not group_type:
             return query
