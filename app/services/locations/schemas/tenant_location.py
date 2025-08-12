@@ -59,6 +59,7 @@ class TenantLocationReadSummary(BaseSchema):
     display_name: str
     type: LocationType
     facility_type: LocationFacilityType | None = None
+    country_flag: str = "https://cdn.onehaul.io/statics/countries/ind.svg"
 
 
 class ListTenantLocationRead(BaseSchema):
@@ -66,13 +67,14 @@ class ListTenantLocationRead(BaseSchema):
     type: LocationType
     facility_type: LocationFacilityType | None = None
     postal_code: str | None = None
+    name: str
     display_name: str
     unlo_code: str | None = None
     country_code: str | None = None
     location_icon: str | None = None
-    region: TenantLocationRead | None = Field(default=None, exclude=True)
-    sub_region: TenantLocationRead | None = Field(default=None, exclude=True)
-    country: TenantLocationRead | None = None
+    region: TenantLocationReadSummary | None = Field(default=None, exclude=True)
+    sub_region: TenantLocationReadSummary | None = Field(default=None, exclude=True)
+    country: TenantLocationReadSummary | None = None
 
     @computed_field
     @property

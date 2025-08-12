@@ -28,4 +28,5 @@ class TenantOperatorReadSummary(BaseSchema):
     id: int
     name: str
     type: OperatorType
+    logo_url: str | None = None
     code: str

@@ -44,4 +44,6 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         if version is None:
             raise AppValidationError(details={'version': 'Current version not found for this rate.'})
 
-        return GetSeaFclFreightRateAttributesResponse.model_validate(version)
+        return GetSeaFclFreightRateAttributesResponse.model_validate(version, context={
+            "trade_type": sea_fcl_freight_rate.trade_type
+        })

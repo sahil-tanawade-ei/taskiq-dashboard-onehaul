@@ -1,5 +1,6 @@
 from typing import cast
 
+from sqlalchemy import Select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -37,3 +38,11 @@ class TenantContainerRepository(BaseRepository):
                 message="Failed to fetch existing utility container IDs",
                 details={"error": str(e)},
             ) from e
+
+    @staticmethod
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        search_query = search_query.lower()
+        return query.where(
+            TenantContainer.name.ilike(f"%{search_query}%") |
+            TenantContainer.container_type.ilike(f"%{search_query}%")
+        )

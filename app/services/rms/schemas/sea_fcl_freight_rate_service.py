@@ -1,5 +1,5 @@
 from pydantic import Field, computed_field
-from utility_app.constants.enums.global_enums import ServiceType
+from utility_app.constants.enums.global_enums import ServiceType, TradeType
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateServiceApplicableAt,
@@ -41,7 +41,6 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_type: SeaFclFreightRateServiceRateSourceType
     rate_source_id: int | None = None
-    is_mandatory: bool = False
 
     @computed_field
     def service_name(self) -> str | None:
@@ -55,6 +54,26 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
             return 'destination_locals'
         return None
 
+    @computed_field
+    def is_mandatory(self) -> bool:
+        if self.service_type == ServiceType.SEA_FCL_FREIGHT.value:
+            return True
+
+        trade_type = self._ctx.get('trade_type')
+
+        if trade_type is None:
+            return False
+
+        if (trade_type == TradeType.EXPORT.value and
+                self.applicable_at == SeaFclFreightRateServiceApplicableAt.ORIGIN.value):
+            return True
+
+        if (trade_type == TradeType.IMPORT.value and
+                self.applicable_at == SeaFclFreightRateServiceApplicableAt.DESTINATION.value):
+            return True
+
+        return False
+
 
 class SeaFclFreightRateServiceReadSummaryWithCharges(SeaFclFreightRateServiceReadSummary):
     sea_fcl_freight_rate_charges: list[SeaFclFreightRateChargeRead] | None = Field(..., alias='charges')
@@ -65,6 +84,6 @@ class SeaFclFreightRateServiceReadSummaryWithCharges(SeaFclFreightRateServiceRea
 class SeaFclFreightRateServiceUpdate(BaseSchema):
     id: int
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
-    rate_source_type: SeaFclFreightRateServiceRateSourceType
+    rate_source_type: SeaFclFreightRateServiceRateSourceType | None = None
     sea_fcl_freight_rate_version_id: int | None = None
     rate_source_id: int | None = None

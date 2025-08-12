@@ -21,7 +21,7 @@ class RequestSeaFclFreightRateServiceCharge(BaseSchema):
 
 class RequestSeaFclFreightRateService(BaseSchema):
     id: int
-    payment_term: SeaFclFreightRateServicePaymentTerm
+    payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_id: int | None = None
     rate_source_type: SeaFclFreightRateServiceRateSourceType | None = None
     charges: list[RequestSeaFclFreightRateServiceCharge] | None = None

@@ -1,10 +1,13 @@
 from enum import Enum
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic_core.core_schema import ValidationInfo
 
 
 class BaseSchema(BaseModel):
+    _ctx: dict | None = None
+
     model_config = ConfigDict(
         from_attributes=True, use_enum_values=True, populate_by_name=True
     )
@@ -17,6 +20,11 @@ class BaseSchema(BaseModel):
                 if isinstance(v, Enum):
                     data[k] = v.value
         return data
+
+    @model_validator(mode="after")
+    def store_context(self, info: ValidationInfo):
+        self._ctx = info.context or {}
+        return self
 
 
 class BaseListRequestDto(BaseSchema):
