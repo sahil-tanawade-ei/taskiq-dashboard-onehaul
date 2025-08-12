@@ -65,6 +65,6 @@ class SeaFclFreightRateServiceReadSummaryWithCharges(SeaFclFreightRateServiceRea
 class SeaFclFreightRateServiceUpdate(BaseSchema):
     id: int
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
-    rate_source_type: SeaFclFreightRateServiceRateSourceType
+    rate_source_type: SeaFclFreightRateServiceRateSourceType | None = None
     sea_fcl_freight_rate_version_id: int | None = None
     rate_source_id: int | None = None
