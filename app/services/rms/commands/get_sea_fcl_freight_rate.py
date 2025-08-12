@@ -27,30 +27,37 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
             selectinload(SeaFclFreightRate.movement_via_location),
             selectinload(SeaFclFreightRate.movement_via_location).selectinload(TenantLocation.region),
             selectinload(SeaFclFreightRate.movement_via_location).selectinload(TenantLocation.sub_region),
+            selectinload(SeaFclFreightRate.movement_via_location).selectinload(TenantLocation.country),
 
             selectinload(SeaFclFreightRate.origin_location),
             selectinload(SeaFclFreightRate.origin_location).selectinload(TenantLocation.region),
             selectinload(SeaFclFreightRate.origin_location).selectinload(TenantLocation.sub_region),
+            selectinload(SeaFclFreightRate.origin_location).selectinload(TenantLocation.country),
 
             selectinload(SeaFclFreightRate.pol_location1),
             selectinload(SeaFclFreightRate.pol_location1).selectinload(TenantLocation.region),
             selectinload(SeaFclFreightRate.pol_location1).selectinload(TenantLocation.sub_region),
+            selectinload(SeaFclFreightRate.pol_location1).selectinload(TenantLocation.country),
 
             selectinload(SeaFclFreightRate.pol_location2),
             selectinload(SeaFclFreightRate.pol_location2).selectinload(TenantLocation.region),
             selectinload(SeaFclFreightRate.pol_location2).selectinload(TenantLocation.sub_region),
+            selectinload(SeaFclFreightRate.pol_location2).selectinload(TenantLocation.country),
 
             selectinload(SeaFclFreightRate.pod_location1),
             selectinload(SeaFclFreightRate.pod_location1).selectinload(TenantLocation.region),
             selectinload(SeaFclFreightRate.pod_location1).selectinload(TenantLocation.sub_region),
+            selectinload(SeaFclFreightRate.pod_location1).selectinload(TenantLocation.country),
 
             selectinload(SeaFclFreightRate.pod_location2),
             selectinload(SeaFclFreightRate.pod_location2).selectinload(TenantLocation.region),
             selectinload(SeaFclFreightRate.pod_location2).selectinload(TenantLocation.sub_region),
+            selectinload(SeaFclFreightRate.pod_location2).selectinload(TenantLocation.country),
 
             selectinload(SeaFclFreightRate.destination_location),
             selectinload(SeaFclFreightRate.destination_location).selectinload(TenantLocation.region),
             selectinload(SeaFclFreightRate.destination_location).selectinload(TenantLocation.sub_region),
+            selectinload(SeaFclFreightRate.destination_location).selectinload(TenantLocation.country),
 
             selectinload(SeaFclFreightRate.operator),
             selectinload(SeaFclFreightRate.commodity),
