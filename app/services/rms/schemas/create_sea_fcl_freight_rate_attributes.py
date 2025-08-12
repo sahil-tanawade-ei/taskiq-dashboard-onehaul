@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from pydantic import Field
 from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes
 
 from app.constants.enums.rms_enums import (
@@ -24,7 +25,7 @@ class RequestSeaFclFreightRateService(BaseSchema):
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_id: int | None = None
     rate_source_type: SeaFclFreightRateServiceRateSourceType | None = None
-    charges: list[RequestSeaFclFreightRateServiceCharge] = []
+    charges: list[RequestSeaFclFreightRateServiceCharge] = Field(default_factory=list)
 
 
 class CreateSeaFclFreightRateAttributesRequest(BaseSchema):
