@@ -1,10 +1,14 @@
 from starlette.requests import Request
 
 from app.db.transaction import transaction
+from app.services.rms.commands.resolve_sea_fcl_freight_rate_conflict import (
+    ResolveSeaFclFreightRateConflict,
+)
 from app.services.rms.rms_api_router import RmsApiRouter
-from app.services.rms.schemas.resolve_sea_fcl_freight_rate_conflict import ResolveSeaFclFreightRateConflictResponse, \
-    ResolveSeaFclFreightRateConflictRequest
-from app.services.rms.commands.resolve_sea_fcl_freight_rate_conflict import ResolveSeaFclFreightRateConflict
+from app.services.rms.schemas.resolve_sea_fcl_freight_rate_conflict import (
+    ResolveSeaFclFreightRateConflictRequest,
+    ResolveSeaFclFreightRateConflictResponse,
+)
 
 router = RmsApiRouter()
 

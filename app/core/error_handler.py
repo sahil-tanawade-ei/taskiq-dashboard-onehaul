@@ -3,11 +3,12 @@ from enum import Enum
 from typing import Any
 
 from fastapi import Request, status
-from fastapi.exceptions import HTTPException as FastAPIHTTPException, RequestValidationError
+from fastapi.exceptions import HTTPException as FastAPIHTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from loguru import logger
 from pydantic import ValidationError
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError, OperationalError
+from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
 
 from app.core.config import settings
 

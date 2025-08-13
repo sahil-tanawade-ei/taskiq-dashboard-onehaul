@@ -3,8 +3,9 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
-from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceRead, \
-    TenantChargeCodeServiceSummaryRead
+from app.services.charge_codes.schemas.tenant_charge_code_service import (
+    TenantChargeCodeServiceSummaryRead,
+)
 
 
 class DirectFilterFields(BaseSchema):
