@@ -1,20 +1,28 @@
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from starlette.requests import Request
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_sea_fcl_freight_rate import CreateSeaFclFreightRate
-from app.services.rms.commands.create_sea_fcl_freight_rate_attributes import CreateSeaFclFreightRateAttributes
+from app.services.rms.commands.create_sea_fcl_freight_rate_attributes import (
+    CreateSeaFclFreightRateAttributes,
+)
 from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
 from app.services.rms.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
-from app.services.rms.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
+from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
 from app.services.rms.schemas.create_sea_fcl_freight_rate import CreateSeaFreightRateRequest
-from app.services.rms.schemas.create_sea_fcl_freight_rate_attributes import CreateSeaFclFreightRateAttributesRequest
-from app.services.rms.schemas.duplicate_sea_fcl_freight_rate import DuplicateSeaFclFreightRateResponse, \
-    DuplicateSeaFclFreightRateRequest
+from app.services.rms.schemas.create_sea_fcl_freight_rate_attributes import (
+    CreateSeaFclFreightRateAttributesRequest,
+)
+from app.services.rms.schemas.duplicate_sea_fcl_freight_rate import (
+    DuplicateSeaFclFreightRateRequest,
+    DuplicateSeaFclFreightRateResponse,
+)
 
 
 class DuplicateSeaFclFreightRate(AsyncBaseCommand):

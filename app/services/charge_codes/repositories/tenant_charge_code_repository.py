@@ -72,3 +72,9 @@ class TenantChargeCodeRepository(BaseRepository):
                 TenantChargeCode.code.ilike(f"%{search_query}%")
             )
         )
+
+    @staticmethod
+    def apply_service_type_filter(query: Select, service_type: str) -> Select:
+        return query.join(TenantChargeCode.services).where(
+            TenantChargeCodeService.service_type == service_type
+        )
