@@ -27,17 +27,38 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
 
     # ========== origin locations ==========
     origin_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
+    origin_transportation_mode1: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    origin_leg1_location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("tenant_locations.id"), nullable=True, index=True
+    )
+    origin_transportation_mode2: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    origin_main_port_id: Mapped[int | None] = mapped_column(
+        ForeignKey("tenant_locations.id"), nullable=False, index=True
+    )
+
+
+   # ========== Remove columns =================
     pol_transportation_mode_leg1: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
     pol_location_id1: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True)
     pol_transportation_mode_leg2: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
     pol_location_id2: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True)
+    # ============================================
 
     # ========== destination locations ==========
+    destination_main_port_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
+    destination_transportation_mode1: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    destination_leg1_location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("tenant_locations.id"), nullable=True, index=True
+    )
+    destination_transportation_mode2: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    destination_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
+
+    # ========== remove columns ==========
     pod_location_id1: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True)
     pod_transportation_mode_leg1: Mapped[str] = mapped_column(String, nullable=True, index=True)
     pod_location_id2: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True)
     pod_transportation_mode_leg2: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
-    destination_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
+    # ==================================================
 
     # ========== other fields ==========
     operator_id: Mapped[int] = mapped_column(ForeignKey("tenant_operators.id"), nullable=False, index=True)
