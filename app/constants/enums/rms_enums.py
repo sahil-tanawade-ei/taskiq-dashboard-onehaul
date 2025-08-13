@@ -9,11 +9,11 @@ class RateAdditionMode(Enum):
 
 
 class RateSource(Enum):
-    DEAL = "deal"
+    # DEAL = "deal"
     CONTRACT = "contract"
-    CUSTOMER_CONTRACT = "customer_contract"
+    # CUSTOMER_CONTRACT = "customer_contract"
     QUOTATION = "quotation"
-    NAMED_CONTRACT = "named_account_contract"
+    # NAMED_CONTRACT = "named_account_contract"
 
 
 class RateDetailState(Enum):

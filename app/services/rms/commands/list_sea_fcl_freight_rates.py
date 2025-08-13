@@ -37,13 +37,13 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
             .selectinload(RateDetail.added_by_user),
             selectinload(SeaFclFreightRate.origin_location)
             .selectinload(TenantLocation.country),
-            selectinload(SeaFclFreightRate.pol_location1)
+            selectinload(SeaFclFreightRate.origin_leg1_location)
             .selectinload(TenantLocation.country),
-            selectinload(SeaFclFreightRate.pol_location2)
+            selectinload(SeaFclFreightRate.origin_main_port_location)
             .selectinload(TenantLocation.country),
-            selectinload(SeaFclFreightRate.pod_location1)
+            selectinload(SeaFclFreightRate.destination_main_port_location)
             .selectinload(TenantLocation.country),
-            selectinload(SeaFclFreightRate.pod_location2)
+            selectinload(SeaFclFreightRate.destination_leg1_location)
             .selectinload(TenantLocation.country),
             selectinload(SeaFclFreightRate.destination_location)
             .selectinload(TenantLocation.country),
