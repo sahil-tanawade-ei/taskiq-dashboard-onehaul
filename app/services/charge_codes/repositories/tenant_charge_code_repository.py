@@ -3,6 +3,7 @@ from typing import cast
 from sqlalchemy import Select, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
+from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
@@ -71,4 +72,10 @@ class TenantChargeCodeRepository(BaseRepository):
                 TenantChargeCode.name.ilike(f"%{search_query}%"),
                 TenantChargeCode.code.ilike(f"%{search_query}%")
             )
+        )
+
+    @staticmethod
+    def apply_service_type_filter(query: Select, service_type: str) -> Select:
+        return query.join(TenantChargeCode.services).where(
+            TenantChargeCodeService.service_type == service_type
         )

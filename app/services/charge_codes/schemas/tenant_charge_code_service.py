@@ -21,6 +21,13 @@ class TenantChargeCodeServiceRead(BaseTenantChargeCodeService):
     id: int
     state: TenantChargeCodeServiceState
 
+class TenantChargeCodeServiceSummaryRead(BaseSchema):
+    id: int
+    tenant_charge_code_id: int
+    service_type: str
+    service_charge_type: str
+    is_mandatory: bool | None = None
+
 
 class TenantChargeCodeServiceWithChargeRead(TenantChargeCodeServiceRead):
     tenant_charge_code: TenantChargeCodeRead
