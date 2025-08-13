@@ -29,3 +29,11 @@ class TenantChargeCodeUpdate(BaseTenantChargeCode):
 class TenantChargeCodeRead(BaseTenantChargeCode):
     id: int
     state: TenantChargeCodeState
+
+class TenantChargeCodeSummaryRead(BaseSchema):
+    id: int
+    name: str
+    description: str
+    code: str
+    applicable_units: list[ApplicableUnitTypes]
+    default_unit: ApplicableUnitTypes
