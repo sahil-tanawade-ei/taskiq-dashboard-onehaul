@@ -70,7 +70,7 @@ class TenantLocationReadSummary(BaseSchema):
             return "https://cdn.onehaul.io/statics/countries/gbr.svg"
         if self.country_code == 'US':
             return "https://cdn.onehaul.io/statics/countries/usa.svg"
-        return "https://cdn.onehaul.io/statics/countries/default.svg"
+        return "https://cdn.onehaul.io/statics/countries/ind.svg"
 
 
 class ListTenantLocationRead(BaseSchema):
