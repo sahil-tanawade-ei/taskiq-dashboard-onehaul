@@ -49,14 +49,15 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
 
         conflicted_rate = await self._check_for_conflicts(fcl_freight_rate)
 
-        is_conflict = conflicted_rate is not None
+        # is_conflict = conflicted_rate is not None
+        await self._activate_fcl_freight_rate(fcl_freight_rate)
 
-        if not is_conflict:
-            await self._activate_fcl_freight_rate(fcl_freight_rate)
+        # if not is_conflict:
+        #     await self._activate_fcl_freight_rate(fcl_freight_rate)
 
         return CreateSeaFclFreightRateAttributesResponse(
             sea_fcl_freight_rate_id=self.request_dto.sea_fcl_freight_rate_id,
-            is_conflict=is_conflict,
+            is_conflict=False,
             conflicted_rate_id=conflicted_rate.id if conflicted_rate else None
         )
 
