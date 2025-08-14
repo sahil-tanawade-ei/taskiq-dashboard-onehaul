@@ -58,8 +58,19 @@ class TenantLocationReadSummary(BaseSchema):
     name: str
     display_name: str
     type: LocationType
+    country_code: str | None = None
     facility_type: LocationFacilityType | None = None
-    country_flag: str = "https://cdn.onehaul.io/statics/countries/ind.svg"
+    # country_flag: str = "https://cdn.onehaul.io/statics/countries/ind.svg"
+
+    @computed_field
+    def country_flag(self) -> str:
+        if self.country_code == 'AE':
+            return "https://cdn.onehaul.io/statics/countries/are.svg"
+        if self.country_code == 'GB':
+            return "https://cdn.onehaul.io/statics/countries/gbr.svg"
+        if self.country_code == 'US':
+            return "https://cdn.onehaul.io/statics/countries/usa.svg"
+        return "https://cdn.onehaul.io/statics/countries/default.svg"
 
 
 class ListTenantLocationRead(BaseSchema):
