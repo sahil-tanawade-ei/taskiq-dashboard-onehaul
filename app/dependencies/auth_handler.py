@@ -166,7 +166,7 @@ class AuthHandler:
                 raise AppAuthenticationError("Platform mode required for private API access")
 
             await self._validate_user_session(request, db_session, decoded_data, platform_mode)
-            self._validate_platform_mode_access(request.state.platform_mode, api_config)
+            # self._validate_platform_mode_access(request.state.platform_mode, api_config)
 
     @staticmethod
     async def get_current_tenant(
