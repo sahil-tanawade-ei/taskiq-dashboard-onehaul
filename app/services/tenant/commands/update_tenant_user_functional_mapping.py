@@ -27,7 +27,7 @@ class UpdateTenantUserFunctionalMapping(AsyncBaseCommand):
         self.user_session_repo = UserSessionRepository(db_session=db_session)
 
     async def execute(self) -> UpdateTenantUserFunctionalMappingResponse:
-        current_user_session = await self.user_session_repo.find_by_id(self.request_dto.session_id)
+        current_user_session = await self.user_session_repo.find_by_id(self.request.state.session_id)
 
         if not current_user_session:
             raise AppValidationError("Session not found or invalid.")
