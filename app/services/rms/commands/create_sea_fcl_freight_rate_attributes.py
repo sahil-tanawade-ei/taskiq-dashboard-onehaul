@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -29,9 +30,10 @@ from app.services.rms.schemas.sea_fcl_freight_rate_version import SeaFclFreightR
 
 
 class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
-    def __init__(self, request_dto: CreateSeaFclFreightRateAttributesRequest, db_session: AsyncSession):
+    def __init__(self, request: Request, request_dto: CreateSeaFclFreightRateAttributesRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
+        self.request = request
         self.fcl_freight_rate_repo = SeaFclFreightRateRepository(db_session=db_session)
         self.fcl_freight_rate_version_repo = SeaFclFreightRateVersionRepository(db_session=db_session)
         self.fcl_freight_rate_service_repo = SeaFclFreightRateServiceRepository(db_session=db_session)
@@ -88,7 +90,8 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
     async def _check_for_conflicts(self, fcl_freight_rate):
         conflict_command = CheckSeaFclFreightRateConflict(
             sea_fcl_freight_rate_id=fcl_freight_rate.id,
-            db_session=self.db_session
+            db_session=self.db_session,
+            request=self.request
         )
 
         conflict_response = await conflict_command.run()
