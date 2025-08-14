@@ -2,7 +2,7 @@ from app.extensions.base_schema import BaseSchema
 
 
 class LoginWithMicrosoftRequest(BaseSchema):
-    pass
+    email: str
 
 class LoginWithMicrosoftResponse(BaseSchema):
     redirect_url: str

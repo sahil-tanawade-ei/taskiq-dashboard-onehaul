@@ -14,7 +14,7 @@ class LoginWithMicrosoft(BaseCommand):
         self.db_session = db_session
 
     async def execute(self) -> dict[str, Any]:
-        redirect_url = microsoft.get_microsoft_login_url()
+        redirect_url = microsoft.get_microsoft_login_url(email = self.request_dto.email)
 
         return {
             'redirect_url': redirect_url

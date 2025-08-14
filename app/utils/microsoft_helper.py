@@ -21,7 +21,7 @@ class MicrosoftHelper:
             client_credential=self.client_secret,
         )
 
-    def get_microsoft_login_url(self, state: str = None) -> str:
+    def get_microsoft_login_url(self, email: str, state: str = None) -> str:
         if not state:
             state = secrets.token_hex(16)
 
@@ -31,7 +31,8 @@ class MicrosoftHelper:
             "redirect_uri": self.redirect_uri,
             "response_mode": "query",
             "scope": "User.Read",
-            "state": state
+            "state": state,
+            "login_hint": email
         }
 
         query_str = "&".join(f"{k}={v}" for k, v in query_params.items())
