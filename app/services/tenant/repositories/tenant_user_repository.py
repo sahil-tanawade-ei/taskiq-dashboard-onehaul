@@ -92,18 +92,18 @@ class TenantUserRepository(BaseRepository):
             query: Select, allowed_login_methods: list[TenantUserLoginMethods] | TenantUserLoginMethods
     ) -> Select:
 
-        if isinstance(allowed_login_methods, TenantUserLoginMethods):
+        if isinstance(allowed_login_methods, str):
             allowed_login_methods = [allowed_login_methods]
 
-        method_values = [method.value for method in allowed_login_methods]
+        method_values = [method for method in allowed_login_methods]
         return query.where(TenantUser.allowed_login_methods.contains(method_values))
 
     @staticmethod
     def apply_allowed_platform_modes_filter(
             query: Select, allowed_platform_modes: list[PlatformModes] | PlatformModes
     ) -> Select:
-        if isinstance(allowed_platform_modes, PlatformModes):
+        if isinstance(allowed_platform_modes, str):
             allowed_platform_modes = [allowed_platform_modes]
 
-        method_values = [method.value for method in allowed_platform_modes]
+        method_values = [method for method in allowed_platform_modes]
         return query.where(TenantUser.allowed_platform_modes.contains(method_values))
