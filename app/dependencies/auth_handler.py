@@ -146,8 +146,6 @@ class AuthHandler:
             path_info: PathInfo,
             platform_mode: PlatformModes | None
     ) -> None:
-        self._validate_platform_mode_access(platform_mode, api_config)
-
         if not credentials or not credentials.credentials:
             raise AppAuthenticationError("Authorization credentials required")
 
@@ -204,10 +202,7 @@ class AuthHandler:
         session_id = decoded_data.get("user_session_id")
         user_id = decoded_data.get("user_id")
 
-        if platform_mode is None:
-            raise AppAuthorizationError("Platform mode required for session validation")
-
-        redis_key = f"user_session:{session_id}:{platform_mode.value}"
+        redis_key = f"user_session:{session_id}:{request.state.current_tenant_entity_id}"
 
         try:
             cached_session = await redis_cache.get(redis_key)
@@ -226,6 +221,10 @@ class AuthHandler:
 
             request.state.current_user = session_data.get("user")
             request.state.current_tenant_user = session_data.get("tenant_user")
+
+            if request.state.platform_mode is None:
+                request.state.platform_mode = request.state.current_tenant_user["allowed_platform_modes"][0]
+
 
         except ValueError as e:
             logger.warning(f"Session validation error: {e}")
