@@ -4,6 +4,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.global_enums import Platform, PlatformModes
 from app.constants.enums.user_session_enums import UserSessionMappingState, UserSessionState
 from app.core.error_handler import AppValidationError
 from app.core.redis_cache import redis_cache
@@ -47,7 +48,23 @@ class GetUserSession(BaseCommand):
 
         self._validate_session_mapping(session)
 
-        response = await self.__generate_response(session, tenant_user)
+        tenant_entities = await self.tenant_entity_repo.find_all_entity_by_tenant_user(
+            tenant_user=tenant_user
+        )
+
+        if self.platform_mode == PlatformModes.LOGISTICS.value and not tenant_entities:
+            raise AppValidationError("No tenant entities found for the tenant user in logistics mode")
+
+        if self.platform_mode == PlatformModes.LOGISTICS.value and self.payload.tenant_entity_id:
+            tenant_entities = [
+                entity for entity in tenant_entities
+                if entity.id == self.payload.tenant_entity_id
+            ]
+
+            if not tenant_entities:
+                raise AppValidationError("No matching tenant entity found for the provided ID")
+
+        response = await self._generate_response(session, tenant_user, tenant_entities)
 
         return response
 
@@ -124,15 +141,9 @@ class GetUserSession(BaseCommand):
         raise AppValidationError(
             f"No active session mapping found for platform mode {self.platform_mode}")
 
-    async def __generate_response(
-            self, session: UserSession, tenant_user: TenantUser
+    async def _generate_response(
+            self, session: UserSession, tenant_user: TenantUser, tenant_entities
     ) -> dict[str, Any]:
-        tenant_entities = await self.tenant_entity_repo.find_all_entity_by_tenant_user(
-            tenant_user=tenant_user
-        )
-
-        tenant_entities = [entity.to_dict() for entity in tenant_entities]
-
         if tenant_entities:
             tenant_entities[0]["is_default"] = True
 

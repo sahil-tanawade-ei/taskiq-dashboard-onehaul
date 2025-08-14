@@ -92,9 +92,7 @@ class AuthHandler:
             )
 
     @staticmethod
-    def _validate_platform_mode_access(
-            platform_mode: PlatformModes | None, api_config: dict[str, Any]
-    ) -> None:
+    def _validate_platform_mode_access(platform_mode: str, api_config: dict[str, Any]) -> None:
         allowed_all_platform_modes = api_config.get("allowed_all_platform_modes", False)
 
         if allowed_all_platform_modes:
@@ -110,9 +108,9 @@ class AuthHandler:
             if isinstance(config, dict) and config.get("allowed", False)
         ]
 
-        if platform_mode.value not in allowed_modes:
+        if platform_mode not in allowed_modes:
             raise AppAuthorizationError(
-                f"Platform mode '{platform_mode.value}' not allowed. "
+                f"Platform mode '{platform_mode}' not allowed. "
                 f"Allowed modes: {', '.join(allowed_modes)}"
             )
 
@@ -164,7 +162,11 @@ class AuthHandler:
         request.state.session_id = session_id
 
         if path_info.api_name != "get_user_session":
+            if not platform_mode:
+                raise AppAuthenticationError("Platform mode required for private API access")
+
             await self._validate_user_session(request, db_session, decoded_data, platform_mode)
+            self._validate_platform_mode_access(request.state.platform_mode, api_config)
 
     @staticmethod
     async def get_current_tenant(
