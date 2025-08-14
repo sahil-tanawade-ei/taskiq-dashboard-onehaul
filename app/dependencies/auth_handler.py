@@ -43,11 +43,7 @@ class AuthHandler:
             db_session: AsyncSession = Depends(get_primary_db),
             credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
             x_tenant: str | None = Header(alias="x-tenant"),
-            x_platform_mode: PlatformModes | None = Header(
-                default=PlatformModes.ADMIN_CENTER.value,
-                description="Platform mode (e.g. 'admin_center')",
-                alias="x-platform-mode"
-            ),
+            x_platform_mode: PlatformModes | None = None,
             x_tenant_entity: str | None = Header(default=None, alias="x-tenant-entity")
     ):
         request_path = request.url.path

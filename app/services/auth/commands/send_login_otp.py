@@ -23,7 +23,7 @@ class SendLoginOtp(BaseCommand):
         self.user_repo = UserRepository(db_session=db_session)
 
     async def execute(self) -> dict[str, Any]:
-        await self.__validate_platform()
+        # await self._validate_platform()
 
         user = await self.user_repo.find_by('email', str(self.request.email))
 
@@ -47,7 +47,7 @@ class SendLoginOtp(BaseCommand):
         ).execute()
         return response
 
-    async def __validate_platform(self):
-        if self.request.platform != Platform.TENANT:
+    async def _validate_platform(self):
+        if self.request.platform != Platform.TENANT.value:
             raise AppValidationError(
                 f"Invalid platform: {self.request.platform}. Only Tenant Admin platform is supported.")
