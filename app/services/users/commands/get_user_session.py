@@ -42,7 +42,9 @@ class GetUserSession(BaseCommand):
 
         allowed_platform_modes = tenant_user.allowed_platform_modes or []
 
-        self.platform_mode = allowed_platform_modes[0] if self.platform_mode is None else self.platform_mode
+        self.platform_mode = self._get_platform_mode(
+            allowed_platform_modes
+        ) if self.platform_mode is None else self.platform_mode
 
         self._validate_platform_mode(allowed_platform_modes)
 
@@ -141,9 +143,23 @@ class GetUserSession(BaseCommand):
         raise AppValidationError(
             f"No active session mapping found for platform mode {self.platform_mode}")
 
+    @staticmethod
+    def _get_platform_mode(allowed_platform_modes: list[str]) -> str:
+        if PlatformModes.ADMIN_CENTER.value in allowed_platform_modes:
+            return PlatformModes.ADMIN_CENTER.value
+        elif PlatformModes.LOGISTICS.value in allowed_platform_modes:
+            return PlatformModes.LOGISTICS.value
+        else:
+            return PlatformModes.ANALYTICS.value
+
     async def _generate_response(
             self, session: UserSession, tenant_user: TenantUser, tenant_entities
     ) -> dict[str, Any]:
+        tenant_entities = [
+            entity.to_dict() if hasattr(entity, "to_dict") else entity.__dict__
+            for entity in tenant_entities
+        ]
+
         if tenant_entities:
             tenant_entities[0]["is_default"] = True
 
