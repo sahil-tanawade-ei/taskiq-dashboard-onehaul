@@ -27,16 +27,23 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
 
     # ========== origin locations ==========
     origin_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
-    pol_transportation_mode_leg1: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
-    pol_location_id1: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True)
-    pol_transportation_mode_leg2: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
-    pol_location_id2: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True)
+    origin_transportation_mode1: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    origin_leg1_location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("tenant_locations.id"), nullable=True, index=True
+    )
+    origin_transportation_mode2: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    origin_main_port_id: Mapped[int | None] = mapped_column(
+        ForeignKey("tenant_locations.id"), nullable=False, index=True
+    )
 
     # ========== destination locations ==========
-    pod_location_id1: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True)
-    pod_transportation_mode_leg1: Mapped[str] = mapped_column(String, nullable=True, index=True)
-    pod_location_id2: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True)
-    pod_transportation_mode_leg2: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    destination_main_port_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False,
+                                                                 index=True)
+    destination_transportation_mode1: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    destination_leg1_location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("tenant_locations.id"), nullable=True, index=True
+    )
+    destination_transportation_mode2: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
     destination_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
 
     # ========== other fields ==========
@@ -52,12 +59,15 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
 
     # ========== Relationships ==========
     rate_detail: Mapped["RateDetail"] = relationship()
+
     origin_location: Mapped["TenantLocation"] = relationship(foreign_keys=[origin_location_id])
-    pol_location1: Mapped["TenantLocation"] = relationship(foreign_keys=[pol_location_id1])
-    pol_location2: Mapped["TenantLocation"] = relationship(foreign_keys=[pol_location_id2])
-    pod_location1: Mapped["TenantLocation"] = relationship(foreign_keys=[pod_location_id1])
-    pod_location2: Mapped["TenantLocation"] = relationship(foreign_keys=[pod_location_id2])
+    origin_leg1_location: Mapped["TenantLocation"] = relationship(foreign_keys=[origin_leg1_location_id])
+    origin_main_port_location: Mapped["TenantLocation"] = relationship(foreign_keys=[origin_main_port_id])
+
+    destination_main_port_location: Mapped["TenantLocation"] = relationship(foreign_keys=[destination_main_port_id])
+    destination_leg1_location: Mapped["TenantLocation"] = relationship(foreign_keys=[destination_leg1_location_id])
     destination_location: Mapped["TenantLocation"] = relationship(foreign_keys=[destination_location_id])
+
     movement_via_location: Mapped["TenantLocation"] = relationship(foreign_keys=[movement_via_location_id])
     operator: Mapped["TenantOperator"] = relationship(foreign_keys=[operator_id])
     commodity: Mapped["TenantCommodity"] = relationship(foreign_keys=[commodity_id])

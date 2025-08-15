@@ -1,4 +1,3 @@
-
 from pydantic import model_validator
 from utility_app.constants.enums.global_enums import TradeType
 
@@ -16,39 +15,57 @@ class BaseSeaFclFreightRate(BaseSchema):
     movement_type: SeaFclFreightRateMovementType
     movement_via_location_id: int | None = None
     origin_location_id: int
-    pol_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
-    pol_location_id1: int | None = None
-    pol_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
-    pol_location_id2: int | None = None
-    pod_location_id1: int | None = None
-    pod_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
-    pod_location_id2: int | None = None
-    pod_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
+    origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
+    origin_leg1_location_id: int | None = None
+    origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
+    origin_main_port_location_id: int
+
+    destination_main_port_location_id: int
+    destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
+    destination_leg1_location_id: int | None = None
+    destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     destination_location_id: int
+
     operator_id: int
     commodity_id: int
     container_id: int
     trade_type: TradeType
 
-    @model_validator(mode="after")
     def validate_transportation_modes(self):
-        if self.pol_transportation_mode_leg1 and self.pol_location_id1 is None:
-            raise AppValidationError(
-                "POL Location ID 1 must be provided if origin transportation mode leg 1 is specified"
-            )
-        if self.pol_transportation_mode_leg2 and self.pol_location_id2 is None:
-            raise AppValidationError(
-                "POL Location ID 2 must be provided if origin transportation mode leg 2 is specified"
-            )
+        if self.origin_location_id != self.origin_main_port_location_id:
+            if self.origin_leg1_location_id is None and not self.origin_transportation_mode1:
+                error_message = (
+                    "Origin transportation mode must be specified if origin location is not the main port"
+                )
 
-        if self.pod_transportation_mode_leg1 and self.pod_location_id1 is None:
-            raise AppValidationError(
-                "POD Location ID 1 must be provided if POD transportation mode leg 1 is specified"
-            )
-        if self.pod_transportation_mode_leg2 and self.pod_location_id2 is None:
-            raise AppValidationError(
-                "POD Location ID 2 must be provided if POD transportation mode leg 2 is specified"
-            )
+                raise AppValidationError(details={"origin_transportation_mode1": error_message})
+
+            if self.origin_leg1_location_id:
+                error_message = "Origin transportation mode must be specified if leg is provided"
+
+                if self.origin_transportation_mode1 is None:
+                    raise AppValidationError(details={"origin_transportation_mode1": error_message})
+
+                if self.origin_transportation_mode2 is None:
+                    raise AppValidationError(details={"origin_transportation_mode2": error_message})
+
+        if self.destination_location_id != self.destination_main_port_location_id:
+            if self.destination_leg1_location_id is None and not self.destination_transportation_mode1:
+                error_message = (
+                    "Destination transportation mode must be specified if destination location is not the main port"
+                )
+
+                raise AppValidationError(details={"destination_transportation_mode1": error_message})
+
+            if self.destination_leg1_location_id:
+                error_message = "Destination transportation mode must be specified if leg is provided"
+
+                if self.destination_transportation_mode1 is None:
+                    raise AppValidationError(details={"destination_transportation_mode1": error_message})
+
+                if self.destination_transportation_mode2 is None:
+                    raise AppValidationError(details={"destination_transportation_mode2": error_message})
+
         return self
 
 
@@ -70,16 +87,19 @@ class SeaFclFreightRateReadSummary(BaseSchema):
 class SeaFclFreightRateUpdate(BaseSchema):
     movement_type: SeaFclFreightRateMovementType | None = None
     movement_via_location_id: int | None = None
+    # origin locations
     origin_location_id: int | None = None
-    pol_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
-    pol_location_id1: int | None = None
-    pol_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
-    pol_location_id2: int | None = None
-    pod_location_id1: int | None = None
-    pod_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
-    pod_location_id2: int | None = None
-    pod_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
+    origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
+    origin_leg1_location_id: int | None = None
+    origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
+    origin_main_port_location_id: int | None = None
+    # destination locations
+    destination_main_port_location_id: int | None = None
+    destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
+    destination_leg1_location_id: int | None = None
+    destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     destination_location_id: int | None = None
+
     operator_id: int | None = None
     commodity_id: int | None = None
     container_id: int | None = None
