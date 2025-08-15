@@ -1,8 +1,10 @@
-from utility_app.constants.enums.operator_enums import OperatorType
-from utility_app.extensions.base_schema import BaseSchema
+
+from utility_app.services.operators.schemas.operator import (
+    OperatorCreate as utility_operator_create,
+)
 
 from app.constants.enums.operator_enums import TenantOperatorState
-from utility_app.services.operators.schemas.operator import OperatorCreate as utility_operator_create
+
 
 class BaseTenantOperator(utility_operator_create):
     pass

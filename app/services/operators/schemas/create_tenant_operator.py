@@ -1,5 +1,4 @@
 from app.constants.enums.operator_enums import OperatorType, TenantOperatorState
-
 from app.extensions.base_schema import BaseSchema
 
 

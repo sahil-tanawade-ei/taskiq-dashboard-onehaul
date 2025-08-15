@@ -1,5 +1,6 @@
-from sqlalchemy import Boolean, Integer, String, ForeignKey
+from sqlalchemy import Boolean, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 

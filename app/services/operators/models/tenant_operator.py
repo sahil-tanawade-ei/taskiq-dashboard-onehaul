@@ -1,6 +1,7 @@
-from sqlalchemy import String, Integer
+from sqlalchemy import Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-from utility_app.constants.enums.operator_enums import OperatorType, OperatorState
+from utility_app.constants.enums.operator_enums import OperatorState, OperatorType
+
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 

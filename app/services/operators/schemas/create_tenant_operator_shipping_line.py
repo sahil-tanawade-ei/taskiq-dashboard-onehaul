@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from app.extensions.base_schema import BaseSchema
 
+
 class CreateOperatorShippingLineRequest(BaseSchema):
     operator_id: int
     scac_code: str | None = None

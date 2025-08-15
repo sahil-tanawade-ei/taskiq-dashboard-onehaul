@@ -1,9 +1,10 @@
 from starlette.requests import Request
 
 from app.db.transaction import transaction
-from app.services.commodities.commands.import_commodities_from_utility import ImportCommoditiesFromUtility
+from app.services.commodities.commands.import_commodities_from_utility import (
+    ImportCommoditiesFromUtility,
+)
 from app.services.commodities.commodity_api_router import CommodityApiRouter
-
 
 router = CommodityApiRouter()
 
