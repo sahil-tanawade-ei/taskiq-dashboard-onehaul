@@ -22,7 +22,7 @@ class ImportOperatorsFromUtility(AsyncBaseCommand):
         existing_utility_operator_ids = await self.tenant_operator_repo.get_existing_utility_operator_ids()
 
         utility_operators = await self._get_utility_operators(existing_utility_operator_ids)
-        breakpoint()
+
         return await self._import_utility_operators(utility_operators)
 
     @staticmethod
@@ -45,8 +45,6 @@ class ImportOperatorsFromUtility(AsyncBaseCommand):
             operator["utility_operator_id"] = operator["id"]
             dto = CreateTenantOperatorRequest.model_validate(operator)
             await CreateTenantOperator(request_dto=dto, db_session=self.db_session).run()
-            breakpoint()
-            # await CreateTenantOperatorShippingLine(request_dto=dto, db_session=self.db_session).run()
 
         return ImportOperatorsFromUtilityResponse(
             success=True,

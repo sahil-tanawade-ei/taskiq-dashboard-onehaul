@@ -1,4 +1,3 @@
-from parso.python.tree import String
 from sqlalchemy import Table, Column, Boolean, DateTime, text, Integer
 
 from app.extensions.base_model_mixin import PrimaryDbBaseModel, BasePrimary
