@@ -1,57 +1,39 @@
-from sqlalchemy import Column, Table, Boolean, text, DateTime, Integer
-from sqlalchemy.orm import validates
-from utility_app.constants.enums.operator_enums import OperatorType
-
-from app.constants.enums.operator_enums import TenantOperatorState
-from app.extensions.base_model_mixin import PrimaryDbBaseModel, BasePrimary
-
-from utility_app.services.operators.models.operator import Operator
-
-def clone_column(col: Column) -> Column:
-    return Column(
-        col.name,
-        col.type,
-        primary_key=col.primary_key,
-        nullable=col.nullable,
-        unique=col.unique,
-        index=col.index,
-        default=col.default,
-        server_default=col.server_default,
-        onupdate=col.onupdate,
-        server_onupdate=col.server_onupdate,
-        autoincrement=col.autoincrement,
-        doc=col.doc,
-    )
-
-cloned_columns = [clone_column(col) for col in Operator.__table__.columns]
-
-# 🟨 Add soft-delete & timestamp columns
-extra_columns = [
-    Column("is_deleted", Boolean, default=False, server_default=text("false"), nullable=False, index=True),
-    Column("deleted_at", DateTime(timezone=True), nullable=True),
-    Column("utility_operator_id", Integer,  nullable=True, index=True),
-]
-
-# Define table
-tenant_operators_table = Table(
-    "tenant_operators",
-    BasePrimary.metadata,
-    *(cloned_columns + extra_columns),
-    extend_existing=True,
-)
+from sqlalchemy import String, Integer
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
+from utility_app.constants.enums.operator_enums import OperatorType, OperatorState
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
 class TenantOperator(PrimaryDbBaseModel):
-    __table__ = tenant_operators_table
+    __tablename__ = "tenant_operators"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    type: Mapped[str] = mapped_column(String, nullable=False)
+    abbreviation: Mapped[str | None] = mapped_column(String, nullable=True)
+    parent_company: Mapped[str | None] = mapped_column(String, nullable=True)
+    website_link: Mapped[str | None] = mapped_column(String, nullable=True)
+    logo: Mapped[str | None] = mapped_column(String, nullable=True)
+    state: Mapped[str] = mapped_column(String, nullable=False)
+    utility_operator_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+
+    shipping_line: Mapped[list["OperatorShippingLine"]] = relationship(
+        "OperatorShippingLine",
+        back_populates="operator",
+        cascade="all, delete-orphan",
+    )
+
+    def __repr__(self) -> str:
+        return f"<TenantOperator(id={self.id}, name={self.name}, type={self.type}, state={self.state})>"
 
     @validates("state")
-    def validate_state(self, key, value):
-        if value not in TenantOperatorState._value2member_map_:
-            raise ValueError("Invalid state value")
+    def validate_state(self, key, value: str) -> str:
+        if value not in OperatorState._value2member_map_:
+            raise ValueError(f"Invalid state value: {value}")
         return value
 
     @validates("type")
-    def validate_type(self, key, value):
+    def validate_type(self, key, value: str) -> str:
         if value not in OperatorType._value2member_map_:
-            raise ValueError("Invalid operator type")
+            raise ValueError(f"Invalid operator type: {value}")
         return value

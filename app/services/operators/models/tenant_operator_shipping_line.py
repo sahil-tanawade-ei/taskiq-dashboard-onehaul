@@ -1,40 +1,27 @@
-from sqlalchemy import Table, Column, Boolean, DateTime, text, Integer
+from sqlalchemy import Boolean, Integer, String, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
-from app.extensions.base_model_mixin import PrimaryDbBaseModel, BasePrimary
-from utility_app.services.operators.models.operator_shipping_line import OperatorShippingLine
 
-def clone_column(col: Column) -> Column:
-    return Column(
-        col.name,
-        col.type,
-        primary_key=col.primary_key,
-        nullable=col.nullable,
-        unique=col.unique,
-        index=col.index,
-        default=col.default,
-        server_default=col.server_default,
-        onupdate=col.onupdate,
-        server_onupdate=col.server_onupdate,
-        autoincrement=col.autoincrement,
-        doc=col.doc,
+class TenantOperatorShippingLine(PrimaryDbBaseModel):
+    __tablename__ = "tenant_operator_shipping_lines"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    operator_id: Mapped[int] = mapped_column(ForeignKey("tenant_operators.id"), nullable=False)
+    scac_code: Mapped[str | None] = mapped_column(String, nullable=True)
+    smdg_code: Mapped[str | None] = mapped_column(String, nullable=True)
+    is_nvocc: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    is_primary_vocc: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    tracking_link: Mapped[str | None] = mapped_column(String, nullable=True)
+    schedules_link: Mapped[str | None] = mapped_column(String, nullable=True)
+    local_charges_link: Mapped[str | None] = mapped_column(String, nullable=True)
+    utility_operator_shipping_line_id: Mapped[int | None] = mapped_column(
+        Integer, nullable=True, index=True
     )
 
-cloned_columns = [clone_column(col) for col in OperatorShippingLine.__table__.columns]
+    operator: Mapped["TenantOperator"] = relationship(
+        "TenantOperator", back_populates="shipping_line"
+    )
 
-# 🟨 Add soft-delete & timestamp columns
-extra_columns = [
-    Column("is_deleted", Boolean, default=False, server_default=text("false"), nullable=False, index=True),
-    Column("deleted_at", DateTime(timezone=True), nullable=True),
-    Column("utility_operator_shipping_line_id", Integer ,nullable=True, index=True)]
-
-# Define table
-tenant_operator_shipping_lines_table = Table(
-    "tenant_operator_shipping_lines",
-    BasePrimary.metadata,
-    *(cloned_columns + extra_columns),
-    extend_existing=True,
-)
-
-# Bind table to model
-class TenantOperatorShippingLine(PrimaryDbBaseModel):
-    __table__ = tenant_operator_shipping_lines_table
+    def __repr__(self) -> str:
+        return f"<TenantOperatorShippingLine(id={self.id}, operator_id={self.operator_id}, scac_code={self.scac_code})>"
