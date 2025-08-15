@@ -1,8 +1,8 @@
-"""create fcm devices
+"""create_communication_fcm_devices
 
-Revision ID: bd4834cd0835
-Revises: 02d2476e9e86
-Create Date: 2025-07-28 15:33:07.104412
+Revision ID: 13f886dd3ba0
+Revises: 798cdb72b01d
+Create Date: 2025-08-16 01:35:30.274397
 
 """
 from collections.abc import Sequence
@@ -11,8 +11,8 @@ import sqlalchemy as sa
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision: str = 'bd4834cd0835'
-down_revision: str | None = '2d445d34ff9f'
+revision: str = '13f886dd3ba0'
+down_revision: str | None = '798cdb72b01d'
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

@@ -30,7 +30,8 @@ class ImportOperatorsFromUtility(AsyncBaseCommand):
     async def _get_utility_operators(utility_operator_ids: list[int]) -> list[dict[str, Any]]:
         list_operator_dto = ListOperatorsRequestDto.model_validate(
             {
-                "filters": {"except_ids": utility_operator_ids},
+                "filters": {
+                    "except_ids": utility_operator_ids},
                 "page_limit": MaxPageLimit.MAX
             }
         )

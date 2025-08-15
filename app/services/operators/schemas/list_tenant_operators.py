@@ -4,6 +4,7 @@ from app.services.operators.schemas.tenant_operator import TenantOperatorRead
 
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
+    type: str | None = None
 
 
 class IndirectFilterFields(BaseSchema):

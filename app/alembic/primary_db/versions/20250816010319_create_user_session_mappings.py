@@ -1,8 +1,8 @@
-"""create user session mappings
+"""create_user_session_mappings
 
-Revision ID: c082a463fd95
-Revises: 6dab229c7363
-Create Date: 2025-07-10 17:12:35.734995
+Revision ID: b294ba8b214d
+Revises: eca982546759
+Create Date: 2025-08-16 01:03:19.692637
 
 """
 from collections.abc import Sequence
@@ -11,8 +11,8 @@ import sqlalchemy as sa
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision: str = 'c082a463fd95'
-down_revision: str | None = '6dab229c7363'
+revision: str = 'b294ba8b214d'
+down_revision: str | None = 'eca982546759'
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

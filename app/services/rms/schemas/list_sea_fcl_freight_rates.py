@@ -2,11 +2,11 @@ from datetime import datetime
 
 from pydantic import Field, computed_field
 from utility_app.constants.enums.global_enums import ServiceType
-from utility_app.constants.enums.location_enums import LocationFacilityType
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateChargeState,
-    SeaFclFreightRateState, SeaFclFreightRateTransportationMode,
+    SeaFclFreightRateState,
+    SeaFclFreightRateTransportationMode,
 )
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary

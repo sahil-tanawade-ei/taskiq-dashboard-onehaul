@@ -1,8 +1,8 @@
 """create_tenant_containers
 
-Revision ID: 02d2476e9e86
-Revises: 314c1b1d63e3
-Create Date: 2025-07-28 15:21:05.720874
+Revision ID: 446e9f13a9ab
+Revises: 13f886dd3ba0
+Create Date: 2025-08-16 01:36:09.466966
 
 """
 from collections.abc import Sequence
@@ -11,8 +11,8 @@ import sqlalchemy as sa
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision: str = '02d2476e9e86'
-down_revision: str | None = '314c1b1d63e3'
+revision: str = '446e9f13a9ab'
+down_revision: str | None = '13f886dd3ba0'
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

@@ -1,4 +1,3 @@
-from pydantic import model_validator
 from utility_app.constants.enums.global_enums import TradeType
 
 from app.constants.enums.rms_enums import (
