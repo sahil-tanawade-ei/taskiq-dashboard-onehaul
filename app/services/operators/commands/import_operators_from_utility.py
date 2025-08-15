@@ -7,10 +7,14 @@ from utility_app.services.operators.schemas.list_operators import ListOperatorsR
 from app.constants.enums.global_enums import MaxPageLimit
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.operators.commands.create_tenant_operator import CreateTenantOperator
-from app.services.operators.commands.create_tenant_operator_shipping_line import CreateTenantOperatorShippingLine
+from app.services.operators.commands.create_tenant_operator_shipping_line import (
+    CreateTenantOperatorShippingLine,
+)
 from app.services.operators.repositories.tenant_operator_repository import TenantOperatorRepository
 from app.services.operators.schemas.create_tenant_operator import CreateTenantOperatorRequest
-from app.services.operators.schemas.create_tenant_operator_shipping_line import CreateTenantOperatorShippingLineRequest
+from app.services.operators.schemas.create_tenant_operator_shipping_line import (
+    CreateTenantOperatorShippingLineRequest,
+)
 from app.services.operators.schemas.import_operators_from_utility import (
     ImportOperatorsFromUtilityResponse,
 )

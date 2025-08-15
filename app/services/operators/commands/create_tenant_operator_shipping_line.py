@@ -1,13 +1,16 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from utility_app.db.transaction import transaction
-from utility_app.extensions.base_command import BaseCommand
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.operators.repositories.tenant_operator_shipping_line_repository import \
-    TenantOperatorShippingLineRepository
-from app.services.operators.schemas.create_tenant_operator_shipping_line import CreateTenantOperatorShippingLineRequest, \
-    CreateTenantOperatorShippingLineResponse
-from app.services.operators.schemas.tenant_operator_shipping_line import TenantOperatorShippingLineCreate
+from app.services.operators.repositories.tenant_operator_shipping_line_repository import (
+    TenantOperatorShippingLineRepository,
+)
+from app.services.operators.schemas.create_tenant_operator_shipping_line import (
+    CreateTenantOperatorShippingLineRequest,
+    CreateTenantOperatorShippingLineResponse,
+)
+from app.services.operators.schemas.tenant_operator_shipping_line import (
+    TenantOperatorShippingLineCreate,
+)
 
 
 class CreateTenantOperatorShippingLine(AsyncBaseCommand):

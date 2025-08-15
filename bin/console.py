@@ -4,7 +4,6 @@ from pathlib import Path
 
 from sqlalchemy import delete, insert, text, update
 from sqlalchemy.future import select
-
 from utility_app.core.model_importer import import_all_models
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))

@@ -2,8 +2,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_repository import BaseRepository
 from app.services.operators.models.tenant_operator_shipping_line import TenantOperatorShippingLine
-from app.services.operators.schemas.tenant_operator_shipping_line import TenantOperatorShippingLineRead, \
-    TenantOperatorShippingLineCreate
+from app.services.operators.schemas.tenant_operator_shipping_line import (
+    TenantOperatorShippingLineCreate,
+    TenantOperatorShippingLineRead,
+)
 
 
 class TenantOperatorShippingLineRepository(BaseRepository):
