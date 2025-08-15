@@ -1,14 +1,9 @@
 from app.extensions.base_schema import BaseSchema
+from app.services.currencies.schemas.tenant_currency import TenantCurrencyCreate
 
 
-class CreateTenantCurrencyRequest(BaseSchema):
-    name: str
-    alphabetic_code: str
-    numeric_code: str
-    symbol: str
-    country_code: str
-    minor_unit: int
-    utility_currency_id: int | None = None
+class CreateTenantCurrencyRequest(TenantCurrencyCreate):
+    pass
 
 
 class CreateTenantCurrencyResponse(BaseSchema):

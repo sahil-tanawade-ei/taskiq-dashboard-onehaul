@@ -1,9 +1,10 @@
-from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
+from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
 from app.services.operators.schemas.tenant_operator import TenantOperatorRead
 
 
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
+    type: str | None = None
 
 
 class IndirectFilterFields(BaseSchema):

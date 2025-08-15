@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, Boolean
 from sqlalchemy.orm import validates
 
 from app.constants.enums.currency_enums import TenantCurrencyState
@@ -10,18 +10,37 @@ class TenantCurrency(PrimaryDbBaseModel):
 
     id = Column(Integer, primary_key=True)
     name = Column(String, nullable=False)
-    alphabetic_code = Column(String, nullable=False)
-    numeric_code = Column(String, nullable=False)
+    alphabetic_code = Column(String, nullable=True)
+    numeric_code = Column(String, nullable=True)
     symbol = Column(String, nullable=True)
-    country_code = Column(String, nullable=False)
-    minor_unit = Column(Integer, nullable=False)
-    state = Column(String, nullable=False, index=True)
-    utility_currency_id = Column(Integer, nullable=True, index=True)
+    minor_unit = Column(Integer, nullable=True)
+    state = Column(String, nullable=False)
+    entity = Column(String)
+    fractional_unit = Column(String)
+    number_to_basic = Column(Integer)
+    country_code_alpha_2 = Column(String)
+    country_code_alpha_3 = Column(String)
+    is_fund = Column(Boolean, nullable=True)
+    utility_currency_id = Column(Integer, nullable=True)
 
     def __repr__(self) -> str:
-        return (f"<TenantCurrency(id={self.id}, name={self.name}, alphabetic_code={self.alphabetic_code}, "
-                f"numeric_code={self.numeric_code}, symbol={self.symbol}, country_code={self.country_code}, "
-                f"minor_unit={self.minor_unit}, state={self.state})>")
+        return (
+            f"<Currency("
+            f"id={self.id!r}, "
+            f"name={self.name!r}, "
+            f"alphabetic_code={self.alphabetic_code!r}, "
+            f"numeric_code={self.numeric_code!r}, "
+            f"symbol={self.symbol!r}, "
+            f"minor_unit={self.minor_unit!r}, "
+            f"state={self.state!r}, "
+            f"entity={self.entity!r}, "
+            f"fractional_unit={self.fractional_unit!r}, "
+            f"number_to_basic={self.number_to_basic!r}, "
+            f"country_code_alpha_2={self.country_code_alpha_2!r}, "
+            f"country_code_alpha_3={self.country_code_alpha_3!r}, "
+            f"is_fund={self.is_fund!r}"
+            f")>"
+        )
 
     @validates("state")
     def validate_state(self, key, value):

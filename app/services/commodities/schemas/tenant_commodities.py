@@ -6,17 +6,18 @@ class BaseTenantCommodity(BaseSchema):
     section: str | None = None
     chapter: str | None = None
     heading: str | None = None
-    sub_heading: str | None = None
     code: str
+    is_potential_dg: bool | None = None
+    sub_heading: str | None = None
     description: str | None = None
-    is_potential_dg: bool
     un_number: str | None = None
     na_number: str | None = None
     dg_class: str | None = None
     dg_subclass: str | None = None
     packing_type: str | None = None
-    code_type: str | None = None
-    code_source: str | None = None
+    code_type: str
+    code_source: str
+    cargo_type: str | None = None
 
 
 class TenantCommodityCreate(BaseTenantCommodity):

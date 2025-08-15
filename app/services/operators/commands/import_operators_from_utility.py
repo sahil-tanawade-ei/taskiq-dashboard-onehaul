@@ -7,11 +7,10 @@ from utility_app.services.operators.schemas.list_operators import ListOperatorsR
 from app.constants.enums.global_enums import MaxPageLimit
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.operators.commands.create_tenant_operator import CreateTenantOperator
+from app.services.operators.commands.create_tenant_operator_shipping_line import CreateTenantOperatorShippingLine
 from app.services.operators.repositories.tenant_operator_repository import TenantOperatorRepository
 from app.services.operators.schemas.create_tenant_operator import CreateTenantOperatorRequest
-from app.services.operators.schemas.import_operators_from_utility import (
-    ImportOperatorsFromUtilityResponse,
-)
+from app.services.operators.schemas.import_operators_from_utility import ImportOperatorsFromUtilityResponse
 
 
 class ImportOperatorsFromUtility(AsyncBaseCommand):
@@ -30,7 +29,8 @@ class ImportOperatorsFromUtility(AsyncBaseCommand):
     async def _get_utility_operators(utility_operator_ids: list[int]) -> list[dict[str, Any]]:
         list_operator_dto = ListOperatorsRequestDto.model_validate(
             {
-                "filters": {"except_ids": utility_operator_ids},
+                "filters": {
+                    "except_ids": utility_operator_ids},
                 "page_limit": MaxPageLimit.MAX
             }
         )
