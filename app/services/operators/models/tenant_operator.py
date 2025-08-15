@@ -18,7 +18,7 @@ class TenantOperator(PrimaryDbBaseModel):
     state: Mapped[str] = mapped_column(String, nullable=False)
     utility_operator_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
 
-    shipping_line: Mapped[list["OperatorShippingLine"]] = relationship(
+    shipping_line: Mapped[list["TenantOperatorShippingLine"]] = relationship(
         "OperatorShippingLine",
         back_populates="operator",
         cascade="all, delete-orphan",
