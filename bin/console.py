@@ -5,6 +5,8 @@ from pathlib import Path
 from sqlalchemy import delete, insert, text, update
 from sqlalchemy.future import select
 
+from utility_app.core.model_importer import import_all_models
+
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from app.core.autoload import auto_import_classes
@@ -55,6 +57,7 @@ def launch():
         "Delete": delete,
         "Text": text,
         **all_classes,
+        "import_all_models": import_all_models(),
     }
 
     IPython.start_ipython(argv=[], user_ns=user_ns, banner1=banner, config=cfg)

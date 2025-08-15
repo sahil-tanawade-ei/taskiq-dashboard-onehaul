@@ -1,9 +1,7 @@
-from __future__ import annotations
-
 from app.extensions.base_schema import BaseSchema
 
 
-class BaseOperatorShippingLineSchema(BaseSchema):
+class BaseTenantOperatorShippingLineSchema(BaseSchema):
     operator_id: int
     scac_code: str | None = None
     smdg_code: str | None = None
@@ -15,11 +13,10 @@ class BaseOperatorShippingLineSchema(BaseSchema):
     utility_operator_shipping_line_id: int | None = None  # Optional field for utility reference ID
 
 
-class OperatorShippingLineCreate(BaseOperatorShippingLineSchema):
+class TenantOperatorShippingLineCreate(BaseTenantOperatorShippingLineSchema):
     operator_id: int
 
 
-class OperatorShippingLineRead(BaseOperatorShippingLineSchema):
+class TenantOperatorShippingLineRead(BaseTenantOperatorShippingLineSchema):
     id: int
     operator_id: int
-
