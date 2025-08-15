@@ -1,31 +1,48 @@
-from sqlalchemy import Boolean, Column, Integer, String
+from sqlalchemy import Column, Table, Boolean, text, DateTime, Integer
 from sqlalchemy.orm import validates
 from utility_app.constants.enums.operator_enums import OperatorType
 
 from app.constants.enums.operator_enums import TenantOperatorState
-from app.extensions.base_model_mixin import PrimaryDbBaseModel
+from app.extensions.base_model_mixin import PrimaryDbBaseModel, BasePrimary
+
+from utility_app.services.operators.models.operator import Operator
+
+def clone_column(col: Column) -> Column:
+    return Column(
+        col.name,
+        col.type,
+        primary_key=col.primary_key,
+        nullable=col.nullable,
+        unique=col.unique,
+        index=col.index,
+        default=col.default,
+        server_default=col.server_default,
+        onupdate=col.onupdate,
+        server_onupdate=col.server_onupdate,
+        autoincrement=col.autoincrement,
+        doc=col.doc,
+    )
+
+cloned_columns = [clone_column(col) for col in Operator.__table__.columns]
+
+# 🟨 Add soft-delete & timestamp columns
+extra_columns = [
+    Column("is_deleted", Boolean, default=False, server_default=text("false"), nullable=False, index=True),
+    Column("deleted_at", DateTime(timezone=True), nullable=True),
+    Column("utility_operator_id", Integer,  nullable=True, index=True),
+]
+
+# Define table
+tenant_operators_table = Table(
+    "tenant_operators",
+    BasePrimary.metadata,
+    *(cloned_columns + extra_columns),
+    extend_existing=True,
+)
 
 
 class TenantOperator(PrimaryDbBaseModel):
-    __tablename__ = "tenant_operators"
-
-    id = Column(Integer, primary_key=True)
-    name = Column(String, nullable=False)
-    type = Column(String, nullable=False)
-    code = Column(String, nullable=False)
-    code_type = Column(String, nullable=False)
-    logo_url = Column(String, nullable=True)
-    is_novcc = Column(Boolean, nullable=False, default=False, index=True)
-    is_vocc = Column(Boolean, nullable=False, default=False, index=True)
-    website_url = Column(String, nullable=True)
-    state = Column(String, nullable=False)
-    utility_operator_id = Column(Integer, nullable=True, index=True)
-
-    def __repr__(self) -> str:
-        return (f"<TenantOperator(id={self.id}, name={self.name}, type={self.type}, "
-                f"code={self.code}, code_type={self.code_type}, logo_url={self.logo_url}, "
-                f"is_novcc={self.is_novcc}, is_vocc={self.is_vocc}, "
-                f"website_url={self.website_url}, state={self.state})>")
+    __table__ = tenant_operators_table
 
     @validates("state")
     def validate_state(self, key, value):
