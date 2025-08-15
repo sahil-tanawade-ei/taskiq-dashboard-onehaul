@@ -1,13 +1,11 @@
+from utility_app.services.operators.schemas.operator import BaseOperatorSchema
 
-from utility_app.services.operators.schemas.operator import (
-    OperatorCreate as utility_operator_create,
-)
-
-from app.constants.enums.operator_enums import TenantOperatorState
+from app.constants.enums.operator_enums import TenantOperatorState, OperatorType
 
 
-class BaseTenantOperator(utility_operator_create):
+class BaseTenantOperator(BaseOperatorSchema):
     pass
+
 
 class TenantOperatorCreate(BaseTenantOperator):
     state: TenantOperatorState = TenantOperatorState.ACTIVE
@@ -17,3 +15,11 @@ class TenantOperatorCreate(BaseTenantOperator):
 class TenantOperatorRead(BaseTenantOperator):
     id: int
     state: TenantOperatorState
+
+
+class TenantOperatorReadSummary(BaseTenantOperator):
+    id: int
+    name: str
+    type: OperatorType
+    abbreviation: str | None = None
+    logo: str | None = None
