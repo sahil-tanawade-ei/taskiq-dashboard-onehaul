@@ -32,9 +32,9 @@ class DirectFilterFields(BaseSchema):
 
     origin_location_id: int | list[int] | None = None
     origin_leg1_location_id: int | list[int] | None = None
-    origin_main_port_location_id: int | list[int] | None = None
+    origin_main_port_id: int | list[int] | None = None
 
-    destination_main_port_location_id: int | list[int] | None = None
+    destination_main_port_id: int | list[int] | None = None
     destination_leg1_location_id: int | list[int] | None = None
     destination_location_id: int | list[int] | None = None
 
@@ -82,10 +82,10 @@ class ListSeaFclFreightRateRead(BaseSchema):
     origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     origin_leg1_location: ListTenantLocationRead | None = None
     origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
-    origin_main_port_location: ListTenantLocationRead | None = None
+    origin_main_port: ListTenantLocationRead | None = None
 
     # Destination locations
-    destination_main_port_location: ListTenantLocationRead | None = None
+    destination_main_port: ListTenantLocationRead | None = None
     destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     destination_leg1_location: ListTenantLocationRead | None = None
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None

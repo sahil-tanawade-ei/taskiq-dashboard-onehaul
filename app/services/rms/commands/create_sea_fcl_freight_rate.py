@@ -61,8 +61,8 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
     async def _get_create_dto(self) -> SeaFclFreightRateCreate:
         location_fields = {
-            'origin_location_id', 'destination_location_id', 'origin_leg1_location_id', 'origin_main_port_location_id',
-            'destination_main_port_location_id', 'destination_leg1_location_id', 'movement_via_location_id'
+            'origin_location_id', 'destination_location_id', 'origin_leg1_location_id', 'origin_main_port_id',
+            'destination_main_port_id', 'destination_leg1_location_id', 'movement_via_location_id'
         }
 
         locations = self.request_dto.to_dict(include=location_fields)
