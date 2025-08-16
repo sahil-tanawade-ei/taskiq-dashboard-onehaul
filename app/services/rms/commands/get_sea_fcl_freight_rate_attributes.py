@@ -1,25 +1,31 @@
-import asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
+from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.charge_codes.commands.get_service_mandatory_charges import GetServiceMandatoryCharges
-from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead, TenantChargeCodeSummaryRead
+from app.services.charge_codes.commands.get_service_mandatory_charges import (
+    GetServiceMandatoryCharges,
+)
+from app.services.charge_codes.schemas.get_service_mandatory_charges import (
+    GetServiceMandatoryChargesRequest,
+)
+from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead
 from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
 from app.services.rms.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
-from app.services.rms.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
+from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
 from app.services.rms.schemas.get_sea_fcl_freight_rate_attributes import (
     GetSeaFclFreightRateAttributesRequest,
     GetSeaFclFreightRateAttributesResponse,
 )
-from app.services.rms.schemas.sea_fcl_freight_rate_charge import SeaFclFreightRateChargeRead
-from app.services.rms.schemas.sea_fcl_freight_rate_service import SeaFclFreightRateServiceReadSummaryWithCharges
-from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
-from utility_app.constants.enums.global_enums import ServiceType
-from app.services.charge_codes.schemas.get_service_mandatory_charges import GetServiceMandatoryChargesRequest
+from app.services.rms.schemas.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateServiceReadSummaryWithCharges,
+)
 
 
 class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
