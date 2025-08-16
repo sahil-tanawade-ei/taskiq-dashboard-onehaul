@@ -7,7 +7,9 @@ from app.services.locations.models.tenant_location import TenantLocation
 from app.services.rms.models.rate_detail import RateDetail
 from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
-from app.services.rms.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
+from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
 from app.services.rms.schemas.list_sea_fcl_freight_rates import (
     DirectFilterFields,
     IndirectFilterFields,
