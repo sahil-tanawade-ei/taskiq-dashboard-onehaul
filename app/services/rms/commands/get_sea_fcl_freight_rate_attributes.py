@@ -1,19 +1,25 @@
+import asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.charge_codes.commands.get_service_mandatory_charges import GetServiceMandatoryCharges
+from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead, TenantChargeCodeSummaryRead
 from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
 from app.services.rms.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
-from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
-    SeaFclFreightRateRepository,
-)
+from app.services.rms.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
 from app.services.rms.schemas.get_sea_fcl_freight_rate_attributes import (
     GetSeaFclFreightRateAttributesRequest,
     GetSeaFclFreightRateAttributesResponse,
 )
+from app.services.rms.schemas.sea_fcl_freight_rate_charge import SeaFclFreightRateChargeRead
+from app.services.rms.schemas.sea_fcl_freight_rate_service import SeaFclFreightRateServiceReadSummaryWithCharges
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
+from utility_app.constants.enums.global_enums import ServiceType
+from app.services.charge_codes.schemas.get_service_mandatory_charges import GetServiceMandatoryChargesRequest
 
 
 class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
@@ -40,10 +46,34 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
             raise AppValidationError(details={'sea_fcl_freight_rate_id': 'Sea FCL Freight Rate not found.'})
 
         version = sea_fcl_freight_rate.current_rate_version
-
-        if version is None:
+        if not version:
             raise AppValidationError(details={'version': 'Current version not found for this rate.'})
 
-        return GetSeaFclFreightRateAttributesResponse.model_validate(version, context={
-            "trade_type": sea_fcl_freight_rate.trade_type
+        response = GetSeaFclFreightRateAttributesResponse.model_validate(
+            version,
+            context={"trade_type": sea_fcl_freight_rate.trade_type}
+        )
+
+        for service in response.services:
+            await self._attach_mandatory(service)
+
+        return response
+
+    async def _attach_mandatory(self, service: SeaFclFreightRateServiceReadSummaryWithCharges):
+        service.mandatory_charges = await self._get_mandatory_charges(service)
+
+    async def _get_mandatory_charges(self, service: SeaFclFreightRateServiceReadSummaryWithCharges) -> \
+            list[TenantChargeCodeSummaryRead]:
+        if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
+            applicable_at = ChargeCodeApplicability.AS_FREIGHT
+        else:
+            applicable_at = service.applicable_at
+
+        request_dto = GetServiceMandatoryChargesRequest.model_validate({
+            "service_type": ServiceType(service.service_type),
+            "applied_at": [applicable_at]
         })
+
+        response = await GetServiceMandatoryCharges(request_dto=request_dto, db_session=self.db_session).run()
+        charges = response.charges if response and response.charges else []
+        return [TenantChargeCodeSummaryRead.model_validate(charge) for charge in charges]
