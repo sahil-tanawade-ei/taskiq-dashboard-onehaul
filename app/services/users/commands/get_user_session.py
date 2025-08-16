@@ -42,7 +42,7 @@ class GetUserSession(BaseCommand):
 
         self._validate_platform_mode(allowed_platform_modes)
 
-        self._validate_session_mapping(session)
+        # self._validate_session_mapping(session)
 
         response = await self.__generate_response(session, tenant_user)
 
