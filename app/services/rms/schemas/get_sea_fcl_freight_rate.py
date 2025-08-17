@@ -70,7 +70,7 @@ class GetSeaFclFreightRateResponse(BaseSchema):
 
     @computed_field
     def destination_location1(self) -> ListTenantLocationRead:
-        return self.destination_main_port
+        return self.destination_location
 
     @computed_field
     def destination_location2(self) -> ListTenantLocationRead | None:
@@ -78,11 +78,11 @@ class GetSeaFclFreightRateResponse(BaseSchema):
             return self.destination_leg1_location
 
         if self.destination_main_port.id != self.destination_location.id:
-            return self.destination_location
+            return self.destination_main_port
         return None
 
     @computed_field
     def destination_location3(self) -> ListTenantLocationRead | None:
         if self.destination_leg1_location is not None:
-            return self.destination_location
+            return self.destination_main_port
         return None
