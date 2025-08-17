@@ -1,9 +1,68 @@
+from pydantic import computed_field, Field
+from utility_app.constants.enums.global_enums import TradeType
+
+from app.constants.enums.rms_enums import SeaFclFreightRateMovementType, SeaFclFreightRateTransportationMode
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.sea_fcl_freight_rate import BaseSeaFclFreightRate
 
 
-class CreateSeaFreightRateRequest(BaseSeaFclFreightRate):
-    pass
+class CreateSeaFreightRateRequest(BaseSchema):
+    rate_detail_id: int
+    movement_type: SeaFclFreightRateMovementType
+    movement_via_location_id: int | None = None
+    origin_location_id1: int = Field(..., exclude=True)
+    origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
+    origin_location_id2: int = Field(default=None, exclude=True)
+    origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
+    origin_location_id3: int = Field(default=None, exclude=True)
+
+    destination_location_id1: int = Field(..., exclude=True)
+    destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
+    destination_location_id2: int = Field(default=None, exclude=True)
+    destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
+    destination_location_id3: int = Field(default=None, exclude=True)
+
+    operator_id: int
+    commodity_id: int
+    container_id: int
+    trade_type: TradeType
+
+    @computed_field
+    def origin_location_id(self) -> int:
+        return self.origin_location_id1
+
+    @computed_field
+    def origin_leg1_location_id(self) -> int | None:
+        if self.origin_location_id3 is not None:
+            return self.origin_location_id2
+        return None
+
+    @computed_field
+    def origin_main_port_id(self) -> int:
+        if self.origin_location_id2 is None and self.origin_location_id3 is None:
+            return self.origin_location_id1
+        if self.origin_location_id2 is not None and self.origin_location_id3 is None:
+            return self.origin_location_id2
+
+        return self.origin_location_id3
+
+    @computed_field
+    def destination_location_id(self) -> int:
+        if self.destination_location_id2 is None and self.destination_location_id3 is None:
+            return self.destination_location_id1
+        if self.destination_location_id2 is not None and self.destination_location_id3 is None:
+            return self.destination_location_id2
+        return self.destination_location_id3
+
+    @computed_field
+    def destination_leg1_location_id(self) -> int | None:
+        if self.destination_location_id3 is not None:
+            return self.destination_location_id2
+        return None
+
+    @computed_field
+    def destination_main_port_id(self) -> int:
+        return self.destination_location_id1
 
 
 class CreateSeaFreightRateResponse(BaseSchema):
