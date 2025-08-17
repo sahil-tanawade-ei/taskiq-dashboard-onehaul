@@ -16,11 +16,11 @@ class CreateSeaFreightRateRequest(BaseSchema):
     origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     origin_location_id3: int = Field(default=None, exclude=True)
 
-    destination_location_id1: int = Field(..., exclude=True)
+    destination_location_id3: int = Field(..., exclude=True)
     destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     destination_location_id2: int = Field(default=None, exclude=True)
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
-    destination_location_id3: int = Field(default=None, exclude=True)
+    destination_location_id1: int = Field(default=None, exclude=True)
 
     operator_id: int
     commodity_id: int
@@ -48,11 +48,7 @@ class CreateSeaFreightRateRequest(BaseSchema):
 
     @computed_field
     def destination_location_id(self) -> int:
-        if self.destination_location_id2 is None and self.destination_location_id3 is None:
-            return self.destination_location_id1
-        if self.destination_location_id2 is not None and self.destination_location_id3 is None:
-            return self.destination_location_id2
-        return self.destination_location_id3
+        return self.destination_location_id1
 
     @computed_field
     def destination_leg1_location_id(self) -> int | None:
@@ -62,7 +58,12 @@ class CreateSeaFreightRateRequest(BaseSchema):
 
     @computed_field
     def destination_main_port_id(self) -> int:
-        return self.destination_location_id1
+        if self.destination_location_id2 is None and self.destination_location_id3 is None:
+            return self.destination_location_id1
+        if self.destination_location_id2 is not None and self.destination_location_id3 is None:
+            return self.destination_location_id2
+
+        return self.destination_location_id3
 
 
 class CreateSeaFreightRateResponse(BaseSchema):
