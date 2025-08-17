@@ -39,6 +39,9 @@
     "platform_modes": {
       "admin_center": {
         "allowed": true
+      },
+      "logistics": {
+        "allowed": true
       }
     }
   }
