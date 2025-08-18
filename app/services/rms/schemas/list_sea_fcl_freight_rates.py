@@ -103,6 +103,14 @@ class ListSeaFclFreightRateRead(BaseSchema):
     updated_at: datetime | None = None
 
     @computed_field
+    def origin_seaport(self) -> ListTenantLocationRead:
+        return self.origin_main_port
+
+    @computed_field
+    def destination_seaport(self) -> ListTenantLocationRead:
+        return self.destination_main_port
+
+    @computed_field
     def version_number(self) -> float:
         return self.current_rate_version.version_number
 

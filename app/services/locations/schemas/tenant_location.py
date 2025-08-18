@@ -4,6 +4,11 @@ from utility_app.constants.enums.location_enums import LocationFacilityType, Loc
 from app.extensions.base_schema import BaseSchema
 
 
+class TenantLocationIdSchema(BaseSchema):
+    id: int
+    utility_location_id: int | None = None
+
+
 class BaseTenantLocation(BaseSchema):
     name: str
     display_name: str
@@ -53,8 +58,7 @@ class TenantLocationCreateFromUtility(BaseSchema):
     utility_location_id: int
 
 
-class TenantLocationReadSummary(BaseSchema):
-    id: int
+class TenantLocationReadSummary(TenantLocationIdSchema):
     name: str
     display_name: str
     type: LocationType
@@ -62,8 +66,7 @@ class TenantLocationReadSummary(BaseSchema):
     country_flag: str = "https://cdn.onehaul.io/statics/countries/ind.svg"
 
 
-class ListTenantLocationRead(BaseSchema):
-    id: int
+class ListTenantLocationRead(TenantLocationIdSchema):
     type: LocationType
     facility_type: LocationFacilityType | None = None
     postal_code: str | None = None

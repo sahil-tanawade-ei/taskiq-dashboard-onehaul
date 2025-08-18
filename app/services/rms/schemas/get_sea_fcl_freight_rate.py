@@ -1,3 +1,4 @@
+from pydantic import Field, computed_field
 from utility_app.constants.enums.global_enums import TradeType
 
 from app.constants.enums.rms_enums import (
@@ -47,3 +48,41 @@ class GetSeaFclFreightRateResponse(BaseSchema):
     services: list[SeaFclFreightRateServiceReadSummary]
     state: SeaFclFreightRateState
     current_version_id: int | None = None
+
+    @computed_field
+    def origin_location1(self) -> ListTenantLocationRead:
+        return self.origin_location
+
+    @computed_field
+    def origin_location2(self) -> ListTenantLocationRead | None:
+        if self.origin_leg1_location is not None:
+            return self.origin_leg1_location
+
+        if self.origin_main_port.id != self.origin_location.id:
+            return self.origin_main_port
+        return None
+
+    @computed_field
+    def origin_location3(self) -> ListTenantLocationRead | None:
+        if self.origin_leg1_location is not None:
+            return self.origin_main_port
+        return None
+
+    @computed_field
+    def destination_location1(self) -> ListTenantLocationRead:
+        return self.destination_location
+
+    @computed_field
+    def destination_location2(self) -> ListTenantLocationRead | None:
+        if self.destination_leg1_location is not None:
+            return self.destination_leg1_location
+
+        if self.destination_main_port.id != self.destination_location.id:
+            return self.destination_main_port
+        return None
+
+    @computed_field
+    def destination_location3(self) -> ListTenantLocationRead | None:
+        if self.destination_leg1_location is not None:
+            return self.destination_main_port
+        return None
