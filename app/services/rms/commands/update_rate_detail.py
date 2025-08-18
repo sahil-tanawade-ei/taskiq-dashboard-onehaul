@@ -3,7 +3,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_document import CreatRateDocument
-from app.services.rms.models.rate_detail import RateDetail
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.repositories.rate_document_repository import RateDocumentRepository
 from app.services.rms.schemas.create_rate_document import CreateRateDocumentRequest
