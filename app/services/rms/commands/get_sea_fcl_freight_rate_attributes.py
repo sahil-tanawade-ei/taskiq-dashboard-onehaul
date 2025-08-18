@@ -75,11 +75,12 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         else:
             applicable_at = service.applicable_at
 
-        request_dto = GetServiceMandatoryChargesRequest.model_validate({
-            "service_type": ServiceType(service.service_type),
-            "applied_at": [applicable_at]
-        })
+        request_dto = GetServiceMandatoryChargesRequest.model_validate(
+            {
+                "data": [{"service_type": ServiceType(service.service_type), "applicable_at": applicable_at}]
+            }
+        )
 
         response = await GetServiceMandatoryCharges(request_dto=request_dto, db_session=self.db_session).run()
-        charges = response.charges if response and response.charges else []
+        charges = response.data[0].charges if response and response.data[0] else []
         return [TenantChargeCodeSummaryRead.model_validate(charge) for charge in charges]

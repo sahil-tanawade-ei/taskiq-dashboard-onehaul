@@ -6,9 +6,20 @@ from app.extensions.base_schema import BaseSchema
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead
 
 
-class GetServiceMandatoryChargesRequest(BaseSchema):
+class ServiceMandatoryChargesRequest(BaseSchema):
     service_type: ServiceType
-    applied_at: list[ChargeCodeApplicability] = Field(default_factory=list)
+    applicable_at: ChargeCodeApplicability
+
+
+class GetServiceMandatoryChargesRequest(BaseSchema):
+    data: list[ServiceMandatoryChargesRequest] = Field(default_factory=list)
+
+
+class ServiceMandatoryChargesResponse(BaseSchema):
+    service_type: ServiceType
+    applicable_at: ChargeCodeApplicability
+    charges: list[TenantChargeCodeSummaryRead]
+
 
 class GetServiceMandatoryChargesResponse(BaseSchema):
-    charges: list[TenantChargeCodeSummaryRead]
+    data: list[ServiceMandatoryChargesResponse]
