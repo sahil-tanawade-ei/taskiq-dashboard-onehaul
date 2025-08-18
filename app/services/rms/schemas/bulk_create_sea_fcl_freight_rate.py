@@ -21,7 +21,7 @@ class BulkSeaFclFreightRateService(BaseSchema):
 
 
 class BulkSeaFclFreightRateAttributes(CreateSeaFreightRateRequest):
-    rate_detail_id: int = Field(default=None, exclude=True)
+    rate_detail_id: int | None = None
     validity_start_date: datetime
     validity_end_date: datetime
     validity_basis: SeaFclFreightRateValidityBasis

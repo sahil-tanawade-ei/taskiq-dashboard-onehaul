@@ -51,7 +51,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
         rate_version = await self._create_rate_version(sea_fcl_freight_rate)
 
-        await self.sea_fcl_freight_rate_repo.update_current_version_id(
+        sea_fcl_freight_rate = await self.sea_fcl_freight_rate_repo.update_current_version_id(
             sea_fcl_freight_rate.id, rate_version.id
         )
 
