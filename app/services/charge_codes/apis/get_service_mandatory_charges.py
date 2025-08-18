@@ -1,10 +1,13 @@
-from fastapi import APIRouter
 from starlette.requests import Request
 
 from app.services.charge_codes.charge_code_api_router import ChargeCodeAPIRouter
-from app.services.charge_codes.commands.get_service_mandatory_charges import GetServiceMandatoryCharges
-from app.services.charge_codes.schemas.get_service_mandatory_charges import GetServiceMandatoryChargesRequest, \
-    GetServiceMandatoryChargesResponse
+from app.services.charge_codes.commands.get_service_mandatory_charges import (
+    GetServiceMandatoryCharges,
+)
+from app.services.charge_codes.schemas.get_service_mandatory_charges import (
+    GetServiceMandatoryChargesRequest,
+    GetServiceMandatoryChargesResponse,
+)
 
 router = ChargeCodeAPIRouter()
 

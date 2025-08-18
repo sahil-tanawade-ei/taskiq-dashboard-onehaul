@@ -1,5 +1,6 @@
 import logging
 import re
+
 import sqlparse
 from loguru import logger
 

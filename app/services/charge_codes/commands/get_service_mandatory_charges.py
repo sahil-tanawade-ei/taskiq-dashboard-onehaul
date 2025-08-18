@@ -9,7 +9,9 @@ from app.services.charge_codes.repositories.tenant_charge_code_repository import
 )
 from app.services.charge_codes.schemas.get_service_mandatory_charges import (
     GetServiceMandatoryChargesRequest,
-    GetServiceMandatoryChargesResponse, ServiceMandatoryChargesResponse, ServiceMandatoryChargesRequest,
+    GetServiceMandatoryChargesResponse,
+    ServiceMandatoryChargesRequest,
+    ServiceMandatoryChargesResponse,
 )
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead
 

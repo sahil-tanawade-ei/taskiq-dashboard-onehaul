@@ -1,9 +1,11 @@
-from pydantic import computed_field, Field
+from pydantic import Field, computed_field
 from utility_app.constants.enums.global_enums import TradeType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateMovementType, SeaFclFreightRateTransportationMode
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateMovementType,
+    SeaFclFreightRateTransportationMode,
+)
 from app.extensions.base_schema import BaseSchema
-from app.services.rms.schemas.sea_fcl_freight_rate import BaseSeaFclFreightRate
 
 
 class CreateSeaFreightRateRequest(BaseSchema):
