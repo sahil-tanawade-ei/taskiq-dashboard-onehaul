@@ -40,3 +40,14 @@ class TenantChargeCodeServiceRepository(BaseRepository):
                 TenantChargeCode.code.ilike(f"%{search_query}%")
             )
         )
+
+    @staticmethod
+    def apply_applicable_at_filter(query: Select, search_query: str | list[str]) -> Select:
+        query = query.join(TenantChargeCodeService.tenant_charge_code)
+
+        if isinstance(search_query, list):
+            condition = TenantChargeCode.applied_at.in_(search_query)
+        else:
+            condition = TenantChargeCode.applied_at == search_query
+
+        return query.where(condition)
