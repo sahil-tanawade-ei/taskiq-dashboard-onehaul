@@ -86,7 +86,7 @@ class TenantUserRepository(BaseRepository):
         if isinstance(allowed_login_methods, TenantUserLoginMethods):
             allowed_login_methods = [allowed_login_methods]
 
-        method_values = [method.value for method in allowed_login_methods]
+        method_values = [method for method in allowed_login_methods]
         return query.where(TenantUser.allowed_login_methods.contains(method_values))
 
     @staticmethod
@@ -96,5 +96,5 @@ class TenantUserRepository(BaseRepository):
         if isinstance(allowed_platform_modes, PlatformModes):
             allowed_platform_modes = [allowed_platform_modes]
 
-        method_values = [method.value for method in allowed_platform_modes]
+        method_values = [method for method in allowed_platform_modes]
         return query.where(TenantUser.allowed_platform_modes.contains(method_values))
