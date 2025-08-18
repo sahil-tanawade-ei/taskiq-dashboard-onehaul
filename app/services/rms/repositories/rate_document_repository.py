@@ -1,5 +1,7 @@
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.future import select
 
+from app.constants.enums.rms_enums import RateDocumentState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.rate_document import RateDocument
@@ -17,3 +19,19 @@ class RateDocumentRepository(BaseRepository):
             return RateDocumentRead.model_validate(rate_document)
         except SQLAlchemyError as e:
             raise AppDatabaseError(message="Failed to create rate document", details={"error": str(e)}) from e
+
+    async def remove_existing_document(self, rate_detail_id: int) -> None:
+        try:
+            query = select(RateDocument).where(
+                RateDocument.rate_detail_id == rate_detail_id,
+                RateDocument.state == RateDocumentState.ACTIVE.value
+            )
+
+            documents = await self.execute_query(query)
+
+            for document in documents:
+                document.state = RateDocumentState.INACTIVE.value
+
+            await self.db_session.flush()
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(message="Failed to remove existing rate document", details={"error": str(e)}) from e
