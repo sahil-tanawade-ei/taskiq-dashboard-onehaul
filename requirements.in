@@ -16,4 +16,5 @@ cryptography
 boto3
 novu_py
 msal
+sqlparse
 git+ssh://git@github.com/Eagle-Inbrit/onehaul-back-utility.git@main#egg=onehaul-back-utility
