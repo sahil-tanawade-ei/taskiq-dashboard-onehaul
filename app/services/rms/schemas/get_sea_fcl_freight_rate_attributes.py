@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from app.constants.enums.rms_enums import SeaFclFreightRateValidityBasis
+from app.constants.enums.rms_enums import SeaFclFreightRateValidityBasis, SeaFclFreightRateState
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.sea_fcl_freight_rate_service import (
     SeaFclFreightRateServiceReadSummaryWithCharges,
@@ -21,3 +21,4 @@ class GetSeaFclFreightRateAttributesResponse(BaseSchema):
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
     remarks: str | None = None
+    state: SeaFclFreightRateState | None = None

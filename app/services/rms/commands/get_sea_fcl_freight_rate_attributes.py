@@ -4,6 +4,7 @@ from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 
+from app.constants.enums.rms_enums import SeaFclFreightRateState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.commands.get_service_mandatory_charges import (
@@ -62,6 +63,8 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
 
         for service in response.services:
             await self._attach_mandatory(service)
+
+        response.state = SeaFclFreightRateState(sea_fcl_freight_rate.state)
 
         return response
 
