@@ -1,3 +1,4 @@
+from pydantic import computed_field
 from utility_app.constants.enums.global_enums import TradeType
 
 from app.constants.enums.rms_enums import (
@@ -28,16 +29,16 @@ class GetSeaFclFreightRateResponse(BaseSchema):
 
     # Origin locations
     origin_location: ListTenantLocationRead
-    pol_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
-    pol_location1: ListTenantLocationRead | None = None
-    pol_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
-    pol_location2: ListTenantLocationRead | None = None
+    origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
+    origin_leg1_location: ListTenantLocationRead | None = None
+    origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
+    origin_main_port: ListTenantLocationRead | None = None
 
     # Destination locations
-    pod_location1: ListTenantLocationRead | None = None
-    pod_transportation_mode_leg1: SeaFclFreightRateTransportationMode | None = None
-    pod_location2: ListTenantLocationRead | None = None
-    pod_transportation_mode_leg2: SeaFclFreightRateTransportationMode | None = None
+    destination_main_port: ListTenantLocationRead | None = None
+    destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
+    destination_leg1_location: ListTenantLocationRead | None = None
+    destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     destination_location: ListTenantLocationRead
 
     operator: TenantOperatorReadSummary
@@ -47,3 +48,41 @@ class GetSeaFclFreightRateResponse(BaseSchema):
     services: list[SeaFclFreightRateServiceReadSummary]
     state: SeaFclFreightRateState
     current_version_id: int | None = None
+
+    @computed_field
+    def origin_location1(self) -> ListTenantLocationRead:
+        return self.origin_location
+
+    @computed_field
+    def origin_location2(self) -> ListTenantLocationRead | None:
+        if self.origin_leg1_location is not None:
+            return self.origin_leg1_location
+
+        if self.origin_main_port.id != self.origin_location.id:
+            return self.origin_main_port
+        return None
+
+    @computed_field
+    def origin_location3(self) -> ListTenantLocationRead | None:
+        if self.origin_leg1_location is not None:
+            return self.origin_main_port
+        return None
+
+    @computed_field
+    def destination_location1(self) -> ListTenantLocationRead:
+        return self.destination_location
+
+    @computed_field
+    def destination_location2(self) -> ListTenantLocationRead | None:
+        if self.destination_leg1_location is not None:
+            return self.destination_leg1_location
+
+        if self.destination_main_port.id != self.destination_location.id:
+            return self.destination_main_port
+        return None
+
+    @computed_field
+    def destination_location3(self) -> ListTenantLocationRead | None:
+        if self.destination_leg1_location is not None:
+            return self.destination_main_port
+        return None

@@ -48,7 +48,7 @@ class GetUserSession(BaseCommand):
 
         self._validate_platform_mode(allowed_platform_modes)
 
-        self._validate_session_mapping(session)
+        # self._validate_session_mapping(session)
 
         tenant_entities = await self.tenant_entity_repo.find_all_entity_by_tenant_user(
             tenant_user=tenant_user

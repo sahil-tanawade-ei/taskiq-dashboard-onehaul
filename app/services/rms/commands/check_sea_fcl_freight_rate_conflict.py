@@ -70,6 +70,7 @@ class CheckSeaFclFreightRateConflict(AsyncBaseCommand):
     @staticmethod
     def _get_conflict_params() -> list[str]:
         return [
-            "origin_location_id", "destination_location_id", "pol_location_id1", "pod_location_id1",
-            "pol_location_id2", "pod_location_id2", "operator_id", "commodity_id", "container_id"
+            "origin_location_id", "destination_location_id", "origin_leg1_location_id", "origin_main_port_id",
+            "destination_main_port_id", "destination_leg1_location_id", "operator_id", "commodity_id",
+            "container_id"
         ]

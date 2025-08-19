@@ -167,5 +167,18 @@
         "allowed": true
       }
     }
+  },
+  "bulk_create_sea_fcl_freight_rate": {
+    "method": "POST",
+    "description": "Bulk create sea FCL freight rates",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

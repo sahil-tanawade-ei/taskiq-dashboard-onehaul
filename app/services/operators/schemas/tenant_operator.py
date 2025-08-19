@@ -1,18 +1,10 @@
-from utility_app.constants.enums.operator_enums import OperatorType
-from utility_app.extensions.base_schema import BaseSchema
+from utility_app.services.operators.schemas.operator import BaseOperatorSchema
 
-from app.constants.enums.operator_enums import TenantOperatorState
+from app.constants.enums.operator_enums import OperatorType, TenantOperatorState
 
 
-class BaseTenantOperator(BaseSchema):
-    name: str
-    type: OperatorType
-    code: str
-    code_type: str
-    logo_url: str | None = None
-    is_novcc: bool = False
-    is_vocc: bool = False
-    website_url: str | None = None
+class BaseTenantOperator(BaseOperatorSchema):
+    pass
 
 
 class TenantOperatorCreate(BaseTenantOperator):
@@ -24,9 +16,10 @@ class TenantOperatorRead(BaseTenantOperator):
     id: int
     state: TenantOperatorState
 
-class TenantOperatorReadSummary(BaseSchema):
+
+class TenantOperatorReadSummary(BaseTenantOperator):
     id: int
     name: str
     type: OperatorType
-    logo_url: str | None = None
-    code: str
+    abbreviation: str | None = None
+    logo: str | None = None

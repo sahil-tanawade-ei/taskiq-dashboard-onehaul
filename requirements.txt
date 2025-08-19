@@ -219,6 +219,8 @@ sqlalchemy[asyncio]==2.0.41
     #   -r requirements.in
     #   alembic
     #   onehaul-back-utility
+sqlparse==0.5.3
+    # via -r requirements.in
 starlette==0.47.1
     # via fastapi
 tornado==6.5.1

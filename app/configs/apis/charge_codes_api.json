@@ -16,6 +16,9 @@
     "platform_modes": {
       "admin_center": {
         "allowed": true
+      },
+      "logistics": {
+        "allowed": true
       }
     }
   },
@@ -29,12 +32,28 @@
       }
     }
   },
-   "list_tenant_charge_code_services": {
+  "list_tenant_charge_code_services": {
     "method": "POST",
     "description": "List Tenant Charge Code Services",
     "access_type": "private",
     "platform_modes": {
       "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "get_service_mandatory_charges": {
+    "method": "POST",
+    "description": "Get Service Mandatory Charge Codes",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
         "allowed": true
       }
     }

@@ -65,7 +65,7 @@ class ImportChargeCodesFromUtility(AsyncBaseCommand):
 
         return ImportChargeCodesFromUtilityResponse(
             success=True,
-            message="Utility currencies imported successfully.",
+            message="Utility charge codes imported successfully.",
             imported_charge_codes_count=len(charge_codes)
         )
 

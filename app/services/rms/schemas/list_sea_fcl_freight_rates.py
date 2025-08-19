@@ -2,11 +2,11 @@ from datetime import datetime
 
 from pydantic import Field, computed_field
 from utility_app.constants.enums.global_enums import ServiceType
-from utility_app.constants.enums.location_enums import LocationFacilityType
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateChargeState,
     SeaFclFreightRateState,
+    SeaFclFreightRateTransportationMode,
 )
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary
@@ -29,12 +29,15 @@ class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     serial_id: int | list[int] | None = None
     rate_detail_id: int | list[int] | None = None
+
     origin_location_id: int | list[int] | None = None
+    origin_leg1_location_id: int | list[int] | None = None
+    origin_main_port_id: int | list[int] | None = None
+
+    destination_main_port_id: int | list[int] | None = None
+    destination_leg1_location_id: int | list[int] | None = None
     destination_location_id: int | list[int] | None = None
-    pol_location_id1: int | list[int] | None = None
-    pod_location_id1: int | list[int] | None = None
-    pol_location_id2: int | list[int] | None = None
-    pod_location_id2: int | list[int] | None = None
+
     operator_id: int | list[int] | None = None
     commodity_id: int | list[int] | None = None
     container_id: int | list[int] | None = None
@@ -74,23 +77,38 @@ class ListSeaFclFreightRateRead(BaseSchema):
     rate_detail_id: int
     state: SeaFclFreightRateState
 
-    origin_location_data: ListTenantLocationRead | None = Field(default=None, alias="origin_location", exclude=True)
-    destination_location_data: ListTenantLocationRead | None = Field(default=None, alias="destination_location",
-                                                                     exclude=True)
-    pol_location1: ListTenantLocationRead | None = Field(default=None, exclude=True)
-    pol_location2: ListTenantLocationRead | None = Field(default=None, exclude=True)
-    pod_location1: ListTenantLocationRead | None = Field(default=None, exclude=True)
-    pod_location2: ListTenantLocationRead | None = Field(default=None, exclude=True)
+    # Origin locations
+    origin_location: ListTenantLocationRead
+    origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
+    origin_leg1_location: ListTenantLocationRead | None = None
+    origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
+    origin_main_port: ListTenantLocationRead | None = None
+
+    # Destination locations
+    destination_main_port: ListTenantLocationRead | None = None
+    destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
+    destination_leg1_location: ListTenantLocationRead | None = None
+    destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
+    destination_location: ListTenantLocationRead
 
     operator: TenantOperatorReadSummary
     commodity: TenantCommodityReadSummary
     container: TenantContainerReadSummary
 
-    current_rate_services: list[SeaFclFreightRateServiceReadSummaryWithCharges] = Field(default_factory=list,
-                                                                                        alias="services")
+    current_rate_services: list[SeaFclFreightRateServiceReadSummaryWithCharges] = Field(
+        default_factory=list, alias="services"
+    )
     current_rate_version: SeaFclFreightRateVersionRead = Field(..., exclude=True)
     rate_detail: RateDetailReadSummary = Field(..., exclude=True)
     updated_at: datetime | None = None
+
+    @computed_field
+    def origin_seaport(self) -> ListTenantLocationRead:
+        return self.origin_main_port
+
+    @computed_field
+    def destination_seaport(self) -> ListTenantLocationRead:
+        return self.destination_main_port
 
     @computed_field
     def version_number(self) -> float:
@@ -102,38 +120,6 @@ class ListSeaFclFreightRateRead(BaseSchema):
             SeaFclFreightRateVersionValidities.model_validate(self.current_rate_version)
             if self.current_rate_version else None
         )
-
-    @computed_field
-    def origin_seaport(self) -> ListTenantLocationRead | None:
-        if self.origin_location_data and self.origin_location_data.facility_type == LocationFacilityType.SEAPORT.value:
-            return self.origin_location_data
-        if self.pol_location1 and self.pol_location1.facility_type == LocationFacilityType.SEAPORT.value:
-            return self.pol_location1
-        if self.pol_location2 and self.pol_location2.facility_type == LocationFacilityType.SEAPORT.value:
-            return self.pol_location2
-        return None
-
-    @computed_field
-    def destination_seaport(self) -> ListTenantLocationRead | None:
-        if self.destination_location_data and self.destination_location_data.facility_type == LocationFacilityType.SEAPORT.value:
-            return self.destination_location_data
-        if self.pod_location1 and self.pod_location1.facility_type == LocationFacilityType.SEAPORT.value:
-            return self.pod_location1
-        if self.pod_location2 and self.pod_location2.facility_type == LocationFacilityType.SEAPORT.value:
-            return self.pod_location2
-        return None
-
-    @computed_field
-    def origin_location(self) -> ListTenantLocationRead | None:
-        if self.origin_location_data and self.origin_location_data.facility_type != LocationFacilityType.SEAPORT.value:
-            return self.origin_location_data
-        return None
-
-    @computed_field
-    def destination_location(self) -> ListTenantLocationRead | None:
-        if self.destination_location_data and self.destination_location_data.facility_type != LocationFacilityType.SEAPORT.value:
-            return self.destination_location_data
-        return None
 
     @computed_field
     def total_freight_price(self) -> ListSeaFclFreightRateTotalPriceRead | None:

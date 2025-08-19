@@ -51,18 +51,19 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
         rate_version = await self._create_rate_version(sea_fcl_freight_rate)
 
-        await self.sea_fcl_freight_rate_repo.update_current_version_id(
+        sea_fcl_freight_rate = await self.sea_fcl_freight_rate_repo.update_current_version_id(
             sea_fcl_freight_rate.id, rate_version.id
         )
 
-        await self._create_sea_fcl_freight_rate_services(sea_fcl_freight_rate, rate_version)
+        if self.request_dto.with_services:
+            await self._create_sea_fcl_freight_rate_services(sea_fcl_freight_rate, rate_version)
 
         return CreateSeaFreightRateResponse.model_validate(sea_fcl_freight_rate)
 
     async def _get_create_dto(self) -> SeaFclFreightRateCreate:
         location_fields = {
-            'origin_location_id', 'destination_location_id', 'pol_location_id1', 'pol_location_id2',
-            'pod_location_id1', 'pod_location_id2', 'movement_via_location_id'
+            'origin_location_id', 'destination_location_id', 'origin_leg1_location_id', 'origin_main_port_id',
+            'destination_main_port_id', 'destination_leg1_location_id', 'movement_via_location_id'
         }
 
         locations = self.request_dto.to_dict(include=location_fields)

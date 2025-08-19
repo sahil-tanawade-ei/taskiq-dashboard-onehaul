@@ -7,7 +7,7 @@ class CreateLocationRequestDto(BaseSchema):
     name: str
     display_name: str
     type: LocationType
-    facility_type: LocationFacilityType
+    facility_type: LocationFacilityType | None = None
     latitude: float | None = None
     longitude: float | None = None
     country_code: str | None = None

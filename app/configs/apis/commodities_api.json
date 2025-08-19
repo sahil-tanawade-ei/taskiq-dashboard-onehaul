@@ -16,6 +16,19 @@
     "platform_modes": {
       "admin_center": {
         "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "import_commodities_from_utility": {
+    "method": "POST",
+    "description": "Import Commodities From Utility",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
       }
     }
   }

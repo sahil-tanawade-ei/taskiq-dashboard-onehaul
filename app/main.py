@@ -9,12 +9,22 @@ from app.api_router import router
 from app.core.config import settings
 from app.core.error_handler import register_exception_handlers
 from app.core.log_config import logger
-from app.core.model_importer import import_all_models
 from app.core.redis_cache import redis_cache
 from app.middlewares.setup import setup_middlewares
 
-# Import all models to ensure they are registered with the ORM
-import_all_models()
+
+def import_primary_db_models():
+    from app.core.model_importer import import_all_models
+    import_all_models()
+
+
+def import_utility_db_models():
+    from utility_app.core.model_importer import import_all_models
+    import_all_models()
+
+
+import_primary_db_models()
+import_utility_db_models()
 
 
 @asynccontextmanager

@@ -1,5 +1,5 @@
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from starlette.requests import Request
 
@@ -35,34 +35,22 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
         sort_order = self.request_dto.sort_order
 
         query = (
-            select(SeaFclFreightRate)
-            .join(SeaFclFreightRate.rate_detail, isouter=True)
+            select(SeaFclFreightRate).join(SeaFclFreightRate.rate_detail, isouter=True)
             .options(
-                selectinload(SeaFclFreightRate.rate_detail)
-                .selectinload(RateDetail.added_by_user),
-
-                selectinload(SeaFclFreightRate.origin_location)
-                .selectinload(TenantLocation.country),
-                selectinload(SeaFclFreightRate.pol_location1)
-                .selectinload(TenantLocation.country),
-                selectinload(SeaFclFreightRate.pol_location2)
-                .selectinload(TenantLocation.country),
-                selectinload(SeaFclFreightRate.pod_location1)
-                .selectinload(TenantLocation.country),
-                selectinload(SeaFclFreightRate.pod_location2)
-                .selectinload(TenantLocation.country),
-                selectinload(SeaFclFreightRate.destination_location)
-                .selectinload(TenantLocation.country),
-
+                selectinload(SeaFclFreightRate.rate_detail).selectinload(RateDetail.added_by_user),
+                *self._load_tenant_location(SeaFclFreightRate.origin_location),
+                *self._load_tenant_location(SeaFclFreightRate.origin_leg1_location),
+                *self._load_tenant_location(SeaFclFreightRate.origin_main_port),
+                *self._load_tenant_location(SeaFclFreightRate.destination_main_port),
+                *self._load_tenant_location(SeaFclFreightRate.destination_leg1_location),
+                *self._load_tenant_location(SeaFclFreightRate.destination_location),
                 selectinload(SeaFclFreightRate.operator),
                 selectinload(SeaFclFreightRate.commodity),
                 selectinload(SeaFclFreightRate.container),
                 selectinload(SeaFclFreightRate.current_rate_version),
-
                 selectinload(SeaFclFreightRate.current_rate_services)
                 .selectinload(SeaFclFreightRateService.sea_fcl_freight_rate_charges),
-            )
-            .where(RateDetail.procuring_entity_id == int(self.current_entity_id))
+            ).where(RateDetail.procuring_entity_id == int(self.current_entity_id))
         )
 
         query = self.repo.apply_direct_filter(query, filters, DirectFilterFields.model_fields.keys())
@@ -82,3 +70,12 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
             page_limit=page_limit,
             total_pages=(total_count + page_limit - 1) // page_limit,
         )
+
+    @staticmethod
+    def _load_tenant_location(path):
+        return [
+            selectinload(path),
+            selectinload(path).selectinload(TenantLocation.region),
+            selectinload(path).selectinload(TenantLocation.sub_region),
+            selectinload(path).selectinload(TenantLocation.country),
+        ]

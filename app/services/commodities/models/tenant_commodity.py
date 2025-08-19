@@ -1,3 +1,4 @@
+
 from sqlalchemy import Boolean, Index, Integer, String, text
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
@@ -8,22 +9,24 @@ from app.extensions.base_model_mixin import PrimaryDbBaseModel
 class TenantCommodity(PrimaryDbBaseModel):
     __tablename__ = "tenant_commodities"
 
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    code_type: Mapped[str | None] = mapped_column(String)
-    code_source: Mapped[str | None] = mapped_column(String)
-    section: Mapped[str | None] = mapped_column(String, index=True)
-    chapter: Mapped[str | None] = mapped_column(String, index=True)
-    heading: Mapped[str | None] = mapped_column(String, index=True)
-    sub_heading: Mapped[str | None] = mapped_column(String, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    code_type: Mapped[str] = mapped_column(String, nullable=False)
+    code_source: Mapped[str] = mapped_column(String, nullable=False)
+    section: Mapped[str | None] = mapped_column(String)
+    chapter: Mapped[str | None] = mapped_column(String)
+    heading: Mapped[str | None] = mapped_column(String)
+    sub_heading: Mapped[str | None] = mapped_column(String)
     code: Mapped[str] = mapped_column(String, nullable=False)
-    description: Mapped[str | None] = mapped_column(String)
-    is_potential_dg: Mapped[bool | None] = mapped_column(Boolean)
-    un_number: Mapped[str | None] = mapped_column(String)
-    na_number: Mapped[str | None] = mapped_column(String)
-    dg_class: Mapped[str | None] = mapped_column(String)
-    dg_subclass: Mapped[str | None] = mapped_column(String)
-    packing_type: Mapped[str | None] = mapped_column(String)
+    description: Mapped[str | None] = mapped_column(String, nullable=True)
+    is_potential_dg: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    un_number: Mapped[str | None] = mapped_column(String, nullable=True)
+    na_number: Mapped[str | None] = mapped_column(String, nullable=True)
+    dg_class: Mapped[str | None] = mapped_column(String, nullable=True)
+    dg_subclass: Mapped[str | None] = mapped_column(String, nullable=True)
+    packing_type: Mapped[str | None] = mapped_column(String, nullable=True)
+    cargo_type: Mapped[str | None] = mapped_column(String, nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
+
     utility_commodity_id: Mapped[int | None] = mapped_column(Integer, index=True)
 
     __table_args__ = (
