@@ -43,11 +43,7 @@ class AuthHandler:
             db_session: AsyncSession = Depends(get_primary_db),
             credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
             x_tenant: str | None = Header(alias="x-tenant"),
-            x_platform_mode: PlatformModes | None = Header(
-                default=PlatformModes.ADMIN_CENTER.value,
-                description="Platform mode (e.g. 'admin_center')",
-                alias="x-platform-mode"
-            ),
+            x_platform_mode: PlatformModes | None = None,
             x_tenant_entity: str | None = Header(default=None, alias="x-tenant-entity")
     ):
         request_path = request.url.path
@@ -96,9 +92,7 @@ class AuthHandler:
             )
 
     @staticmethod
-    def _validate_platform_mode_access(
-            platform_mode: PlatformModes | None, api_config: dict[str, Any]
-    ) -> None:
+    def _validate_platform_mode_access(platform_mode: str, api_config: dict[str, Any]) -> None:
         allowed_all_platform_modes = api_config.get("allowed_all_platform_modes", False)
 
         if allowed_all_platform_modes:
@@ -114,9 +108,9 @@ class AuthHandler:
             if isinstance(config, dict) and config.get("allowed", False)
         ]
 
-        if platform_mode.value not in allowed_modes:
+        if platform_mode not in allowed_modes:
             raise AppAuthorizationError(
-                f"Platform mode '{platform_mode.value}' not allowed. "
+                f"Platform mode '{platform_mode}' not allowed. "
                 f"Allowed modes: {', '.join(allowed_modes)}"
             )
 
@@ -150,8 +144,6 @@ class AuthHandler:
             path_info: PathInfo,
             platform_mode: PlatformModes | None
     ) -> None:
-        self._validate_platform_mode_access(platform_mode, api_config)
-
         if not credentials or not credentials.credentials:
             raise AppAuthenticationError("Authorization credentials required")
 
@@ -170,7 +162,11 @@ class AuthHandler:
         request.state.session_id = session_id
 
         if path_info.api_name != "get_user_session":
+            # if not platform_mode:
+            #     raise AppAuthenticationError("Platform mode required for private API access")
+
             await self._validate_user_session(request, db_session, decoded_data, platform_mode)
+            # self._validate_platform_mode_access(request.state.platform_mode, api_config)
 
     @staticmethod
     async def get_current_tenant(
@@ -208,10 +204,7 @@ class AuthHandler:
         session_id = decoded_data.get("user_session_id")
         user_id = decoded_data.get("user_id")
 
-        if platform_mode is None:
-            raise AppAuthorizationError("Platform mode required for session validation")
-
-        redis_key = f"user_session:{session_id}:{platform_mode.value}"
+        redis_key = f"user_session:{session_id}:{request.state.current_tenant_entity_id}"
 
         try:
             cached_session = await redis_cache.get(redis_key)
@@ -230,6 +223,10 @@ class AuthHandler:
 
             request.state.current_user = session_data.get("user")
             request.state.current_tenant_user = session_data.get("tenant_user")
+
+            if request.state.platform_mode is None:
+                request.state.platform_mode = request.state.current_tenant_user["allowed_platform_modes"][0]
+
 
         except ValueError as e:
             logger.warning(f"Session validation error: {e}")

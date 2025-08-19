@@ -67,6 +67,9 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
         if trade_type is None:
             return False
 
+        if trade_type == TradeType.BOTH.value:
+            return True
+
         if (trade_type == TradeType.EXPORT.value and
                 self.applicable_at == SeaFclFreightRateServiceApplicableAt.ORIGIN.value):
             return True

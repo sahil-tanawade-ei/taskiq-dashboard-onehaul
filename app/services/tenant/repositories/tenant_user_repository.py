@@ -7,7 +7,7 @@ from sqlalchemy.sql import Select
 from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import (
     TenantUserLoginMethods,
-    TenantUserState,
+    TenantUserState, TenantUserOnboardingState,
 )
 from app.core.error_handler import AppDatabaseError, AppValidationError
 from app.extensions.base_repository import BaseRepository
@@ -41,6 +41,15 @@ class TenantUserRepository(BaseRepository):
             return tenant_user
         except Exception as e:
             raise AppDatabaseError(f"Error marking tenant user as inactive: {e!s}") from e
+
+    async def mark_onboarding_completed(self, tenant_user: TenantUser) -> TenantUser:
+        tenant_user.onboarding_state = TenantUserOnboardingState.COMPLETED.value
+
+        try:
+            await self.add_and_flush(tenant_user)
+            return tenant_user
+        except Exception as e:
+            raise AppDatabaseError(f"Error marking onboarding as completed: {e!s}") from e
 
     async def find_tenant_user_with_user(
             self, tenant_user_id: int | None = None, user_id: int | None = None, include_inactive: bool = False
@@ -83,7 +92,7 @@ class TenantUserRepository(BaseRepository):
             query: Select, allowed_login_methods: list[TenantUserLoginMethods] | TenantUserLoginMethods
     ) -> Select:
 
-        if isinstance(allowed_login_methods, TenantUserLoginMethods):
+        if isinstance(allowed_login_methods, str):
             allowed_login_methods = [allowed_login_methods]
 
         method_values = [method for method in allowed_login_methods]
@@ -93,7 +102,7 @@ class TenantUserRepository(BaseRepository):
     def apply_allowed_platform_modes_filter(
             query: Select, allowed_platform_modes: list[PlatformModes] | PlatformModes
     ) -> Select:
-        if isinstance(allowed_platform_modes, PlatformModes):
+        if isinstance(allowed_platform_modes, str):
             allowed_platform_modes = [allowed_platform_modes]
 
         method_values = [method for method in allowed_platform_modes]

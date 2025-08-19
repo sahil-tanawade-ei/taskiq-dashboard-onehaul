@@ -1,6 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from starlette.requests import Request
 
 from app.constants.enums.rms_enums import SeaFclFreightRateState
 from app.core.error_handler import AppValidationError
@@ -17,9 +18,11 @@ from app.services.rms.schemas.list_sea_fcl_freight_rates import (
 
 
 class CheckSeaFclFreightRateConflict(AsyncBaseCommand):
-    def __init__(self, sea_fcl_freight_rate_id: int, db_session: AsyncSession):
+    def __init__(self, request: Request, sea_fcl_freight_rate_id: int, db_session: AsyncSession):
         super().__init__(db_session, False)
+        self.request = request
         self.sea_fcl_freight_rate_id = sea_fcl_freight_rate_id
+
         self.fcl_freight_repo = SeaFclFreightRateRepository(db_session)
 
     async def execute(self) -> ListSeaFclFreightRateRead | None:
@@ -59,7 +62,7 @@ class CheckSeaFclFreightRateConflict(AsyncBaseCommand):
 
         list_dto = ListSeaFclFreightRateRequest.model_validate({"filters": filters, "page_limit": 1})
 
-        command = ListSeaFclFreightRates(request_dto=list_dto, db_session=self.db_session)
+        command = ListSeaFclFreightRates(request=self.request, request_dto=list_dto, db_session=self.db_session)
         result = await command.run()
 
         return result.data[0] if result.data else None
