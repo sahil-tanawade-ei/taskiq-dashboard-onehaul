@@ -1,5 +1,6 @@
 import uuid
 
+from pydantic import Field
 from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes
 
 from app.constants.enums.rms_enums import SeaFclFreightRateChargeState
@@ -13,7 +14,7 @@ class BaseSeaFclFreightRateCharge(BaseSchema):
     currency: str
     unit: ApplicableUnitTypes
     value: int
-    included_charge_ids: list[int] | None = None
+    included_charge_ids: list[int] = Field(default_factory=list)
 
 
 class SeaFclFreightRateChargeCreate(BaseSeaFclFreightRateCharge):
