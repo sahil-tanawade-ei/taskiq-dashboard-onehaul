@@ -3,8 +3,10 @@ from starlette.requests import Request
 from app.db.transaction import transaction
 from app.services.rms.commands.bulk_create_sea_fcl_freight_rate import BulkCreateSeaFclFreightRate
 from app.services.rms.rms_api_router import RmsApiRouter
-from app.services.rms.schemas.bulk_create_sea_fcl_freight_rate import BulkCreateSeaFclFreightRateResponse, \
-    BulkCreateSeaFclFreightRateRequest
+from app.services.rms.schemas.bulk_create_sea_fcl_freight_rate import (
+    BulkCreateSeaFclFreightRateRequest,
+    BulkCreateSeaFclFreightRateResponse,
+)
 
 router = RmsApiRouter()
 

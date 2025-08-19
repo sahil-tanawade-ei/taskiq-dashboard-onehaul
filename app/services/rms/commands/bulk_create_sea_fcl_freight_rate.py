@@ -1,4 +1,3 @@
-import asyncio
 from collections.abc import Sequence
 from typing import Any
 
@@ -8,21 +7,27 @@ from starlette.requests import Request
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_sea_fcl_freight_rate import CreateSeaFclFreightRate
-from app.services.rms.commands.create_sea_fcl_freight_rate_attributes import CreateSeaFclFreightRateAttributes
-from app.services.rms.commands.create_sea_fcl_freight_rate_service import CreateSeaFclFreightRateService
+from app.services.rms.commands.create_sea_fcl_freight_rate_attributes import (
+    CreateSeaFclFreightRateAttributes,
+)
+from app.services.rms.commands.create_sea_fcl_freight_rate_service import (
+    CreateSeaFclFreightRateService,
+)
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.schemas.bulk_create_sea_fcl_freight_rate import (
     BulkCreateSeaFclFreightRateRequest,
+    BulkCreateSeaFclFreightRateResponse,
     BulkSeaFclFreightRateAttributes,
     BulkSeaFclFreightRateService,
-    BulkCreateSeaFclFreightRateResponse,
 )
 from app.services.rms.schemas.create_sea_fcl_freight_rate import CreateSeaFreightRateRequest
 from app.services.rms.schemas.create_sea_fcl_freight_rate_attributes import (
-    RequestSeaFclFreightRateService,
     CreateSeaFclFreightRateAttributesRequest,
+    RequestSeaFclFreightRateService,
 )
-from app.services.rms.schemas.create_sea_fcl_freight_rate_service import CreateSeaFclFreightRateServiceRequest
+from app.services.rms.schemas.create_sea_fcl_freight_rate_service import (
+    CreateSeaFclFreightRateServiceRequest,
+)
 
 
 class BulkCreateSeaFclFreightRate(AsyncBaseCommand):

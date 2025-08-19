@@ -4,7 +4,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.global_enums import Platform, PlatformModes
+from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.user_session_enums import UserSessionMappingState, UserSessionState
 from app.core.error_handler import AppValidationError
 from app.core.redis_cache import redis_cache
