@@ -2,7 +2,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
-from app.services.tenant.schemas.create_tenant_entity import CreateTenantEntityRequest, CreateTenantEntityResponse
+from app.services.tenant.schemas.create_tenant_entity import (
+    CreateTenantEntityRequest,
+    CreateTenantEntityResponse,
+)
 from app.services.tenant.schemas.tenant_entity import TenantEntityCreate
 
 
