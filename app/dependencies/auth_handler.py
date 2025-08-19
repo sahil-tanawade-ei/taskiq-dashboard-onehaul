@@ -43,7 +43,7 @@ class AuthHandler:
             db_session: AsyncSession = Depends(get_primary_db),
             credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
             x_tenant: str | None = Header(alias="x-tenant"),
-            x_platform_mode: PlatformModes | None = None,
+            x_platform_mode: PlatformModes | None = Header(alias="x-platform-mode"),
             x_tenant_entity: str | None = Header(default=None, alias="x-tenant-entity")
     ):
         request_path = request.url.path
@@ -54,7 +54,7 @@ class AuthHandler:
         self._validate_http_method(request.method, api_config.get("method"))
 
         request.state.db_session = db_session
-        request.state.platform_mode = x_platform_mode
+        request.state.platform_mode = x_platform_mode.value if x_platform_mode else None
 
         request.state.current_tenant = await self.get_current_tenant(
             db_session=db_session, x_tenant=x_tenant
@@ -162,8 +162,8 @@ class AuthHandler:
         request.state.session_id = session_id
 
         if path_info.api_name != "get_user_session":
-            # if not platform_mode:
-            #     raise AppAuthenticationError("Platform mode required for private API access")
+            if not platform_mode:
+                raise AppAuthenticationError("Platform mode required for private API access")
 
             await self._validate_user_session(request, db_session, decoded_data, platform_mode)
             # self._validate_platform_mode_access(request.state.platform_mode, api_config)
@@ -227,10 +227,10 @@ class AuthHandler:
             request.state.current_user = session_data.get("user")
             request.state.current_tenant_user = current_tenant_user
 
-            # if request.state.platform_mode not in current_tenant_user["allowed_platform_modes"]:
-            #     raise AppAuthenticationError(
-            #         f"Platform mode '{request.state.platform_mode}' not allowed for user"
-            #     )
+            if request.state.platform_mode not in current_tenant_user["allowed_platform_modes"]:
+                raise AppAuthenticationError(
+                    f"Platform mode '{request.state.platform_mode}' not allowed for user"
+                )
 
 
         except ValueError as e:
