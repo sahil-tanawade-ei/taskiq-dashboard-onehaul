@@ -51,11 +51,12 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
         rate_version = await self._create_rate_version(sea_fcl_freight_rate)
 
-        await self.sea_fcl_freight_rate_repo.update_current_version_id(
+        sea_fcl_freight_rate = await self.sea_fcl_freight_rate_repo.update_current_version_id(
             sea_fcl_freight_rate.id, rate_version.id
         )
 
-        await self._create_sea_fcl_freight_rate_services(sea_fcl_freight_rate, rate_version)
+        if self.request_dto.with_services:
+            await self._create_sea_fcl_freight_rate_services(sea_fcl_freight_rate, rate_version)
 
         return CreateSeaFreightRateResponse.model_validate(sea_fcl_freight_rate)
 

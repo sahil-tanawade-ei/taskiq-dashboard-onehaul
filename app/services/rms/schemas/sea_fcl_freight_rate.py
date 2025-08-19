@@ -76,6 +76,7 @@ class SeaFclFreightRateRead(BaseSeaFclFreightRate):
     id: int
     serial_id: int
     state: SeaFclFreightRateState
+    current_version_id: int | None = None
 
 
 class SeaFclFreightRateReadSummary(BaseSchema):

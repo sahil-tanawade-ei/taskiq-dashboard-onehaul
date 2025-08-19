@@ -28,6 +28,7 @@ class CreateSeaFreightRateRequest(BaseSchema):
     commodity_id: int
     container_id: int
     trade_type: TradeType
+    with_services: bool = True
 
     @computed_field
     def origin_location_id(self) -> int:
@@ -72,3 +73,4 @@ class CreateSeaFreightRateResponse(BaseSchema):
     id: int
     serial_id: int
     rate_detail_id: int
+    current_version_id: int
