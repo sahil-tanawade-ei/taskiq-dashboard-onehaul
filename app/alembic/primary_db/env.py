@@ -1,7 +1,9 @@
 from logging.config import fileConfig
+from typing import Optional, Literal
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
+from sqlalchemy.sql.schema import SchemaItem
 
 from app.core.model_importer import import_all_models
 from app.db.config import db_config
@@ -28,21 +30,39 @@ target_metadata = BasePrimary.metadata
 cmd_opts = context.get_x_argument(as_dictionary=True)
 target_tables = None
 if "tables" in cmd_opts:
-    target_tables = {t.strip() for t in cmd_opts["tables"].split(",") if t.strip()}
+    target_tables = {t.strip().lower() for t in cmd_opts["tables"].split(",") if t.strip()}
 
-def include_object(object, name, type_, reflected, compare_to):
-    """Filter objects during autogenerate based on --x tables arg."""
+
+def include_object(
+        obj: SchemaItem, name: str | None,
+        type_: Literal[
+            "schema", "table", "column", "index", "unique_constraint", "foreign_key_constraint", "check_constraint"
+        ],
+        reflected: bool, compare_to: SchemaItem | None,
+) -> bool | None:
     if not target_tables:
         return True
 
-    if type_ == "table":
-        return name in target_tables
+    name = name.lower() if name else None
+    table_name: str | None = None
 
-    if type_ in ("index", "unique_constraint", "foreign_key_constraint", "check_constraint"):
-        if hasattr(object, "table"):
-            return object.table.name in target_tables
+    if type_ == "table":
+        table_name = name
+    else:
+        table = getattr(obj, "table", None)
+        if table is not None:
+            table_name = getattr(table, "name", None)
+
+        if table_name is None and compare_to is not None:
+            table = getattr(compare_to, "table", None)
+            if table is not None:
+                table_name = getattr(table, "name", None)
+
+    if table_name and table_name.lower() in target_tables:
+        return True
 
     return False
+
 
 def run_migrations_offline():
     """Run migrations in 'offline' mode."""
@@ -55,6 +75,7 @@ def run_migrations_offline():
     )
     with context.begin_transaction():
         context.run_migrations()
+
 
 def run_migrations_online():
     """Run migrations in 'online' mode."""
@@ -73,6 +94,7 @@ def run_migrations_online():
         )
         with context.begin_transaction():
             context.run_migrations()
+
 
 if context.is_offline_mode():
     run_migrations_offline()
