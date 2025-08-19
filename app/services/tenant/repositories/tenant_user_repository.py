@@ -7,7 +7,8 @@ from sqlalchemy.sql import Select
 from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import (
     TenantUserLoginMethods,
-    TenantUserState, TenantUserOnboardingState,
+    TenantUserOnboardingState,
+    TenantUserState,
 )
 from app.core.error_handler import AppDatabaseError, AppValidationError
 from app.extensions.base_repository import BaseRepository
