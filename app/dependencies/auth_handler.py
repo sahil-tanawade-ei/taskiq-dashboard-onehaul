@@ -227,10 +227,10 @@ class AuthHandler:
             request.state.current_user = session_data.get("user")
             request.state.current_tenant_user = current_tenant_user
 
-            if request.state.platform_mode not in current_tenant_user["allowed_platform_modes"]:
-                raise AppAuthenticationError(
-                    f"Platform mode '{request.state.platform_mode}' not allowed for user"
-                )
+            # if request.state.platform_mode not in current_tenant_user["allowed_platform_modes"]:
+            #     raise AppAuthenticationError(
+            #         f"Platform mode '{request.state.platform_mode}' not allowed for user"
+            #     )
 
 
         except ValueError as e:
