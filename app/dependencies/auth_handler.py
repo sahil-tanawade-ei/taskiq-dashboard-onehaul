@@ -204,7 +204,7 @@ class AuthHandler:
         session_id = decoded_data.get("user_session_id")
         user_id = decoded_data.get("user_id")
 
-        redis_key = f"user_session:{session_id}:{request.state.current_tenant_entity_id}"
+        redis_key = f"user:{user_id}:user_session:{session_id}:{request.state.current_tenant_entity_id}"
 
         try:
             cached_session = await redis_cache.get(redis_key)
