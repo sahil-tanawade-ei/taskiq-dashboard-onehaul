@@ -20,7 +20,8 @@ async def get_user_session(fastapi_request: Request):
             {
                 "session_id": user_session_id,
                 "platform_mode": fastapi_request.state.platform_mode,
-                "tenant_entity_id": fastapi_request.state.current_tenant_entity_id
+                "tenant_entity_id": fastapi_request.state.current_tenant_entity_id,
+                "user_id": fastapi_request.state.user_id,
             }
         )
         handler = GetUserSession(payload=request_dto, db_session=db_session)

@@ -71,13 +71,14 @@ class GetUserSession(BaseCommand):
         return response
 
     def _get_cached_key(self) -> str:
+        user_id = self.payload.user_id
         session_id = getattr(self.payload, 'session_id', None)
         tenant_entity_id = getattr(self.payload, 'tenant_entity_id', None)
 
         if session_id is None:
             raise AppValidationError("Session ID is required for caching")
 
-        return f"user_session:{session_id}:{tenant_entity_id}"
+        return f"user:{user_id}:user_session:{session_id}:{tenant_entity_id}"
 
     async def _find_cached_session(self) -> dict[str, Any]:
         cached_key = self._get_cached_key()

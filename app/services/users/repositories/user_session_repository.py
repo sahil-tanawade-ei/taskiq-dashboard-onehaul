@@ -52,7 +52,7 @@ class UserSessionRepository(BaseRepository):
     @staticmethod
     async def invalidate_user_session_cache(user_session: UserSession) -> None:
         try:
-            cached_key_prefix = f"user_session:{user_session.id}:"
+            cached_key_prefix = f"user:{user_session.user_id}:user_session:{user_session.id}:"
             await redis_cache.flush_by_prefix(cached_key_prefix)
 
         except Exception as e:

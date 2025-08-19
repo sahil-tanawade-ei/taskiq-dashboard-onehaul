@@ -214,7 +214,8 @@ class AuthHandler:
             else:
                 payload = GetUserSessionRequest(
                     session_id=session_id, platform_mode=platform_mode,
-                    tenant_entity_id=request.state.current_tenant_entity_id
+                    tenant_entity_id=request.state.current_tenant_entity_id,
+                    user_id=user_id
                 )
 
                 session_data = await GetUserSession(payload=payload, db_session=db_session).execute()
