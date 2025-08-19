@@ -1,8 +1,8 @@
 """update currencies cols
 
-Revision ID: d363749ba672
-Revises: fe2009c57a8d
-Create Date: 2025-08-19 13:23:17.158821
+Revision ID: 6eff36b0b76b
+Revises: b0fa1a3d00d1
+Create Date: 2025-08-19 19:49:47.688755
 
 """
 from typing import Sequence, Union
@@ -12,8 +12,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'd363749ba672'
-down_revision: Union[str, None] = 'fe2009c57a8d'
+revision: str = '6eff36b0b76b'
+down_revision: Union[str, None] = 'b0fa1a3d00d1'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
