@@ -117,6 +117,7 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
         )
 
         await CreateSeaFclFreightRateAttributes(
+            request=self.request,
             request_dto=create_dto,
             db_session=self.db_session,
         ).run()
