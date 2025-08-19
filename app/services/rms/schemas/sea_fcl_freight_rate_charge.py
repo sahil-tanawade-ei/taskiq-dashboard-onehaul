@@ -14,7 +14,7 @@ class BaseSeaFclFreightRateCharge(BaseSchema):
     currency: str
     unit: ApplicableUnitTypes
     value: int
-    included_charge_ids: list[int] = Field(default_factory=list)
+    included_charge_ids: list[int] | None = Field(default_factory=list)
 
 
 class SeaFclFreightRateChargeCreate(BaseSeaFclFreightRateCharge):
