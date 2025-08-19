@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
-from app.constants.enums.tenant_enums import TenantEntityState
+from app.constants.enums.tenant_enums import TenantEntityState, TenantUserFunctionalMappingState
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.tenant.models.tenant_user import TenantUser
@@ -26,6 +26,7 @@ class TenantEntityRepository(BaseRepository):
             select(TenantEntity).join(TenantEntity.tenant_user_functional_mappings).where(
                 TenantEntity.state == TenantEntityState.ACTIVE.value,
                 TenantUserFunctionalMapping.tenant_user_id == tenant_user.id,
+                TenantUserFunctionalMapping.state == TenantUserFunctionalMappingState.ACTIVE.value
             )
         )
 
