@@ -91,13 +91,27 @@ class SeaFclFreightRateRepository(BaseRepository):
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
         search_term = f"%{search_query.strip()}%" if search_query else "%"
 
+        location_fields = [
+            SeaFclFreightRate.origin_location,
+            SeaFclFreightRate.destination_location,
+            SeaFclFreightRate.origin_main_port,
+            SeaFclFreightRate.destination_main_port,
+        ]
+
+        location_conditions = [
+            field.has(
+                or_(
+                    TenantLocation.display_name.ilike(search_term),
+                    TenantLocation.unlo_code.ilike(search_term),
+                )
+            )
+            for field in location_fields
+        ]
+
         query = query.where(
             or_(
                 cast(SeaFclFreightRate.serial_id, String).ilike(search_term),
-                SeaFclFreightRate.origin_location.has(TenantLocation.display_name.ilike(search_term)),
-                SeaFclFreightRate.destination_location.has(TenantLocation.display_name.ilike(search_term)),
-                SeaFclFreightRate.origin_main_port.has(TenantLocation.display_name.ilike(search_term)),
-                SeaFclFreightRate.destination_main_port.has(TenantLocation.display_name.ilike(search_term)),
+                *location_conditions,
                 SeaFclFreightRate.commodity.has(TenantCommodity.code.ilike(search_term)),
                 SeaFclFreightRate.operator.has(TenantOperator.name.ilike(search_term)),
                 SeaFclFreightRate.container.has(TenantContainer.name.ilike(search_term)),
