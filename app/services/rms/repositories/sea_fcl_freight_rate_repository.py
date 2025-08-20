@@ -83,7 +83,7 @@ class SeaFclFreightRateRepository(BaseRepository):
         return query.join(SeaFclFreightRate.current_rate_version).where(overlap_condition)
 
     @staticmethod
-    async def apply_search_query_filter(query: Select, search_query: str) -> Select:
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
         search_term = f"%{search_query.strip()}%" if search_query else "%"
 
         query = (
