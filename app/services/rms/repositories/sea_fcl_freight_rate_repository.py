@@ -6,6 +6,10 @@ from sqlalchemy import Date, Select, and_, cast, or_
 from app.constants.enums.rms_enums import SeaFclFreightRateState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
+from app.services.commodities.models.tenant_commodity import TenantCommodity
+from app.services.containers.models.tenant_container import TenantContainer
+from app.services.locations.models.tenant_location import TenantLocation
+from app.services.operators.models.tenant_operator import TenantOperator
 from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
 from app.services.rms.schemas.sea_fcl_freight_rate import (
@@ -99,13 +103,13 @@ class SeaFclFreightRateRepository(BaseRepository):
         query = query.where(
             or_(
                 SeaFclFreightRate.serial_id.ilike(search_term),
-                SeaFclFreightRate.origin_location.display_name.ilike(search_term),
-                SeaFclFreightRate.destination_location.display_name.ilike(search_term),
-                SeaFclFreightRate.origin_main_port.display_name.ilike(search_term),
-                SeaFclFreightRate.destination_main_port.display_name.ilike(search_term),
-                SeaFclFreightRate.commodity.code.ilike(search_term),
-                SeaFclFreightRate.operator.name.ilike(search_term),
-                SeaFclFreightRate.container.name.ilike(search_term),
+                SeaFclFreightRate.origin_location.has(TenantLocation.display_name.ilike(search_term)),
+                SeaFclFreightRate.destination_location.has(TenantLocation.display_name.ilike(search_term)),
+                SeaFclFreightRate.origin_main_port.has(TenantLocation.display_name.ilike(search_term)),
+                SeaFclFreightRate.destination_main_port.has(TenantLocation.display_name.ilike(search_term)),
+                SeaFclFreightRate.commodity.has(TenantCommodity.code.ilike(search_term)),
+                SeaFclFreightRate.operator.has(TenantOperator.name.ilike(search_term)),
+                SeaFclFreightRate.container.has(TenantContainer.name.ilike(search_term)),
             )
         )
 
