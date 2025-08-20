@@ -30,7 +30,7 @@ class CreateTenantUserFunctionalMapping(AsyncBaseCommand):
 
         if tenant_user.exclusive_entity_id and tenant_user.exclusive_entity_id != self.request_dto.tenant_entity_id:
             raise AppValidationError(
-                details={'error': "Tenant user is exclusive to a different entity. Cannot create functional mapping."}
+                details={'tenant_entity_id': "Tenant user is exclusive to a different entity. Cannot create functional mapping."}
             )
 
         create_dto = TenantUserFunctionalMappingCreate.model_validate(self.request_dto)
