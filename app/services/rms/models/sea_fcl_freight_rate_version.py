@@ -26,6 +26,7 @@ class SeaFclFreightRateVersion(PrimaryDbBaseModel):
     origin_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     destination_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    remarks: Mapped[str | None] = mapped_column(String, nullable=True)
 
     # =================== Relationships =====================
     sea_fcl_freight_rate: Mapped["SeaFclFreightRate"] = relationship(foreign_keys=[sea_fcl_freight_rate_id])
