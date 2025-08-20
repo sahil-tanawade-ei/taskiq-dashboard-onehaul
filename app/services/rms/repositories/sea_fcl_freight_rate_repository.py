@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Date, Select, and_, cast
+from sqlalchemy import Date, Select, and_, cast, or_
 
 from app.constants.enums.rms_enums import SeaFclFreightRateState
 from app.core.error_handler import AppValidationError
@@ -82,3 +82,31 @@ class SeaFclFreightRateRepository(BaseRepository):
 
         return query.join(SeaFclFreightRate.current_rate_version).where(overlap_condition)
 
+    @staticmethod
+    async def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        search_term = f"%{search_query.strip()}%" if search_query else "%"
+
+        query = (
+            query.join(SeaFclFreightRate.origin_location)
+            .join(SeaFclFreightRate.destination_location)
+            .join(SeaFclFreightRate.origin_main_port)
+            .join(SeaFclFreightRate.destination_main_port)
+            .join(SeaFclFreightRate.commodity)
+            .join(SeaFclFreightRate.operator)
+            .join(SeaFclFreightRate.container)
+        )
+
+        query = query.where(
+            or_(
+                SeaFclFreightRate.serial_id.ilike(search_term),
+                SeaFclFreightRate.origin_location.display_name.ilike(search_term),
+                SeaFclFreightRate.destination_location.display_name.ilike(search_term),
+                SeaFclFreightRate.origin_main_port.display_name.ilike(search_term),
+                SeaFclFreightRate.destination_main_port.display_name.ilike(search_term),
+                SeaFclFreightRate.commodity.code.ilike(search_term),
+                SeaFclFreightRate.operator.name.ilike(search_term),
+                SeaFclFreightRate.container.name.ilike(search_term),
+            )
+        )
+
+        return query
