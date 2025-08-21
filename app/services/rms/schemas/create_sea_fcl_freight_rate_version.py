@@ -17,6 +17,7 @@ class CreateSeaFclFreightRateVersionRequest(BaseSchema):
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
     state: SeaFclFreightRateVersionState = SeaFclFreightRateVersionState.ACTIVE
+    remarks: str | None = None
 
 
 class CreateSeaFclFreightRateVersionResponse(BaseSchema):

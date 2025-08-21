@@ -77,19 +77,19 @@ class ListSeaFclFreightRateRead(BaseSchema):
     rate_detail_id: int
     state: SeaFclFreightRateState
 
-    # Origin locations
-    origin_location: ListTenantLocationRead
+    # Origin (internal vs computed)
+    origin_location_raw: ListTenantLocationRead = Field(..., alias="origin_location", exclude=True)
     origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     origin_leg1_location: ListTenantLocationRead | None = None
     origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     origin_main_port: ListTenantLocationRead | None = None
 
-    # Destination locations
+    # Destination (internal vs computed)
+    destination_location_raw: ListTenantLocationRead = Field(..., alias="destination_location", exclude=True)
     destination_main_port: ListTenantLocationRead | None = None
     destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     destination_leg1_location: ListTenantLocationRead | None = None
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
-    destination_location: ListTenantLocationRead
 
     operator: TenantOperatorReadSummary
     commodity: TenantCommodityReadSummary
@@ -101,6 +101,20 @@ class ListSeaFclFreightRateRead(BaseSchema):
     current_rate_version: SeaFclFreightRateVersionRead = Field(..., exclude=True)
     rate_detail: RateDetailReadSummary = Field(..., exclude=True)
     updated_at: datetime | None = None
+
+    # --- Computed fields ---
+
+    @computed_field
+    def origin_location(self) -> ListTenantLocationRead | None:
+        if self.origin_location_raw != self.origin_main_port:
+            return self.origin_location_raw
+        return None
+
+    @computed_field
+    def destination_location(self) -> ListTenantLocationRead | None:
+        if self.destination_location_raw != self.destination_main_port:
+            return self.destination_location_raw
+        return None
 
     @computed_field
     def origin_seaport(self) -> ListTenantLocationRead:
