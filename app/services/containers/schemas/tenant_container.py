@@ -21,6 +21,7 @@ class BaseTenantContainer(BaseSchema):
     payload_capacity_in_kgs: float | None = None
     applicable_services: list[ServiceType] | None = None
     image_url: str | None = None
+    default_short_code: str | None = None
 
 
 class TenantContainerCreate(BaseTenantContainer):
