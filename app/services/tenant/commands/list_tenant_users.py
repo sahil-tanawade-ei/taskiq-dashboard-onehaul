@@ -1,7 +1,9 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from starlette.requests import Request
 
+from app.constants.enums.global_enums import PlatformModes
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.helpers.tenant_helper import TenantHelper
 from app.services.tenant.models.tenant_user import TenantUser
@@ -10,18 +12,28 @@ from app.services.tenant.schemas.list_tenant_users import (
     DirectFilterFields,
     IndirectFilterFields,
     ListTenantUsersRequestDto,
-    ListTenantUsersResponseDto,
+    ListTenantUsersResponseDto, AllowedFilterFields,
 )
 
 
 class ListTenantUsers(BaseCommand):
-    def __init__(self, request_dto: ListTenantUsersRequestDto, db_session: AsyncSession):
+    def __init__(self, request: Request, request_dto: ListTenantUsersRequestDto, db_session: AsyncSession):
         self.request_dto = request_dto
         self.db_session = db_session
+        self.request = request
         self.tenant_user_repo = TenantUserRepository(self.db_session)
 
     async def execute(self) -> ListTenantUsersResponseDto:
-        filters = self.request_dto.filters or {}
+        platform_mode = self.request.state.platform_mode
+        current_entity_id = self.request.state.current_tenant_entity_id
+
+        if self.request_dto.filters is None:
+            self.request_dto.filters = AllowedFilterFields()
+
+        if platform_mode == PlatformModes.LOGISTICS.value and current_entity_id:
+            self.request_dto.filters.tenant_entity_id = current_entity_id
+
+        filters = self.request_dto.filters
         page = max(self.request_dto.page, 1)
         page_limit = self.request_dto.page_limit
         sort_by = self.request_dto.sort_by

@@ -20,6 +20,7 @@ class IndirectFilterFields(BaseSchema):
     email: EmailStr | list[EmailStr] | None = None
     allowed_login_methods: TenantUserLoginMethods | list[TenantUserLoginMethods] | None = None
     allowed_platform_modes: PlatformModes | list[PlatformModes] | None = None
+    tenant_entity_id: int | None = None
     search_query: str | None = None
 
 
