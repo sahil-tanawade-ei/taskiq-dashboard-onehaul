@@ -40,3 +40,4 @@ class TenantContainerReadSummary(BaseSchema):
     container_size: str
     container_type: str
     iso_code: str
+    default_short_code: str | None = None
