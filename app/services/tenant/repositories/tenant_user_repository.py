@@ -8,7 +8,7 @@ from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import (
     TenantUserLoginMethods,
     TenantUserOnboardingState,
-    TenantUserState,
+    TenantUserState, TenantUserFunctionalMappingState,
 )
 from app.core.error_handler import AppDatabaseError, AppValidationError
 from app.extensions.base_repository import BaseRepository
@@ -108,3 +108,12 @@ class TenantUserRepository(BaseRepository):
 
         method_values = [method for method in allowed_platform_modes]
         return query.where(TenantUser.allowed_platform_modes.contains(method_values))
+
+    @staticmethod
+    def apply_tenant_entity_id_filter(query: Select, tenant_entity_id: int) -> Select:
+        return query.join(TenantUser.tenant_user_functional_mappings).where(
+            TenantUser.tenant_user_functional_mappings.any(
+                tenant_entity_id=int(tenant_entity_id),
+                state=TenantUserFunctionalMappingState.ACTIVE.value,
+            )
+        )
