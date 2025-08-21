@@ -27,6 +27,7 @@ class TenantContainer(PrimaryDbBaseModel):
     applicable_services = Column(ARRAY(String))
     image_url = Column(String, nullable=True)
     state = Column(String, nullable=False, index=True)
+    default_short_code = Column(String, nullable=True)
     utility_container_id = Column(Integer, nullable=True, index=True)
 
     def __repr__(self):
