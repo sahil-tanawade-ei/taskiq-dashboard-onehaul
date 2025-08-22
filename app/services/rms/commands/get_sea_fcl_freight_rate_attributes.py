@@ -3,7 +3,6 @@ from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
-from utility_app.services.charge_codes.models.charge_code import ChargeCode
 
 from app.constants.enums.rms_enums import SeaFclFreightRateState
 from app.core.error_handler import AppValidationError
