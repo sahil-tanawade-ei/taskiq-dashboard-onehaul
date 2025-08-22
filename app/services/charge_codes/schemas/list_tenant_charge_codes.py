@@ -17,8 +17,7 @@ class DirectFilterFields(BaseSchema):
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
-    service_type: ServiceType | None = None
-
+    service_type: ServiceType | list[ServiceType] | str | list[str] | None = None
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
     pass
