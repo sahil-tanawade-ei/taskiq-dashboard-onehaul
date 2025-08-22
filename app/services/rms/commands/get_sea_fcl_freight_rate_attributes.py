@@ -10,6 +10,7 @@ from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.commands.get_service_mandatory_charges import (
     GetServiceMandatoryCharges,
 )
+from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
 from app.services.charge_codes.schemas.get_service_mandatory_charges import (
     GetServiceMandatoryChargesRequest,
 )
@@ -39,6 +40,7 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         query = (
             select(SeaFclFreightRate)
             .options(
+                selectinload(SeaFclFreightRate.charges),
                 selectinload(SeaFclFreightRate.current_rate_version)
                 .selectinload(SeaFclFreightRateVersion.services)
                 .selectinload(SeaFclFreightRateService.sea_fcl_freight_rate_charges)
@@ -63,6 +65,7 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
 
         for service in response.services:
             await self._attach_mandatory(service)
+            await self._attach_included_charges(service)
 
         response.state = SeaFclFreightRateState(sea_fcl_freight_rate.state)
 
@@ -87,3 +90,26 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         response = await GetServiceMandatoryCharges(request_dto=request_dto, db_session=self.db_session).run()
         charges = response.data[0].charges if response and response.data[0] else []
         return [TenantChargeCodeSummaryRead.model_validate(charge) for charge in charges]
+
+    async def _attach_included_charges(self, service: SeaFclFreightRateServiceReadSummaryWithCharges):
+        all_ids = set()
+        for charge in service.sea_fcl_freight_rate_charges:
+            if charge.included_charge_ids:
+                all_ids.update(charge.included_charge_ids)
+        if not all_ids:
+            for charge in service.sea_fcl_freight_rate_charges:
+                charge.included_charges = []
+            return
+
+        query = select(TenantChargeCode).where(TenantChargeCode.id.in_(all_ids))
+        result = await self.db_session.execute(query)
+        tenant_charge_codes = {charge.id: charge for charge in result.scalars().all()}
+
+        for charge in service.sea_fcl_freight_rate_charges:
+            if charge.included_charge_ids:
+                charge.included_charges = [
+                    TenantChargeCodeSummaryRead.model_validate(tenant_charge_codes[charge_id])
+                    for charge_id in charge.included_charge_ids if charge_id in tenant_charge_codes
+                ]
+            else:
+                charge.included_charges = []
