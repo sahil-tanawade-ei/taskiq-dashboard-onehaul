@@ -5,6 +5,7 @@ from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes
 
 from app.constants.enums.rms_enums import SeaFclFreightRateChargeState
 from app.extensions.base_schema import BaseSchema
+from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead
 
 
 class BaseSeaFclFreightRateCharge(BaseSchema):
@@ -15,6 +16,7 @@ class BaseSeaFclFreightRateCharge(BaseSchema):
     unit: ApplicableUnitTypes
     value: int
     included_charge_ids: list[int] | None = Field(default_factory=list)
+    included_charges: list[TenantChargeCodeSummaryRead] | None = Field(default_factory=list)
 
 
 class SeaFclFreightRateChargeCreate(BaseSeaFclFreightRateCharge):
