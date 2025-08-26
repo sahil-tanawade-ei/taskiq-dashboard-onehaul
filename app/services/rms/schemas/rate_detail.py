@@ -49,3 +49,7 @@ class RateDetailUpdate(BaseSchema):
     procured_by_user_id: int | None = None
     remarks: str | None = None
     primary_service: ServiceType | None = None
+
+class RateDetailSummary(BaseSchema):
+    source_valid_from: datetime | None = None
+    source_valid_to: datetime | None = None

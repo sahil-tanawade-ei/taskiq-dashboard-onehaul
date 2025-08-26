@@ -40,6 +40,7 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         query = (
             select(SeaFclFreightRate)
             .options(
+                selectinload(SeaFclFreightRate.rate_detail),
                 selectinload(SeaFclFreightRate.charges),
                 selectinload(SeaFclFreightRate.current_rate_version)
                 .selectinload(SeaFclFreightRateVersion.services)
@@ -55,6 +56,12 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
             raise AppValidationError(details={'sea_fcl_freight_rate_id': 'Sea FCL Freight Rate not found.'})
 
         version = sea_fcl_freight_rate.current_rate_version
+
+        if not version.validity_start_date:
+            version.validity_start_date = sea_fcl_freight_rate.rate_detail.source_valid_from
+        if not version.validity_end_date:
+            version.validity_end_date = sea_fcl_freight_rate.rate_detail.source_valid_to
+
         if not version:
             raise AppValidationError(details={'version': 'Current version not found for this rate.'})
 
