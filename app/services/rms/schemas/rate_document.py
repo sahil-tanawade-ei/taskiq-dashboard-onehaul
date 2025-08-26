@@ -6,6 +6,7 @@ class BaseRateDocument(BaseSchema):
     rate_detail_id: int
     document_type: RateDocumentType
     document_url: str
+    sea_fcl_freight_rate_id: int | None = None
 
 
 class RateDocumentCreate(BaseRateDocument):
