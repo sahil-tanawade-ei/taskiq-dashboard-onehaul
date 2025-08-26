@@ -53,3 +53,4 @@ class RateDetailUpdate(BaseSchema):
 class RateDetailSummary(BaseSchema):
     source_valid_from: datetime | None = None
     source_valid_to: datetime | None = None
+    rate_source: RateSource | None = None

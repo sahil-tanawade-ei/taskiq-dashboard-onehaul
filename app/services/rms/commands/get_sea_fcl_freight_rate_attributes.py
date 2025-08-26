@@ -25,6 +25,7 @@ from app.services.rms.schemas.get_sea_fcl_freight_rate_attributes import (
     GetSeaFclFreightRateAttributesRequest,
     GetSeaFclFreightRateAttributesResponse,
 )
+from app.services.rms.schemas.rate_detail import RateDetailSummary
 from app.services.rms.schemas.sea_fcl_freight_rate_service import (
     SeaFclFreightRateServiceReadSummaryWithCharges,
 )
@@ -57,18 +58,18 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
 
         version = sea_fcl_freight_rate.current_rate_version
 
-        if not version.validity_start_date:
-            version.validity_start_date = sea_fcl_freight_rate.rate_detail.source_valid_from
-        if not version.validity_end_date:
-            version.validity_end_date = sea_fcl_freight_rate.rate_detail.source_valid_to
-
         if not version:
             raise AppValidationError(details={'version': 'Current version not found for this rate.'})
 
-        response = GetSeaFclFreightRateAttributesResponse.model_validate(
-            version,
-            context={"trade_type": sea_fcl_freight_rate.trade_type}
-        )
+        data = version.to_dict()
+        data["context"] = {"trade_type": sea_fcl_freight_rate.trade_type}
+        data["rate_detail"] = RateDetailSummary.model_validate(sea_fcl_freight_rate.rate_detail)
+
+        data["services"] = [
+            SeaFclFreightRateServiceReadSummaryWithCharges.model_validate(s)
+            for s in version.services
+        ]
+        response = GetSeaFclFreightRateAttributesResponse.model_validate(data)
 
         for service in response.services:
             await self._attach_mandatory(service)
