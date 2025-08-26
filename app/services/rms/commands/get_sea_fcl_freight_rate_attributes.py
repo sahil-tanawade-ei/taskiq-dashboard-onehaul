@@ -61,6 +61,11 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         if not version:
             raise AppValidationError(details={'version': 'Current version not found for this rate.'})
 
+        if not version.validity_start_date:
+            version.validity_start_date = sea_fcl_freight_rate.rate_detail.source_valid_from
+        if not version.validity_end_date:
+            version.validity_end_date = sea_fcl_freight_rate.rate_detail.source_valid_to
+
         data = version.to_dict()
         data["context"] = {"trade_type": sea_fcl_freight_rate.trade_type}
         data["rate_detail"] = RateDetailSummary.model_validate(sea_fcl_freight_rate.rate_detail)

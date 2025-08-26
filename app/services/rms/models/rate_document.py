@@ -14,8 +14,11 @@ class RateDocument(PrimaryDbBaseModel):
     document_url: Mapped[str] = mapped_column(String, nullable=False, index=True)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
+    sea_fcl_freight_rate_id: Mapped[int | None] = mapped_column(ForeignKey("sea_fcl_freight_rates.id"), nullable=True, index=True)
     # ========== Relationships ==========
     rate_detail: Mapped["RateDetail"] = relationship(back_populates="rate_documents")
+
+    sea_fcl_freight_rate: Mapped["SeaFclFreightRate"] = relationship(back_populates="rate_documents")
 
     def __repr__(self):
         return (

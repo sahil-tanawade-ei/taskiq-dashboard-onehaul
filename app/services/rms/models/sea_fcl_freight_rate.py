@@ -85,6 +85,8 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
         )
     )
 
+    rate_documents : Mapped[list["RateDocument"]] = relationship(back_populates="sea_fcl_freight_rate")
+
     def __repr__(self):
         return (
             f"<SeaFclFreightRate(id={self.id}, serial_id={self.serial_id}, "
