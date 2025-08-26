@@ -6,6 +6,7 @@ from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.check_sea_fcl_freight_rate_conflict import (
     CheckSeaFclFreightRateConflict,
 )
+from app.services.rms.commands.create_rate_document import CreatRateDocument
 from app.services.rms.commands.create_sea_fcl_freight_rate_charge import (
     CreateSeaFclFreightRateCharge,
 )
@@ -18,6 +19,7 @@ from app.services.rms.repositories.sea_fcl_freight_rate_service_repository impor
 from app.services.rms.repositories.sea_fcl_freight_rate_version_repository import (
     SeaFclFreightRateVersionRepository,
 )
+from app.services.rms.schemas.create_rate_document import CreateRateDocumentRequest
 from app.services.rms.schemas.create_sea_fcl_freight_rate_attributes import (
     CreateSeaFclFreightRateAttributesRequest,
     CreateSeaFclFreightRateAttributesResponse,
@@ -30,7 +32,8 @@ from app.services.rms.schemas.sea_fcl_freight_rate_version import SeaFclFreightR
 
 
 class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
-    def __init__(self, request: Request, request_dto: CreateSeaFclFreightRateAttributesRequest, db_session: AsyncSession):
+    def __init__(self, request: Request, request_dto: CreateSeaFclFreightRateAttributesRequest,
+                 db_session: AsyncSession):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
         self.request = request
@@ -54,6 +57,8 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
 
         # if not is_conflict:
         #     await self._activate_fcl_freight_rate(fcl_freight_rate)
+
+        await self._create_rate_document(fcl_freight_rate.rate_detail_id, fcl_freight_rate.id)
 
         return CreateSeaFclFreightRateAttributesResponse(
             sea_fcl_freight_rate_id=self.request_dto.sea_fcl_freight_rate_id,
@@ -101,3 +106,15 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
 
     async def _activate_fcl_freight_rate(self, fcl_freight_rate):
         await self.fcl_freight_rate_repo.mark_as_active(fcl_freight_rate)
+
+    async def _create_rate_document(self, rate_detail_id: int, sea_fcl_freight_rate_id: int):
+        if not self.request_dto.rate_proofs:
+            return
+
+        for proof in self.request_dto.rate_proofs:
+            create_document_request = CreateRateDocumentRequest.model_validate(
+                {**proof.to_dict(), "rate_detail_id": rate_detail_id,
+                 "sea_fcl_freight_rate_id": sea_fcl_freight_rate_id}
+            )
+
+            await CreatRateDocument(request_dto=create_document_request, db_session=self.db_session).run()
