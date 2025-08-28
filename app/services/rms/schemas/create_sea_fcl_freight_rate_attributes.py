@@ -9,16 +9,16 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateValidityBasis,
 )
 from app.extensions.base_schema import BaseSchema
-from app.services.rms.schemas.create_rate_detail import RateDetailRateProof
 from app.services.rms.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateFreeDays
 
 
 class RequestSeaFclFreightRateServiceCharge(BaseSchema):
     charge_code_id: int
-    currency: str
-    unit: ApplicableUnitTypes
-    value: int
+    currency: str | None = None
+    unit: ApplicableUnitTypes | None = None
+    value: int | None = None
     included_charge_ids: list[int] | None = None
+    is_included: bool = False
 
 
 class RequestSeaFclFreightRateService(BaseSchema):
@@ -39,7 +39,6 @@ class CreateSeaFclFreightRateAttributesRequest(BaseSchema):
     destination_free_days: SeaFclFreightRateFreeDays | None = None
     remarks: str | None = None
     rate_proofs: list[RateDetailRateProof] | None = None
-
 
 
 class CreateSeaFclFreightRateAttributesResponse(BaseSchema):
