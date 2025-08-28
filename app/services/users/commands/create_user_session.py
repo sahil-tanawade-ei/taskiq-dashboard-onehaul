@@ -43,7 +43,6 @@ class CreateUserSession(BaseCommand):
         return user
 
     async def __create_session(self, user: User):
-
         session_data = {
             "auth_mode": self.request_dto.auth_mode,
             "platform": Platform.TENANT,
