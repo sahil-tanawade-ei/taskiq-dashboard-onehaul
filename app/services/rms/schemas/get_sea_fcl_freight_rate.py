@@ -48,6 +48,7 @@ class GetSeaFclFreightRateResponse(BaseSchema):
     services: list[SeaFclFreightRateServiceReadSummary]
     state: SeaFclFreightRateState
     current_version_id: int | None = None
+    rate_source_id: str | None = None
 
     @computed_field
     def origin_location1(self) -> ListTenantLocationRead:

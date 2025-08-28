@@ -28,7 +28,7 @@ from app.services.rms.schemas.create_sea_fcl_freight_rate_attributes import (
 from app.services.rms.schemas.create_sea_fcl_freight_rate_charge import (
     CreateSeaFclFreightRateChargeRequest,
 )
-from app.services.rms.schemas.rate_detail import RateDetailUpdate
+from app.services.rms.schemas.sea_fcl_freight_rate import SeaFclFreightRateUpdate
 from app.services.rms.schemas.sea_fcl_freight_rate_service import SeaFclFreightRateServiceUpdate
 from app.services.rms.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateVersionUpdate
 
@@ -42,7 +42,6 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
         self.fcl_freight_rate_repo = SeaFclFreightRateRepository(db_session=db_session)
         self.fcl_freight_rate_version_repo = SeaFclFreightRateVersionRepository(db_session=db_session)
         self.fcl_freight_rate_service_repo = SeaFclFreightRateServiceRepository(db_session=db_session)
-        self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 
     async def execute(self) -> CreateSeaFclFreightRateAttributesResponse:
         fcl_freight_rate = await self.fcl_freight_rate_repo.find_by('id', self.request_dto.sea_fcl_freight_rate_id)
@@ -64,7 +63,7 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
         await self._create_rate_document(fcl_freight_rate.rate_detail_id, fcl_freight_rate.id)
 
         if self.request_dto.rate_source_id:
-            await self._update_rate_detail(fcl_freight_rate)
+            await self._update_fcl_freight_rate(fcl_freight_rate)
 
         return CreateSeaFclFreightRateAttributesResponse(
             sea_fcl_freight_rate_id=self.request_dto.sea_fcl_freight_rate_id,
@@ -125,9 +124,7 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
 
             await CreatRateDocument(request_dto=create_document_request, db_session=self.db_session).run()
 
-    async def _update_rate_detail(self, fcl_freight_rate):
-        rate_detail = fcl_freight_rate.rate_detail
+    async def _update_fcl_freight_rate(self, fcl_freight_rate):
+        dto = SeaFclFreightRateUpdate(rate_source_id=self.request_dto.rate_source_id)
 
-        rate_detail_dto = RateDetailUpdate(rate_source_id=self.request_dto.rate_source_id)
-
-        await self.rate_detail_repo.update_rate_detail(rate_detail_dto, rate_detail)
+        await self.fcl_freight_rate_repo.update_sea_fcl_freight_rate(fcl_freight_rate.id, dto)
