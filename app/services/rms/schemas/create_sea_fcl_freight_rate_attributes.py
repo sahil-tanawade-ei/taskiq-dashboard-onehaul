@@ -19,7 +19,7 @@ class RequestSeaFclFreightRateServiceCharge(BaseSchema):
     unit: ApplicableUnitTypes | None = None
     value: int | None = None
     included_charge_ids: list[int] | None = None
-    is_included: bool = False
+    is_included: bool | None = None
 
 class RequestSeaFclFreightRateService(BaseSchema):
     id: int
