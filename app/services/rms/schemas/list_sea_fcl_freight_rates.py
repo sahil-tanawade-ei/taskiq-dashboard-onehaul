@@ -144,24 +144,33 @@ class ListSeaFclFreightRateRead(BaseSchema):
         ]
         if not freight_services:
             return None
-
         charges = freight_services[0].sea_fcl_freight_rate_charges
+
+
         total = sum(
             get_converted_amount(c.value, c.currency, main_currency)
             for c in charges
-            if c and c.state == SeaFclFreightRateChargeState.ACTIVE.value
+            if c and c.state == SeaFclFreightRateChargeState.ACTIVE.value and not c.is_included
         )
         return ListSeaFclFreightRateTotalPriceRead(total_price=total, currency=main_currency)
 
     @computed_field
     def total_price(self) -> ListSeaFclFreightRateTotalPriceRead:
         main_currency = "USD"
-        total = sum(
-            get_converted_amount(c.value, c.currency, main_currency)
-            for s in self.current_rate_services
-            for c in s.sea_fcl_freight_rate_charges
-            if c and c.state == SeaFclFreightRateChargeState.ACTIVE.value
-        )
+
+        total = 0
+
+        for service in self.current_rate_services:
+            for charge in service.sea_fcl_freight_rate_charges:
+                if (
+                        charge
+                        and charge.state == SeaFclFreightRateChargeState.ACTIVE.value
+                        and not charge.is_included
+                ):
+                    converted_amount = get_converted_amount(charge.value, charge.currency, main_currency)
+                    total += converted_amount
+
+
         return ListSeaFclFreightRateTotalPriceRead(total_price=total, currency=main_currency)
 
     @computed_field
