@@ -1,4 +1,7 @@
 def get_converted_amount(amount: float, from_currency: str, to_currency: str) -> float:
+    if not amount:
+        return 0.0
+
     if from_currency == to_currency:
         return amount
 
