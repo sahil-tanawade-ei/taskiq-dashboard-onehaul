@@ -16,7 +16,6 @@ async def login(request: Request, request_dto: LoginRequest):
     db_session = request.state.db_session
 
     async with transaction(db_session):
-        breakpoint()
-        login_handler = LoginWithPassword(request=request_dto, db_session=db_session)
+        login_handler = LoginWithPassword(request_dto=request_dto, db_session=db_session, request=request)
         response = await login_handler.execute()
         return response

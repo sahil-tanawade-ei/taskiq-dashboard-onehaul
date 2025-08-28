@@ -27,7 +27,7 @@ class CreateUserSession(BaseCommand):
 
     async def execute(self) -> dict[str, Any]:
         user = await self.__find_user()
-        breakpoint()
+
         session = await self.__create_session(user)
 
         await self.__create_user_session_mapping(session, self.tenant_user)
@@ -43,7 +43,7 @@ class CreateUserSession(BaseCommand):
         return user
 
     async def __create_session(self, user: User):
-        breakpoint()
+
         session_data = {
             "auth_mode": self.request_dto.auth_mode,
             "platform": Platform.TENANT,
