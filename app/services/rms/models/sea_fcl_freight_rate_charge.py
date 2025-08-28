@@ -29,6 +29,7 @@ class SeaFclFreightRateCharge(PrimaryDbBaseModel):
     included_charge_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
     reference_id: Mapped[uuid.UUID] = mapped_column(Uuid, default=uuid.uuid4, nullable=False, index=True)
+    is_included: Mapped[bool] = mapped_column(nullable=True, default=False)
 
     # =================== Relationships =====================
     sea_fcl_freight_rate: Mapped["SeaFclFreightRate"] = relationship(back_populates="charges")
