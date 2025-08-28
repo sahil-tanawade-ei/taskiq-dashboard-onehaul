@@ -39,6 +39,7 @@ class CreateSeaFclFreightRateAttributesRequest(BaseSchema):
     destination_free_days: SeaFclFreightRateFreeDays | None = None
     remarks: str | None = None
     rate_proofs: list[RateDetailRateProof] | None = None
+    rate_source_id: str | None = None
 
 
 class CreateSeaFclFreightRateAttributesResponse(BaseSchema):
