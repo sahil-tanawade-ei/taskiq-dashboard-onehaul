@@ -1,0 +1,42 @@
+from datetime import datetime
+
+from app.constants.enums.global_enums import Platform
+from app.constants.enums.user_session_enums import UserSessionMappingState
+from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
+
+
+class IndirectFilterFields(BaseSchema):
+    pass
+
+
+class DirectFilterFields(BaseSchema):
+    state: UserSessionMappingState | None = None
+    user_id: int | None = None
+
+
+class AllFilterFields(DirectFilterFields, IndirectFilterFields):
+    pass
+
+
+class ListUserSessionDetailsRequest(BaseListRequestDto):
+    filters: AllFilterFields | None = None
+    current_session_id: int | None = None
+
+
+class ListUserSessionDetailsSummary(BaseSchema):
+    platform: Platform | None = None
+    state: UserSessionMappingState | None = None
+    created_at: datetime
+    updated_at: datetime
+    city: str | None = None
+    region: str | None = None
+    country: str | None = None
+    browser: str | None = None
+    os: str | None = None
+    is_current_session: bool = False
+    device: str | None = None
+
+
+
+class ListUserSessionDetailsResponse(BaseListResponseDto):
+    data: list[ListUserSessionDetailsSummary]
