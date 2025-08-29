@@ -10,7 +10,6 @@ from app.services.auth.commands.generate_auth_token import (
     GenerateAuthToken,
     GenerateAuthTokenRequest,
 )
-from app.services.auth.helper.get_user_device_login_info import add_user_session_info
 from app.services.auth.schemas.verify_login_otp import VerifyLoginOtpRequest
 from app.services.otp.models.otp import Otp
 from app.services.otp.repositories.otp_repository import OtpRepositories
@@ -90,16 +89,19 @@ class VerifyLoginOtp(BaseCommand):
     async def __create_user_session(self, otp: Otp, user: User, tenant_user: TenantUser) -> dict[str, Any]:
         headers = self.request.headers or {}
 
+        user_ip = headers.get("X-Real-IP", "unknown")
+
+        user_agent = headers.get("user-agent", "unknown")
 
         request_data = {
             "user_id": user.id,
             "auth_mode": UserSessionAuthMode.OTP,
             "platform": otp.platform,
+            "user_ip": user_ip,
+            "user_agent": user_agent
         }
 
-        request_dto_data = add_user_session_info(request_data, self.request)
-
-        request_dto = CreateUserSessionRequest.model_validate(request_dto_data)
+        request_dto = CreateUserSessionRequest.model_validate(request_data)
 
         session_handler = CreateUserSession(
             request_dto=request_dto, db_session=self.db_session,
