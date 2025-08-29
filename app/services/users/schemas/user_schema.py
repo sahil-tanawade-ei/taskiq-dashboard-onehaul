@@ -41,10 +41,17 @@ class UserRead(BaseSchema):
 
 class UserSessionCreate(BaseSchema):
     auth_mode: UserSessionAuthMode
+    user_id: int
     platform: Platform
     user_ip: str
     user_agent: str
     expires_at: datetime | None = None
+    city: str | None = None
+    region: str | None = None
+    country: str | None = None
+    browser: str | None = None
+    os: str | None = None
+    device: str | None = None
 
 
 class UserReadSummary(BaseSchema):
