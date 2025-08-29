@@ -55,11 +55,11 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
         ForeignKey("sea_fcl_freight_rate_versions.id"),
         nullable=True, index=True
     )
+    rate_source_id: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     # ========== Relationships ==========
     rate_detail: Mapped["RateDetail"] = relationship()
-
     origin_location: Mapped["TenantLocation"] = relationship(foreign_keys=[origin_location_id])
     origin_leg1_location: Mapped["TenantLocation"] = relationship(foreign_keys=[origin_leg1_location_id])
     origin_main_port: Mapped["TenantLocation"] = relationship(foreign_keys=[origin_main_port_id])

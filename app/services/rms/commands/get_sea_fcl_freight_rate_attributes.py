@@ -69,6 +69,7 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         data = version.to_dict()
         data["context"] = {"trade_type": sea_fcl_freight_rate.trade_type}
         data["rate_detail"] = RateDetailSummary.model_validate(sea_fcl_freight_rate.rate_detail)
+        data['rate_source_id'] = sea_fcl_freight_rate.rate_source_id
 
         data["services"] = [
             SeaFclFreightRateServiceReadSummaryWithCharges.model_validate(s)

@@ -24,3 +24,5 @@ class GetSeaFclFreightRateAttributesResponse(BaseSchema):
     remarks: str | None = None
     state: SeaFclFreightRateState | None = None
     rate_detail: RateDetailSummary | None = None
+    rate_source_id: str | None = None
+
