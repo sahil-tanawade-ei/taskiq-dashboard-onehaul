@@ -35,6 +35,7 @@ class ListUserSessionDetailsSummary(BaseSchema):
     os: str | None = None
     is_current_session: bool = False
     device: str | None = None
+    id: int
 
 
 
