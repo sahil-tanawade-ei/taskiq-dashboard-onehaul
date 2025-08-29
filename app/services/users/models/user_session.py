@@ -20,7 +20,12 @@ class UserSession(PrimaryDbBaseModel):
     platform = Column(String, nullable=False, index=True)
     expires_at = Column(DateTime(timezone=True), nullable=False)
     state = Column(String, default=UserSessionState.ACTIVE.value, nullable=False)
-
+    city = Column(String, nullable=True)
+    region = Column(String, nullable=True)
+    country = Column(String, nullable=True)
+    browser = Column(String, nullable=True)
+    os = Column(String, nullable=True)
+    device = Column(String, nullable=True)
     user = relationship('User', back_populates='user_sessions')
     user_session_mappings = relationship(
         'UserSessionMapping', back_populates='user_session', cascade='all, delete-orphan'
