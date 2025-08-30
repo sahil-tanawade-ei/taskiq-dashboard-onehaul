@@ -44,15 +44,10 @@ class CreateUserSession(BaseCommand):
 
     async def __create_session(self, user: User):
 
-        session_data = {
-            "auth_mode": self.request_dto.auth_mode,
-            "platform": Platform.TENANT,
-            "user_ip": self.request_dto.user_ip,
-            "user_agent": self.request_dto.user_agent,
-            "expires_at": self.request_dto.expires_at
-        }
+        session_dto = self.request_dto.to_dict()
+        session_dto["platform"] = Platform.TENANT
 
-        create_session_dto = UserSessionCreate.model_validate(session_data)
+        create_session_dto = UserSessionCreate.model_validate(session_dto)
 
         session = await self.user_session_repo.create_user_session(user=user, dto=create_session_dto)
         return session
