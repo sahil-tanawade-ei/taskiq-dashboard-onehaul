@@ -3,5 +3,3 @@ pytest
 httpx
 ipdb
 ipython
-geoip2==5.1.0
-ua_parser
