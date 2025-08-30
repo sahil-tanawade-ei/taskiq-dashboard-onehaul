@@ -3,22 +3,6 @@ from starlette.requests import Request
 import geoip2.database
 from ua_parser import user_agent_parser
 
-ua_string = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"
-parsed = user_agent_parser.Parse(ua_string)
-
-user_agent = {
-    "browser": parsed["user_agent"]["family"],
-    "browser_version": f"{parsed['user_agent']['major']}.{parsed['user_agent']['minor']}.{parsed['user_agent']['patch']}" if
-    parsed["user_agent"]["major"] else None,
-    "os": parsed["os"]["family"],
-    "os_version": f"{parsed['os']['major']}.{parsed['os']['minor']}.{parsed['os']['patch']}" if parsed["os"][
-        "major"] else None,
-    "device": parsed["device"]["family"] if parsed["device"]["family"] != "Other" else None
-}
-
-print(user_agent)
-
-
 class UserSessionInfo:
     def __init__(self, request: Request):
         self.request = request
