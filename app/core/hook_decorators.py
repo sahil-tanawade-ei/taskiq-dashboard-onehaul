@@ -1,8 +1,7 @@
 def make_decorator(event_name: str):
-    def decorator(fn=None, *, order: int = 0):
+    def decorator(fn=None):
         def apply(f):
             setattr(f, "_hook_type", event_name)
-            setattr(f, "_hook_order", order)
             return f
 
         return apply if fn is None else apply(fn)

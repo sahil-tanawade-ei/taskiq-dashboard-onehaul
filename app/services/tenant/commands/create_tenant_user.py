@@ -24,17 +24,7 @@ class CreateTenantUser(BaseCommand):
         self.tenant_user_repo = TenantUserRepository(self.db_session)
         self.current_tenant = request.state.current_tenant
 
-    async def validate_request(self):
-        if (self.request_dto.employment_details.is_exclusive and
-                not self.request_dto.employment_details.exclusive_entity_id):
-            raise AppValidationError(
-                "Validation failed",
-                details={"exclusive_entity_id": "Exclusive entity ID is required when resource type is exclusive."}
-            )
-
     async def execute(self) -> dict[str, Any]:
-        await super().execute()
-
         user_data = await self.__create_user()
 
         tenant_user = await self.__create_tenant_user(user_data["id"])
@@ -59,7 +49,7 @@ class CreateTenantUser(BaseCommand):
         user_data = await CreateUser(self.db_session, create_request_dto).execute()
 
         return user_data
-    
+
     async def __create_novu_subscriber(self, user_data: dict[str, Any]) -> Any:
         subscriber_info = {
             "subscriber_id": get_novu_subscriber_id(self.current_tenant.oh_tenant_id, user_data['reference_id']),

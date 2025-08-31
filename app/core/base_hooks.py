@@ -1,6 +1,5 @@
 import inspect
 from typing import Any
-
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -10,23 +9,19 @@ class BaseHooks:
         self.session = db_session
 
     async def run_hooks(
-            self, decorator_type: str, *args: Any, raise_on_error: bool = True,
-            **kwargs: Any
+            self, hook_type: str, *args: Any, raise_on_error: bool = True, **kwargs: Any
     ):
-        methods = []
+        methods = [
+            member
+            for _, member in inspect.getmembers(self, predicate=inspect.ismethod)
+            if getattr(getattr(member, "__func__", None), "_hook_type", None) == hook_type
+        ]
 
-        for _, member in inspect.getmembers(self, predicate=inspect.ismethod):
-            fn = getattr(member, "__func__", None)  # underlying function
-            if fn is None:
-                continue
-            if getattr(fn, "_hook_type", None) == decorator_type:
-                order = getattr(fn, "_hook_order", 0)
-                methods.append((order, member))
-
-        methods.sort(key=lambda t: (t[0], t[1].__name__))
+        methods.sort(key=lambda m: m.__name__)
 
         errors = []
-        for _, method in methods:
+
+        for method in methods:
             try:
                 result = method(*args, **kwargs)
                 if inspect.isawaitable(result):
@@ -36,6 +31,4 @@ class BaseHooks:
                     raise
                 errors.append(exc)
 
-        if not raise_on_error:
-            return errors
-        return None
+        return errors if not raise_on_error else None

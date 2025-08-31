@@ -109,7 +109,7 @@ def build_error_response(
         }
         if settings.DEBUG:
             import traceback
-            content["error"]["debug"] = traceback.format_stack()
+            # content["error"]["debug"] = traceback.format_stack()
         return JSONResponse(status_code=status_code, content=content)
     except Exception as e:
         logger.error(f"Critical failure while building error response: {e}")

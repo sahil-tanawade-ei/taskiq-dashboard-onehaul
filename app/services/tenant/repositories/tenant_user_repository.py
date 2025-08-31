@@ -1,5 +1,6 @@
 from pydantic import EmailStr
 from sqlalchemy import func, or_
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.sql import Select
@@ -12,6 +13,7 @@ from app.constants.enums.tenant_enums import (
 )
 from app.core.error_handler import AppDatabaseError, AppValidationError
 from app.extensions.base_repository import BaseRepository
+from app.services.tenant.hooks.tenant_user_hooks import TenantUserHooks
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
 from app.services.users.models.user import User
@@ -20,6 +22,7 @@ from app.services.users.models.user import User
 class TenantUserRepository(BaseRepository):
     def __init__(self, db_session):
         super().__init__(db_session, model=TenantUser)
+        self.hook = TenantUserHooks(db_session=db_session)
 
     async def create_tenant_user(self, payload: TenantUserCreate) -> TenantUser:
         tenant_user_data = payload.to_dict()
@@ -27,10 +30,9 @@ class TenantUserRepository(BaseRepository):
         tenant_user = TenantUser(**tenant_user_data)
 
         try:
-            self.db_session.add(tenant_user)
-            await self.db_session.flush()
+            await self.add_and_flush(tenant_user)
             return tenant_user
-        except Exception as e:
+        except SQLAlchemyError as e:
             raise AppDatabaseError(f"Error creating tenant user: {e!s}") from e
 
     async def mark_tenant_user_as_inactive(self, tenant_user: TenantUser) -> TenantUser:
