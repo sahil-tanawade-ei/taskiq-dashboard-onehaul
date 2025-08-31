@@ -1,4 +1,4 @@
-"""default charge code
+"""add default short code in tenant container
 
 Revision ID: afacffaa927d
 Revises: 051040a82ad1
