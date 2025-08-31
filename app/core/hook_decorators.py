@@ -10,10 +10,15 @@ def make_decorator(event_name: str):
     return decorator
 
 
-before_validation = make_decorator("before_validation")
-before_insert = make_decorator("before_insert")
-after_insert = make_decorator("after_insert")
+# Before and after decorators for various lifecycle events
+before_initialize = make_decorator("before_initialize")
+after_initialize = make_decorator("after_initialize")
+
+before_create = make_decorator("before_create")
+after_create = make_decorator("after_create")
+
+before_flush = make_decorator("before_flush")
+after_flush = make_decorator("after_flush")
+
 before_update = make_decorator("before_update")
 after_update = make_decorator("after_update")
-before_delete = make_decorator("before_delete")
-after_delete = make_decorator("after_delete")
