@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, Integer, String, ARRAY
+from sqlalchemy import ARRAY, Column, Integer, String
 from sqlalchemy.orm import validates
 
 from app.constants.enums.currency_enums import TenantCurrencyState

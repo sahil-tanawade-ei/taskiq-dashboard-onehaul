@@ -2,7 +2,7 @@ from datetime import datetime
 
 from app.constants.enums.global_enums import Platform
 from app.constants.enums.user_session_enums import UserSessionMappingState
-from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 
 
 class IndirectFilterFields(BaseSchema):

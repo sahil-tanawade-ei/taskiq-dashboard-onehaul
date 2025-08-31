@@ -1,8 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Date, Select, and_, cast, or_, String
-from sqlalchemy.orm import aliased
+from sqlalchemy import Date, Select, String, and_, cast, or_
 
 from app.constants.enums.rms_enums import SeaFclFreightRateState
 from app.core.error_handler import AppValidationError

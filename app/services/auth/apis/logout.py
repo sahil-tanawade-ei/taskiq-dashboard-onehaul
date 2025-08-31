@@ -3,7 +3,7 @@ from starlette.requests import Request
 
 from app.db.transaction import transaction
 from app.services.auth.commands.logout import LogoutCommand
-from app.services.auth.schemas.logout import LogoutRequest, LogoutResponse, ForceLogoutSession
+from app.services.auth.schemas.logout import ForceLogoutSession, LogoutRequest, LogoutResponse
 from app.services.users.user_api_router import UserApiRouter
 
 router = UserApiRouter()

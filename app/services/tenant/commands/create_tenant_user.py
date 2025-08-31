@@ -5,7 +5,6 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app.core.error_handler import AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.commands.create_novu_subscriber import CreateNovuSubscriber
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository

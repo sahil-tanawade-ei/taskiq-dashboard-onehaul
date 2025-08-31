@@ -9,10 +9,11 @@ from app.services.tenant.helpers.tenant_helper import TenantHelper
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.tenant.schemas.list_tenant_users import (
+    AllowedFilterFields,
     DirectFilterFields,
     IndirectFilterFields,
     ListTenantUsersRequestDto,
-    ListTenantUsersResponseDto, AllowedFilterFields,
+    ListTenantUsersResponseDto,
 )
 
 

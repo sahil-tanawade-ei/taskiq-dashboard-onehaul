@@ -108,7 +108,7 @@ def build_error_response(
             }
         }
         if settings.DEBUG:
-            import traceback
+            pass
             # content["error"]["debug"] = traceback.format_stack()
         return JSONResponse(status_code=status_code, content=content)
     except Exception as e:
