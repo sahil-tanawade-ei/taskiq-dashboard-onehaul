@@ -12,7 +12,6 @@ from app.services.auth.commands.generate_auth_token import (
 )
 from app.services.auth.schemas.login_with_password import LoginRequest
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
-from app.services.users.apis.get_user_session import get_user_session
 from app.services.users.commands.create_user_session import (
     CreateUserSession,
     CreateUserSessionRequest,

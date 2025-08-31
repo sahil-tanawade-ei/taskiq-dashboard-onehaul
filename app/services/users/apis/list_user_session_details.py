@@ -1,6 +1,10 @@
 from fastapi import Request
+
 from app.services.users.commands.list_user_session_details import ListUserSessionDetails
-from app.services.users.schemas.list_user_session_details import ListUserSessionDetailsResponse, ListUserSessionDetailsRequest
+from app.services.users.schemas.list_user_session_details import (
+    ListUserSessionDetailsRequest,
+    ListUserSessionDetailsResponse,
+)
 from app.services.users.user_api_router import UserApiRouter
 
 router = UserApiRouter()

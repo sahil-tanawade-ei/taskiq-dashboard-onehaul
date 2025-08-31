@@ -1,7 +1,7 @@
-from starlette.requests import Request
-
 import geoip2.database
+from starlette.requests import Request
 from ua_parser import user_agent_parser
+
 
 class UserSessionInfo:
     def __init__(self, request: Request):

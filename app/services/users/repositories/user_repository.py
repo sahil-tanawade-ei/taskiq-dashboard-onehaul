@@ -24,8 +24,7 @@ class UserRepository(BaseRepository):
 
         user = User(**user_data)
         try:
-            self.db_session.add(user)
-            await self.db_session.flush()
+            await self.add_and_flush(user)
             return user
 
         except SQLAlchemyError as e:

@@ -5,7 +5,6 @@ from app.services.auth.auth_api_router import AuthApiRouter
 from app.services.auth.commands.login_with_password import LoginWithPassword
 from app.services.auth.schemas.login_with_password import LoginRequest, LoginResponse
 
-
 # ======= Api Endpoint =======
 
 router = AuthApiRouter()
