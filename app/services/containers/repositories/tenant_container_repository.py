@@ -44,5 +44,7 @@ class TenantContainerRepository(BaseRepository):
         search_query = search_query.lower()
         return query.where(
             TenantContainer.name.ilike(f"%{search_query}%") |
-            TenantContainer.container_type.ilike(f"%{search_query}%")
+            TenantContainer.container_type.ilike(f"%{search_query}%") |
+            TenantContainer.default_short_code.ilike(f"%{search_query}%") |
+            TenantContainer.iso_code.ilike(f"%{search_query}%")
         )

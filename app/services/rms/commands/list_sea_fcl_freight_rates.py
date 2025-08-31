@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
+from starlette.requests import Request
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.models.tenant_location import TenantLocation
@@ -20,10 +21,11 @@ from app.services.rms.schemas.list_sea_fcl_freight_rates import (
 
 
 class ListSeaFclFreightRates(AsyncBaseCommand):
-    def __init__(self, request_dto: ListSeaFclFreightRateRequest, db_session: AsyncSession):
+    def __init__(self, request: Request, request_dto: ListSeaFclFreightRateRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
         self.repo = SeaFclFreightRateRepository(db_session=db_session)
+        self.current_entity_id = request.state.current_tenant_entity_id
 
     async def execute(self) -> ListSeaFclFreightRateResponse:
         filters = self.request_dto.filters or {}
@@ -33,7 +35,7 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
         sort_order = self.request_dto.sort_order
 
         query = (
-            select(SeaFclFreightRate)
+            select(SeaFclFreightRate).join(SeaFclFreightRate.rate_detail, isouter=True)
             .options(
                 selectinload(SeaFclFreightRate.rate_detail).selectinload(RateDetail.added_by_user),
                 *self._load_tenant_location(SeaFclFreightRate.origin_location),
@@ -48,7 +50,7 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
                 selectinload(SeaFclFreightRate.current_rate_version),
                 selectinload(SeaFclFreightRate.current_rate_services)
                 .selectinload(SeaFclFreightRateService.sea_fcl_freight_rate_charges),
-            )
+            ).where(RateDetail.procuring_entity_id == int(self.current_entity_id))
         )
 
         query = self.repo.apply_direct_filter(query, filters, DirectFilterFields.model_fields.keys())

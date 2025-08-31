@@ -77,19 +77,19 @@ class ListSeaFclFreightRateRead(BaseSchema):
     rate_detail_id: int
     state: SeaFclFreightRateState
 
-    # Origin locations
-    origin_location: ListTenantLocationRead
+    # Origin (internal vs computed)
+    origin_location_raw: ListTenantLocationRead = Field(..., alias="origin_location", exclude=True)
     origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     origin_leg1_location: ListTenantLocationRead | None = None
     origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     origin_main_port: ListTenantLocationRead | None = None
 
-    # Destination locations
+    # Destination (internal vs computed)
+    destination_location_raw: ListTenantLocationRead = Field(..., alias="destination_location", exclude=True)
     destination_main_port: ListTenantLocationRead | None = None
     destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     destination_leg1_location: ListTenantLocationRead | None = None
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
-    destination_location: ListTenantLocationRead
 
     operator: TenantOperatorReadSummary
     commodity: TenantCommodityReadSummary
@@ -101,6 +101,28 @@ class ListSeaFclFreightRateRead(BaseSchema):
     current_rate_version: SeaFclFreightRateVersionRead = Field(..., exclude=True)
     rate_detail: RateDetailReadSummary = Field(..., exclude=True)
     updated_at: datetime | None = None
+
+    # --- Computed fields ---
+
+    @computed_field
+    def origin_location(self) -> ListTenantLocationRead | None:
+        if self.origin_location_raw != self.origin_main_port:
+            return self.origin_location_raw
+        return None
+
+    @computed_field
+    def destination_location(self) -> ListTenantLocationRead | None:
+        if self.destination_location_raw != self.destination_main_port:
+            return self.destination_location_raw
+        return None
+
+    @computed_field
+    def origin_seaport(self) -> ListTenantLocationRead:
+        return self.origin_main_port
+
+    @computed_field
+    def destination_seaport(self) -> ListTenantLocationRead:
+        return self.destination_main_port
 
     @computed_field
     def version_number(self) -> float:
@@ -122,24 +144,33 @@ class ListSeaFclFreightRateRead(BaseSchema):
         ]
         if not freight_services:
             return None
-
         charges = freight_services[0].sea_fcl_freight_rate_charges
+
+
         total = sum(
             get_converted_amount(c.value, c.currency, main_currency)
             for c in charges
-            if c and c.state == SeaFclFreightRateChargeState.ACTIVE.value
+            if c and c.state == SeaFclFreightRateChargeState.ACTIVE.value and not c.is_included
         )
         return ListSeaFclFreightRateTotalPriceRead(total_price=total, currency=main_currency)
 
     @computed_field
     def total_price(self) -> ListSeaFclFreightRateTotalPriceRead:
         main_currency = "USD"
-        total = sum(
-            get_converted_amount(c.value, c.currency, main_currency)
-            for s in self.current_rate_services
-            for c in s.sea_fcl_freight_rate_charges
-            if c and c.state == SeaFclFreightRateChargeState.ACTIVE.value
-        )
+
+        total = 0
+
+        for service in self.current_rate_services:
+            for charge in service.sea_fcl_freight_rate_charges:
+                if (
+                        charge
+                        and charge.state == SeaFclFreightRateChargeState.ACTIVE.value
+                        and not charge.is_included
+                ):
+                    converted_amount = get_converted_amount(charge.value, charge.currency, main_currency)
+                    total += converted_amount
+
+
         return ListSeaFclFreightRateTotalPriceRead(total_price=total, currency=main_currency)
 
     @computed_field

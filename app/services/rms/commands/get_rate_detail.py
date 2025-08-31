@@ -1,11 +1,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import selectinload, with_loader_criteria
 
+from app.constants.enums.rms_enums import RateDetailState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization_user import OrganizationUser
 from app.services.rms.models.rate_detail import RateDetail
+from app.services.rms.models.rate_document import RateDocument
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.schemas.get_rate_detail import GetRateDetailRequest, GetRateDetailResponse
 
@@ -26,6 +28,10 @@ class GetRateDetail(AsyncBaseCommand):
                 selectinload(RateDetail.procuring_entity),
                 selectinload(RateDetail.procured_by_user),
                 selectinload(RateDetail.rate_documents),
+                with_loader_criteria(
+                    RateDocument,
+                    RateDocument.state == RateDetailState.ACTIVE.value
+                ),
                 selectinload(RateDetail.added_by_user),
                 selectinload(RateDetail.sea_fcl_freight_rates),
             )

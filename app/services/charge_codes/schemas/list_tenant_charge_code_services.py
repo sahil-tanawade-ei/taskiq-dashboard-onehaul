@@ -14,6 +14,8 @@ class DirectFilterFields(BaseSchema):
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
+    applicable_at: str | list[str] | None = None
+    except_ids: list[int] | None = None
 
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):

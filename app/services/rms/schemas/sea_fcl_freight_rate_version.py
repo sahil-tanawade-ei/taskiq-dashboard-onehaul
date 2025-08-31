@@ -60,6 +60,7 @@ class SeaFclFreightRateVersionCreate(SeaFclFreightRateVersionValidation):
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
     state: SeaFclFreightRateVersionState = SeaFclFreightRateVersionState.ACTIVE
+    remarks: str | None = None
 
 
 # =============================== Read Schemas =================================
@@ -91,3 +92,4 @@ class SeaFclFreightRateVersionUpdate(SeaFclFreightRateVersionValidation):
     validity_basis: SeaFclFreightRateValidityBasis | None = None
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
+    remarks: str | None = None

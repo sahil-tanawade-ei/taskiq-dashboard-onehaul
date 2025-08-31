@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, Integer, String
+from sqlalchemy import Boolean, Column, Integer, String, ARRAY
 from sqlalchemy.orm import validates
 
 from app.constants.enums.currency_enums import TenantCurrencyState
@@ -19,9 +19,11 @@ class TenantCurrency(PrimaryDbBaseModel):
     fractional_unit = Column(String)
     number_to_basic = Column(Integer)
     country_code_alpha_2 = Column(String)
-    country_code_alpha_3 = Column(String)
-    is_fund = Column(Boolean, nullable=True)
     utility_currency_id = Column(Integer, nullable=True)
+    entity_flag = Column(String, nullable=True)
+    other_entity_code = Column(ARRAY(String), nullable=True)
+    central_bank = Column(String, nullable=True)
+
 
     def __repr__(self) -> str:
         return (

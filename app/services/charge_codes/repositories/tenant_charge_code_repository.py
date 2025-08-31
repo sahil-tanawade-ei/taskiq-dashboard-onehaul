@@ -74,7 +74,11 @@ class TenantChargeCodeRepository(BaseRepository):
         )
 
     @staticmethod
-    def apply_service_type_filter(query: Select, service_type: str) -> Select:
-        return query.join(TenantChargeCode.services).where(
-            TenantChargeCodeService.service_type == service_type
-        )
+    def apply_service_type_filter(query: Select, service_type: str | list[str]) -> Select:
+        service_types = [service_type] if isinstance(service_type, str) else service_type
+
+        if service_types:
+            query = query.join(TenantChargeCode.services).where(
+                TenantChargeCodeService.service_type.in_(service_types)
+            )
+        return query

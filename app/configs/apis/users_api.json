@@ -24,6 +24,16 @@
         "allowed": true
       }
     }
+  },
+  "list_user_session_details": {
+    "method": "POST",
+    "description": "List User Session Details",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }
 

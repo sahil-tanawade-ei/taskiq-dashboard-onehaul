@@ -29,6 +29,7 @@ class BaseSeaFclFreightRate(BaseSchema):
     commodity_id: int
     container_id: int
     trade_type: TradeType
+    rate_source_id: str | None = None
 
     def validate_transportation_modes(self):
         if self.origin_location_id != self.origin_main_port_id:
@@ -76,6 +77,7 @@ class SeaFclFreightRateRead(BaseSeaFclFreightRate):
     id: int
     serial_id: int
     state: SeaFclFreightRateState
+    current_version_id: int | None = None
 
 
 class SeaFclFreightRateReadSummary(BaseSchema):
@@ -98,7 +100,7 @@ class SeaFclFreightRateUpdate(BaseSchema):
     destination_leg1_location_id: int | None = None
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     destination_location_id: int | None = None
-
+    rate_source_id: str | None = None
     operator_id: int | None = None
     commodity_id: int | None = None
     container_id: int | None = None

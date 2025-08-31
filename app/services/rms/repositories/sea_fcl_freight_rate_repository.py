@@ -1,11 +1,16 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Date, Select, and_, cast
+from sqlalchemy import Date, Select, and_, cast, or_, String
+from sqlalchemy.orm import aliased
 
 from app.constants.enums.rms_enums import SeaFclFreightRateState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
+from app.services.commodities.models.tenant_commodity import TenantCommodity
+from app.services.containers.models.tenant_container import TenantContainer
+from app.services.locations.models.tenant_location import TenantLocation
+from app.services.operators.models.tenant_operator import TenantOperator
 from app.services.rms.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
 from app.services.rms.schemas.sea_fcl_freight_rate import (
@@ -82,3 +87,35 @@ class SeaFclFreightRateRepository(BaseRepository):
 
         return query.join(SeaFclFreightRate.current_rate_version).where(overlap_condition)
 
+    @staticmethod
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        search_term = f"%{search_query.strip()}%" if search_query else "%"
+
+        location_fields = [
+            SeaFclFreightRate.origin_location,
+            SeaFclFreightRate.destination_location,
+            SeaFclFreightRate.origin_main_port,
+            SeaFclFreightRate.destination_main_port,
+        ]
+
+        location_conditions = [
+            field.has(
+                or_(
+                    TenantLocation.display_name.ilike(search_term),
+                    TenantLocation.unlo_code.ilike(search_term),
+                )
+            )
+            for field in location_fields
+        ]
+
+        query = query.where(
+            or_(
+                cast(SeaFclFreightRate.serial_id, String).ilike(search_term),
+                *location_conditions,
+                SeaFclFreightRate.commodity.has(TenantCommodity.code.ilike(search_term)),
+                SeaFclFreightRate.operator.has(TenantOperator.name.ilike(search_term)),
+                SeaFclFreightRate.container.has(TenantContainer.name.ilike(search_term)),
+            )
+        )
+
+        return query

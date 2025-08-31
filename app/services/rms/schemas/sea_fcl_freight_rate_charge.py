@@ -1,19 +1,23 @@
 import uuid
 
+from pydantic import Field
 from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes
 
 from app.constants.enums.rms_enums import SeaFclFreightRateChargeState
 from app.extensions.base_schema import BaseSchema
+from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead
 
 
 class BaseSeaFclFreightRateCharge(BaseSchema):
     sea_fcl_freight_rate_id: int
     sea_fcl_freight_rate_service_id: int
     charge_code_id: int
-    currency: str
-    unit: ApplicableUnitTypes
-    value: int
-    included_charge_ids: list[int] | None = None
+    currency: str | None = None
+    unit: ApplicableUnitTypes | None = None
+    value: int | None = None
+    is_included: bool | None = None
+    included_charge_ids: list[int] | None = Field(default_factory=list)
+    included_charges: list[TenantChargeCodeSummaryRead] | None = Field(default_factory=list)
 
 
 class SeaFclFreightRateChargeCreate(BaseSeaFclFreightRateCharge):
@@ -27,3 +31,4 @@ class SeaFclFreightRateChargeRead(BaseSeaFclFreightRateCharge):
     charge_code: str
     reference_id: uuid.UUID
     state: SeaFclFreightRateChargeState
+

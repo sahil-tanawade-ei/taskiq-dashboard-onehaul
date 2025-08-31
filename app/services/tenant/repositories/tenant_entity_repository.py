@@ -1,15 +1,27 @@
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
-from app.constants.enums.tenant_enums import TenantEntityState
+from app.constants.enums.tenant_enums import TenantEntityState, TenantUserFunctionalMappingState
+from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.tenant.models.tenant_user import TenantUser
+from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
+from app.services.tenant.schemas.tenant_entity import TenantEntityCreate, TenantEntityRead
 
 
 class TenantEntityRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
         super().__init__(db_session=db_session, model=TenantEntity)
+
+    async def create(self, create_dto: TenantEntityCreate) -> TenantEntityRead:
+        try:
+            tenant_entity = TenantEntity(**create_dto.to_dict())
+            tenant_entity = await self.add_and_flush(tenant_entity)
+            return TenantEntityRead.model_validate(tenant_entity)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError("Failed to create tenant entity") from e
 
     @staticmethod
     def apply_search_query_filter(query, search_query: str):
@@ -22,7 +34,11 @@ class TenantEntityRepository(BaseRepository):
 
     async def find_all_entity_by_tenant_user(self, tenant_user: TenantUser):
         result = await self.db_session.execute(
-            select(TenantEntity).where(TenantEntity.state == TenantEntityState.ACTIVE.value)
+            select(TenantEntity).join(TenantEntity.tenant_user_functional_mappings).where(
+                TenantEntity.state == TenantEntityState.ACTIVE.value,
+                TenantUserFunctionalMapping.tenant_user_id == tenant_user.id,
+                TenantUserFunctionalMapping.state == TenantUserFunctionalMappingState.ACTIVE.value
+            )
         )
 
         return result.scalars().all()

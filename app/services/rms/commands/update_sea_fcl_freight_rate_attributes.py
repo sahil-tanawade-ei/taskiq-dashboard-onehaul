@@ -67,7 +67,7 @@ class UpdateSeaFclFreightRateAttributes(AsyncBaseCommand):
             version_id=new_rate_version_id
         )
 
-        await self._update_rate_services()
+        await self._update_rate_services(new_rate_version_id)
 
         return UpdateSeaFclFreightRateAttributesResponse(
             sea_fcl_freight_rate_id=self.request_dto.sea_fcl_freight_rate_id
@@ -106,9 +106,10 @@ class UpdateSeaFclFreightRateAttributes(AsyncBaseCommand):
 
             await CreateSeaFclFreightRateService(request_dto=service_dto, db_session=self.db_session).run()
 
-    async def _update_rate_services(self):
+    async def _update_rate_services(self, version_id: int):
         for service in self.request_dto.services:
             update_dto = SeaFclFreightRateServiceUpdate.model_validate(service)
+            update_dto.sea_fcl_freight_rate_version_id = version_id
             await self.fcl_freight_rate_service_repo.update_fcl_freight_rate_service(update_dto=update_dto)
             await self._create_or_update_rate_service_charges(service_dto=service)
 

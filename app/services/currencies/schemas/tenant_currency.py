@@ -12,9 +12,10 @@ class BaseTenantCurrencySchema(BaseSchema):
     fractional_unit: str | None = None
     number_to_basic: int | None = None
     country_code_alpha_2: str | None = None
-    country_code_alpha_3: str | None = None
-    is_fund: bool | None = None
     state: str = TenantCurrencyState.ACTIVE
+    entity_flag: str | None = None
+    other_entity_code:  list[str] | None = None
+    central_bank: str | None = None
 
 
 class TenantCurrencyCreate(BaseTenantCurrencySchema):

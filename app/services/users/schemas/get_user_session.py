@@ -10,8 +10,9 @@ from app.services.tenant.schemas.tenant_schema import TenantRead
 
 class GetUserSessionRequest(BaseSchema):
     session_id: int
-    platform_mode: PlatformModes
+    platform_mode: PlatformModes | None = None
     tenant_entity_id: int | None = None
+    user_id: int | None = None
 
 
 class UserSessionResponse(BaseSchema):

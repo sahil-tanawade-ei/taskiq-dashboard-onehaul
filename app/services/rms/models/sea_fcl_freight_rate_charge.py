@@ -24,11 +24,12 @@ class SeaFclFreightRateCharge(PrimaryDbBaseModel):
     charge_code: Mapped[str] = mapped_column(String, nullable=False)
     charge_code_id: Mapped[int] = mapped_column(ForeignKey('tenant_charge_codes.id'), nullable=False)
     currency: Mapped[str] = mapped_column(String, nullable=True)
-    unit: Mapped[str] = mapped_column(String, nullable=False)
-    value: Mapped[int] = mapped_column(nullable=False)
+    unit: Mapped[str] = mapped_column(String, nullable=True)
+    value: Mapped[int] = mapped_column(nullable=True)
     included_charge_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
     reference_id: Mapped[uuid.UUID] = mapped_column(Uuid, default=uuid.uuid4, nullable=False, index=True)
+    is_included: Mapped[bool] = mapped_column(nullable=True, default=False)
 
     # =================== Relationships =====================
     sea_fcl_freight_rate: Mapped["SeaFclFreightRate"] = relationship(back_populates="charges")
