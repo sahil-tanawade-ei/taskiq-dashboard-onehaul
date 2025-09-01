@@ -7,6 +7,8 @@ from app.services.auth.schemas.verify_microsoft import (
     VerifyMicrosoftRequest,
     VerifyMicrosoftResponse,
 )
+from starlette.requests import Request
+
 
 # ======= Api Endpoint =======
 
