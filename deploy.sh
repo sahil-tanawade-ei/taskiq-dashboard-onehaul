@@ -101,6 +101,7 @@ nohup celery -A celery_worker worker --loglevel=info > logs/celery.log 2>&1 &
 echo "🌸 Starting Celery Flower (user: $CELERY_FLOWER_USERNAME)..."
 nohup celery -A celery_worker flower \
     --port=5555 \
+    --url-prefix="/celery" \
     --basic_auth="${CELERY_FLOWER_USERNAME}:${CELERY_FLOWER_PASSWORD}" \
     > logs/flower.log 2>&1 &
 
