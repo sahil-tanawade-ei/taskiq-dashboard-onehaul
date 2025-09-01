@@ -57,7 +57,8 @@ class TenantHelper:
                 "primary_mobile_number": user.primary_mobile_number,
                 "primary_mobile_country_code": user.primary_mobile_country_code,
                 "alternate_mobile_number": user.alternate_mobile_number,
-                "alternate_mobile_country_code": user.alternate_mobile_country_code
+                "alternate_mobile_country_code": user.alternate_mobile_country_code,
+                "profile_image_url": user.profile_image_url
             },
             "employment_details": {
                 "employment_entity": {

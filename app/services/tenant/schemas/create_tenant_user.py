@@ -12,7 +12,7 @@ class RequestUserDetailsDto(BaseSchema):
     primary_mobile_country_code: str | None = None
     alternate_mobile_number: str | None = None
     alternate_mobile_country_code: str | None = None
-    profile_picture_url: str | None = None
+    profile_image_url: str | None = None
     location_id: int | None = None
 
 
