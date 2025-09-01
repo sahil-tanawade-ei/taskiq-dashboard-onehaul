@@ -10,7 +10,6 @@ from app.services.rms.commands.create_rate_document import CreatRateDocument
 from app.services.rms.commands.create_sea_fcl_freight_rate_charge import (
     CreateSeaFclFreightRateCharge,
 )
-from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.repositories.sea_fcl_freight_rate_repository import (
     SeaFclFreightRateRepository,
 )

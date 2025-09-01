@@ -4,9 +4,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_session_repository import UserSessionRepository
-
-from app.services.users.schemas.list_user_session_details import ListUserSessionDetailsResponse, \
-    DirectFilterFields, IndirectFilterFields, ListUserSessionDetailsRequest, ListUserSessionDetailsSummary
+from app.services.users.schemas.list_user_session_details import (
+    DirectFilterFields,
+    IndirectFilterFields,
+    ListUserSessionDetailsRequest,
+    ListUserSessionDetailsResponse,
+    ListUserSessionDetailsSummary,
+)
 
 
 class ListUserSessionDetails(AsyncBaseCommand):
