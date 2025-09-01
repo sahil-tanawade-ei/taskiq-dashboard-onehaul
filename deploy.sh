@@ -12,9 +12,16 @@ fi
 
 ENV_FILE=".env.$ENVIRONMENT"
 
+# ==========================
+# Load environment
+# ==========================
 if [ -f "$ENV_FILE" ]; then
     echo "📂 Loading environment variables from $ENV_FILE..."
-    export $(grep -v '^#' "$ENV_FILE" | xargs)
+    # Automatically export variables
+    set -a
+    # Strip comments (anything after #) while sourcing
+    source <(grep -v '^\s*#' "$ENV_FILE" | sed 's/[[:space:]]*#.*//')
+    set +a
 else
     echo "❌ Environment file $ENV_FILE not found!"
     exit 1
