@@ -8,6 +8,7 @@ class UpdateUserRequestDto(BaseSchema):
     password: str | None = None
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
+    profile_image_url: str | None = None
 
 
 class UpdateUserResponseDto(BaseSchema):
