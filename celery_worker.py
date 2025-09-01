@@ -33,18 +33,25 @@ async def get_session():
 
 
 def import_all_task_modules(base_dir: Path, base_package: str) -> None:
-    for filepath in base_dir.rglob("tasks/*.py"):
-        if filepath.name == "__init__.py":
+    for tasks_path in base_dir.rglob("tasks"):
+        if not tasks_path.is_dir():
             continue
-        rel_path = filepath.relative_to(base_dir.parent)
-        module_name = ".".join(rel_path.with_suffix("").parts)
 
-        full_import_path = f"{base_package}.{module_name}"
-        importlib.import_module(full_import_path)
+        for file in tasks_path.glob("*.py"):
+            if file.name == "__init__.py" or file.name.startswith("_"):
+                continue
+
+            rel_path = file.with_suffix("").relative_to(base_dir).as_posix()
+            module_name = f"{base_package}.{rel_path.replace('/', '.')}"
+
+            try:
+                importlib.import_module(module_name)
+            except Exception as e:
+                print(f"❌ Failed to import task module {module_name}: {e}")
 
 
 services_dir = Path(__file__).parent / "app" / "services"
-import_all_task_modules(services_dir, "app")
+import_all_task_modules(services_dir, "app.services")
 
 
 def import_primary_db_models():
