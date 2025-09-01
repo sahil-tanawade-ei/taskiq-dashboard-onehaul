@@ -55,6 +55,13 @@ class RedisSettings(BaseSettings):
         return self.REDIS_URL
 
 
+class CelerySettings(BaseSettings):
+    model_config = get_base_config()
+
+    CELERY_FLOWER_USERNAME: str = Field(..., alias="CELERY_FLOWER_USERNAME")
+    CELERY_FLOWER_PASSWORD: str = Field(..., alias="CELERY_RESULT_BACKEND")
+
+
 class R2Settings(BaseSettings):
     model_config = get_base_config()
 
@@ -66,12 +73,14 @@ class R2Settings(BaseSettings):
     R2_COMMON_BUCKET_CDN_URL: str = Field(..., alias="CLOUDFLARE_R2_COMMON_BUCKET_CDN_URL")
     R2_TENANT_CDN_SUFFIX: str = Field(..., alias="CLOUDFLARE_R2_TENANT_CDN_SUFFIX")
 
+
 class NovuSettings(BaseSettings):
     model_config = get_base_config()
 
     NOVU_APP_ID: str = Field(..., alias="NOVU_APP_ID")
     NOVU_SECRET_KEY: str = Field(..., alias="NOVU_SECRET_KEY")
     NOVU_API_URL: str = Field(..., alias="NOVU_API_URL")
+
 
 class MicrosoftSettings(BaseSettings):
     model_config = get_base_config()
@@ -129,14 +138,14 @@ class Settings(BaseSettings):
         if self._r2 is None:
             self._r2 = R2Settings()
         return self._r2
-    
+
     @property
     def novu(self) -> NovuSettings:
         """Lazy-loaded Novu settings"""
         if self._novu is None:
             self._novu = NovuSettings()
         return self._novu
-    
+
     @property
     def microsoft(self) -> MicrosoftSettings:
         """Lazy-loaded Microsoft settings"""
