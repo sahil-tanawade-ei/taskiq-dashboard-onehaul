@@ -10,6 +10,7 @@ from app.services.auth.commands.generate_auth_token import (
     GenerateAuthToken,
     GenerateAuthTokenRequest,
 )
+from app.services.auth.helper.get_user_device_login_info import add_user_session_info
 from app.services.auth.schemas.login_with_password import LoginRequest
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.commands.create_user_session import (
@@ -58,7 +59,7 @@ class LoginWithPassword(BaseCommand):
             "auth_mode": UserSessionAuthMode.PASSWORD
         }
 
-        request_dto_data = await self.add_user_session_info(request_dto_data, self.request)
+        request_dto_data = add_user_session_info(request_dto_data, self.request)
 
         request_dto_data = CreateUserSessionRequest.model_validate(request_dto_data)
 
@@ -92,19 +93,3 @@ class LoginWithPassword(BaseCommand):
         token_handler = GenerateAuthToken(request=request_dto, db_session=self.db_session)
         return token_handler.execute()
 
-    async def add_user_session_info(self, request_dto_data: dict[str, Any], request: Request):
-        user_session_info = UserSessionInfo(request)
-        user_agent = user_session_info.get_device_info()
-
-        request_dto_data["browser"] = user_agent.get("browser", "Unknown")
-        request_dto_data["os"] = user_agent.get("os", "Unknown")
-        request_dto_data["device"] = user_agent.get("device", "Unknown")
-
-        ip_info = user_session_info.get_location_from_ip()
-
-        request_dto_data["user_ip"] = ip_info.get('user_ip')
-        request_dto_data["country"] = ip_info.get('country')
-        request_dto_data["region"] = ip_info.get('region')
-        request_dto_data["city"] = ip_info.get('city')
-        request_dto_data["user_agent"] = ip_info.get('user_agent')
-        return request_dto_data

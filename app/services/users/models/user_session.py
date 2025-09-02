@@ -26,6 +26,7 @@ class UserSession(PrimaryDbBaseModel):
     browser = Column(String, nullable=True)
     os = Column(String, nullable=True)
     device = Column(String, nullable=True)
+    device_type = Column(String, nullable=True)
     user = relationship('User', back_populates='user_sessions')
     user_session_mappings = relationship(
         'UserSessionMapping', back_populates='user_session', cascade='all, delete-orphan'

@@ -7,6 +7,8 @@ from app.services.auth.schemas.verify_microsoft import (
     VerifyMicrosoftRequest,
     VerifyMicrosoftResponse,
 )
+from starlette.requests import Request
+
 
 # ======= Api Endpoint =======
 
@@ -18,4 +20,4 @@ async def login_with_microsoft(request: Request, request_dto: VerifyMicrosoftReq
     db_session = request.state.db_session
 
     async with transaction(db_session):
-        return await VerifyMicrosoft(request_dto, db_session).execute()
+        return await VerifyMicrosoft(request_dto, db_session, request).execute()
