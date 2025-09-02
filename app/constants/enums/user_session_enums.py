@@ -17,5 +17,10 @@ class UserSessionMappingState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
 
+class UserSessionDeviceType(enum.Enum):
+    DESKTOP = "desktop"
+    MOBILE = "mobile"
+    TABLET = "tablet"
+    OTHER = "other"
 
 DEFAULT_SESSION_EXPIRES_AT = 3600 * 24  # Default session expiration time in seconds (24 hours)

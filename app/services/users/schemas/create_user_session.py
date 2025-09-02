@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.constants.enums.global_enums import Platform
-from app.constants.enums.user_session_enums import UserSessionAuthMode
+from app.constants.enums.user_session_enums import UserSessionAuthMode, UserSessionDeviceType
 from app.extensions.base_schema import BaseSchema
 
 
@@ -17,6 +17,7 @@ class CreateUserSessionRequest(BaseSchema):
     browser: str | None = None
     os: str | None = None
     device: str | None = None
+    device_type: UserSessionDeviceType | None = None
 
 
 class CreateUserSessionResponse(BaseSchema):

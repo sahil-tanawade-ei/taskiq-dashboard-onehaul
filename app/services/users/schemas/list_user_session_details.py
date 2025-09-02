@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.constants.enums.global_enums import Platform
-from app.constants.enums.user_session_enums import UserSessionMappingState
+from app.constants.enums.user_session_enums import UserSessionMappingState, UserSessionDeviceType
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 
 
@@ -10,8 +10,7 @@ class IndirectFilterFields(BaseSchema):
 
 
 class DirectFilterFields(BaseSchema):
-    state: UserSessionMappingState | None = None
-    user_id: int | None = None
+    state: UserSessionMappingState | None = UserSessionMappingState.ACTIVE.value
 
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):
@@ -35,6 +34,7 @@ class ListUserSessionDetailsSummary(BaseSchema):
     os: str | None = None
     is_current_session: bool = False
     device: str | None = None
+    device_type: UserSessionDeviceType | None = None
     id: int
 
 
