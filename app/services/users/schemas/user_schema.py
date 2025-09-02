@@ -51,6 +51,7 @@ class UserSessionCreate(BaseSchema):
     browser: str | None = None
     os: str | None = None
     device: str | None = None
+    device_type: str | None = None
 
 
 class UserReadSummary(BaseSchema):

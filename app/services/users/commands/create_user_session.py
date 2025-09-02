@@ -27,7 +27,6 @@ class CreateUserSession(BaseCommand):
 
     async def execute(self) -> dict[str, Any]:
         user = await self.__find_user()
-
         session = await self.__create_session(user)
 
         await self.__create_user_session_mapping(session, self.tenant_user)
@@ -43,7 +42,6 @@ class CreateUserSession(BaseCommand):
         return user
 
     async def __create_session(self, user: User):
-
         session_dto = self.request_dto.to_dict()
         session_dto["platform"] = Platform.TENANT
 
