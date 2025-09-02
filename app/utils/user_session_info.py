@@ -28,7 +28,7 @@ class UserSessionInfo:
         return user_agent
 
     def get_location_from_ip(self) -> dict[str, str]:
-        reader = geoip2.database.Reader('.data/GeoLite2-City_20250826/GeoLite2-City.mmdb')
+        reader = geoip2.database.Reader('./data/GeoLite2-City_20250826/GeoLite2-City.mmdb')
         user_ip = self.request.headers.get("X-Forwarded-For", self.request.client.host)
         user_agent = self.request.headers.get('User-Agent', 'response')
         try:
