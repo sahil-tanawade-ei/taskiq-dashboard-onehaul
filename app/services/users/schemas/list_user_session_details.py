@@ -11,7 +11,7 @@ class IndirectFilterFields(BaseSchema):
 
 class DirectFilterFields(BaseSchema):
     state: UserSessionMappingState | None = UserSessionMappingState.ACTIVE.value
-
+    user_id: int | None = None
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):
     pass
