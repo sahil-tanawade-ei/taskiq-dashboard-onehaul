@@ -7,7 +7,7 @@ from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization import OrganizationReadSummary
 from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
 from app.services.rms.schemas.rate_document import RateDocumentSummary
-from app.services.rms.schemas.sea_fcl_freight_rate import SeaFclFreightRateReadSummary
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import SeaFclFreightRateReadSummary
 from app.services.tenant.schemas.tenant_entity import TenantEntityReadSummary
 from app.services.users.schemas.user_schema import UserRead
 
