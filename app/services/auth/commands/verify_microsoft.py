@@ -1,4 +1,5 @@
 from typing import Any
+from urllib.request import Request
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,6 +10,7 @@ from app.services.auth.commands.generate_auth_token import (
     GenerateAuthToken,
     GenerateAuthTokenRequest,
 )
+from app.services.auth.helper.get_user_device_login_info import add_user_session_info
 from app.services.auth.schemas.verify_microsoft import VerifyMicrosoftRequest
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.commands.create_user_session import (
@@ -22,8 +24,10 @@ from app.utils.password_manager import PasswordManager
 
 microsoft = MicrosoftHelper()
 
+
 class VerifyMicrosoft(BaseCommand):
-    def __init__(self, request: VerifyMicrosoftRequest, db_session: AsyncSession):
+    def __init__(self, request_dto: VerifyMicrosoftRequest, db_session: AsyncSession, request: Request):
+        self.request_dto = request_dto
         self.request = request
         self.db_session = db_session
         self.user_repo = UserRepository(db_session=db_session)
@@ -31,8 +35,7 @@ class VerifyMicrosoft(BaseCommand):
         self.password_manager = PasswordManager()
 
     async def execute(self):
-        code = self.request.code
-        state = self.request.state
+        code = self.request_dto.code
 
         access_token = microsoft.exchange_code_for_token(code)
         email = await microsoft.get_user_email(access_token)
@@ -44,19 +47,12 @@ class VerifyMicrosoft(BaseCommand):
         if not user:
             raise AppNotFoundError("User not found")
 
-        user_ip = "1.1.1.1"
-        user_agent = {
-            "browser": "val",
-            "os": "val",
-            "device": "val"
-        }
-
         request_data = {
             "user_id": user.id,
             "auth_mode": UserSessionAuthMode.SSO,
-            "user_ip": user_ip,
-            "user_agent": 'response'
         }
+
+        request_data = add_user_session_info(request_data, self.request )
 
         request_data = CreateUserSessionRequest.model_validate(request_data)
 
