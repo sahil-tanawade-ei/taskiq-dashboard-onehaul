@@ -9,9 +9,11 @@ from app.constants.enums.user_session_enums import UserSessionMappingState, User
 from app.core.error_handler import AppValidationError
 from app.core.redis_cache import redis_cache
 from app.extensions.base_command import BaseCommand
+from app.services.tenant.commands.get_tenant_user_navigation_preferences import GetTenantUserNavPreference
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
+from app.services.tenant.schemas.get_tenant_user_nav_preference import GetTenantUserNavPreferenceRequest
 from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.repositories.user_session_repository import UserSessionRepository
@@ -35,6 +37,7 @@ class GetUserSession(BaseCommand):
             return cached_session
 
         session = await self.__find_session_or_raise()
+
 
         tenant_user = await self._find_tenant_user_or_raise(session.user_id)
 
@@ -164,13 +167,28 @@ class GetUserSession(BaseCommand):
         if tenant_entities:
             tenant_entities[0]["is_default"] = True
 
+        navigation_preferences = {}
+
+        if tenant_user:
+            navigation_preferences = await self.get_navigation_preferences(tenant_user)
+
         response = {
             "session": session.to_dict() if hasattr(session, "to_dict") else session.__dict__,
             "tenant_user": tenant_user.to_dict() if hasattr(tenant_user, "to_dict") else tenant_user.__dict__,
             "user": tenant_user.user.to_dict() if hasattr(tenant_user.user, "to_dict") else tenant_user.user.__dict__,
-            "tenant_entities": tenant_entities
+            "tenant_entities": tenant_entities,
+            "navigation_preferences": navigation_preferences
         }
 
         await redis_cache.set(self._get_cached_key(), json.dumps(response, default=str))
 
         return response
+
+    async def get_navigation_preferences(self, tenant_user: TenantUser) -> dict[str, Any]:
+        request_dto = GetTenantUserNavPreferenceRequest(tenant_user_id=tenant_user.id)
+
+        get_tenant_user_service = GetTenantUserNavPreference(request_dto=request_dto, db_session=self.db_session)
+
+        response = await get_tenant_user_service.execute()
+        breakpoint()
+        return response.to_dict()

@@ -30,10 +30,11 @@ class UserSessionInfo:
         return user_agent
 
     def get_location_from_ip(self) -> dict[str, str]:
-        reader = geoip2.database.Reader('./data/GeoLite2-City_20250826/GeoLite2-City.mmdb')
         user_ip = self.request.headers.get("X-Forwarded-For", self.request.client.host)
         user_agent = self.request.headers.get('User-Agent', 'response')
+
         try:
+            reader = geoip2.database.Reader('./data/GeoLite2-City_20250826/GeoLite2-City.mmdb')
             response = reader.city(user_ip)
 
             return {
@@ -46,6 +47,8 @@ class UserSessionInfo:
                 "user_ip": user_ip,
                 "user_agent": user_agent
             }
+        except FileNotFoundError:
+            return {"error": "GeoLite2-City.mmdb file not found", "user_ip": user_ip, "user_agent": user_agent}
         except geoip2.errors.AddressNotFoundError:
             return {"error": "IP not found in database", "user_ip": user_ip, "user_agent": user_agent}
 

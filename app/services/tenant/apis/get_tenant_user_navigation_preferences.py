@@ -1,0 +1,22 @@
+from app.db.transaction import transaction
+from app.services.tenant.commands.get_tenant_user_navigation_preferences import GetTenantUserNavPreference
+from app.services.tenant.tenant_api_router import TenantApiRouter
+from app.services.tenant.schemas.get_tenant_user_nav_preference import GetTenantUserNavPreferenceRequest, \
+    GetTenantUserNavPreferenceResponse
+from fastapi import Request, Query
+
+router = TenantApiRouter()
+
+
+@router.get("/get_tenant_user_navigation_preferences", response_model=GetTenantUserNavPreferenceResponse)
+async def get_tenant_user_navigation_preferences(request: Request,
+                                                 tenant_user_id: int = Query(...)):
+    db_session = request.state.db_session
+
+    async with transaction(db_session):
+        request_dto = GetTenantUserNavPreferenceRequest(tenant_user_id=tenant_user_id)
+
+        get_tenant_user_service = GetTenantUserNavPreference(request_dto=request_dto, db_session=db_session)
+
+        response = await get_tenant_user_service.execute()
+        return response
