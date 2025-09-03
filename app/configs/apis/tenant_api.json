@@ -104,5 +104,25 @@
         "allowed": true
       }
     }
+  },
+  "update_tenant_user_navigation_preferences": {
+    "method": "POST",
+    "description": "Update Tenant User Navigation Preferences",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "get_tenant_user_navigation_preferences": {
+    "method": "GET",
+    "description": "Get Tenant User Navigation Preferences",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }

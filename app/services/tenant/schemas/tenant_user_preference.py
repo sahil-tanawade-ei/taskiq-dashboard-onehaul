@@ -1,0 +1,37 @@
+from app.extensions.base_schema import BaseSchema
+from app.constants.enums.tenant_user_preference_enums import TenantUserPreferenceState, TenantUserPreferenceApplicability, \
+    TenantUserPreferenceTypeValue
+
+
+class BaseTenantUserPreference(BaseSchema):
+    tenant_user_id: int
+    tenant_entity_id: int | None = None
+    applicability: TenantUserPreferenceApplicability = TenantUserPreferenceApplicability.NAVIGATION.value
+    preference_type: TenantUserPreferenceTypeValue
+    default_value: str
+
+
+class TenantUserPreferenceCreate(BaseTenantUserPreference):
+    state: TenantUserPreferenceState = TenantUserPreferenceState.ACTIVE
+    pass
+
+
+class TenantUserPreferenceRead(BaseSchema):
+    tenant_entity_id: int | None = None
+    preference_type: str | None = None
+    default_value: str | None = None
+
+class TenantUserNavPreferenceCreate(BaseSchema):
+    tenant_entity_id: int | None = None
+    tenant_user_id: int | None = None
+    preference_type: str | None = None
+    default_value: str | None = None
+
+class TenantUserPreferenceUpdate(TenantUserPreferenceCreate):
+    id: int | None = None
+    state: TenantUserPreferenceState | None = None
+    tenant_user_id: int
+    tenant_entity_id: int | None = None
+    applicability: TenantUserPreferenceApplicability = TenantUserPreferenceApplicability.NAVIGATION.value
+    preference_type: TenantUserPreferenceTypeValue
+    default_value: str | None = None
