@@ -21,15 +21,25 @@ class GetTenantUserNavPreference(BaseCommand):
         self.db_session = db_session
 
     async def execute(self) -> GetTenantUserNavPreferenceResponse:
-        query = (Select(TenantUserPreference).options(joinedload(TenantUserFunctionalMapping.tenant_entity)).where(
-            TenantUserPreference.applicability == "navigation",
-        ).where(TenantUserPreference.tenant_user_id == self.request_dto.tenant_user_id))
+        query = (
+            Select(TenantUserPreference)
+            .options(joinedload(TenantUserPreference.tenant_entity))
+            .where(TenantUserPreference.applicability == "navigation")
+            .where(TenantUserPreference.tenant_user_id == self.request_dto.tenant_user_id)
+        )
 
         results = (await self.db_session.execute(query)).scalars().all()
 
-        results = [result.to_dict() for result in results]
-        breakpoint()
+        results = [
+            {
+                **result.to_dict(),
+                "tenant_entity": result.tenant_entity.to_dict() if result.tenant_entity else None
+            }
+            for result in results
+        ]
+
         responses = {}
+
         if results:
             for result in results:
                 if result['preference_type']:
@@ -38,7 +48,6 @@ class GetTenantUserNavPreference(BaseCommand):
         preference_types = TenantUserPreferenceTypeValue
 
         for preference_type in preference_types:
-
             key = preference_type.value
 
             if key == 'navigation_mode' and key not in responses:
