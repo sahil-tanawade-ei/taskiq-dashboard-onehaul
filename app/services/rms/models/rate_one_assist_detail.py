@@ -1,7 +1,7 @@
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, DateTime, String
-from sqlalchemy.orm import mapped_column, Mapped, relationship, validates
+from sqlalchemy import DateTime, ForeignKey, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import TradeType
 
 from app.constants.enums.rms_enums import RateOneAssistMovementTerm, SeaFclFreightRateValidityBasis

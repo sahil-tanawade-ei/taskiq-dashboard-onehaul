@@ -2,9 +2,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import SeaFclFreightRateServiceCreate, \
-    SeaFclFreightRateServiceRead, SeaFclFreightRateServiceUpdate
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateService,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateServiceCreate,
+    SeaFclFreightRateServiceRead,
+    SeaFclFreightRateServiceUpdate,
+)
 
 
 class SeaFclFreightRateServiceRepository(BaseRepository):

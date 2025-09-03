@@ -5,13 +5,19 @@ from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.repositories.tenant_charge_code_repository import (
     TenantChargeCodeRepository,
 )
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_charge_repository import \
-    SeaFclFreightRateChargeRepository
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_service_repository import \
-    SeaFclFreightRateServiceRepository
-from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_charge import \
-    CreateSeaFclFreightRateChargeRequest, CreateFclFreightRateChargeResponse
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_charge import SeaFclFreightRateChargeCreate
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_charge_repository import (
+    SeaFclFreightRateChargeRepository,
+)
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_service_repository import (
+    SeaFclFreightRateServiceRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_charge import (
+    CreateFclFreightRateChargeResponse,
+    CreateSeaFclFreightRateChargeRequest,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_charge import (
+    SeaFclFreightRateChargeCreate,
+)
 
 
 class CreateSeaFclFreightRateCharge(AsyncBaseCommand):

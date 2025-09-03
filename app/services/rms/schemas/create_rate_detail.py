@@ -1,5 +1,4 @@
 from datetime import datetime
-from email.policy import default
 
 from pydantic import Field
 from utility_app.constants.enums.global_enums import ServiceType

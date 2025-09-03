@@ -1,9 +1,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.rms.repositories.rate_one_assist_detail_repository import RateOneAssistDetailRepository
-from app.services.rms.schemas.create_rate_one_assist_detail import CreateRateOneAssistDetailRequest, \
-    CreateRateOneAssistDetailResponse
+from app.services.rms.repositories.rate_one_assist_detail_repository import (
+    RateOneAssistDetailRepository,
+)
+from app.services.rms.schemas.create_rate_one_assist_detail import (
+    CreateRateOneAssistDetailRequest,
+    CreateRateOneAssistDetailResponse,
+)
 from app.services.rms.schemas.rate_one_assist_detail import RateOneAssistDetailCreate
 
 

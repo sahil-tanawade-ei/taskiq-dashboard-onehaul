@@ -11,8 +11,9 @@ from app.extensions.base_schema import BaseSchema
 from app.services.charge_codes.schemas.tenant_charge_code import (
     TenantChargeCodeSummaryRead,
 )
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_charge import SeaFclFreightRateChargeRead
-
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_charge import (
+    SeaFclFreightRateChargeRead,
+)
 
 # =============================== Base & Create Schemas =================================
 

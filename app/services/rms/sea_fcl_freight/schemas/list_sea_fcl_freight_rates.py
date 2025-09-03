@@ -14,10 +14,13 @@ from app.services.containers.schemas.tenant_container import TenantContainerRead
 from app.services.locations.schemas.tenant_location import ListTenantLocationRead
 from app.services.operators.schemas.tenant_operator import TenantOperatorReadSummary
 from app.services.rms.schemas.rate_detail import RateDetailReadSummary
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import \
-    SeaFclFreightRateServiceReadSummaryWithCharges
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateVersionRead, \
-    SeaFclFreightRateVersionValidities
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateServiceReadSummaryWithCharges,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
+    SeaFclFreightRateVersionRead,
+    SeaFclFreightRateVersionValidities,
+)
 from app.services.users.schemas.user_schema import UserReadSummary
 from app.utils.currency_conversion import get_converted_amount
 

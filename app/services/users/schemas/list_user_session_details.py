@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.constants.enums.global_enums import Platform
-from app.constants.enums.user_session_enums import UserSessionMappingState, UserSessionDeviceType
+from app.constants.enums.user_session_enums import UserSessionDeviceType, UserSessionMappingState
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 
 

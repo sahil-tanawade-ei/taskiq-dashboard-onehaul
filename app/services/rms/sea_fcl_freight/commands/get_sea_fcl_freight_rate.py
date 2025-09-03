@@ -6,9 +6,13 @@ from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate import GetSeaFclFreightRateRequest, \
-    GetSeaFclFreightRateResponse
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate import (
+    GetSeaFclFreightRateRequest,
+    GetSeaFclFreightRateResponse,
+)
 
 
 class GetSeaFclFreightRate(AsyncBaseCommand):

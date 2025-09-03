@@ -1,11 +1,16 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_version_repository import \
-    SeaFclFreightRateVersionRepository
-from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_version import \
-    CreateSeaFclFreightRateVersionRequest, CreateSeaFclFreightRateVersionResponse
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateVersionCreate
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_version_repository import (
+    SeaFclFreightRateVersionRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_version import (
+    CreateSeaFclFreightRateVersionRequest,
+    CreateSeaFclFreightRateVersionResponse,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
+    SeaFclFreightRateVersionCreate,
+)
 
 
 class CreateSeaFclFreightRateVersion(AsyncBaseCommand):

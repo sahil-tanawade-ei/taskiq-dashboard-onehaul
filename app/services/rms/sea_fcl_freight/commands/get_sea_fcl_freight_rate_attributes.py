@@ -17,13 +17,22 @@ from app.services.charge_codes.schemas.get_service_mandatory_charges import (
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead
 from app.services.rms.schemas.rate_detail import RateDetailSummary
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate_attributes import \
-    GetSeaFclFreightRateAttributesRequest, GetSeaFclFreightRateAttributesResponse
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import \
-    SeaFclFreightRateServiceReadSummaryWithCharges
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateService,
+)
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
+    SeaFclFreightRateVersion,
+)
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate_attributes import (
+    GetSeaFclFreightRateAttributesRequest,
+    GetSeaFclFreightRateAttributesResponse,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateServiceReadSummaryWithCharges,
+)
 
 
 class GetSeaFclFreightRateAttributes(AsyncBaseCommand):

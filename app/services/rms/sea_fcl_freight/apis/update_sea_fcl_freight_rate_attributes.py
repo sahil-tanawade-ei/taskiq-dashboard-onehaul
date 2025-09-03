@@ -1,10 +1,13 @@
 from starlette.requests import Request
 
 from app.db.transaction import transaction
-from app.services.rms.sea_fcl_freight.commands.update_sea_fcl_freight_rate_attributes import \
-    UpdateSeaFclFreightRateAttributes
-from app.services.rms.sea_fcl_freight.schemas.update_sea_fcl_freight_rate_attributes import \
-    UpdateSeaFclFreightRateAttributesResponse, UpdateSeaFclFreightRateAttributesRequest
+from app.services.rms.sea_fcl_freight.commands.update_sea_fcl_freight_rate_attributes import (
+    UpdateSeaFclFreightRateAttributes,
+)
+from app.services.rms.sea_fcl_freight.schemas.update_sea_fcl_freight_rate_attributes import (
+    UpdateSeaFclFreightRateAttributesRequest,
+    UpdateSeaFclFreightRateAttributesResponse,
+)
 from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
 
 router = SeaFclFreightApiRouter()

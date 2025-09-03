@@ -3,9 +3,13 @@ from sqlalchemy.future import select
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.sea_fcl_freight.schemas.deactivate_sea_fcl_freight_rates import \
-    DeactivateSeaFclFreightRatesRequest, DeactivateSeaFclFreightRatesResponse
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.deactivate_sea_fcl_freight_rates import (
+    DeactivateSeaFclFreightRatesRequest,
+    DeactivateSeaFclFreightRatesResponse,
+)
 
 
 class DeactivateSeaFclFreightRates(AsyncBaseCommand):
