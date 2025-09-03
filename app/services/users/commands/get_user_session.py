@@ -169,8 +169,8 @@ class GetUserSession(BaseCommand):
 
         navigation_preferences = {}
 
-        if tenant_user:
-            navigation_preferences = await self.get_navigation_preferences(tenant_user)
+        # if tenant_user:
+        #     navigation_preferences = await self.get_navigation_preferences(tenant_user)
 
         response = {
             "session": session.to_dict() if hasattr(session, "to_dict") else session.__dict__,
