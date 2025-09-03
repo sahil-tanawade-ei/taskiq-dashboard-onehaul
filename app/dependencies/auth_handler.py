@@ -82,7 +82,7 @@ class AuthHandler:
                 "API path must contain service and API name"
             )
 
-        return PathInfo(service_name=path_segments[0], api_name=path_segments[1])
+        return PathInfo(service_name=path_segments[-2], api_name=path_segments[-1])
 
     @staticmethod
     def _validate_http_method(request_method: str, expected_method: str | None) -> None:

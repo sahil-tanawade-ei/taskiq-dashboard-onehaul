@@ -12,19 +12,6 @@
       }
     }
   },
-  "create_sea_fcl_freight_rate": {
-    "method": "POST",
-    "description": "Create a new FCL freight rate",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
-  },
   "get_rate_detail": {
     "method": "GET",
     "description": "Retrieve rate details",
@@ -38,139 +25,20 @@
       }
     }
   },
-  "get_sea_fcl_freight_rate": {
+  "get_rate_one_assist_detail": {
     "method": "GET",
-    "description": "Retrieve FCL freight rates",
+    "description": "Retrieve rate details from OneAssist",
     "access_type": "private",
     "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
       "logistics": {
         "allowed": true
       }
     }
   },
-  "create_sea_fcl_freight_rate_attributes": {
-    "method": "POST",
-    "description": "Create attributes for a sea FCL freight rate",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
-  },
-  "get_sea_fcl_freight_rate_attributes": {
-    "method": "GET",
-    "description": "Retrieve attributes for a sea FCL freight rate",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
-  },
+
   "update_rate_detail": {
     "method": "PUT",
     "description": "Update an existing rate detail",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
-  },
-  "update_sea_fcl_freight_rate": {
-    "method": "PUT",
-    "description": "Update an existing FCL freight rate",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
-  },
-  "list_sea_fcl_freight_rates": {
-    "method": "POST",
-    "description": "List all sea FCL freight rates",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
-  },
-  "update_sea_fcl_freight_rate_attributes": {
-    "method": "PUT",
-    "description": "Update attributes for a sea FCL freight rate",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
-  },
-  "remove_sea_fcl_freight_rate_charge": {
-    "method": "PATCH",
-    "description": "Remove charge from a sea FCL freight rate",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
-  },
-  "deactivate_sea_fcl_freight_rates": {
-    "method": "PATCH",
-    "description": "Deactivate a sea FCL freight rates",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
-  },
-  "resolve_sea_fcl_freight_rate_conflict": {
-    "method": "POST",
-    "description": "Resolve Sea FCL freight rate conflict",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
-  },
-  "bulk_create_sea_fcl_freight_rate": {
-    "method": "POST",
-    "description": "Bulk create sea FCL freight rates",
     "access_type": "private",
     "platform_modes": {
       "admin_center": {

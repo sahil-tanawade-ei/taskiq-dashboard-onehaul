@@ -7,6 +7,7 @@ from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization import OrganizationReadSummary
 from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
 from app.services.rms.schemas.rate_document import RateDocumentSummary
+from app.services.rms.schemas.rate_one_assist_detail import RateOneAssistDetailRead
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import (
     SeaFclFreightRateReadSummary,
 )
@@ -33,3 +34,4 @@ class GetRateDetailResponse(BaseSchema):
     primary_service: ServiceType
     rate_proofs: list[RateDocumentSummary] | None = None
     sea_fcl_freight_rates: list[SeaFclFreightRateReadSummary] | None = None
+    rate_one_assist_detail: RateOneAssistDetailRead | None = None
