@@ -1,14 +1,18 @@
 from sqlalchemy import Select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
 from app.constants.enums.tenant_user_preference_enums import TenantUserPreferenceTypeValue, \
     TenantUserPreferenceAdminMode, TenantUserLogisticsMode, TenantUserAnalyticsMode
 from app.extensions.base_command import BaseCommand
+from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
 from app.services.tenant.models.tenant_user_preference import TenantUserPreference
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.tenant.schemas.get_tenant_user_nav_preference import GetTenantUserNavPreferenceRequest, \
     GetTenantUserNavPreferenceResponse
 from app.services.tenant.schemas.tenant_user_preference import TenantUserPreferenceRead
+from app.services.tenant.repositories.tenant_user_functional_mapping_repository import \
+    TenantUserFunctionalMappingRepository
 
 
 class GetTenantUserNavPreference(BaseCommand):
@@ -17,12 +21,14 @@ class GetTenantUserNavPreference(BaseCommand):
         self.db_session = db_session
 
     async def execute(self) -> GetTenantUserNavPreferenceResponse:
-        query = Select(TenantUserPreference).where(
+        query = (Select(TenantUserPreference).options(joinedload(TenantUserFunctionalMapping.tenant_entity)).where(
             TenantUserPreference.applicability == "navigation",
-        ).where(TenantUserPreference.tenant_user_id == self.request_dto.tenant_user_id)
+        ).where(TenantUserPreference.tenant_user_id == self.request_dto.tenant_user_id))
 
         results = (await self.db_session.execute(query)).scalars().all()
+
         results = [result.to_dict() for result in results]
+        breakpoint()
         responses = {}
         if results:
             for result in results:
@@ -46,8 +52,10 @@ class GetTenantUserNavPreference(BaseCommand):
             if key == 'analytics' and key not in responses:
                 responses['analytics'] = await self.get_analytics_mode_default_config()
 
-            if key == 'logistics' and key not in responses:
-                responses['logistics'] = await self.get_logistics_mode_default_config()
+            if key == 'logistics':
+                if key not in responses or not responses['logistics'].tenant_entity_id:
+                    responses['logistics'] = await self.get_logistics_mode_default_config(
+                        logistics=responses.get('logistics', {}))
 
         return GetTenantUserNavPreferenceResponse.model_validate({"preferences": responses})
 
@@ -65,15 +73,29 @@ class GetTenantUserNavPreference(BaseCommand):
 
         return TenantUserPreferenceRead.model_validate(config)
 
-    async def get_admin_center_mode_default_config(self)-> TenantUserPreferenceRead:
-        config = {"preference_type": TenantUserPreferenceTypeValue.ADMIN_CENTER.value, "default_value": TenantUserPreferenceAdminMode.GENERAL.value}
+    async def get_admin_center_mode_default_config(self) -> TenantUserPreferenceRead:
+        config = {"preference_type": TenantUserPreferenceTypeValue.ADMIN_CENTER.value,
+                  "default_value": TenantUserPreferenceAdminMode.GENERAL.value}
 
         return TenantUserPreferenceRead.model_validate(config)
 
-    async def get_logistics_mode_default_config(self)-> TenantUserPreferenceRead:
-        config = {"preference_type": TenantUserPreferenceTypeValue.LOGISTICS.value, "default_value": TenantUserLogisticsMode.RMS.value}
+    async def get_logistics_mode_default_config(self, logistics) -> TenantUserPreferenceRead:
+        entity_mapping = None
+        if not logistics.get('tenant_entity_id'):
+            functional_mapping_repo = TenantUserFunctionalMappingRepository(db_session=self.db_session)
+            entity_mapping = await functional_mapping_repo.fetch_oldest_active_entity(
+                tenant_user_id=self.request_dto.tenant_user_id)
+
+        config = {"preference_type": TenantUserPreferenceTypeValue.LOGISTICS.value,
+                  "default_value": TenantUserLogisticsMode.RMS.value}
+
+        if entity_mapping:
+            config["tenant_entity_id"] = entity_mapping.tenant_entity_id
+            config["tenant_entity"] = entity_mapping.tenant_entity
+
         return TenantUserPreferenceRead.model_validate(config)
 
-    async def get_analytics_mode_default_config(self)-> TenantUserPreferenceRead:
-        config = {"preference_type": TenantUserPreferenceTypeValue.ANALYTICS.value, "default_value": TenantUserAnalyticsMode.GENERAL.value}
+    async def get_analytics_mode_default_config(self) -> TenantUserPreferenceRead:
+        config = {"preference_type": TenantUserPreferenceTypeValue.ANALYTICS.value,
+                  "default_value": TenantUserAnalyticsMode.GENERAL.value}
         return TenantUserPreferenceRead.model_validate(config)

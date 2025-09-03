@@ -1,6 +1,7 @@
 from app.extensions.base_schema import BaseSchema
 from app.constants.enums.tenant_user_preference_enums import TenantUserPreferenceState, TenantUserPreferenceApplicability, \
     TenantUserPreferenceTypeValue
+from app.services.tenant.schemas.tenant_entity import TenantEntityRead
 
 
 class BaseTenantUserPreference(BaseSchema):
@@ -20,6 +21,7 @@ class TenantUserPreferenceRead(BaseSchema):
     tenant_entity_id: int | None = None
     preference_type: TenantUserPreferenceTypeValue | None = None
     default_value: str | None = None
+    tenant_entity: TenantEntityRead | None = None
 
 class TenantUserNavPreferenceCreate(BaseSchema):
     tenant_entity_id: int | None = None
