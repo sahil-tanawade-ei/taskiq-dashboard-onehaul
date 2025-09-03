@@ -94,3 +94,13 @@ class SeaFclFreightRateServiceRateSourceType(Enum):
     MANUAL_INPUT = "manual_input"
     INCLUDED_IN_FREIGHT = "included_in_sea_fcl_freight"
     LINKED_SHEET = "linked_sheet"
+
+class RateOneAssistMovementTerm(Enum):
+    EXW = "EXW"
+    FCA = "FCA"
+    CPT = "CPT"
+    CIP = "CIP"
+    DAP = "DAP"
+    DPU = "DPU"
+    DDP = "DDP"
+

@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 class BaseHooks:
     def __init__(self, model: Any, db_session: AsyncSession):
         self.model = model
-        self.session = db_session
+        self.db_session = db_session
 
     async def run_hooks(
             self, hook_type: str, *args: Any, raise_on_error: bool = True, **kwargs: Any
