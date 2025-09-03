@@ -11,7 +11,9 @@ from app.services.commodities.schemas.tenant_commodities import TenantCommodityR
 from app.services.containers.schemas.tenant_container import TenantContainerReadSummary
 from app.services.locations.schemas.tenant_location import ListTenantLocationRead
 from app.services.operators.schemas.tenant_operator import TenantOperatorReadSummary
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import SeaFclFreightRateServiceReadSummary
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateServiceReadSummary,
+)
 
 
 class GetSeaFclFreightRateRequest(BaseSchema):

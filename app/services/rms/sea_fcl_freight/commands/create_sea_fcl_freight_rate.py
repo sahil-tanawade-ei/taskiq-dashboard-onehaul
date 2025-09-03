@@ -9,15 +9,25 @@ from app.services.locations.commands.find_or_create_tenant_location import (
 )
 from app.services.locations.schemas.find_or_create_location import FindOrCreateLocationRequestDto
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
-from app.services.rms.sea_fcl_freight.commands.create_sea_fcl_freight_rate_service import CreateSeaFclFreightRateService
-from app.services.rms.sea_fcl_freight.commands.create_sea_fcl_freight_rate_version import CreateSeaFclFreightRateVersion
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate import CreateSeaFreightRateRequest, \
-    CreateSeaFreightRateResponse
-from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_service import \
-    CreateSeaFclFreightRateServiceRequest
-from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_version import \
-    CreateSeaFclFreightRateVersionRequest
+from app.services.rms.sea_fcl_freight.commands.create_sea_fcl_freight_rate_service import (
+    CreateSeaFclFreightRateService,
+)
+from app.services.rms.sea_fcl_freight.commands.create_sea_fcl_freight_rate_version import (
+    CreateSeaFclFreightRateVersion,
+)
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate import (
+    CreateSeaFreightRateRequest,
+    CreateSeaFreightRateResponse,
+)
+from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_service import (
+    CreateSeaFclFreightRateServiceRequest,
+)
+from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_version import (
+    CreateSeaFclFreightRateVersionRequest,
+)
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import SeaFclFreightRateCreate
 
 

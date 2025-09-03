@@ -5,18 +5,32 @@ from starlette.requests import Request
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.rms.sea_fcl_freight.commands.create_sea_fcl_freight_rate import CreateSeaFclFreightRate
-from app.services.rms.sea_fcl_freight.commands.create_sea_fcl_freight_rate_attributes import \
-    CreateSeaFclFreightRateAttributes
+from app.services.rms.sea_fcl_freight.commands.create_sea_fcl_freight_rate import (
+    CreateSeaFclFreightRate,
+)
+from app.services.rms.sea_fcl_freight.commands.create_sea_fcl_freight_rate_attributes import (
+    CreateSeaFclFreightRateAttributes,
+)
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate import CreateSeaFreightRateRequest
-from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_attributes import \
-    CreateSeaFclFreightRateAttributesRequest
-from app.services.rms.sea_fcl_freight.schemas.duplicate_sea_fcl_freight_rate import DuplicateSeaFclFreightRateRequest, \
-    DuplicateSeaFclFreightRateResponse
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateService,
+)
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
+    SeaFclFreightRateVersion,
+)
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate import (
+    CreateSeaFreightRateRequest,
+)
+from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_attributes import (
+    CreateSeaFclFreightRateAttributesRequest,
+)
+from app.services.rms.sea_fcl_freight.schemas.duplicate_sea_fcl_freight_rate import (
+    DuplicateSeaFclFreightRateRequest,
+    DuplicateSeaFclFreightRateResponse,
+)
 
 
 class DuplicateSeaFclFreightRate(AsyncBaseCommand):

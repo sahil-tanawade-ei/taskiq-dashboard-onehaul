@@ -113,6 +113,15 @@ class BaseRepository:
         result = await self.db_session.execute(query)
         return result.scalar_one_or_none()
 
+    async def where_in(self, column_name: str, values: list[Any]):
+        if not values:
+            return []
+
+        column = self._get_column(column_name)
+        query = select(self._get_model()).where(column.in_(values))
+        result = await self.db_session.execute(query)
+        return result.scalars().all()
+
     # ================================ Writers ========================================
     # Writers are used to mutate database state (insert, update, flush).
     # Lifecycle hooks (before_create, before_update, after_create, after_update)

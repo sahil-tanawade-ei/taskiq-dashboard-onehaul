@@ -2,8 +2,10 @@ from fastapi import Query
 from starlette.requests import Request
 
 from app.services.rms.sea_fcl_freight.commands.get_sea_fcl_freight_rate import GetSeaFclFreightRate
-from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate import GetSeaFclFreightRateResponse, \
-    GetSeaFclFreightRateRequest
+from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate import (
+    GetSeaFclFreightRateRequest,
+    GetSeaFclFreightRateResponse,
+)
 from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
 
 router = SeaFclFreightApiRouter()

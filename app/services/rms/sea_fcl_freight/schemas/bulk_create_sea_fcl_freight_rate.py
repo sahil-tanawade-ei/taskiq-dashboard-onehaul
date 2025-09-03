@@ -10,10 +10,15 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateValidityBasis,
 )
 from app.extensions.base_schema import BaseSchema
-from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate import CreateSeaFreightRateRequest
-from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_attributes import \
-    RequestSeaFclFreightRateServiceCharge
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateFreeDays
+from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate import (
+    CreateSeaFreightRateRequest,
+)
+from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_attributes import (
+    RequestSeaFclFreightRateServiceCharge,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
+    SeaFclFreightRateFreeDays,
+)
 
 
 class BulkSeaFclFreightRateService(BaseSchema):

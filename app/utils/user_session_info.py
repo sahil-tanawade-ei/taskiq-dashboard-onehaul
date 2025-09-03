@@ -1,7 +1,9 @@
 import geoip2.database
 from starlette.requests import Request
 from ua_parser import user_agent_parser
+
 from app.constants.enums.user_session_enums import UserSessionDeviceType
+
 
 class UserSessionInfo:
     def __init__(self, request: Request):

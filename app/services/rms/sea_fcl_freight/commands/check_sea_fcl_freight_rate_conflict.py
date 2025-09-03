@@ -6,11 +6,17 @@ from starlette.requests import Request
 from app.constants.enums.rms_enums import SeaFclFreightRateState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.rms.sea_fcl_freight.commands.list_sea_fcl_freight_rates import ListSeaFclFreightRates
+from app.services.rms.sea_fcl_freight.commands.list_sea_fcl_freight_rates import (
+    ListSeaFclFreightRates,
+)
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.sea_fcl_freight.schemas.list_sea_fcl_freight_rates import ListSeaFclFreightRateRead, \
-    ListSeaFclFreightRateRequest
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.list_sea_fcl_freight_rates import (
+    ListSeaFclFreightRateRead,
+    ListSeaFclFreightRateRequest,
+)
 
 
 class CheckSeaFclFreightRateConflict(AsyncBaseCommand):

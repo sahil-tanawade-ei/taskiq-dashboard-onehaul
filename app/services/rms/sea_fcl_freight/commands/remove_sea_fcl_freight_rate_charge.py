@@ -2,10 +2,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_charge_repository import \
-    SeaFclFreightRateChargeRepository
-from app.services.rms.sea_fcl_freight.schemas.remove_sea_fcl_freight_rate_charge import \
-    RemoveSeaFclFreightRateChargeRequest, RemoveSeaFclFreightRateChargeResponse
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_charge_repository import (
+    SeaFclFreightRateChargeRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.remove_sea_fcl_freight_rate_charge import (
+    RemoveSeaFclFreightRateChargeRequest,
+    RemoveSeaFclFreightRateChargeResponse,
+)
 
 
 class RemoveSeaFclFreightRateCharge(AsyncBaseCommand):

@@ -20,7 +20,6 @@ from app.services.users.commands.create_user_session import (
 from app.services.users.models.user import User
 from app.services.users.repositories.user_repository import UserRepository
 from app.utils.password_manager import PasswordManager
-from app.utils.user_session_info import UserSessionInfo
 
 
 class LoginWithPassword(BaseCommand):
