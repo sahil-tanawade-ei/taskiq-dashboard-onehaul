@@ -34,4 +34,3 @@ class GetRateDetailResponse(BaseSchema):
     primary_service: ServiceType
     rate_proofs: list[RateDocumentSummary] | None = None
     sea_fcl_freight_rates: list[SeaFclFreightRateReadSummary] | None = None
-    rate_one_assist_detail: RateOneAssistDetailRead | None = None
