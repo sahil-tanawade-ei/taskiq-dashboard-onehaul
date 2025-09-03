@@ -4,9 +4,13 @@ from sqlalchemy.orm import selectinload
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.models.rate_one_assist_detail import RateOneAssistDetail
-from app.services.rms.repositories.rate_one_assist_detail_repository import RateOneAssistDetailRepository
-from app.services.rms.schemas.get_rate_one_assist_detail import GetRateOneAssistDetailRequest, \
-    GetRateOneAssistDetailResponse
+from app.services.rms.repositories.rate_one_assist_detail_repository import (
+    RateOneAssistDetailRepository,
+)
+from app.services.rms.schemas.get_rate_one_assist_detail import (
+    GetRateOneAssistDetailRequest,
+    GetRateOneAssistDetailResponse,
+)
 
 
 class GetRateOneAssistDetail(AsyncBaseCommand):

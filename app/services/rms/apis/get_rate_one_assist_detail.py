@@ -3,8 +3,10 @@ from starlette.requests import Request
 
 from app.services.rms.commands.get_rate_one_assist_detail import GetRateOneAssistDetail
 from app.services.rms.rms_api_router import RmsApiRouter
-from app.services.rms.schemas.get_rate_one_assist_detail import GetRateOneAssistDetailResponse, \
-    GetRateOneAssistDetailRequest
+from app.services.rms.schemas.get_rate_one_assist_detail import (
+    GetRateOneAssistDetailRequest,
+    GetRateOneAssistDetailResponse,
+)
 
 router = RmsApiRouter()
 

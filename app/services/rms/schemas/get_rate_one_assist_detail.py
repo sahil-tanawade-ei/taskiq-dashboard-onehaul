@@ -6,9 +6,7 @@ from app.constants.enums.rms_enums import RateOneAssistMovementTerm, SeaFclFreig
 from app.extensions.base_schema import BaseSchema
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary
 from app.services.containers.schemas.tenant_container import TenantContainerReadSummary
-from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.schemas.tenant_location import TenantLocationReadSummary
-from app.services.operators.models.tenant_operator import TenantOperator
 from app.services.operators.schemas.tenant_operator import TenantOperatorReadSummary
 
 
