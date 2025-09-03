@@ -12,4 +12,5 @@ class GetTenantUserNavPreferenceResponse(BaseSchema):
 class GetTenantUserNavPreferenceRequest(BaseSchema):
     tenant_user_id: int
     tenant_entity_id: int | None = None
+    include_entity: bool = False
 

@@ -6,7 +6,7 @@ from app.services.tenant.schemas.tenant_user_preference import TenantUserPrefere
 
 
 class UpdateTenantUserNavigationPreferenceResponse(BaseSchema):
-    preferences: Dict[str, TenantUserPreferenceRead]
+    message: str | None = None
 
 
 class UpdateTenantUserNavigationPreferenceRequest(BaseSchema):
