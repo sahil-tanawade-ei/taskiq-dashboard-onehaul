@@ -76,7 +76,7 @@ class UpdateSeaFclFreightRateAttributes(AsyncBaseCommand):
         )
 
     async def _create_rate_version(self, current_rate_version) -> int:
-        version_number = current_rate_version.version_number + 0.1
+        version_number = round(current_rate_version.version_number + 0.1, 1)
 
         create_dto = CreateSeaFclFreightRateVersionRequest.model_validate(
             {**self.request_dto.to_dict(mode='python'), "version": version_number}

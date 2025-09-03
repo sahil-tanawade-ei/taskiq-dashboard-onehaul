@@ -41,7 +41,7 @@ class RateDetail(PrimaryDbBaseModel):
     sea_fcl_freight_rates: Mapped[list["SeaFclFreightRate"]] = relationship(
         back_populates="rate_detail", cascade="all, delete-orphan"
     )
-    rate_one_assist_details: Mapped["RateOneAssistDetail"] = relationship(
+    rate_one_assist_detail: Mapped["RateOneAssistDetail"] = relationship(
         back_populates="rate_detail", cascade="all, delete-orphan"
     )
 
