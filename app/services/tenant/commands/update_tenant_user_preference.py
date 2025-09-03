@@ -25,5 +25,5 @@ class UpdateTenantUserPreference(BaseCommand):
                 if tenant_entity.preference_type:
                     responses[tenant_entity.preference_type] = TenantUserPreferenceRead.model_validate(tenant_entity)
 
-        return UpdateTenantUserNavigationPreferenceResponse.model_validate({ "preferences": responses})
+        return UpdateTenantUserNavigationPreferenceResponse.model_validate({"message": "Preferences updated successfully."})
 
