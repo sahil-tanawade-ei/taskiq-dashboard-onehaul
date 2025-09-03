@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Dict
 
 from pydantic import UUID4, BaseModel, EmailStr
 
@@ -6,6 +7,7 @@ from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import TenantUserLoginMethods
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.schemas.tenant_schema import TenantRead
+from app.services.tenant.schemas.tenant_user_preference import TenantUserPreferenceRead
 
 
 class GetUserSessionRequest(BaseSchema):
@@ -52,3 +54,4 @@ class GetUserSessionResponse(BaseModel):
     user: UserResponse
     tenant_entities: list[TenantEntityResponse]
     tenant: TenantRead
+    navigation_preferences: Dict[str, TenantUserPreferenceRead] | None = None

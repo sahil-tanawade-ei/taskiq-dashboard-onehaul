@@ -9,6 +9,7 @@ class DirectFilterFields(BaseSchema):
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
+    tenant_entity_user_id: int | None = None
 
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):

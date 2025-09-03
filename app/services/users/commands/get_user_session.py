@@ -38,7 +38,6 @@ class GetUserSession(BaseCommand):
 
         session = await self.__find_session_or_raise()
 
-
         tenant_user = await self._find_tenant_user_or_raise(session.user_id)
 
         self._validate_tenant_user_login(tenant_user)
@@ -169,8 +168,8 @@ class GetUserSession(BaseCommand):
 
         navigation_preferences = {}
 
-        # if tenant_user:
-        #     navigation_preferences = await self.get_navigation_preferences(tenant_user)
+        if tenant_user:
+            navigation_preferences = await self.get_navigation_preferences(tenant_user)
 
         response = {
             "session": session.to_dict() if hasattr(session, "to_dict") else session.__dict__,
@@ -190,5 +189,4 @@ class GetUserSession(BaseCommand):
         get_tenant_user_service = GetTenantUserNavPreference(request_dto=request_dto, db_session=self.db_session)
 
         response = await get_tenant_user_service.execute()
-
-        return response.to_dict()
+        return response.preferences

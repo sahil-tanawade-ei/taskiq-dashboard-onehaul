@@ -27,6 +27,7 @@ class GetTenantUserNavPreference(BaseCommand):
         )
 
         include_entity = self.request_dto.include_entity
+
         if include_entity:
             query = query.options(joinedload(TenantUserPreference.tenant_entity))
 
@@ -94,7 +95,7 @@ class GetTenantUserNavPreference(BaseCommand):
     async def get_logistics_mode_default_config(self, logistics) -> TenantUserPreferenceRead:
         entity_mapping = None
 
-        if not logistics.tenant_entity_id:
+        if not logistics.tenant_entity_id and self.request_dto.include_entity:
             functional_mapping_repo = TenantUserFunctionalMappingRepository(db_session=self.db_session)
             entity_mapping = await functional_mapping_repo.fetch_oldest_active_entity(
                 tenant_user_id=self.request_dto.tenant_user_id)
