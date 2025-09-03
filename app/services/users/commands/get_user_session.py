@@ -190,5 +190,5 @@ class GetUserSession(BaseCommand):
         get_tenant_user_service = GetTenantUserNavPreference(request_dto=request_dto, db_session=self.db_session)
 
         response = await get_tenant_user_service.execute()
-        breakpoint()
+
         return response.to_dict()
