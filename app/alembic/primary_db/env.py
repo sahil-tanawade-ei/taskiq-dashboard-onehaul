@@ -16,7 +16,8 @@ import_all_models()
 config = context.config
 
 # Convert async URL to sync for Alembic
-sync_url = db_config.primary_db_url().replace("+asyncpg", "+psycopg2")
+sync_url = db_config.primary_db_url().replace("+asyncpg", "+psycopg2").replace(":6432", ":5432")
+# sync_url = db_config.primary_db_url().replace("+asyncpg", "+psycopg2")
 config.set_main_option("sqlalchemy.url", sync_url)
 
 # Configure logging
