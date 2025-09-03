@@ -18,13 +18,13 @@ class TenantUserPreferenceCreate(BaseTenantUserPreference):
 
 class TenantUserPreferenceRead(BaseSchema):
     tenant_entity_id: int | None = None
-    preference_type: str | None = None
+    preference_type: TenantUserPreferenceTypeValue | None = None
     default_value: str | None = None
 
 class TenantUserNavPreferenceCreate(BaseSchema):
     tenant_entity_id: int | None = None
     tenant_user_id: int | None = None
-    preference_type: str | None = None
+    preference_type: TenantUserPreferenceTypeValue | None = None
     default_value: str | None = None
 
 class TenantUserPreferenceUpdate(TenantUserPreferenceCreate):
