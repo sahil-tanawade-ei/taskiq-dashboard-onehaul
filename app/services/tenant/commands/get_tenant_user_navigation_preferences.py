@@ -1,7 +1,8 @@
 from sqlalchemy import Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.tenant_user_preference_enums import TenantUserPreferenceTypeValue
+from app.constants.enums.tenant_user_preference_enums import TenantUserPreferenceTypeValue, \
+    TenantUserPreferenceAdminMode, TenantUserLogisticsMode, TenantUserAnalyticsMode
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.models.tenant_user_preference import TenantUserPreference
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
@@ -39,37 +40,40 @@ class GetTenantUserNavPreference(BaseCommand):
                 responses['navigation_mode'] = navigation_mode
 
             if key == 'admin_center' and key not in responses:
-                responses['admin_center'] = await self.get_admin_center_mode_default_config()
+                admin_center = await self.get_admin_center_mode_default_config()
+                responses['admin_center'] = admin_center
 
             if key == 'analytics' and key not in responses:
                 responses['analytics'] = await self.get_analytics_mode_default_config()
-            breakpoint()
+
             if key == 'logistics' and key not in responses:
                 responses['logistics'] = await self.get_logistics_mode_default_config()
 
         return GetTenantUserNavPreferenceResponse.model_validate({"preferences": responses})
 
-    async def get_navigation_mode_default_config(self) -> GetTenantUserNavPreferenceResponse:
+    async def get_navigation_mode_default_config(self) -> TenantUserPreferenceRead:
         tenant_user_repo = TenantUserRepository(self.db_session)
         tenant_user = await tenant_user_repo.find_by_id(self.request_dto.tenant_user_id)
         allowed_modes = tenant_user.allowed_platform_modes
-        config = {"default_value": "general"}
+
+        config = {"preference_type": TenantUserPreferenceTypeValue.Navigation_Mode.value}
 
         if 'logistics' in allowed_modes:
-            config[:"preference_type"] = 'logistics'
+            config["default_value"] = TenantUserPreferenceTypeValue.LOGISTICS.value
         else:
-            config[:"preference_type"] = allowed_modes[0]
+            config["default_value"] = allowed_modes[0]
 
-        return GetTenantUserNavPreferenceResponse.model_validate(config)
+        return TenantUserPreferenceRead.model_validate(config)
 
-    async def get_admin_center_mode_default_config(self):
-        config = {"preference_type": "admin_center", "default_value": "general"}
-        return GetTenantUserNavPreferenceResponse.model_validate(config)
+    async def get_admin_center_mode_default_config(self)-> TenantUserPreferenceRead:
+        config = {"preference_type": TenantUserPreferenceTypeValue.ADMIN_CENTER.value, "default_value": TenantUserPreferenceAdminMode.GENERAL.value}
 
-    async def get_logistics_mode_default_config(self):
-        config = {"preference_type": "logistics", "default_value": "rms"}
-        return GetTenantUserNavPreferenceResponse.model_validate(config)
+        return TenantUserPreferenceRead.model_validate(config)
 
-    async def get_analytics_mode_default_config(self):
-        config = {"preference_type": "analytics", "default_value": "general"}
-        return GetTenantUserNavPreferenceResponse.model_validate(config)
+    async def get_logistics_mode_default_config(self)-> TenantUserPreferenceRead:
+        config = {"preference_type": TenantUserPreferenceTypeValue.LOGISTICS.value, "default_value": TenantUserLogisticsMode.RMS.value}
+        return TenantUserPreferenceRead.model_validate(config)
+
+    async def get_analytics_mode_default_config(self)-> TenantUserPreferenceRead:
+        config = {"preference_type": TenantUserPreferenceTypeValue.ANALYTICS.value, "default_value": TenantUserAnalyticsMode.GENERAL.value}
+        return TenantUserPreferenceRead.model_validate(config)
