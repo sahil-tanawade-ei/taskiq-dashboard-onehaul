@@ -21,19 +21,22 @@ class GetTenantUserNavPreference(BaseCommand):
         self.db_session = db_session
 
     async def execute(self) -> GetTenantUserNavPreferenceResponse:
-        query = (
-            Select(TenantUserPreference)
-            .options(joinedload(TenantUserPreference.tenant_entity))
-            .where(TenantUserPreference.applicability == "navigation")
-            .where(TenantUserPreference.tenant_user_id == self.request_dto.tenant_user_id)
+        query = Select(TenantUserPreference).where(
+            TenantUserPreference.applicability == "navigation",
+            TenantUserPreference.tenant_user_id == self.request_dto.tenant_user_id
         )
+
+        include_entity = self.request_dto.include_entity
+        if include_entity:
+            query = query.options(joinedload(TenantUserPreference.tenant_entity))
 
         results = (await self.db_session.execute(query)).scalars().all()
 
         results = [
             {
                 **result.to_dict(),
-                "tenant_entity": result.tenant_entity.to_dict() if result.tenant_entity else None
+                **({"tenant_entity": result.tenant_entity.to_dict() if result.tenant_entity else None}
+                   if include_entity else {})
             }
             for result in results
         ]
@@ -64,7 +67,7 @@ class GetTenantUserNavPreference(BaseCommand):
             if key == 'logistics':
                 if key not in responses or not responses['logistics'].tenant_entity_id:
                     responses['logistics'] = await self.get_logistics_mode_default_config(
-                        logistics=responses.get('logistics', {}))
+                        logistics=responses.get('logistics', TenantUserPreferenceRead()))
 
         return GetTenantUserNavPreferenceResponse.model_validate({"preferences": responses})
 
@@ -90,10 +93,12 @@ class GetTenantUserNavPreference(BaseCommand):
 
     async def get_logistics_mode_default_config(self, logistics) -> TenantUserPreferenceRead:
         entity_mapping = None
-        if not logistics.get('tenant_entity_id'):
+
+        if not logistics.tenant_entity_id:
             functional_mapping_repo = TenantUserFunctionalMappingRepository(db_session=self.db_session)
             entity_mapping = await functional_mapping_repo.fetch_oldest_active_entity(
                 tenant_user_id=self.request_dto.tenant_user_id)
+
 
         config = {"preference_type": TenantUserPreferenceTypeValue.LOGISTICS.value,
                   "default_value": TenantUserLogisticsMode.RMS.value}
