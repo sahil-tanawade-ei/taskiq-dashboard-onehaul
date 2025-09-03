@@ -14,7 +14,7 @@ class BaseSeaFclFreightRateCharge(BaseSchema):
     charge_code_id: int
     currency: str | None = None
     unit: ApplicableUnitTypes | None = None
-    value: int | None = None
+    value: float | None = None
     is_included: bool | None = None
     included_charge_ids: list[int] | None = Field(default_factory=list)
     included_charges: list[TenantChargeCodeSummaryRead] | None = Field(default_factory=list)
