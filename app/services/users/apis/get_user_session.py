@@ -26,7 +26,9 @@ async def get_user_session(fastapi_request: Request):
         )
         handler = GetUserSession(payload=request_dto, db_session=db_session)
         response = await handler.execute()
+
         response['tenant'] = fastapi_request.state.current_tenant
+
         return response
     except Exception:
         raise
