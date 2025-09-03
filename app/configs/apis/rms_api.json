@@ -25,6 +25,16 @@
       }
     }
   },
+  "create_rate_one_assist_detail": {
+    "method": "POST",
+    "description": "Create a new rate detail in OneAssist",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
   "get_rate_one_assist_detail": {
     "method": "GET",
     "description": "Retrieve rate details from OneAssist",
@@ -35,7 +45,6 @@
       }
     }
   },
-
   "update_rate_detail": {
     "method": "PUT",
     "description": "Update an existing rate detail",

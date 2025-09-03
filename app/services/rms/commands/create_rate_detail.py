@@ -34,7 +34,6 @@ class CreateRateDetail(AsyncBaseCommand):
         rate_detail = await self.rate_detail_repo.create_rate_detail(create_dto)
 
         await self._create_rate_document(rate_detail.id)
-        await self._create_one_assist_detail(rate_detail.id)
 
         return CreateRateDetailResponse.model_validate(rate_detail)
 
@@ -47,13 +46,3 @@ class CreateRateDetail(AsyncBaseCommand):
                 {**proof.to_dict(), "rate_detail_id": rate_detail_id}
             )
             await CreatRateDocument(request_dto=create_document_request, db_session=self.db_session).run()
-
-    async def _create_one_assist_detail(self, rate_detail_id: int):
-        if self.request_dto.rate_one_assist_detail:
-            request_dto = CreateRateOneAssistDetailRequest.model_validate(
-                {**self.request_dto.rate_one_assist_detail.to_dict(mode='python'), "rate_detail_id": rate_detail_id}
-            )
-
-            await CreateRateOneAssistDetail(
-                request_dto=request_dto, db_session=self.db_session
-            ).run()

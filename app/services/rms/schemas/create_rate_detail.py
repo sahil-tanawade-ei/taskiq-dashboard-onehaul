@@ -13,10 +13,6 @@ class RateDetailRateProof(BaseSchema):
     document_url: str
 
 
-class RequestRateOneAssistDetail(CreateRateOneAssistDetailRequest):
-    rate_detail_id: int = Field(default=None, exclude=True)
-
-
 class CreateRateDetailRequest(BaseSchema):
     rate_addition_mode: RateAdditionMode
     organization_id: int
@@ -30,7 +26,6 @@ class CreateRateDetailRequest(BaseSchema):
     remarks: str | None = None
     primary_service: ServiceType
     rate_proofs: list[RateDetailRateProof] | None = None
-    rate_one_assist_detail: RequestRateOneAssistDetail | None = None
 
 
 class CreateRateDetailResponse(BaseSchema):
