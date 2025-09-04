@@ -18,6 +18,7 @@ class BaseSeaFclFreightRateCharge(BaseSchema):
     is_included: bool | None = None
     included_charge_ids: list[int] | None = Field(default_factory=list)
     included_charges: list[TenantChargeCodeSummaryRead] | None = Field(default_factory=list)
+    state: SeaFclFreightRateChargeState | None = None
 
 
 class SeaFclFreightRateChargeCreate(BaseSeaFclFreightRateCharge):
@@ -32,3 +33,10 @@ class SeaFclFreightRateChargeRead(BaseSeaFclFreightRateCharge):
     reference_id: uuid.UUID
     state: SeaFclFreightRateChargeState
 
+
+class SeaFclFreightRateChargeReadWithCharge(BaseSeaFclFreightRateCharge):
+    id: int
+    charge_code: str
+    reference_id: uuid.UUID
+    state: SeaFclFreightRateChargeState
+    tenant_charge_code: TenantChargeCodeSummaryRead | None = None

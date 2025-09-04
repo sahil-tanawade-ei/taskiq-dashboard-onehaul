@@ -12,7 +12,7 @@ from app.services.charge_codes.schemas.tenant_charge_code import (
     TenantChargeCodeSummaryRead,
 )
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_charge import (
-    SeaFclFreightRateChargeRead,
+    SeaFclFreightRateChargeRead, SeaFclFreightRateChargeReadWithCharge,
 )
 
 # =============================== Base & Create Schemas =================================
@@ -87,6 +87,10 @@ class SeaFclFreightRateServiceReadSummaryWithCharges(SeaFclFreightRateServiceRea
     sea_fcl_freight_rate_charges: list[SeaFclFreightRateChargeRead] | None = Field(..., alias='charges')
     mandatory_charges: list[TenantChargeCodeSummaryRead] | None = None
 
+
+class SeaFclFreightRateServiceReadSummaryWithChargesSummary(SeaFclFreightRateServiceReadSummary):
+    sea_fcl_freight_rate_charges: list[SeaFclFreightRateChargeReadWithCharge] | None = Field(..., alias='charges')
+    mandatory_charges: list[TenantChargeCodeSummaryRead] | None = None
 
 # =============================== Update Schemas =================================
 

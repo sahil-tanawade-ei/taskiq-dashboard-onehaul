@@ -6,7 +6,7 @@ from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateServiceRateSourceType,
-    SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateValidityBasis, SeaFclFreightRateChargeState,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.create_rate_detail import RateDetailRateProof
@@ -22,6 +22,7 @@ class RequestSeaFclFreightRateServiceCharge(BaseSchema):
     value: float | None = None
     included_charge_ids: list[int] | None = None
     is_included: bool | None = None
+    state: SeaFclFreightRateChargeState | None = None
 
 class RequestSeaFclFreightRateService(BaseSchema):
     id: int
