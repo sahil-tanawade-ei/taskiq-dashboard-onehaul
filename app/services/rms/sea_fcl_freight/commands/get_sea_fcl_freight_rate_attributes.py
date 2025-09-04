@@ -4,7 +4,7 @@ from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateState
+from app.constants.enums.rms_enums import SeaFclFreightRateState, SeaFclFreightRateChargeState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.commands.get_service_mandatory_charges import (
@@ -17,6 +17,7 @@ from app.services.charge_codes.schemas.get_service_mandatory_charges import (
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead
 from app.services.rms.schemas.rate_detail import RateDetailSummary
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import SeaFclFreightRateCharge
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import (
     SeaFclFreightRateService,
 )
@@ -50,6 +51,7 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
                 selectinload(SeaFclFreightRate.current_rate_version)
                 .selectinload(SeaFclFreightRateVersion.services)
                 .selectinload(SeaFclFreightRateService.sea_fcl_freight_rate_charges)
+                .selectinload(SeaFclFreightRateCharge.charge)
             )
             .where(SeaFclFreightRate.id == self.request_dto.sea_fcl_freight_rate_id)
         )
@@ -73,11 +75,12 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         data = version.to_dict()
         data["rate_detail"] = RateDetailSummary.model_validate(sea_fcl_freight_rate.rate_detail)
         data['rate_source_id'] = sea_fcl_freight_rate.rate_source_id
-        data["services"] = [
-            SeaFclFreightRateServiceReadSummaryWithCharges.model_validate(s)
-            for s in version.services
-        ]
-        response = GetSeaFclFreightRateAttributesResponse.model_validate(data, context={"trade_type": sea_fcl_freight_rate.trade_type})
+
+        data["services"] = await self.prepare_services_with_active_charges(version.services)
+
+
+        response = GetSeaFclFreightRateAttributesResponse.model_validate(data, context={
+            "trade_type": sea_fcl_freight_rate.trade_type})
 
         for service in response.services:
             await self._attach_mandatory(service)
@@ -129,3 +132,20 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
                 ]
             else:
                 charge.included_charges = []
+
+    async def prepare_services_with_active_charges(self, services):
+
+        prepared_services = []
+
+        for service in services:
+            active_charges = []
+            for charge in service.sea_fcl_freight_rate_charges:
+                if charge.state == SeaFclFreightRateChargeState.ACTIVE.value:
+                    active_charges.append(charge)
+
+            service.sea_fcl_freight_rate_charges = active_charges
+
+            validated_service = SeaFclFreightRateServiceReadSummaryWithCharges.model_validate(service)
+            prepared_services.append(validated_service)
+
+        return prepared_services
