@@ -29,6 +29,11 @@ class Tenant(PrimaryDbBaseModel):
         'TenantEntity', back_populates='tenant', cascade='all, delete-orphan'
     )
 
+    tenant_preferences = relationship(
+        "Tenant", back_populates="tenant", cascade="all, delete-orphan"
+    )
+
+
     def __repr__(self):
         return (
             f"<Tenant(id={self.id}, tenant_name='{self.tenant_name}', subdomain='{self.subdomain}',"
