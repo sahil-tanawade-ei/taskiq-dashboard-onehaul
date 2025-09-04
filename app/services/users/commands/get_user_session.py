@@ -33,8 +33,8 @@ class GetUserSession(BaseCommand):
     async def execute(self) -> dict[str, Any]:
         cached_session = await self._find_cached_session()
 
-        if cached_session:
-            return cached_session
+        # if cached_session:
+        #     return cached_session
 
         session = await self.__find_session_or_raise()
 
