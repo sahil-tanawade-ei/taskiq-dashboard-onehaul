@@ -142,7 +142,6 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
             for charge in service.sea_fcl_freight_rate_charges:
                 if charge.state == SeaFclFreightRateChargeState.ACTIVE.value:
                     active_charges.append(charge)
-                    breakpoint()
             service.sea_fcl_freight_rate_charges = active_charges
 
             validated_service = SeaFclFreightRateServiceReadSummaryWithChargesSummary.model_validate(service)
