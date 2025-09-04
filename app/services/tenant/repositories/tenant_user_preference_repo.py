@@ -28,7 +28,8 @@ class TenantUserPreferenceRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during tenant creation: {e!s}") from e
 
-    async def update_tenant_user_preferences(self, dto: TenantUserPreferenceUpdate) -> TenantUserNavPreferenceReadSummary:
+    async def update_tenant_user_preferences(self,
+                                             dto: TenantUserPreferenceUpdate) -> TenantUserNavPreferenceReadSummary:
 
         tenant_user_id = dto.tenant_user_id
         preference_type = dto.preference_type
@@ -40,18 +41,9 @@ class TenantUserPreferenceRepository(BaseRepository):
             raise Exception(f"tenant_user_preference with id {id} not found")
 
         try:
-            
+
             tenant_user_preference = await self.update(tenant_user_preference, **dto.to_dict())
 
             return TenantUserNavPreferenceReadSummary.model_validate(tenant_user_preference)
         except Exception as e:
             raise Exception(f"Error creating tenant_user_preference: {str(e)}")
-
-
-
-
-
-
-
-
-

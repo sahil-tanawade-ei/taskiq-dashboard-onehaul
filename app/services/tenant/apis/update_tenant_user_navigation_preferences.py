@@ -1,5 +1,5 @@
 from app.db.transaction import transaction
-from app.services.tenant.commands.update_tenant_user_preference import UpdateTenantUserPreference
+from app.services.tenant.commands.update_tenant_user_preference_schema import UpdateTenantUserPreference
 from app.services.tenant.tenant_api_router import TenantApiRouter
 
 from app.services.tenant.schemas.update_tenant_user_nav_preference import \

@@ -17,6 +17,10 @@ class Tenant(PrimaryDbBaseModel):
     state = Column(String(50), default=TenantState.ACTIVE.value, nullable=False, index=True)
     oh_tenant_id = Column(Integer, unique=True, nullable=True)
 
+    entity_alias_name = Column(String, nullable=True)
+    branch_alias_name = Column(String, nullable=True)
+    product_unit_alias_name = Column(String, nullable=True)
+
     tenant_users = relationship(
         'TenantUser', back_populates='tenant', cascade='all, delete-orphan'
     )

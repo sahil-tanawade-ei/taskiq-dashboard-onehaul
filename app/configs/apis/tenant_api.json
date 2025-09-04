@@ -124,5 +124,35 @@
         "allowed": true
       }
     }
+  },
+  "create_tenant": {
+    "method": "POST",
+    "description": "Create a new  tenant",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "update_tenant": {
+    "method": "PUT",
+    "description": "Update a tenant",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "get_tenant": {
+    "method": "GET",
+    "description": "Get a tenant details",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }
