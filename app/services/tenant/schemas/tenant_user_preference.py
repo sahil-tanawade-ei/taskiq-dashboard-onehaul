@@ -23,10 +23,14 @@ class TenantUserPreferenceRead(BaseSchema):
     default_value: str | None = None
     tenant_entity: TenantEntityRead | None = None
 
+class TenantUserNavPreferenceReadSummary(BaseSchema):
+        id: int
+
 class TenantUserNavPreferenceCreate(BaseSchema):
     tenant_entity_id: int | None = None
     tenant_user_id: int | None = None
     preference_type: TenantUserPreferenceTypeValue | None = None
+    state: TenantUserPreferenceState = TenantUserPreferenceState.ACTIVE
     default_value: str | None = None
 
 class TenantUserPreferenceUpdate(TenantUserPreferenceCreate):
