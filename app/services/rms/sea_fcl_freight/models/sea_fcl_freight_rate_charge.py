@@ -36,7 +36,7 @@ class SeaFclFreightRateCharge(PrimaryDbBaseModel):
         foreign_keys=[sea_fcl_freight_rate_service_id], back_populates="sea_fcl_freight_rate_charges"
     )
 
-    charge: Mapped["TenantChargeCode"] = relationship(foreign_keys=[charge_code_id])
+    tenant_charge_code: Mapped["TenantChargeCode"] = relationship(foreign_keys=[charge_code_id])
 
     def __repr__(self) -> str:
         return (

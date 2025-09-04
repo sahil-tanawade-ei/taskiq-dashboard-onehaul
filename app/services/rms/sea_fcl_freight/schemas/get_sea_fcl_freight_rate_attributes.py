@@ -4,7 +4,7 @@ from app.constants.enums.rms_enums import SeaFclFreightRateState, SeaFclFreightR
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.rate_detail import RateDetailSummary
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
-    SeaFclFreightRateServiceReadSummaryWithCharges,
+    SeaFclFreightRateServiceReadSummaryWithCharges, SeaFclFreightRateServiceReadSummaryWithChargesSummary,
 )
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
     SeaFclFreightRateFreeDays,
@@ -20,7 +20,7 @@ class GetSeaFclFreightRateAttributesResponse(BaseSchema):
     validity_start_date: datetime | None = None
     validity_end_date: datetime | None = None
     validity_basis: SeaFclFreightRateValidityBasis | None = None
-    services: list[SeaFclFreightRateServiceReadSummaryWithCharges]
+    services: list[SeaFclFreightRateServiceReadSummaryWithChargesSummary]
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
     remarks: str | None = None

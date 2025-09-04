@@ -32,7 +32,7 @@ from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate_attribute
     GetSeaFclFreightRateAttributesResponse,
 )
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
-    SeaFclFreightRateServiceReadSummaryWithCharges,
+    SeaFclFreightRateServiceReadSummaryWithCharges, SeaFclFreightRateServiceReadSummaryWithChargesSummary,
 )
 
 
@@ -51,7 +51,7 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
                 selectinload(SeaFclFreightRate.current_rate_version)
                 .selectinload(SeaFclFreightRateVersion.services)
                 .selectinload(SeaFclFreightRateService.sea_fcl_freight_rate_charges)
-                .selectinload(SeaFclFreightRateCharge.charge)
+                .selectinload(SeaFclFreightRateCharge.tenant_charge_code)
             )
             .where(SeaFclFreightRate.id == self.request_dto.sea_fcl_freight_rate_id)
         )
@@ -142,10 +142,10 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
             for charge in service.sea_fcl_freight_rate_charges:
                 if charge.state == SeaFclFreightRateChargeState.ACTIVE.value:
                     active_charges.append(charge)
-
+                    breakpoint()
             service.sea_fcl_freight_rate_charges = active_charges
 
-            validated_service = SeaFclFreightRateServiceReadSummaryWithCharges.model_validate(service)
+            validated_service = SeaFclFreightRateServiceReadSummaryWithChargesSummary.model_validate(service)
             prepared_services.append(validated_service)
 
         return prepared_services

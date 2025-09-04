@@ -32,5 +32,11 @@ class SeaFclFreightRateChargeRead(BaseSeaFclFreightRateCharge):
     charge_code: str
     reference_id: uuid.UUID
     state: SeaFclFreightRateChargeState
-    charge: TenantChargeCodeSummaryRead | None = None
 
+
+class SeaFclFreightRateChargeReadWithCharge(BaseSeaFclFreightRateCharge):
+    id: int
+    charge_code: str
+    reference_id: uuid.UUID
+    state: SeaFclFreightRateChargeState
+    tenant_charge_code: TenantChargeCodeSummaryRead | None = None
