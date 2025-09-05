@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, event
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, event, Boolean
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship, validates
 
@@ -27,6 +27,7 @@ class UserSession(PrimaryDbBaseModel):
     os = Column(String, nullable=True)
     device = Column(String, nullable=True)
     device_type = Column(String, nullable=True)
+    is_mfa_verified = Column(Boolean, default=False)
     user = relationship('User', back_populates='user_sessions')
     user_session_mappings = relationship(
         'UserSessionMapping', back_populates='user_session', cascade='all, delete-orphan'

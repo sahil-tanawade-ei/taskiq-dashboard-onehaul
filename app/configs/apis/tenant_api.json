@@ -164,5 +164,25 @@
         "allowed": true
       }
     }
+  },
+  "create_tenant_user_auth_setting": {
+    "method": "POST",
+    "description": "Create Tenant User Auth Setting",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "update_tenant_user_auth_setting": {
+    "method": "PUT",
+    "description": "Update Tenant User Auth Setting",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }

@@ -1,0 +1,37 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.extensions.base_repository import BaseRepository
+from app.services.tenant.models.tenant_user_auth_settings import TenantUserAuthSetting
+from app.services.tenant.schemas.tenant_user_auth_setting_schema import TenantUserAuthSettingRead, \
+    TenantUserAuthSettingCreate, TenantUserAuthSettingUpdate
+
+
+class TenantUserAuthSettingRepository(BaseRepository):
+    def __init__(self, db_session: AsyncSession):
+        super().__init__(db_session=db_session, model=TenantUserAuthSetting)
+
+    async def create_auth_setting(
+            self, create_dto: TenantUserAuthSettingCreate
+    ) -> TenantUserAuthSettingRead:
+
+        auth_setting = TenantUserAuthSetting(**create_dto.to_dict())
+
+        try:
+            self.db_session.add(auth_setting)
+            await self.db_session.flush()
+            return TenantUserAuthSettingRead.model_validate(auth_setting)
+        except Exception as e:
+            raise Exception(f"Error creating auth_setting: {str(e)}")
+
+    async def update_auth_setting(self, update_dto: TenantUserAuthSettingUpdate
+                                  ) -> TenantUserAuthSettingRead:
+        auth_setting = await self.find_by_id(update_dto.id)
+
+        if not auth_setting:
+            raise Exception(f"auth_setting with id {update_dto.id} not found")
+
+        try:
+            auth_setting = await self.update(auth_setting, **update_dto.to_dict(exclude_unset=True, exclude={"id"}))
+            return TenantUserAuthSettingRead.model_validate(auth_setting)
+        except Exception as e:
+            raise Exception(f"Error updating auth_setting: {str(e)}")

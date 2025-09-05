@@ -33,6 +33,10 @@ class Tenant(PrimaryDbBaseModel):
         "TenantPreference", back_populates="tenant", cascade="all, delete-orphan"
     )
 
+    auth_settings = relationship(
+        "TenantUserAuthSetting", back_populates="tenant", cascade="all, delete-orphan"
+    )
+
     def __repr__(self):
         return (
             f"<Tenant(id={self.id}, tenant_name='{self.tenant_name}', subdomain='{self.subdomain}',"
