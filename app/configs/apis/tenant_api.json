@@ -154,5 +154,15 @@
         "allowed": true
       }
     }
+  },
+  "upsert_tenant_preference": {
+    "method": "POST",
+    "description": "Update or Create  a tenant preferences",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }

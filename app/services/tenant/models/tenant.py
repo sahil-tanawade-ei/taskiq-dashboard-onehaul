@@ -30,9 +30,8 @@ class Tenant(PrimaryDbBaseModel):
     )
 
     tenant_preferences = relationship(
-        "Tenant", back_populates="tenant", cascade="all, delete-orphan"
+        "TenantPreference", back_populates="tenant", cascade="all, delete-orphan"
     )
-
 
     def __repr__(self):
         return (
