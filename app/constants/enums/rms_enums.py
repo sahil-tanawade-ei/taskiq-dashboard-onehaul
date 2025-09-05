@@ -32,6 +32,7 @@ class RateDocumentState(Enum):
 class RateDocumentType(Enum):
     RATE_SOURCE_PROOF = "rate_source_proof"
     RATE_REFERENCE_DOCUMENT = "rate_reference_document"
+    RATE_BULK_ADD_SHEET = "rate_bulk_add_sheet"
 
 
 class SeaFclFreightRateMovementType(Enum):
