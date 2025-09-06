@@ -1,0 +1,10 @@
+
+from app.extensions.base_schema import BaseSchema
+
+
+class SetupTotpAuthConfigurationRequest(BaseSchema):
+    user_id: int
+    pass
+class SetupTotpAuthConfigurationResponse(BaseSchema):
+    base64_qr_image_string:  str
+    id: int

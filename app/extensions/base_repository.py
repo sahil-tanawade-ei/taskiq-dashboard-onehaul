@@ -1,10 +1,11 @@
 from collections.abc import Callable, Sequence
 from enum import Enum
-from typing import Any
+from typing import Any, List, Optional
 
 from sqlalchemy import Row, RowMapping, Select, asc, desc, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy.orm import Load, selectinload, joinedload
 from sqlalchemy.orm.attributes import InstrumentedAttribute
 from sqlalchemy.sql import Select
 
@@ -174,6 +175,44 @@ class BaseRepository:
 
         self.db_session.add(instance)
         return instance
+
+    async def get_by_with_includes(
+            self,
+            model: Any,
+            filters: dict[str, Any],
+            includes: Optional[List[str]] = None
+    ):
+        """
+        Fetch a single object by filters with dynamic joinedload includes.
+        Supports nested relations like ["tenant", "tenant.tenant_preferences"].
+        """
+        options = []
+        includes = includes or []
+
+        for path in includes:
+            parts = path.split(".")
+            current_loader: Load = joinedload(getattr(model, parts[0]))
+            current_model = getattr(model, parts[0]).property.mapper.class_
+
+            for part in parts[1:]:
+                current_loader = current_loader.joinedload(getattr(current_model, part))
+                current_model = getattr(current_model, part).property.mapper.class_
+
+            options.append(current_loader)  # ✅ append final loader (not just root)
+
+        conditions = [
+            getattr(model, col) == val
+            for col, val in filters.items()
+        ]
+
+        query = (
+            select(model)
+            .where(*conditions)
+            .options(*options)
+        )
+
+        result = await self.db_session.execute(query)
+        return result.scalars().first()
 
     # ========================= Private Methods ================================
     # Internal utilities for model, table, and column resolution.

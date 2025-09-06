@@ -18,6 +18,7 @@ class CreateUserSessionRequest(BaseSchema):
     os: str | None = None
     device: str | None = None
     device_type: UserSessionDeviceType | None = None
+    is_totp_verified: bool = False
 
 
 class CreateUserSessionResponse(BaseSchema):

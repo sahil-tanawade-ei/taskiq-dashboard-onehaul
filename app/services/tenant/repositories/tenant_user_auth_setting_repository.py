@@ -5,21 +5,31 @@ from app.services.tenant.models.tenant_user_auth_settings import TenantUserAuthS
 from app.services.tenant.schemas.tenant_user_auth_setting_schema import TenantUserAuthSettingRead, \
     TenantUserAuthSettingCreate, TenantUserAuthSettingUpdate
 
+from app.utils.totp_helper import generate_totp_secret
+
 
 class TenantUserAuthSettingRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
         super().__init__(db_session=db_session, model=TenantUserAuthSetting)
+        self.totp_secret = None
+        self.set_totp_secret_key = False
 
     async def create_auth_setting(
             self, create_dto: TenantUserAuthSettingCreate
     ) -> TenantUserAuthSettingRead:
 
         auth_setting = TenantUserAuthSetting(**create_dto.to_dict())
+        auth_setting.totp_secret = generate_totp_secret()
 
         try:
             self.db_session.add(auth_setting)
             await self.db_session.flush()
-            return TenantUserAuthSettingRead.model_validate(auth_setting)
+            response = TenantUserAuthSettingRead.model_validate(auth_setting)
+
+            if self.set_totp_secret_key:
+                await self.set_totp_secret(response, auth_setting.totp_secret)
+
+            return response
         except Exception as e:
             raise Exception(f"Error creating auth_setting: {str(e)}")
 
@@ -32,6 +42,29 @@ class TenantUserAuthSettingRepository(BaseRepository):
 
         try:
             auth_setting = await self.update(auth_setting, **update_dto.to_dict(exclude_unset=True, exclude={"id"}))
-            return TenantUserAuthSettingRead.model_validate(auth_setting)
+            response = TenantUserAuthSettingRead.model_validate(auth_setting)
+
+            if self.set_totp_secret_key:
+                await self.set_totp_secret(response, auth_setting.totp_secret)
+            return response
+
         except Exception as e:
             raise Exception(f"Error updating auth_setting: {str(e)}")
+
+    async def get_totp_secret(self, auth_setting: TenantUserAuthSettingRead) -> str | None:
+        self.totp_secret = None
+        await self.set_totp_secret(auth_setting)
+        return self.totp_secret
+
+    async def set_totp_secret(self, auth_setting: TenantUserAuthSettingRead, totp_secret: str | None = None) -> None:
+        if self.totp_secret:
+            return None
+
+        if totp_secret:
+            self.totp_secret = totp_secret
+            return None
+
+        auth_setting = await self.find_by_id(auth_setting.id)
+
+        self.totp_secret = auth_setting.totp_secret
+        return None

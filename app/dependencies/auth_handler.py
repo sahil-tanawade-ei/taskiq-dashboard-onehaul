@@ -165,7 +165,7 @@ class AuthHandler:
             if not platform_mode:
                 raise AppAuthenticationError("Platform mode required for private API access")
 
-            await self._validate_user_session(request, db_session, decoded_data, platform_mode)
+            await self._validate_user_session(request, db_session, decoded_data, platform_mode, api_config)
             # self._validate_platform_mode_access(request.state.platform_mode, api_config)
 
     @staticmethod
@@ -199,7 +199,8 @@ class AuthHandler:
             request: Request,
             db_session: AsyncSession,
             decoded_data: dict[str, Any],
-            platform_mode: PlatformModes | None
+            platform_mode: PlatformModes | None,
+            api_config: dict[str, Any]
     ) -> None:
         session_id = decoded_data.get("user_session_id")
         user_id = decoded_data.get("user_id")
@@ -226,6 +227,12 @@ class AuthHandler:
 
             request.state.current_user = session_data.get("user")
             request.state.current_tenant_user = current_tenant_user
+
+            if not api_config.get('skip_totp_authentication', False):
+                if decoded_data.get('verify_totp') and not session_data.get('session').get('is_totp_verified'):
+                    raise AppAuthenticationError(
+                        f"TOTP verification is allowed for user"
+                    )
 
             if request.state.platform_mode not in current_tenant_user["allowed_platform_modes"]:
                 raise AppAuthenticationError(
