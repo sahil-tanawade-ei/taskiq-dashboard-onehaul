@@ -10,11 +10,11 @@ class UpsertTenantPreference(AsyncBaseCommand):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
         self.db_session = db_session
-        self.tenant_user_preference_repo = TenantPreferenceRepository(db_session=db_session)
+        self.tenant_preference_repo = TenantPreferenceRepository(db_session=db_session)
 
     async def execute(self) -> UpsertTenantPreferenceResponse:
         dto = TenantPreferenceUpsert.model_validate(self.request_dto)
 
-        response = await self.tenant_user_preference_repo.upsert_tenant_preference(upsert_dto=dto)
+        response = await self.tenant_preference_repo.upsert_tenant_preference(upsert_dto=dto)
 
         return UpsertTenantPreferenceResponse.model_validate(response)

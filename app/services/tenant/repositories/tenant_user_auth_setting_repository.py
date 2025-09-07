@@ -17,13 +17,16 @@ class TenantUserAuthSettingRepository(BaseRepository):
     async def create_auth_setting(
             self, create_dto: TenantUserAuthSettingCreate
     ) -> TenantUserAuthSettingRead:
+        auth_setting = await self.find_or_initialized_by({"tenant_user_id": create_dto.tenant_user_id, })
 
-        auth_setting = TenantUserAuthSetting(**create_dto.to_dict())
-        auth_setting.totp_secret = generate_totp_secret()
+        if not auth_setting.totp_secret:
+            auth_setting.totp_secret = generate_totp_secret()
 
         try:
-            self.db_session.add(auth_setting)
+            auth_setting = await self.update(auth_setting, **create_dto.to_dict())
+
             await self.db_session.flush()
+
             response = TenantUserAuthSettingRead.model_validate(auth_setting)
 
             if self.set_totp_secret_key:

@@ -8,3 +8,4 @@ class SetupTotpAuthConfigurationRequest(BaseSchema):
 class SetupTotpAuthConfigurationResponse(BaseSchema):
     base64_qr_image_string:  str
     id: int
+    totp_key: str

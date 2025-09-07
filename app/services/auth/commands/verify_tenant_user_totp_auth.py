@@ -5,7 +5,10 @@ from app.services.auth.schemas.verify_tenant_user_totp_auth_schema import Verify
     VerifyTenantUserTotpAuthResponse
 from app.services.tenant.repositories.tenant_user_auth_setting_repository import TenantUserAuthSettingRepository
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
+from app.services.tenant.schemas.tenant_user_auth_setting_schema import TenantUserAuthSettingUpdate
 from app.utils.totp_helper import verify_2fa
+from app.constants.enums.tenant_user_auth_setting_enums import TenantUserAuthSettingTotpState, \
+    TenantUserAuthSettingState
 
 
 class VerifyTenantUserTotpAuth(AsyncBaseCommand):
@@ -19,5 +22,24 @@ class VerifyTenantUserTotpAuth(AsyncBaseCommand):
         auth_setting = await self.auth_setting_repo.find_by_id(self.request_dto.id)
 
         response = verify_2fa(secret=auth_setting.totp_secret, topt=self.request_dto.totp)
+
+        state = None
+
+        if response:
+            totp_state = TenantUserAuthSettingTotpState.COMPLETED
+            if self.request_dto.state == TenantUserAuthSettingState.INACTIVE.value:
+                state = TenantUserAuthSettingState.INACTIVE
+        else:
+            totp_state = TenantUserAuthSettingTotpState.FAILED
+
+        update_dto = TenantUserAuthSettingUpdate(
+            id=auth_setting.id,
+            totp_state=totp_state
+        )
+
+        if state:
+            update_dto.state = state
+
+        await self.auth_setting_repo.update_auth_setting(update_dto=update_dto)
 
         return VerifyTenantUserTotpAuthResponse(verified=response)

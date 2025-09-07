@@ -47,4 +47,4 @@ class GetTotpSetupDetails(AsyncBaseCommand):
 
         image_base64 = setup_2fa(auth_setting.tenant_user_id, totp_secret)
 
-        return SetupTotpAuthConfigurationResponse(base64_qr_image_string=image_base64, id=auth_setting.id)
+        return SetupTotpAuthConfigurationResponse(totp_key=totp_secret,base64_qr_image_string=image_base64, id=auth_setting.id)

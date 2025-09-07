@@ -184,5 +184,15 @@
         "allowed": true
       }
     }
+  },
+  "set_tenant_totp_configs": {
+    "method": "POST",
+    "description": "Set Tenant Totp Configs",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }

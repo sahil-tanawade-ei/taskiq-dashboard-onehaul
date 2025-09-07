@@ -12,23 +12,13 @@ class TenantPreferenceRepository(BaseRepository):
     async def upsert_tenant_preference(
             self, upsert_dto: TenantPreferenceUpsert
     ) -> TenantPreferenceRead:
-        preference_id = upsert_dto.id
+        tenant_id = upsert_dto.tenant_id
 
-        if preference_id:
-            tenant_preference = await self.find_by_id(preference_id)
-            tenant_preference = await self.update(tenant_preference, **upsert_dto.to_dict())
-        else:
-            tenant_preference = await self.find_or_initialized_by(
-                {
-                    "tenant_id": upsert_dto.tenant_id,
-                    "preference_type": upsert_dto.preference_type,
-                }
-            )
-
-        if not tenant_preference:
-            raise Exception(f"tenant preference not found: {upsert_dto.tenant_id}")
+        tenant_preference = await self.find_or_initialized_by({"tenant_id": tenant_id, "preference_type": upsert_dto.preference_type})
 
         tenant_preference = await self.update(tenant_preference, **upsert_dto.to_dict())
+
+        await self.db_session.flush()
 
         return TenantPreferenceRead.model_validate(tenant_preference)
 
