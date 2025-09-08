@@ -14,6 +14,7 @@ from app.services.auth.helper.get_user_device_login_info import add_user_session
 from app.services.auth.schemas.verify_login_otp import VerifyLoginOtpRequest
 from app.services.otp.models.otp import Otp
 from app.services.otp.repositories.otp_repository import OtpRepositories
+from app.services.tenant.commands.get_tenant_user_platform_modes import GetTenantUserPlatformModes
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.commands.create_user_session import (
@@ -63,13 +64,17 @@ class VerifyLoginOtp(BaseCommand):
         session_data = await self.__create_user_session(otp, user, tenant_user)
         token_data = await self.__generate_token(session_data, user, otp)
 
+        allowed_platform_modes = await GetTenantUserPlatformModes(
+            db_session=self.db_session, tenant_user_id=tenant_user.id
+        ).run()
+
         return {
             "success": True,
             "access_token": token_data["token"],
             "user_id": user.id,
             "tenant_user": {
                 "id": tenant_user.id,
-                "allowed_platform_modes": tenant_user.allowed_platform_modes
+                "allowed_platform_modes": allowed_platform_modes
             }
         }
 
@@ -89,7 +94,6 @@ class VerifyLoginOtp(BaseCommand):
 
     async def __create_user_session(self, otp: Otp, user: User, tenant_user: TenantUser) -> dict[str, Any]:
         headers = self.request.headers or {}
-
 
         request_data = {
             "user_id": user.id,

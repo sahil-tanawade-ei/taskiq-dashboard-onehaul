@@ -12,6 +12,7 @@ from app.services.auth.commands.generate_auth_token import (
 )
 from app.services.auth.helper.get_user_device_login_info import add_user_session_info
 from app.services.auth.schemas.login_with_password import LoginRequest
+from app.services.tenant.commands.get_tenant_user_platform_modes import GetTenantUserPlatformModes
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.commands.create_user_session import (
     CreateUserSession,
@@ -68,6 +69,10 @@ class LoginWithPassword(BaseCommand):
 
         token_data = self.__generate_token(session_data, user)
 
+        allowed_platform_modes = await GetTenantUserPlatformModes(
+            db_session=self.db_session, tenant_user_id=tenant_user.id
+        ).run()
+
         try:
             return {
                 "user_id": user.id,
@@ -75,7 +80,7 @@ class LoginWithPassword(BaseCommand):
                 "success": True,
                 "tenant_user": {
                     "id": tenant_user.id,
-                    "allowed_platform_modes": tenant_user.allowed_platform_modes
+                    "allowed_platform_modes": allowed_platform_modes
                 }
             }
         except Exception as e:
@@ -91,4 +96,3 @@ class LoginWithPassword(BaseCommand):
 
         token_handler = GenerateAuthToken(request=request_dto, db_session=self.db_session)
         return token_handler.execute()
-
