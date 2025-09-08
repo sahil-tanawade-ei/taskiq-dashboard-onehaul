@@ -29,11 +29,14 @@ class GetTenantUserPlatformModes(AsyncBaseCommand):
         if PlatformModes.LOGISTICS.value in platform_modes:
             if await self.functional_mapping_repo.active_mapping_exists(self.tenant_user_id):
                 response_modes.append(PlatformModes.LOGISTICS)
-            else:
-                if PlatformModes.ADMIN_CENTER.value in platform_modes:
-                    response_modes.append(PlatformModes.ADMIN_CENTER)
 
-                if PlatformModes.ANALYTICS.value in platform_modes:
-                    response_modes.append(PlatformModes.ANALYTICS)
+        if PlatformModes.ADMIN_CENTER.value in platform_modes:
+            response_modes.append(PlatformModes.ADMIN_CENTER)
+
+        if PlatformModes.LOGISTICS.value in platform_modes and PlatformModes.LOGISTICS.value not in response_modes:
+            response_modes.append(PlatformModes.LOGISTICS)
+
+        if PlatformModes.ANALYTICS.value in platform_modes:
+            response_modes.append(PlatformModes.ANALYTICS)
 
         return [mode.value for mode in response_modes]
