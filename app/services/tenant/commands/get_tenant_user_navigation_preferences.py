@@ -9,6 +9,7 @@ from app.constants.enums.tenant_user_preference_enums import (
     TenantUserPreferenceTypeValue,
 )
 from app.extensions.base_command import BaseCommand
+from app.services.tenant.commands.get_tenant_user_platform_modes import GetTenantUserPlatformModes
 from app.services.tenant.models.tenant_user_preference import TenantUserPreference
 from app.services.tenant.repositories.tenant_user_functional_mapping_repository import (
     TenantUserFunctionalMappingRepository,
@@ -25,6 +26,7 @@ class GetTenantUserNavPreference(BaseCommand):
     def __init__(self, request_dto: GetTenantUserNavPreferenceRequest, db_session: AsyncSession):
         self.request_dto = request_dto
         self.db_session = db_session
+        self.platform_mode_repo = GetTenantUserPlatformModes(tenant_user_id=self.request_dto.tenant_user_id, db_session=self.db_session)
 
     async def execute(self) -> GetTenantUserNavPreferenceResponse:
         query = Select(TenantUserPreference).where(
@@ -37,8 +39,10 @@ class GetTenantUserNavPreference(BaseCommand):
         if include_entity:
             query = query.options(joinedload(TenantUserPreference.tenant_entity))
 
+        tenant_user_preferences = await self.platform_mode_repo.execute()
+
         results = (await self.db_session.execute(query)).scalars().all()
-        breakpoint()
+
         results = [
             {
                 **result.to_dict(),
@@ -60,6 +64,9 @@ class GetTenantUserNavPreference(BaseCommand):
         for preference_type in preference_types:
             key = preference_type.value
 
+            if key not in tenant_user_preferences:
+                continue
+
             if key == TenantUserPreferenceTypeValue.NAVIGATION_MODE.value and key not in responses:
                 navigation_mode = await self.get_navigation_mode_default_config()
                 responses[TenantUserPreferenceTypeValue.NAVIGATION_MODE.value] = navigation_mode
@@ -69,12 +76,16 @@ class GetTenantUserNavPreference(BaseCommand):
                 responses[TenantUserPreferenceTypeValue.ADMIN_CENTER.value] = admin_center
 
             if key == TenantUserPreferenceTypeValue.ANALYTICS.value and key not in responses:
-                responses[TenantUserPreferenceTypeValue.ANALYTICS.value] = await self.get_analytics_mode_default_config()
+                responses[
+                    TenantUserPreferenceTypeValue.ANALYTICS.value] = await self.get_analytics_mode_default_config()
 
             if key == TenantUserPreferenceTypeValue.LOGISTICS.value:
-                if key not in responses or not responses[TenantUserPreferenceTypeValue.LOGISTICS.value].tenant_entity_id:
-                    responses[TenantUserPreferenceTypeValue.LOGISTICS.value] = await self.get_logistics_mode_default_config(
-                        logistics=responses.get(TenantUserPreferenceTypeValue.LOGISTICS.value, TenantUserPreferenceRead()))
+                if key not in responses or not responses[
+                    TenantUserPreferenceTypeValue.LOGISTICS.value].tenant_entity_id:
+                    responses[
+                        TenantUserPreferenceTypeValue.LOGISTICS.value] = await self.get_logistics_mode_default_config(
+                        logistics=responses.get(TenantUserPreferenceTypeValue.LOGISTICS.value,
+                                                TenantUserPreferenceRead()))
 
         return GetTenantUserNavPreferenceResponse.model_validate({"preferences": responses})
 
@@ -105,7 +116,6 @@ class GetTenantUserNavPreference(BaseCommand):
             functional_mapping_repo = TenantUserFunctionalMappingRepository(db_session=self.db_session)
             entity_mapping = await functional_mapping_repo.fetch_oldest_active_entity(
                 tenant_user_id=self.request_dto.tenant_user_id)
-
 
         config = {"preference_type": TenantUserPreferenceTypeValue.LOGISTICS.value,
                   "default_value": TenantUserLogisticsMode.RMS.value}
