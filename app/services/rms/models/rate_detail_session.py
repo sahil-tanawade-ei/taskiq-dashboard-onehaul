@@ -1,3 +1,4 @@
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, validates, mapped_column
 
 from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionDataFormat
@@ -12,7 +13,7 @@ class RateDetailSession(PrimaryDbBaseModel):
     rate_detail_id: Mapped[int] = mapped_column(nullable=False, index=True)
     session_type: Mapped[str] = mapped_column(nullable=False, index=True)
     data_format: Mapped[str] = mapped_column(nullable=False)
-    content: Mapped[dict] = mapped_column(nullable=False, default={})
+    content: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
 
     def __repr__(self):
         return (
