@@ -19,7 +19,6 @@ class AllFilterFields(DirectFilterFields, IndirectFilterFields):
 
 class ListUserSessionDetailsRequest(BaseListRequestDto):
     filters: AllFilterFields | None = None
-    current_session_id: int | None = None
 
 
 class ListUserSessionDetailsSummary(BaseSchema):
