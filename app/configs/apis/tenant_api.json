@@ -109,7 +109,11 @@
     "method": "POST",
     "description": "Update Tenant User Navigation Preferences",
     "access_type": "private",
-    "allowed_all_platform_modes": true
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   },
   "get_tenant_user_navigation_preferences": {
     "method": "GET",
