@@ -64,17 +64,12 @@ class VerifyLoginOtp(BaseCommand):
         session_data = await self.__create_user_session(otp, user, tenant_user)
         token_data = await self.__generate_token(session_data, user, otp)
 
-        allowed_platform_modes = await GetTenantUserPlatformModes(
-            db_session=self.db_session, tenant_user_id=tenant_user.id
-        ).run()
-
         return {
             "success": True,
             "access_token": token_data["token"],
             "user_id": user.id,
             "tenant_user": {
-                "id": tenant_user.id,
-                "allowed_platform_modes": allowed_platform_modes
+                "id": tenant_user.id
             }
         }
 

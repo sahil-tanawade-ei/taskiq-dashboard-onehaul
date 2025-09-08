@@ -69,19 +69,12 @@ class LoginWithPassword(BaseCommand):
 
         token_data = self.__generate_token(session_data, user)
 
-        allowed_platform_modes = await GetTenantUserPlatformModes(
-            db_session=self.db_session, tenant_user_id=tenant_user.id
-        ).run()
-
         try:
             return {
                 "user_id": user.id,
                 "access_token": token_data["token"],
                 "success": True,
-                "tenant_user": {
-                    "id": tenant_user.id,
-                    "allowed_platform_modes": allowed_platform_modes
-                }
+                "tenant_user": {"id": tenant_user.id}
             }
         except Exception as e:
             raise AppSerializationError(f"Failed to generate token or serialize response: {e}") from e
