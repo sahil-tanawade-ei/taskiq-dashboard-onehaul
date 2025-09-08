@@ -15,7 +15,7 @@ class RateOneAssistDetailRepository(BaseRepository):
     async def create_rate_one_assist_detail(self, create_dto: RateOneAssistDetailCreate) -> RateOneAssistDetailRead:
         rate_one_assist_detail = await self.find_or_initialized_by({'rate_detail_id': create_dto.rate_detail_id})
 
-        update_fields = create_dto.to_dict(mode='python')
+        update_fields = create_dto.model_dump(mode='python')
 
         for key, value in update_fields.items():
             setattr(rate_one_assist_detail, key, value)

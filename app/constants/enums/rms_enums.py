@@ -96,6 +96,7 @@ class SeaFclFreightRateServiceRateSourceType(Enum):
     INCLUDED_IN_FREIGHT = "included_in_sea_fcl_freight"
     LINKED_SHEET = "linked_sheet"
 
+
 class RateOneAssistMovementTerm(Enum):
     EXW = "EXW"
     FCA = "FCA"
@@ -105,3 +106,13 @@ class RateOneAssistMovementTerm(Enum):
     DPU = "DPU"
     DDP = "DDP"
 
+
+class RateDetailSessionSessionType(Enum):
+    INITIAL = "initial"
+    VALIDATING = "validating"
+    REVIEW = "review"
+
+
+class RateDetailSessionDataFormat(Enum):
+    JSON = "json"
+    CSV = "csv"
