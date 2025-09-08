@@ -7,7 +7,7 @@ from app.services.tenant.schemas.tenant_user_preference import (
 
 class GetTenantUserNavPreferenceResponse(BaseSchema):
     preferences: dict[str, TenantUserPreferenceRead]
-
+    preference_keys: dict[str, str]
 
 class GetTenantUserNavPreferenceRequest(BaseSchema):
     tenant_user_id: int

@@ -28,7 +28,7 @@ class GetTenantUserNavPreference(BaseCommand):
 
     async def execute(self) -> GetTenantUserNavPreferenceResponse:
         query = Select(TenantUserPreference).where(
-            TenantUserPreference.applicability == "navigation",
+            TenantUserPreference.applicability == TenantUserPreferenceTypeValue.NAVIGATION_MODE.value,
             TenantUserPreference.tenant_user_id == self.request_dto.tenant_user_id
         )
 
@@ -38,7 +38,7 @@ class GetTenantUserNavPreference(BaseCommand):
             query = query.options(joinedload(TenantUserPreference.tenant_entity))
 
         results = (await self.db_session.execute(query)).scalars().all()
-
+        breakpoint()
         results = [
             {
                 **result.to_dict(),
@@ -60,21 +60,21 @@ class GetTenantUserNavPreference(BaseCommand):
         for preference_type in preference_types:
             key = preference_type.value
 
-            if key == 'navigation_mode' and key not in responses:
+            if key == TenantUserPreferenceTypeValue.NAVIGATION_MODE.value and key not in responses:
                 navigation_mode = await self.get_navigation_mode_default_config()
-                responses['navigation_mode'] = navigation_mode
+                responses[TenantUserPreferenceTypeValue.NAVIGATION_MODE.value] = navigation_mode
 
-            if key == 'admin_center' and key not in responses:
+            if key == TenantUserPreferenceTypeValue.ADMIN_CENTER.value and key not in responses:
                 admin_center = await self.get_admin_center_mode_default_config()
-                responses['admin_center'] = admin_center
+                responses[TenantUserPreferenceTypeValue.ADMIN_CENTER.value] = admin_center
 
-            if key == 'analytics' and key not in responses:
-                responses['analytics'] = await self.get_analytics_mode_default_config()
+            if key == TenantUserPreferenceTypeValue.ANALYTICS.value and key not in responses:
+                responses[TenantUserPreferenceTypeValue.ANALYTICS.value] = await self.get_analytics_mode_default_config()
 
-            if key == 'logistics':
-                if key not in responses or not responses['logistics'].tenant_entity_id:
-                    responses['logistics'] = await self.get_logistics_mode_default_config(
-                        logistics=responses.get('logistics', TenantUserPreferenceRead()))
+            if key == TenantUserPreferenceTypeValue.LOGISTICS.value:
+                if key not in responses or not responses[TenantUserPreferenceTypeValue.LOGISTICS.value].tenant_entity_id:
+                    responses[TenantUserPreferenceTypeValue.LOGISTICS.value] = await self.get_logistics_mode_default_config(
+                        logistics=responses.get(TenantUserPreferenceTypeValue.LOGISTICS.value, TenantUserPreferenceRead()))
 
         return GetTenantUserNavPreferenceResponse.model_validate({"preferences": responses})
 
@@ -83,9 +83,9 @@ class GetTenantUserNavPreference(BaseCommand):
         tenant_user = await tenant_user_repo.find_by_id(self.request_dto.tenant_user_id)
         allowed_modes = tenant_user.allowed_platform_modes
 
-        config = {"preference_type": TenantUserPreferenceTypeValue.Navigation_Mode.value}
+        config = {"preference_type": TenantUserPreferenceTypeValue.NAVIGATION_MODE.value}
 
-        if 'logistics' in allowed_modes:
+        if TenantUserPreferenceTypeValue.LOGISTICS.value in allowed_modes:
             config["default_value"] = TenantUserPreferenceTypeValue.LOGISTICS.value
         else:
             config["default_value"] = allowed_modes[0]
