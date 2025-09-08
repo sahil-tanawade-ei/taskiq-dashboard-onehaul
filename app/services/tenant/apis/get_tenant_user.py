@@ -10,7 +10,7 @@ router = TenantApiRouter()
 
 @router.get("/get_tenant_user")
 async def get_tenant_user(request: Request, tenant_user_id: int = Query()):
-    db_session = request.state.db_session
+    db_session = request.state.tenant_user_id
 
     request_dto = GetTenantUserRequestDto(tenant_user_id=tenant_user_id)
     handler = GetTenantUser(request_dto, db_session)

@@ -116,5 +116,11 @@
     "description": "Get Tenant User Navigation Preferences",
     "access_type": "private",
     "allowed_all_platform_modes": true
+  },
+  "get_tenant_user_profile_details": {
+    "method": "GET",
+    "description": "Get Tenant User Profile Details",
+    "access_type": "private",
+    "allowed_all_platform_modes": true
   }
 }
