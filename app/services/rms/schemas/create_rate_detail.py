@@ -1,11 +1,9 @@
 from datetime import datetime
 
-from pydantic import Field
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.rms_enums import RateAdditionMode, RateDocumentType, RateSource
 from app.extensions.base_schema import BaseSchema
-from app.services.rms.schemas.create_rate_one_assist_detail import CreateRateOneAssistDetailRequest
 
 
 class RateDetailRateProof(BaseSchema):

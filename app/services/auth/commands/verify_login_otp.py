@@ -14,7 +14,6 @@ from app.services.auth.helper.get_user_device_login_info import add_user_session
 from app.services.auth.schemas.verify_login_otp import VerifyLoginOtpRequest
 from app.services.otp.models.otp import Otp
 from app.services.otp.repositories.otp_repository import OtpRepositories
-from app.services.tenant.commands.get_tenant_user_platform_modes import GetTenantUserPlatformModes
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.commands.create_user_session import (

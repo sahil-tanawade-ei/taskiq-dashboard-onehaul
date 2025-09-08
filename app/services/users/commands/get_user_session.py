@@ -9,12 +9,16 @@ from app.constants.enums.user_session_enums import UserSessionMappingState, User
 from app.core.error_handler import AppValidationError
 from app.core.redis_cache import redis_cache
 from app.extensions.base_command import BaseCommand
-from app.services.tenant.commands.get_tenant_user_navigation_preferences import GetTenantUserNavPreference
+from app.services.tenant.commands.get_tenant_user_navigation_preferences import (
+    GetTenantUserNavPreference,
+)
 from app.services.tenant.commands.get_tenant_user_platform_modes import GetTenantUserPlatformModes
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
-from app.services.tenant.schemas.get_tenant_user_nav_preference import GetTenantUserNavPreferenceRequest
+from app.services.tenant.schemas.get_tenant_user_nav_preference import (
+    GetTenantUserNavPreferenceRequest,
+)
 from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.repositories.user_session_repository import UserSessionRepository

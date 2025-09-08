@@ -2,7 +2,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.locations.commands.find_or_create_tenant_location import FindOrCreateTenantLocation
+from app.services.locations.commands.find_or_create_tenant_location import (
+    FindOrCreateTenantLocation,
+)
 from app.services.locations.schemas.find_or_create_location import FindOrCreateLocationRequestDto
 from app.services.rms.repositories.rate_one_assist_detail_repository import (
     RateOneAssistDetailRepository,
@@ -11,7 +13,6 @@ from app.services.rms.schemas.create_rate_one_assist_detail import (
     CreateRateOneAssistDetailRequest,
     CreateRateOneAssistDetailResponse,
 )
-from app.services.rms.schemas.rate_one_assist_detail import RateOneAssistDetailCreate
 
 
 class CreateRateOneAssistDetail(AsyncBaseCommand):

@@ -1,13 +1,14 @@
 import csv
-import uuid
 import os
 import tempfile
-import requests
+import uuid
 from io import StringIO
-from typing import Any, List, Dict
+from typing import Any
+
+import requests
 
 from app.core.error_handler import AppValidationError
-from app.utils.r2_helper import get_r2_client, get_bucket_name, get_public_url, generate_object_key
+from app.utils.r2_helper import generate_object_key, get_bucket_name, get_public_url, get_r2_client
 
 
 class CSVManager:
@@ -16,7 +17,7 @@ class CSVManager:
         os.makedirs(storage_dir, exist_ok=True)
 
     @staticmethod
-    def csv_url_to_json(url: str) -> List[Dict[str, Any]]:
+    def csv_url_to_json(url: str) -> list[dict[str, Any]]:
         response = requests.get(url)
         response.raise_for_status()
         csv_reader = csv.DictReader(StringIO(response.text))
@@ -24,7 +25,7 @@ class CSVManager:
         return rows
 
     def json_to_csv_url(
-            self, data: List[Dict[str, Any]], filename: str | None = None, tenant: dict | None = None
+            self, data: list[dict[str, Any]], filename: str | None = None, tenant: dict | None = None
     ) -> str:
         if not data:
             raise AppValidationError("Empty JSON data cannot be converted to CSV")

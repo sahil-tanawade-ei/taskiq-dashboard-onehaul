@@ -12,7 +12,6 @@ from app.services.auth.commands.generate_auth_token import (
 )
 from app.services.auth.helper.get_user_device_login_info import add_user_session_info
 from app.services.auth.schemas.verify_microsoft import VerifyMicrosoftRequest
-from app.services.tenant.commands.get_tenant_user_platform_modes import GetTenantUserPlatformModes
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.commands.create_user_session import (
     CreateUserSession,

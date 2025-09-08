@@ -4,8 +4,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user_preference import TenantUserPreference
-from app.services.tenant.schemas.tenant_user_preference import TenantUserPreferenceCreate, \
-    TenantUserNavPreferenceReadSummary, TenantUserPreferenceUpdate
+from app.services.tenant.schemas.tenant_user_preference import (
+    TenantUserNavPreferenceReadSummary,
+    TenantUserPreferenceUpdate,
+)
 
 
 class TenantUserPreferenceRepository(BaseRepository):
@@ -45,7 +47,7 @@ class TenantUserPreferenceRepository(BaseRepository):
 
             return TenantUserNavPreferenceReadSummary.model_validate(tenant_user_preference)
         except Exception as e:
-            raise Exception(f"Error creating tenant_user_preference: {str(e)}")
+            raise Exception(f"Error creating tenant_user_preference: {e!s}")
 
 
 
