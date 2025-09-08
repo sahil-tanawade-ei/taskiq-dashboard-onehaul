@@ -10,10 +10,11 @@ router = TenantApiRouter()
 
 @router.get("/get_tenant_user_navigation_preferences", response_model=GetTenantUserNavPreferenceResponse)
 async def get_tenant_user_navigation_preferences(request: Request,
-                                                 tenant_user_id: int = Query(...), include_entity: bool = Query(True)):
+                                                 include_entity: bool = Query(True)):
     db_session = request.state.db_session
 
     async with transaction(db_session):
+        tenant_user_id = request.state.current_tenant_user.id
         request_dto = GetTenantUserNavPreferenceRequest(tenant_user_id=tenant_user_id, include_entity= include_entity)
 
         get_tenant_user_service = GetTenantUserNavPreference(request_dto=request_dto, db_session=db_session)
