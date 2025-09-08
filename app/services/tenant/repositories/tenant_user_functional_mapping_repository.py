@@ -2,6 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
+
 from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
@@ -105,4 +106,23 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(
                 f"Unexpected error during oldest active entity lookup: {e!s}"
+            ) from e
+
+    async def active_mapping_exists(self, tenant_user_id: int) -> bool:
+        try:
+            stmt = (
+                select(TenantUserFunctionalMapping)
+                .where(TenantUserFunctionalMapping.tenant_user_id == tenant_user_id)
+                .where(TenantUserFunctionalMapping.state == TenantUserFunctionalMappingState.ACTIVE.value)
+                .limit(1)
+            )
+
+            result = await self.db_session.execute(stmt)
+            mapping = result.scalars().first()
+
+            return mapping is not None
+
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                f"Database error occurred while checking for active tenant user functional mappings: {e!s}"
             ) from e

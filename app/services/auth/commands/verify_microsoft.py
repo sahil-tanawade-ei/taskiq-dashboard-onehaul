@@ -52,7 +52,7 @@ class VerifyMicrosoft(BaseCommand):
             "auth_mode": UserSessionAuthMode.SSO,
         }
 
-        request_data = add_user_session_info(request_data, self.request )
+        request_data = add_user_session_info(request_data, self.request)
 
         request_data = CreateUserSessionRequest.model_validate(request_data)
 
@@ -68,8 +68,7 @@ class VerifyMicrosoft(BaseCommand):
                 "access_token": token_data["token"],
                 "success": True,
                 "tenant_user": {
-                    "id": tenant_user.id,
-                    "allowed_platform_modes": tenant_user.allowed_platform_modes
+                    "id": tenant_user.id
                 }
             }
         except Exception as e:

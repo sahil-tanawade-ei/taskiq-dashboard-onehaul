@@ -54,6 +54,7 @@ class AuthHandler:
         self._validate_http_method(request.method, api_config.get("method"))
 
         request.state.db_session = db_session
+
         request.state.platform_mode = x_platform_mode.value if x_platform_mode else None
 
         request.state.current_tenant = await self.get_current_tenant(
@@ -161,6 +162,7 @@ class AuthHandler:
         request.state.user_id = user_id
         request.state.session_id = session_id
 
+
         self._validate_platform_mode_access(request.state.platform_mode, api_config)
 
         if path_info.api_name != "get_user_session":
@@ -226,6 +228,7 @@ class AuthHandler:
 
             request.state.current_user = session_data.get("user")
             request.state.current_tenant_user = current_tenant_user
+            request.state.tenant_user_id = session_data.get('tenant_user', {}).get('id')
 
             if not api_config.get("allowed_all_platform_modes", False) and request.state.platform_mode not in \
                     current_tenant_user["allowed_platform_modes"]:

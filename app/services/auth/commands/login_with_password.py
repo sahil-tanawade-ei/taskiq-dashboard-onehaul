@@ -73,10 +73,7 @@ class LoginWithPassword(BaseCommand):
                 "user_id": user.id,
                 "access_token": token_data["token"],
                 "success": True,
-                "tenant_user": {
-                    "id": tenant_user.id,
-                    "allowed_platform_modes": tenant_user.allowed_platform_modes
-                }
+                "tenant_user": {"id": tenant_user.id}
             }
         except Exception as e:
             raise AppSerializationError(f"Failed to generate token or serialize response: {e}") from e
@@ -91,4 +88,3 @@ class LoginWithPassword(BaseCommand):
 
         token_handler = GenerateAuthToken(request=request_dto, db_session=self.db_session)
         return token_handler.execute()
-

@@ -9,11 +9,16 @@ from app.constants.enums.user_session_enums import UserSessionMappingState, User
 from app.core.error_handler import AppValidationError
 from app.core.redis_cache import redis_cache
 from app.extensions.base_command import BaseCommand
-from app.services.tenant.commands.get_tenant_user_navigation_preferences import GetTenantUserNavPreference
+from app.services.tenant.commands.get_tenant_user_navigation_preferences import (
+    GetTenantUserNavPreference,
+)
+from app.services.tenant.commands.get_tenant_user_platform_modes import GetTenantUserPlatformModes
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
-from app.services.tenant.schemas.get_tenant_user_nav_preference import GetTenantUserNavPreferenceRequest
+from app.services.tenant.schemas.get_tenant_user_nav_preference import (
+    GetTenantUserNavPreferenceRequest,
+)
 from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_repository import UserRepository
 from app.services.users.repositories.user_session_repository import UserSessionRepository
@@ -171,9 +176,16 @@ class GetUserSession(BaseCommand):
         if tenant_user:
             navigation_preferences = await self.get_navigation_preferences(tenant_user)
 
+        allowed_platform_modes = await GetTenantUserPlatformModes(
+            db_session=self.db_session, tenant_user_id=tenant_user.id
+        ).run()
+
+        tenant_user_data = tenant_user.to_dict()
+        tenant_user_data["allowed_platform_modes"] = allowed_platform_modes
+
         response = {
             "session": session.to_dict() if hasattr(session, "to_dict") else session.__dict__,
-            "tenant_user": tenant_user.to_dict() if hasattr(tenant_user, "to_dict") else tenant_user.__dict__,
+            "tenant_user": tenant_user_data,
             "user": tenant_user.user.to_dict() if hasattr(tenant_user.user, "to_dict") else tenant_user.user.__dict__,
             "tenant_entities": tenant_entities,
             "navigation_preferences": navigation_preferences

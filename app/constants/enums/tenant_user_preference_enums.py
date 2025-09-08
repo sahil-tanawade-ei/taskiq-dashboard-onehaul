@@ -1,7 +1,5 @@
 import enum
 
-from app.constants.enums.global_enums import PlatformModes
-
 
 class TenantUserPreferenceState(enum.Enum):
     ACTIVE = "active"
