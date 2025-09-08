@@ -1,12 +1,18 @@
+from typing import Any
+
 from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionDataFormat
 from app.extensions.base_schema import BaseSchema
+
+
+class RateDetailSessionContent(BaseSchema):
+    data: Any
 
 
 class BaseRateDetailSession(BaseSchema):
     rate_detail_id: int
     session_type: RateDetailSessionSessionType
     data_format: RateDetailSessionDataFormat
-    content: dict
+    content: RateDetailSessionContent
 
 
 class RateDetailSessionCreate(BaseRateDetailSession):
