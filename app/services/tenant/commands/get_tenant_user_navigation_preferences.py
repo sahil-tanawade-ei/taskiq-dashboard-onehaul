@@ -2,17 +2,23 @@ from sqlalchemy import Select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from app.constants.enums.tenant_user_preference_enums import TenantUserPreferenceTypeValue, \
-    TenantUserPreferenceAdminMode, TenantUserLogisticsMode, TenantUserAnalyticsMode
+from app.constants.enums.tenant_user_preference_enums import (
+    TenantUserAnalyticsMode,
+    TenantUserLogisticsMode,
+    TenantUserPreferenceAdminMode,
+    TenantUserPreferenceTypeValue,
+)
 from app.extensions.base_command import BaseCommand
-from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
 from app.services.tenant.models.tenant_user_preference import TenantUserPreference
+from app.services.tenant.repositories.tenant_user_functional_mapping_repository import (
+    TenantUserFunctionalMappingRepository,
+)
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
-from app.services.tenant.schemas.get_tenant_user_nav_preference import GetTenantUserNavPreferenceRequest, \
-    GetTenantUserNavPreferenceResponse
+from app.services.tenant.schemas.get_tenant_user_nav_preference import (
+    GetTenantUserNavPreferenceRequest,
+    GetTenantUserNavPreferenceResponse,
+)
 from app.services.tenant.schemas.tenant_user_preference import TenantUserPreferenceRead
-from app.services.tenant.repositories.tenant_user_functional_mapping_repository import \
-    TenantUserFunctionalMappingRepository
 
 
 class GetTenantUserNavPreference(BaseCommand):

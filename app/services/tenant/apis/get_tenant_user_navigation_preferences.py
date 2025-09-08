@@ -1,9 +1,14 @@
+from fastapi import Query, Request
+
 from app.db.transaction import transaction
-from app.services.tenant.commands.get_tenant_user_navigation_preferences import GetTenantUserNavPreference
+from app.services.tenant.commands.get_tenant_user_navigation_preferences import (
+    GetTenantUserNavPreference,
+)
+from app.services.tenant.schemas.get_tenant_user_nav_preference import (
+    GetTenantUserNavPreferenceRequest,
+    GetTenantUserNavPreferenceResponse,
+)
 from app.services.tenant.tenant_api_router import TenantApiRouter
-from app.services.tenant.schemas.get_tenant_user_nav_preference import GetTenantUserNavPreferenceRequest, \
-    GetTenantUserNavPreferenceResponse
-from fastapi import Request, Query
 
 router = TenantApiRouter()
 

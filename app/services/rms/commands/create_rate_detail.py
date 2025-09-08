@@ -3,14 +3,12 @@ from starlette.requests import Request
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_document import CreatRateDocument
-from app.services.rms.commands.create_rate_one_assist_detail import CreateRateOneAssistDetail
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.schemas.create_rate_detail import (
     CreateRateDetailRequest,
     CreateRateDetailResponse,
 )
 from app.services.rms.schemas.create_rate_document import CreateRateDocumentRequest
-from app.services.rms.schemas.create_rate_one_assist_detail import CreateRateOneAssistDetailRequest
 from app.services.rms.schemas.rate_detail import RateDetailCreate
 
 
