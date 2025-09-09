@@ -5,6 +5,7 @@ from app.services.tenant.schemas.tenant_preference_schema import (
 
 
 class UpsertTenantPreferenceRequest(TenantPreferenceUpsert):
+    tenant_id: int | None = None
     pass
 
 class UpsertTenantPreferenceResponse(TenantPreferenceRead):

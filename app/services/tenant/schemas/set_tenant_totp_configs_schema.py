@@ -8,9 +8,10 @@ from app.services.tenant.schemas.upsert_tenant_preference_schema import (
 
 
 class SetTenantTotpConfigsRequest(BaseSchema):
+    tenant_id: int | None = None
     tenant_preference: UpsertTenantPreferenceRequest | None = None
-    active_tenant_users: list[CreateTenantUserAuthSettingRequest] | None = None
-    inactive_tenant_users: list[CreateTenantUserAuthSettingRequest] | None = None
+    mandatory_totp_tenant_user_ids: list[int] | None = None
+    excluded_totp_tenant_user_ids: list[int] | None = None
 
 class SetTenantTotpConfigsResponse(BaseSchema):
     message: str | None = None
