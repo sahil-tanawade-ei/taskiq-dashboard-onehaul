@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Dict
 
 from pydantic import UUID4, BaseModel, EmailStr
 
@@ -54,4 +53,4 @@ class GetUserSessionResponse(BaseModel):
     user: UserResponse
     tenant_entities: list[TenantEntityResponse]
     tenant: TenantRead
-    navigation_preferences: Dict[str, TenantUserPreferenceRead] | None = None
+    navigation_preferences: dict[str, TenantUserPreferenceRead] | None = None

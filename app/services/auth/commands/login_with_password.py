@@ -11,9 +11,7 @@ from app.services.auth.commands.generate_auth_token import (
     GenerateAuthTokenRequest,
 )
 from app.services.auth.helper.get_user_device_login_info import add_user_session_info
-from app.services.auth.helper.totp_setting_helper import totp_setup_required, totp_verification_required
 from app.services.auth.schemas.login_with_password import LoginRequest
-from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.users.commands.create_user_session import (
     CreateUserSession,
@@ -36,14 +34,7 @@ class LoginWithPassword(BaseCommand):
     async def execute(self):
         user = await self.user_repo.find_by('email', self.request_dto.email)
 
-        includes = ["tenant.tenant_preferences", "auth_settings"]
-
-        tenant_user = await self.tenant_user_repo.get_by_with_includes(TenantUser, {"user_id": user.id},
-                                                                       includes=includes)
-        is_totp_setup_required = totp_setup_required(tenant_user)
-
-        is_totp_verification_required = totp_verification_required(tenant_user=tenant_user,
-                                                                   is_totp_setup_required=is_totp_setup_required)
+        tenant_user = await self.tenant_user_repo.find_by('user_id', user.id)
 
         if not user:
             raise AppNotFoundError("User not found")
@@ -75,30 +66,22 @@ class LoginWithPassword(BaseCommand):
             request_dto_data, self.db_session, tenant_user=tenant_user
         ).execute()
 
-        extra_data = {"is_totp_verification_required": is_totp_verification_required}
-
-        token_data = self.__generate_token(session_data, user, extra_data)
+        token_data = self.__generate_token(session_data, user)
 
         try:
             return {
                 "user_id": user.id,
                 "access_token": token_data["token"],
                 "success": True,
-                "tenant_user": {
-                    "id": tenant_user.id,
-                    "allowed_platform_modes": tenant_user.allowed_platform_modes
-                },
-                "is_totp_setup_required": is_totp_setup_required,
-                "is_totp_verification_required": is_totp_verification_required
+                "tenant_user": {"id": tenant_user.id}
             }
         except Exception as e:
             raise AppSerializationError(f"Failed to generate token or serialize response: {e}") from e
 
-    def __generate_token(self, session: dict[str, Any], user: User, extra_params: dict[str, Any]) -> dict[str, Any]:
+    def __generate_token(self, session: dict[str, Any], user: User) -> dict[str, Any]:
         request_dto_data = {
             "user_id": user.id,
-            "user_session_id": session['session_id'],
-            "verify_totp": extra_params.get("is_totp_verification_required")
+            "user_session_id": session['session_id']
         }
 
         request_dto = GenerateAuthTokenRequest.model_validate(request_dto_data)

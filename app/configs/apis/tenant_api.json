@@ -109,90 +109,18 @@
     "method": "POST",
     "description": "Update Tenant User Navigation Preferences",
     "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
+    "allowed_all_platform_modes": true
   },
   "get_tenant_user_navigation_preferences": {
     "method": "GET",
     "description": "Get Tenant User Navigation Preferences",
     "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
+    "allowed_all_platform_modes": true
   },
-  "create_tenant": {
-    "method": "POST",
-    "description": "Create a new  tenant",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "update_tenant": {
-    "method": "PUT",
-    "description": "Update a tenant",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "get_tenant": {
+  "get_tenant_user_profile_details": {
     "method": "GET",
-    "description": "Get a tenant details",
+    "description": "Get Tenant User Profile Details",
     "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "upsert_tenant_preference": {
-    "method": "POST",
-    "description": "Update or Create  a tenant preferences",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "create_tenant_user_auth_setting": {
-    "method": "POST",
-    "description": "Create Tenant User Auth Setting",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "update_tenant_user_auth_setting": {
-    "method": "PUT",
-    "description": "Update Tenant User Auth Setting",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "set_tenant_totp_configs": {
-    "method": "POST",
-    "description": "Set Tenant Totp Configs",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
+    "allowed_all_platform_modes": true
   }
 }

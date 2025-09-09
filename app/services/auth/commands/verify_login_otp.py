@@ -68,8 +68,7 @@ class VerifyLoginOtp(BaseCommand):
             "access_token": token_data["token"],
             "user_id": user.id,
             "tenant_user": {
-                "id": tenant_user.id,
-                "allowed_platform_modes": tenant_user.allowed_platform_modes
+                "id": tenant_user.id
             }
         }
 
@@ -89,7 +88,6 @@ class VerifyLoginOtp(BaseCommand):
 
     async def __create_user_session(self, otp: Otp, user: User, tenant_user: TenantUser) -> dict[str, Any]:
         headers = self.request.headers or {}
-
 
         request_data = {
             "user_id": user.id,
