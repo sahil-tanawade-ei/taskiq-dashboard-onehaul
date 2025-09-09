@@ -14,4 +14,4 @@ class TenantEntityBranch(PrimaryDbBaseModel):
 
     tenant_entity = relationship("TenantEntity", back_populates="branches")
     tenant = relationship("Tenant", back_populates="entity_branches")
-    country = relationship("Country", backref="entity_branches")
+    #country = relationship("Country", backref="entity_branches")

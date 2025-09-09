@@ -5,11 +5,8 @@ from app.services.tenant.repositories.tenant_user_preference_repo import (
     TenantUserPreferenceRepository,
 )
 from app.services.tenant.schemas.tenant_user_preference import TenantUserPreferenceUpdate
-from app.services.tenant.schemas.update_tenant_user_nav_preference import (
-    UpdateTenantUserNavigationPreferenceRequest,
-    UpdateTenantUserNavigationPreferenceResponse,
-)
-
+from app.services.tenant.schemas.update_tenant_user_nav_preference_schema import \
+    UpdateTenantUserNavigationPreferenceRequest, UpdateTenantUserNavigationPreferenceResponse
 
 class UpdateTenantUserPreference(BaseCommand):
     def __init__(self, request_dto: UpdateTenantUserNavigationPreferenceRequest, db_session: AsyncSession):
