@@ -32,6 +32,7 @@ class RateDocumentState(Enum):
 class RateDocumentType(Enum):
     RATE_SOURCE_PROOF = "rate_source_proof"
     RATE_REFERENCE_DOCUMENT = "rate_reference_document"
+    RATE_BULK_ADD_SHEET = "rate_bulk_add_sheet"
 
 
 class SeaFclFreightRateMovementType(Enum):
@@ -95,6 +96,7 @@ class SeaFclFreightRateServiceRateSourceType(Enum):
     INCLUDED_IN_FREIGHT = "included_in_sea_fcl_freight"
     LINKED_SHEET = "linked_sheet"
 
+
 class RateOneAssistMovementTerm(Enum):
     EXW = "EXW"
     FCA = "FCA"
@@ -104,3 +106,13 @@ class RateOneAssistMovementTerm(Enum):
     DPU = "DPU"
     DDP = "DDP"
 
+
+class RateDetailSessionSessionType(Enum):
+    INITIAL = "initial"
+    VALIDATING = "validating"
+    REVIEW = "review"
+
+
+class RateDetailSessionDataFormat(Enum):
+    JSON = "json"
+    CSV = "csv"

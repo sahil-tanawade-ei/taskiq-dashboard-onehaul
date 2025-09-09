@@ -1,6 +1,6 @@
 from typing import cast
 
-from sqlalchemy import Select
+from sqlalchemy import Select, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -40,5 +40,8 @@ class TenantOperatorRepository(BaseRepository):
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
         search_query = search_query.lower()
         return query.where(
-            TenantOperator.name.ilike(f"%{search_query}%")
+            or_(
+                TenantOperator.name.ilike(f"%{search_query}%"),
+                TenantOperator.abbreviation.ilike(f"%{search_query}%")
+            )
         )

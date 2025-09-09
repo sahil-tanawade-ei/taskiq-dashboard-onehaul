@@ -4,9 +4,10 @@ from pydantic import Field
 from utility_app.constants.enums.charge_code_enums import ApplicableUnitTypes
 
 from app.constants.enums.rms_enums import (
+    SeaFclFreightRateChargeState,
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateServiceRateSourceType,
-    SeaFclFreightRateValidityBasis, SeaFclFreightRateChargeState,
+    SeaFclFreightRateValidityBasis,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.create_rate_detail import RateDetailRateProof

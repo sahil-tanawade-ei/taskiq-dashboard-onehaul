@@ -84,10 +84,7 @@ class LoginWithPassword(BaseCommand):
                 "user_id": user.id,
                 "access_token": token_data["token"],
                 "success": True,
-                "tenant_user": {
-                    "id": tenant_user.id,
-                    "allowed_platform_modes": tenant_user.allowed_platform_modes
-                },
+                "tenant_user": {"id": tenant_user.id},
                 "is_totp_setup_required": is_totp_setup_required,
                 "is_totp_verification_required": is_totp_verification_required
             }

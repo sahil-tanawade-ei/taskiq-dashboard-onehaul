@@ -1,7 +1,5 @@
 import enum
 
-from app.constants.enums.global_enums import PlatformModes
-
 
 class TenantUserPreferenceState(enum.Enum):
     ACTIVE = "active"
@@ -16,7 +14,7 @@ class TenantUserPreferenceTypeValue( enum.Enum):
     ADMIN_CENTER = "admin_center"
     LOGISTICS = "logistics"
     ANALYTICS = "analytics"
-    Navigation_Mode = "navigation_mode"
+    NAVIGATION_MODE = "navigation_mode"
 
 class TenantUserPreferenceAdminMode(enum.Enum):
     GENERAL = "general"

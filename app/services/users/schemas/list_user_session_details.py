@@ -21,7 +21,6 @@ class ListUserSessionDetailsRequest(BaseListRequestDto):
     filters: AllFilterFields | None = None
     current_session_id: int | None = None
 
-
 class ListUserSessionDetailsSummary(BaseSchema):
     platform: Platform | None = None
     state: UserSessionMappingState | None = None

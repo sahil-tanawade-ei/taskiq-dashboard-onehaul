@@ -4,7 +4,7 @@ from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateState, SeaFclFreightRateChargeState
+from app.constants.enums.rms_enums import SeaFclFreightRateChargeState, SeaFclFreightRateState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.commands.get_service_mandatory_charges import (
@@ -17,7 +17,9 @@ from app.services.charge_codes.schemas.get_service_mandatory_charges import (
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead
 from app.services.rms.schemas.rate_detail import RateDetailSummary
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import SeaFclFreightRateCharge
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import (
+    SeaFclFreightRateCharge,
+)
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import (
     SeaFclFreightRateService,
 )
@@ -32,7 +34,8 @@ from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate_attribute
     GetSeaFclFreightRateAttributesResponse,
 )
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
-    SeaFclFreightRateServiceReadSummaryWithCharges, SeaFclFreightRateServiceReadSummaryWithChargesSummary,
+    SeaFclFreightRateServiceReadSummaryWithCharges,
+    SeaFclFreightRateServiceReadSummaryWithChargesSummary,
 )
 
 

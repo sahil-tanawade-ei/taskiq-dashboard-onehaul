@@ -1,8 +1,8 @@
-from typing import Dict
 
 from app.extensions.base_schema import BaseSchema
-from app.services.tenant.schemas.tenant_user_preference import TenantUserPreferenceRead, TenantUserPreferenceCreate, \
-    TenantUserNavPreferenceCreate
+from app.services.tenant.schemas.tenant_user_preference import (
+    TenantUserNavPreferenceCreate,
+)
 
 
 class UpdateTenantUserNavigationPreferenceResponse(BaseSchema):
@@ -10,6 +10,6 @@ class UpdateTenantUserNavigationPreferenceResponse(BaseSchema):
 
 
 class UpdateTenantUserNavigationPreferenceRequest(BaseSchema):
-    tenant_user_id: int
-    preferences: Dict[str, TenantUserNavPreferenceCreate]
+    tenant_user_id: int | None = None
+    preferences: dict[str, TenantUserNavPreferenceCreate]
 
