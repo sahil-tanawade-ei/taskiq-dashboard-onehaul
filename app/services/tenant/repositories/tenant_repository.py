@@ -107,7 +107,7 @@ class TenantRepository(BaseRepository):
         tenant_id = dto.id
 
         tenant = await self.find_by_id(tenant_id)
-        breakpoint()
+
         if not tenant:
             raise Exception(f"tenant with id {tenant_id} not found")
 

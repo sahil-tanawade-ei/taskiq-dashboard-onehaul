@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from app.constants.enums.tenant_enums import TenantState
+from app.constants.enums.tenant_enums import TenantState, TenantAliasNames
 from app.extensions.base_schema import BaseSchema
 
 
@@ -10,9 +10,9 @@ class TenantSchema(BaseSchema):
     subdomain: str
     logo_url: str | None = None
     oh_tenant_id: int
-    entity_alias_name: str | None = None
-    branch_alias_name: str | None = None
-    product_unit_alias_name: str | None = None
+    entity_alias_name: str | None = TenantAliasNames.ENTITY
+    branch_alias_name: str | None = TenantAliasNames.BRANCH
+    product_unit_alias_name: str | None = TenantAliasNames.PRODUCT_UNIT
 
 
 class TenantRead(TenantSchema):
@@ -24,10 +24,17 @@ class TenantCreate(TenantSchema):
     state: TenantState = TenantState.ACTIVE
 
 
-class TenantUpdate(TenantSchema):
+class TenantUpdate(BaseSchema):
     id: int
-    state: TenantState | None = None
+    tenant_name: str | None = None
+    domain: str | None = None
+    subdomain: str | None = None
+    logo_url: str | None = None
     oh_tenant_id: int | None = None
+    entity_alias_name: str | None = TenantAliasNames.ENTITY
+    branch_alias_name: str | None = TenantAliasNames.BRANCH
+    product_unit_alias_name: str | None = TenantAliasNames.PRODUCT_UNIT
+    state: TenantState | None = None
 
 
 class TenantEntityCreate(BaseSchema):

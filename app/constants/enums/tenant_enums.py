@@ -6,6 +6,7 @@ class TenantState(enum.Enum):
     INACTIVE = "inactive"
     INVITED = "invited"
 
+
 class TenantLoginMethods(enum.Enum):
     OTP = "otp"
     PASSWORD = "password"
@@ -16,8 +17,9 @@ class TenantLoginMethods(enum.Enum):
 class TenantUserLoginMethods(enum.Enum):
     OTP = "otp"
     PASSWORD = "password"
-    SSO="sso"
+    SSO = "sso"
     DEFAULT_LOGIN_METHOD = PASSWORD
+
 
 class TenantUserOnboardingState(enum.Enum):
     PENDING = "pending"
@@ -29,14 +31,23 @@ class TenantUserState(enum.Enum):
     INACTIVE = "inactive"
     INVITED = "invited"
 
+
 class TenantEntityState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
 
 class TenantEntityUserState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
 
+
 class TenantUserFunctionalMappingState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
+
+class TenantAliasNames(enum.Enum):
+    ENTITY = "entity"
+    BRANCH = "branch"
+    PRODUCT_UNIT = "product_unit"
