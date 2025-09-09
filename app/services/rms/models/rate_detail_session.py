@@ -1,7 +1,7 @@
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, validates, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, validates
 
-from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionDataFormat
+from app.constants.enums.rms_enums import RateDetailSessionDataFormat, RateDetailSessionSessionType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 

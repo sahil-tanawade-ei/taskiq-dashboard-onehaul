@@ -1,7 +1,11 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.extensions.base_command import  AsyncBaseCommand
+
+from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.repositories.tenant_preference_repository import TenantPreferenceRepository
-from app.services.tenant.schemas.set_tenant_totp_configs_schema import SetTenantTotpConfigsRequest, SetTenantTotpConfigsResponse
+from app.services.tenant.schemas.set_tenant_totp_configs_schema import (
+    SetTenantTotpConfigsRequest,
+    SetTenantTotpConfigsResponse,
+)
 from app.services.tenant.schemas.tenant_preference_schema import TenantPreferenceUpsert
 
 

@@ -1,7 +1,10 @@
-from sqlalchemy import Integer, ForeignKey, Boolean, String
+from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from app.constants.enums.tenant_user_auth_setting_enums import TenantUserAuthSettingTotpState, \
-    TenantUserAuthSettingState
+
+from app.constants.enums.tenant_user_auth_setting_enums import (
+    TenantUserAuthSettingState,
+    TenantUserAuthSettingTotpState,
+)
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 

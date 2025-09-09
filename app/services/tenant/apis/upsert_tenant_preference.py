@@ -1,7 +1,12 @@
 from starlette.requests import Request
-from app.services.tenant.tenant_api_router import TenantApiRouter
-from app.services.tenant.schemas.upsert_tenant_preference_schema import UpsertTenantPreferenceRequest, UpsertTenantPreferenceResponse
+
 from app.services.tenant.commands.upsert_tenant_preference import UpsertTenantPreference
+from app.services.tenant.schemas.upsert_tenant_preference_schema import (
+    UpsertTenantPreferenceRequest,
+    UpsertTenantPreferenceResponse,
+)
+from app.services.tenant.tenant_api_router import TenantApiRouter
+
 router = TenantApiRouter()
 
 

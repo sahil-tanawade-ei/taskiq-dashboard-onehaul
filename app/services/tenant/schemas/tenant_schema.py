@@ -1,6 +1,6 @@
 from datetime import datetime
-from app.constants.enums.tenant_enums import TenantState
 
+from app.constants.enums.tenant_enums import TenantState
 from app.extensions.base_schema import BaseSchema
 
 

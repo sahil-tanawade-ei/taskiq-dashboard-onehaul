@@ -1,6 +1,10 @@
 from starlette.requests import Request
+
 from app.services.tenant.commands.update_tenant import UpdateTenant
-from app.services.tenant.schemas.update_tenant_schema import UpdateTenantRequest, UpdateTenantResponse
+from app.services.tenant.schemas.update_tenant_schema import (
+    UpdateTenantRequest,
+    UpdateTenantResponse,
+)
 from app.services.tenant.tenant_api_router import TenantApiRouter
 
 router = TenantApiRouter()

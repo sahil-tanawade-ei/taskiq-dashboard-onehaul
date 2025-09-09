@@ -51,4 +51,4 @@ class TenantUserPreferenceRepository(BaseRepository):
 
             return TenantUserNavPreferenceReadSummary.model_validate(tenant_user_preference)
         except SQLAlchemyError as e:
-            raise AppDatabaseError(f"Error creating tenant_user_preference: {str(e)}")
+            raise AppDatabaseError(f"Error creating tenant_user_preference: {e!s}")

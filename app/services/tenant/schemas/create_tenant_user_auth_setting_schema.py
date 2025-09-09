@@ -1,5 +1,7 @@
-from app.services.tenant.schemas.tenant_user_auth_setting_schema import TenantUserAuthSettingRead, \
-    TenantUserAuthSettingCreate
+from app.services.tenant.schemas.tenant_user_auth_setting_schema import (
+    TenantUserAuthSettingCreate,
+    TenantUserAuthSettingRead,
+)
 
 
 class CreateTenantUserAuthSettingRequest(TenantUserAuthSettingCreate):

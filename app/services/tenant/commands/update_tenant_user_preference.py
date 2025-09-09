@@ -1,10 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.extensions.base_command import BaseCommand, AsyncBaseCommand
-from app.services.tenant.repositories.tenant_user_preference_repo import TenantUserPreferenceRepository
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.tenant.repositories.tenant_user_preference_repo import (
+    TenantUserPreferenceRepository,
+)
 from app.services.tenant.schemas.tenant_user_preference import TenantUserPreferenceUpdate
-from app.services.tenant.schemas.update_tenant_user_nav_preference_schema import \
-    UpdateTenantUserNavigationPreferenceRequest, UpdateTenantUserNavigationPreferenceResponse
+from app.services.tenant.schemas.update_tenant_user_nav_preference_schema import (
+    UpdateTenantUserNavigationPreferenceRequest,
+    UpdateTenantUserNavigationPreferenceResponse,
+)
 
 
 class UpdateTenantUserPreference(AsyncBaseCommand):

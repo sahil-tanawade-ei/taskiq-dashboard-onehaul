@@ -4,7 +4,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.rate_detail_session import RateDetailSession
-from app.services.rms.schemas.rate_detail_session import RateDetailSessionRead, RateDetailSessionCreate
+from app.services.rms.schemas.rate_detail_session import (
+    RateDetailSessionCreate,
+    RateDetailSessionRead,
+)
 
 
 class RateDetailSessionRepository(BaseRepository):

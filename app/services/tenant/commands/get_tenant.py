@@ -1,9 +1,10 @@
 from sqlalchemy import Select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.models.tenant import Tenant
 from app.services.tenant.repositories.tenant_repository import TenantRepository
-from app.services.tenant.schemas.get_tenant import GetTenantResponse, GetTenantRequest
+from app.services.tenant.schemas.get_tenant import GetTenantRequest, GetTenantResponse
 
 
 class GetTenant(AsyncBaseCommand):

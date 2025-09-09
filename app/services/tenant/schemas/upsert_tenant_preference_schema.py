@@ -1,4 +1,7 @@
-from app.services.tenant.schemas.tenant_preference_schema import TenantPreferenceUpsert, TenantPreferenceRead
+from app.services.tenant.schemas.tenant_preference_schema import (
+    TenantPreferenceRead,
+    TenantPreferenceUpsert,
+)
 
 
 class UpsertTenantPreferenceRequest(TenantPreferenceUpsert):

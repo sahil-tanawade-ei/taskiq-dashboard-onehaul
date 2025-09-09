@@ -11,7 +11,10 @@ from app.services.auth.commands.generate_auth_token import (
     GenerateAuthTokenRequest,
 )
 from app.services.auth.helper.get_user_device_login_info import add_user_session_info
-from app.services.auth.helper.totp_setting_helper import totp_setup_required, totp_verification_required
+from app.services.auth.helper.totp_setting_helper import (
+    totp_setup_required,
+    totp_verification_required,
+)
 from app.services.auth.schemas.login_with_password import LoginRequest
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository

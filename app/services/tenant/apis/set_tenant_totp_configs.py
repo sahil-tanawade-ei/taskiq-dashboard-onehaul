@@ -1,8 +1,12 @@
-from app.services.tenant.schemas.set_tenant_totp_configs_schema import SetTenantTotpConfigsRequest, SetTenantTotpConfigsResponse
-
 from starlette.requests import Request
-from app.services.tenant.tenant_api_router import TenantApiRouter
+
 from app.services.tenant.commands.set_tenant_totp_configs import SetTenantTotpConfigs
+from app.services.tenant.schemas.set_tenant_totp_configs_schema import (
+    SetTenantTotpConfigsRequest,
+    SetTenantTotpConfigsResponse,
+)
+from app.services.tenant.tenant_api_router import TenantApiRouter
+
 router = TenantApiRouter()
 
 

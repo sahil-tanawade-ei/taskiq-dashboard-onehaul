@@ -12,7 +12,8 @@ from app.services.tenant.schemas.tenant_schema import (
     TenantCreate,
     TenantEntityCreate,
     TenantEntityUserCreate,
-    TenantUpdate, TenantRead
+    TenantRead,
+    TenantUpdate,
 )
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
 
@@ -115,4 +116,4 @@ class TenantRepository(BaseRepository):
 
             return TenantRead.model_validate(tenant)
         except Exception as e:
-            raise Exception(f"Error while updating the tenant: {str(e)}")
+            raise Exception(f"Error while updating the tenant: {e!s}")

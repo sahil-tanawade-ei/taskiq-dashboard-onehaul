@@ -1,5 +1,6 @@
-from app.extensions.base_schema import BaseSchema
 from app.constants.enums.tenant_user_auth_setting_enums import TenantUserAuthSettingState
+from app.extensions.base_schema import BaseSchema
+
 
 class VerifyTenantUserTotpAuthRequest(BaseSchema):
     totp: str | None = None

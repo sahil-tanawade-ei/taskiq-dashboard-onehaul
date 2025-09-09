@@ -233,7 +233,7 @@ class AuthHandler:
             if not api_config.get('skip_totp_authentication', False):
                 if decoded_data.get('verify_totp') and not session_data.get('session').get('is_totp_verified'):
                     raise AppAuthenticationError(
-                        f"TOTP verification is allowed for user"
+                        "TOTP verification is allowed for user"
                     )
 
             if not api_config.get("allowed_all_platform_modes", False) and request.state.platform_mode not in \
