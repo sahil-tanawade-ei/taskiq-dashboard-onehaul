@@ -10,6 +10,6 @@ class UpdateTenantUserNavigationPreferenceResponse(BaseSchema):
 
 
 class UpdateTenantUserNavigationPreferenceRequest(BaseSchema):
-    tenant_user_id: int
+    tenant_user_id: int | None = None
     preferences: dict[str, TenantUserNavPreferenceCreate]
 
