@@ -1,8 +1,12 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.extensions.base_command import  AsyncBaseCommand
+
+from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.repositories.tenant_preference_repository import TenantPreferenceRepository
-from app.services.tenant.schemas.upsert_tenant_preference_schema import UpsertTenantPreferenceResponse, UpsertTenantPreferenceRequest
 from app.services.tenant.schemas.tenant_preference_schema import TenantPreferenceUpsert
+from app.services.tenant.schemas.upsert_tenant_preference_schema import (
+    UpsertTenantPreferenceRequest,
+    UpsertTenantPreferenceResponse,
+)
 
 
 class UpsertTenantPreference(AsyncBaseCommand):

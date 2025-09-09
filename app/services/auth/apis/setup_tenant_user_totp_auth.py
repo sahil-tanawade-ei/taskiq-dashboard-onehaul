@@ -2,9 +2,11 @@ from fastapi import Request
 
 from app.db.transaction import transaction
 from app.services.auth.auth_api_router import AuthApiRouter
-from app.services.auth.schemas.setup_totp_auth_configuration import SetupTotpAuthConfigurationResponse, \
-    SetupTotpAuthConfigurationRequest
 from app.services.auth.commands.setup_totp_auth_configuration import GetTotpSetupDetails
+from app.services.auth.schemas.setup_totp_auth_configuration import (
+    SetupTotpAuthConfigurationRequest,
+    SetupTotpAuthConfigurationResponse,
+)
 
 router = AuthApiRouter()
 

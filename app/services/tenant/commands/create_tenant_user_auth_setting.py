@@ -1,9 +1,15 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.tenant.schemas.create_tenant_user_auth_setting_schema import CreateTenantUserAuthSettingResponse, CreateTenantUserAuthSettingRequest
-from app.services.tenant.schemas.tenant_user_auth_setting_schema import TenantUserAuthSettingCreate
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.tenant.repositories.tenant_user_auth_setting_repository import TenantUserAuthSettingRepository
+from app.services.tenant.repositories.tenant_user_auth_setting_repository import (
+    TenantUserAuthSettingRepository,
+)
+from app.services.tenant.schemas.create_tenant_user_auth_setting_schema import (
+    CreateTenantUserAuthSettingRequest,
+    CreateTenantUserAuthSettingResponse,
+)
+from app.services.tenant.schemas.tenant_user_auth_setting_schema import TenantUserAuthSettingCreate
+
 
 class CreateTenantUserAuthSetting(AsyncBaseCommand):
     def __init__(self, request_dto: CreateTenantUserAuthSettingRequest, db_session: AsyncSession):

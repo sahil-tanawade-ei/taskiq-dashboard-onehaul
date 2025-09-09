@@ -1,11 +1,11 @@
 from collections.abc import Callable, Sequence
 from enum import Enum
-from typing import Any, List, Optional
+from typing import Any
 
 from sqlalchemy import Row, RowMapping, Select, asc, desc, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy.orm import Load, selectinload, joinedload
+from sqlalchemy.orm import Load, joinedload
 from sqlalchemy.orm.attributes import InstrumentedAttribute
 from sqlalchemy.sql import Select
 
@@ -180,7 +180,7 @@ class BaseRepository:
             self,
             model: Any,
             filters: dict[str, Any],
-            includes: Optional[List[str]] = None
+            includes: list[str] | None = None
     ):
         """
         Fetch a single object by filters with dynamic joinedload includes.

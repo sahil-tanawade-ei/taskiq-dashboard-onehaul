@@ -1,7 +1,9 @@
 from app.constants.enums.tenant_preference_enums import TenantPreferenceType
+from app.constants.enums.tenant_user_auth_setting_enums import (
+    TenantUserAuthSettingState,
+    TenantUserAuthSettingTotpState,
+)
 from app.services.tenant.models.tenant_user import TenantUser
-from app.constants.enums.tenant_user_auth_setting_enums import TenantUserAuthSettingState, \
-    TenantUserAuthSettingTotpState
 
 
 def totp_setup_required(tenant_user: TenantUser) -> bool:

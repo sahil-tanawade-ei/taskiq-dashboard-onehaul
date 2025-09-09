@@ -2,9 +2,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user_auth_settings import TenantUserAuthSetting
-from app.services.tenant.schemas.tenant_user_auth_setting_schema import TenantUserAuthSettingRead, \
-    TenantUserAuthSettingCreate, TenantUserAuthSettingUpdate
-
+from app.services.tenant.schemas.tenant_user_auth_setting_schema import (
+    TenantUserAuthSettingCreate,
+    TenantUserAuthSettingRead,
+    TenantUserAuthSettingUpdate,
+)
 from app.utils.totp_helper import generate_totp_secret
 
 
@@ -34,7 +36,7 @@ class TenantUserAuthSettingRepository(BaseRepository):
 
             return response
         except Exception as e:
-            raise Exception(f"Error creating auth_setting: {str(e)}")
+            raise Exception(f"Error creating auth_setting: {e!s}")
 
     async def update_auth_setting(self, update_dto: TenantUserAuthSettingUpdate
                                   ) -> TenantUserAuthSettingRead:
@@ -52,7 +54,7 @@ class TenantUserAuthSettingRepository(BaseRepository):
             return response
 
         except Exception as e:
-            raise Exception(f"Error updating auth_setting: {str(e)}")
+            raise Exception(f"Error updating auth_setting: {e!s}")
 
     async def get_totp_secret(self, auth_setting: TenantUserAuthSettingRead) -> str | None:
         self.totp_secret = None

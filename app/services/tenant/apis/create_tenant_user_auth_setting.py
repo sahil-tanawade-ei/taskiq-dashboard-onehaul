@@ -1,9 +1,12 @@
-from app.db.transaction import transaction
-from app.services.tenant.tenant_api_router import TenantApiRouter
-from app.services.tenant.commands.create_tenant_user_auth_setting import CreateTenantUserAuthSetting
-from app.services.tenant.schemas.create_tenant_user_auth_setting_schema import CreateTenantUserAuthSettingResponse, \
-    CreateTenantUserAuthSettingRequest
 from fastapi import Request
+
+from app.db.transaction import transaction
+from app.services.tenant.commands.create_tenant_user_auth_setting import CreateTenantUserAuthSetting
+from app.services.tenant.schemas.create_tenant_user_auth_setting_schema import (
+    CreateTenantUserAuthSettingRequest,
+    CreateTenantUserAuthSettingResponse,
+)
+from app.services.tenant.tenant_api_router import TenantApiRouter
 
 router = TenantApiRouter()
 

@@ -1,9 +1,10 @@
-import pathlib
+
+import base64
+import io
 
 import pyotp
 import qrcode
-import io
-import base64
+
 from app.constants.enums.tenant_user_auth_setting_enums import TotpAppName
 
 
