@@ -3,7 +3,7 @@ import os
 import tempfile
 import uuid
 from io import StringIO
-from typing import Any
+from typing import Any, Generator
 
 import requests
 
@@ -23,6 +23,26 @@ class CSVManager:
         csv_reader = csv.DictReader(StringIO(response.text))
         rows = [row for row in csv_reader if any(value.strip() for value in row.values() if value)]
         return rows
+
+    @staticmethod
+    def csv_url_to_json_batches(url: str, batch_size: int = 100) -> Generator[list[dict[str, Any]], None, None]:
+        response = requests.get(url, stream=True)
+        response.raise_for_status()
+
+        lines = (line.decode("utf-8") for line in response.iter_lines(decode_unicode=False) if line)
+        csv_reader = csv.DictReader(lines)
+
+        batch = []
+
+        for row in csv_reader:
+            if any(value.strip() for value in row.values() if value):
+                batch.append(row)
+
+            if len(batch) >= batch_size:
+                yield batch
+                batch = []
+        if batch:
+            yield batch
 
     def json_to_csv_url(
             self, data: list[dict[str, Any]], filename: str | None = None, tenant: dict | None = None
