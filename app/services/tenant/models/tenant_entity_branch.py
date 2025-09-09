@@ -16,3 +16,4 @@ class TenantEntityBranch(PrimaryDbBaseModel):
     tenant_entity = relationship("TenantEntity", back_populates="branches")
     tenant = relationship("Tenant", back_populates="entity_branches")
     country = relationship("TenantLocation")
+    product_seat_mappings = relationship("TenantProductSeatMapping", back_populates="tenant_entity_branch", cascade="all, delete-orphan")
