@@ -69,7 +69,7 @@ class SeaFclFreightRateRepository(BaseRepository):
 
     async def mark_as_inactive(self, sea_fcl_freight_rate: SeaFclFreightRate) -> SeaFclFreightRateRead:
         sea_fcl_freight_rate.state = SeaFclFreightRateState.INACTIVE.value
-        updated_sea_fcl_freight_rate = await self.update_and_flush(sea_fcl_freight_rate)
+        updated_sea_fcl_freight_rate = await self.update_columns(sea_fcl_freight_rate)
 
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
 
