@@ -17,7 +17,6 @@ class TenantProductSeatMappingCreate(BaseTenantProductSeatMapping):
 
 class TenantProductSeatMappingRead(BaseTenantProductSeatMapping):
     id: int
-    tenant_product_seat: TenantProductSeatReadSummary | None = None
 
 
 class TenantProductSeatMappingUpdate(BaseSchema):

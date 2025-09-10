@@ -11,4 +11,4 @@ class OnboardTenantRequest(BaseSchema):
 
 
 class OnboardTenantResponse(TenantRead):
-    message: str | None = None
+    pass

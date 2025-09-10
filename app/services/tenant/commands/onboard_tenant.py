@@ -69,5 +69,4 @@ class OnboardTenant(AsyncBaseCommand):
 
                 await self.tenant_product_seat_mapping_repo.create_mapping(create_dto=mapping_create_dto)
 
-        response_data = created_tenant.model_dump()
-        return OnboardTenantResponse.model_validate(response_data)
+        return OnboardTenantResponse.model_validate(created_tenant)

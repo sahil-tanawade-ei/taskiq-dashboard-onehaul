@@ -16,19 +16,19 @@ class TenantProductSeatMappingRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
         super().__init__(db_session=db_session, model=TenantProductSeatMapping)
 
-    async def create_mapping(self, create_dto: TenantProductSeatMappingCreate) -> TenantProductSeatMappingRead:
-        """Create a new tenant product seat mapping"""
+    async def \
+            create_mapping(self, create_dto: TenantProductSeatMappingCreate) -> TenantProductSeatMappingRead:
         try:
             mapping_data = create_dto.to_dict()
-            breakpoint()
+
             tenant_product_seat_mapping = TenantProductSeatMapping(**mapping_data)
             tenant_product_seat_mapping = await self.add_and_flush(tenant_product_seat_mapping)
+
             return TenantProductSeatMappingRead.model_validate(tenant_product_seat_mapping)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to create tenant product seat mapping: {e!s}") from e
 
     async def update_mapping(self, update_dto: TenantProductSeatMappingUpdate) -> TenantProductSeatMappingRead:
-        """Update an existing tenant product seat mapping"""
         try:
             # Find the existing mapping
             mapping = await self.find_by_id(update_dto.id)
