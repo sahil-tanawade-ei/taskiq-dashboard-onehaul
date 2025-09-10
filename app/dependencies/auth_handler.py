@@ -247,7 +247,6 @@ class AuthHandler:
             logger.warning(f"Session validation error: {e}")
             raise AppAuthorizationError(f"Session validation failed: {e}")
         except Exception as e:
-            breakpoint()
             logger.warning(f"Session validation failed: {e}")
             raise AppAuthenticationError("Invalid or expired session")
 
