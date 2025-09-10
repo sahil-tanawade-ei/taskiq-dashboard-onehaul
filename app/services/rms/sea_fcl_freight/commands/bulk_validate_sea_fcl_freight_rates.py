@@ -64,7 +64,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             self._validate_operator(row)
             self._validate_validities(row)
             self._validate_validity_basis(row)
-            self._validate_services(row)
 
         return csv_data
 
@@ -74,9 +73,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         movement_type = row.get("movement_type")
 
         if movement_type not in possible_values:
-            row["error"]["movement_type"] = (
-                f"Invalid movement type. Possible values are: {', '.join(possible_values)}"
-            )
+            row["error"]["movement_type"] = {
+                "message": f"Invalid movement type. Possible values are: {', '.join(possible_values)}"
+            }
 
     @staticmethod
     def _validate_free_days(row: dict[str, Any], key: str) -> None:
@@ -98,15 +97,15 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         free_days_type = free_days.get("type")
 
         if not free_days_type:
-            row["error"][key]["type"] = (
-                f"Free days type is required. Possible values are: {', '.join(possible_types)}"
-            )
+            row["error"][key]["type"] = {
+                "message": f"Free days type is required. Possible values are: {', '.join(possible_types)}"
+            }
             return
 
         if free_days_type not in possible_types:
-            row["error"][key]["type"] = (
-                f"Invalid free days type. Possible values are: {', '.join(possible_types)}"
-            )
+            row["error"][key]["type"] = {
+                "message": f"Invalid free days type. Possible values are: {', '.join(possible_types)}"
+            }
             return
 
         if free_days_type == SeaFclFreightRateFreeDaysType.SPLIT.value:
@@ -129,9 +128,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             row["origin_location1"] = json.dumps(main_location)
 
             if not main_location:
-                row["error"]["origin_location1"] = "Invalid location."
-                if suggestions:
-                    row["suggestions"]["origin_location1"] = suggestions
+                row["error"]["origin_location1"] = {
+                    "message": "Invalid location.", "suggestions": suggestions
+                }
 
     def _validate_origin_location2(self, row: dict[str, Any]) -> None:
         if row.get("origin_location2") is not None:
@@ -142,9 +141,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             row["origin_location2"] = json.dumps(main_location)
 
             if not main_location:
-                row["error"]["origin_location2"] = "Invalid location."
-                if suggestions:
-                    row["suggestions"]["origin_location2"] = suggestions
+                row["error"]["origin_location2"] = {
+                    "message": "Invalid location.", "suggestions": suggestions
+                }
 
     def _validate_origin_location3(self, row: dict[str, Any]) -> None:
         if row.get("origin_location3") is not None:
@@ -363,28 +362,3 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             row["error"]["validity_basis"] = (
                 f"Invalid validity basis. Possible values are: {', '.join(possible_values)}"
             )
-
-    @staticmethod
-    def _validate_services(row: dict[str, Any]) -> None:
-        if row.get("services") is None:
-            row["error"]["services"] = "Services is required."
-        else:
-            try:
-                services = json.loads(row.get("services"))
-            except json.JSONDecodeError:
-                row["error"]["services"] = {"_error": "Invalid JSON format"}
-                return
-
-            if not isinstance(services, list):
-                row["error"]["services"] = {"_error": "Services must be a list"}
-                return
-
-            for service in services:
-                if service.get("service_type") is None:
-                    row["error"].setdefault("services", {})
-                    row["error"]["services"].setdefault("_error", "")
-                    row["error"]["services"]["_error"] += "Service type is required,"
-
-                else:
-                    pass
-
