@@ -10,6 +10,7 @@ from app.services.commodities.models.tenant_commodity import TenantCommodity
 from app.services.containers.models.tenant_container import TenantContainer
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.operators.models.tenant_operator import TenantOperator
+from app.services.rms.sea_fcl_freight.hooks.sea_fcl_freight_rate_hook import SeaFclFreightRateHook
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
     SeaFclFreightRateVersion,
@@ -24,6 +25,7 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import (
 class SeaFclFreightRateRepository(BaseRepository):
     def __init__(self, db_session):
         super().__init__(db_session=db_session, model=SeaFclFreightRate)
+        self.hook = SeaFclFreightRateHook(db_session=db_session)
 
     async def create_sea_fcl_freight(self, dto: SeaFclFreightRateCreate) -> SeaFclFreightRateRead:
         try:

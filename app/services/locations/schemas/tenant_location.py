@@ -352,3 +352,12 @@ class ListTenantLocationRead(TenantLocationIdSchema):
     @property
     def sub_region_display_name(self) -> str | None:
         return self.sub_region.display_name if self.sub_region else 'Ex Sub Region'
+
+
+class TenantLocationWithCountryRead(BaseSchema):
+    id: int
+    name: str
+    display_name: str
+    type: LocationType
+    facility_type: LocationFacilityType | None = None
+    country: TenantLocationReadSummary | None = None
