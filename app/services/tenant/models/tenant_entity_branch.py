@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey
+from sqlalchemy import Boolean, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
@@ -11,9 +11,17 @@ class TenantEntityBranch(PrimaryDbBaseModel):
     tenant_entity_id: Mapped[int] = mapped_column(ForeignKey("tenant_entities.id"), nullable=False, index=True)
     name: Mapped[str] = mapped_column(nullable=False)
     nickname: Mapped[str] = mapped_column(nullable=True)
-    country_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True)
+    #country_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True)
+    is_auto_created: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
-    tenant_entity = relationship("TenantEntity", back_populates="branches")
-    tenant = relationship("Tenant", back_populates="entity_branches")
-    country = relationship("TenantLocation")
-    product_seat_mappings = relationship("TenantProductSeatMapping", back_populates="tenant_entity_branch", cascade="all, delete-orphan")
+    # Relationships
+    #tenant_entity = relationship("TenantEntity", back_populates="branches")
+    #tenant = relationship("Tenant", back_populates="entity_branches")
+    #country = relationship("TenantLocation")
+    #product_seat_mappings = relationship("TenantProductSeatMapping", back_populates="tenant_entity_branch", cascade="all, delete-orphan")
+    #address_mappings = relationship("TenantAddressMapping", back_populates="branch", cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return (f"<TenantEntityBranch(id={self.id}, tenant_id={self.tenant_id}, "
+                f"tenant_entity_id={self.tenant_entity_id}, name='{self.name}', "
+                f"is_auto_created={self.is_auto_created})>")
