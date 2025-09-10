@@ -1,16 +1,14 @@
-from app.constants.enums.tenant_enums import TenantState
-from app.services.product_seat.schema.tenant_product_seat_schema import TenantProductSeatCreate
+from app.extensions.base_schema import BaseSchema
 from app.services.tenant.schemas.tenant_entity import TenantEntityOnboard
-from app.services.tenant.schemas.tenant_schema import TenantSchema, TenantRead
+from app.services.tenant.schemas.tenant_product_seat_mapping_schema import OnboardTenantProductSeatMapping
+from app.services.tenant.schemas.tenant_schema import TenantRead, OnboardTenantSchema
 
 
-class OnboardTenantRequest(TenantSchema):
-    tenant_name: str
-    domain: str
-    subdomain: str
-    state: TenantState = TenantState.ACTIVE
+class OnboardTenantRequest(BaseSchema):
+    tenant: OnboardTenantSchema
     tenant_entity: TenantEntityOnboard
-    product_seats: list[TenantProductSeatCreate] | None = []
+    product_seats: list[OnboardTenantProductSeatMapping] | None = None
+
 
 class OnboardTenantResponse(TenantRead):
     message: str | None = None

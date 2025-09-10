@@ -202,5 +202,15 @@
         "allowed": true
       }
     }
+  },
+  "onboard_tenant_backend": {
+    "method": "POST",
+    "description": "Onboard Entity",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }

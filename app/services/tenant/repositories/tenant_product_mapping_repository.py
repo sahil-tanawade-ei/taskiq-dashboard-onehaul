@@ -20,6 +20,7 @@ class TenantProductSeatMappingRepository(BaseRepository):
         """Create a new tenant product seat mapping"""
         try:
             mapping_data = create_dto.to_dict()
+            breakpoint()
             tenant_product_seat_mapping = TenantProductSeatMapping(**mapping_data)
             tenant_product_seat_mapping = await self.add_and_flush(tenant_product_seat_mapping)
             return TenantProductSeatMappingRead.model_validate(tenant_product_seat_mapping)

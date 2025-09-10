@@ -14,7 +14,6 @@ class TenantSchema(BaseSchema):
     branch_alias_name: str | None = TenantAliasNames.BRANCH
     product_unit_alias_name: str | None = TenantAliasNames.PRODUCT_UNIT
 
-
 class TenantRead(TenantSchema):
     created_at: datetime
     updated_at: datetime
@@ -46,3 +45,16 @@ class TenantEntityCreate(BaseSchema):
 class TenantEntityUserCreate(BaseSchema):
     user_id: int
     tenant_entity_id: int
+
+
+class OnboardTenantSchema(TenantSchema):
+    tenant_name: str
+    domain: str
+    subdomain: str
+    logo_url: str | None = None
+    oh_tenant_id: int | None = None
+    entity_alias_name: str | None = TenantAliasNames.ENTITY
+    branch_alias_name: str | None = TenantAliasNames.BRANCH
+    product_unit_alias_name: str | None = TenantAliasNames.PRODUCT_UNIT
+    state: TenantState = TenantState.ACTIVE
+

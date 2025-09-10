@@ -21,4 +21,3 @@ class MaxPageLimit(enum.IntEnum):
     MEDIUM = 500
     LARGE = 1000
     MAX = 10000
-

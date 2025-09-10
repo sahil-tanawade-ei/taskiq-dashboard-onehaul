@@ -1,0 +1,12 @@
+{
+  "list_tenant_product_seats": {
+    "method": "POST",
+    "description": "List all Product seat",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  }
+}

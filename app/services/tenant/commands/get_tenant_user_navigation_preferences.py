@@ -42,7 +42,7 @@ class GetTenantUserNavPreference(BaseCommand):
         tenant_user_preferences = await self.platform_mode_repo.execute()
 
         results = (await self.db_session.execute(query)).scalars().all()
-
+        breakpoint()
         results = [
             {
                 **result.to_dict(),

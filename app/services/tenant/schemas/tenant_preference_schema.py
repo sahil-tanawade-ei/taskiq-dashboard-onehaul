@@ -14,7 +14,6 @@ class TenantPreferenceUpdate(TenantPreferenceBaseSchema):
     state: TenantPreferenceState | None = None
 
 class TenantPreferenceUpsert(TenantPreferenceBaseSchema):
-    id: int | None = None
     state: TenantPreferenceState = TenantPreferenceState.ACTIVE
 
 

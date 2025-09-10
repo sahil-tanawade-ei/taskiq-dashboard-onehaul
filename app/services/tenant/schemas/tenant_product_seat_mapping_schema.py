@@ -34,3 +34,11 @@ class TenantProductSeatMappingReadSummary(BaseSchema):
     tenant_entity_id: int
     tenant_entity_branch_id: int | None = None
     tenant_product_seat_id: int
+
+
+class OnboardTenantProductSeatMapping(BaseSchema):
+    tenant_id: int | None = None
+    tenant_entity_id: int | None = None
+    tenant_entity_branch_id: int | None = None
+    tenant_product_seat_id: int
+    state: TenantProductSeatMappingState = TenantProductSeatMappingState.ACTIVE
