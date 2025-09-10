@@ -15,11 +15,11 @@ class TenantEntityBranch(PrimaryDbBaseModel):
     is_auto_created: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     # Relationships
-    #tenant_entity = relationship("TenantEntity", back_populates="branches")
-    #tenant = relationship("Tenant", back_populates="entity_branches")
-    #country = relationship("TenantLocation")
-    #product_seat_mappings = relationship("TenantProductSeatMapping", back_populates="tenant_entity_branch", cascade="all, delete-orphan")
-    #address_mappings = relationship("TenantAddressMapping", back_populates="branch", cascade="all, delete-orphan")
+    tenant_entity = relationship("TenantEntity", back_populates="branches")
+    tenant = relationship("Tenant", back_populates="branches")
+    country = relationship("TenantLocation")
+    product_seat_mappings = relationship("TenantProductSeatMapping", back_populates="tenant_entity_branch", cascade="all, delete-orphan")
+    address_mappings = relationship("TenantAddressMapping", back_populates="branch", cascade="all, delete-orphan")
 
     def __repr__(self):
         return (f"<TenantEntityBranch(id={self.id}, tenant_id={self.tenant_id}, "

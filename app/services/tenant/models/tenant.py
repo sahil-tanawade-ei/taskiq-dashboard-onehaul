@@ -28,7 +28,7 @@ class Tenant(PrimaryDbBaseModel):
     tenant_entities = relationship(
         'TenantEntity', back_populates='tenant', cascade='all, delete-orphan'
     )
-    entity_branches = relationship(
+    branches = relationship(
         'TenantEntityBranch', back_populates='tenant', cascade='all, delete-orphan'
     )
 
