@@ -40,7 +40,7 @@ class SeaFclFreightRateRepository(BaseRepository):
             raise AppValidationError(f"Sea FCL Freight Rate with id {sea_fcl_freight_rate_id} does not exist.")
 
         sea_fcl_freight_rate.current_version_id = version_id
-        updated_sea_fcl_freight_rate = await self.add_and_flush(sea_fcl_freight_rate)
+        updated_sea_fcl_freight_rate = await self.update_columns(sea_fcl_freight_rate)
 
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
 
@@ -55,19 +55,19 @@ class SeaFclFreightRateRepository(BaseRepository):
         for key, value in update_dto.to_dict(exclude_unset=True).items():
             setattr(sea_fcl_freight_rate, key, value)
 
-        updated_sea_fcl_freight_rate = await self.add_and_flush(sea_fcl_freight_rate)
+        updated_sea_fcl_freight_rate = await self.update_and_flush(sea_fcl_freight_rate)
 
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
 
     async def mark_as_active(self, sea_fcl_freight_rate: SeaFclFreightRate) -> SeaFclFreightRateRead:
         sea_fcl_freight_rate.state = SeaFclFreightRateState.ACTIVE.value
-        updated_sea_fcl_freight_rate = await self.add_and_flush(sea_fcl_freight_rate)
+        updated_sea_fcl_freight_rate = await self.update_and_flush(sea_fcl_freight_rate)
 
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
 
     async def mark_as_inactive(self, sea_fcl_freight_rate: SeaFclFreightRate) -> SeaFclFreightRateRead:
         sea_fcl_freight_rate.state = SeaFclFreightRateState.INACTIVE.value
-        updated_sea_fcl_freight_rate = await self.add_and_flush(sea_fcl_freight_rate)
+        updated_sea_fcl_freight_rate = await self.update_and_flush(sea_fcl_freight_rate)
 
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
 
