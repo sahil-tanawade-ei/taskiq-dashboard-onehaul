@@ -40,6 +40,7 @@ class GetTenantUserNavPreference(BaseCommand):
             query = query.options(joinedload(TenantUserPreference.tenant_entity))
 
         tenant_user_preferences = await self.platform_mode_repo.execute()
+        tenant_user_preferences.append(TenantUserPreferenceTypeValue.NAVIGATION_MODE.value)
 
         results = (await self.db_session.execute(query)).scalars().all()
 
