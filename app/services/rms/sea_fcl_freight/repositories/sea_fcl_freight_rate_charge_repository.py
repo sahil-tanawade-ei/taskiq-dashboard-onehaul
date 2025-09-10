@@ -34,6 +34,6 @@ class SeaFclFreightRateChargeRepository(BaseRepository):
 
     async def mark_as_inactive(self, charge: SeaFclFreightRateCharge) -> SeaFclFreightRateChargeRead:
         charge.state = SeaFclFreightRateChargeState.INACTIVE.value
-        await self.db_session.flush()
+        await self.update_and_flush(charge)
 
         return SeaFclFreightRateChargeRead.model_validate(charge)

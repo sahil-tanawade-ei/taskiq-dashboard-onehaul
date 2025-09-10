@@ -175,6 +175,15 @@ class BaseRepository:
         self.db_session.add(instance)
         return instance
 
+    async def update_columns(self, instance, **kwargs):
+        for key, value in kwargs.items():
+            setattr(instance, key, value)
+
+        self.db_session.add(instance)
+        await self.db_session.flush()
+
+        return instance
+
     # ========================= Private Methods ================================
     # Internal utilities for model, table, and column resolution.
     # These should not be called directly outside the repository.

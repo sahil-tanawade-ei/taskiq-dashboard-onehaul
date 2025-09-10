@@ -39,6 +39,6 @@ class SeaFclFreightRateServiceRepository(BaseRepository):
         for key, value in update_data.items():
             setattr(sea_fcl_freight_rate_service, key, value)
 
-        await self.db_session.flush()
+        await self.update_and_flush(sea_fcl_freight_rate_service)
 
         return SeaFclFreightRateServiceRead.model_validate(sea_fcl_freight_rate_service)
