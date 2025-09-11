@@ -26,7 +26,7 @@ async def get_tenant_user_navigation_preferences(request: Request,
     db_session = request.state.db_session
 
     async with transaction(db_session):
-        tenant_user_id = request.state.tenant_user_id
+        tenant_user_id = request.state.current_tenant_user['tenant_id']
 
         request_dto = GetTenantUserNavPreferenceRequest(tenant_user_id=tenant_user_id, include_entity=include_entity)
 
