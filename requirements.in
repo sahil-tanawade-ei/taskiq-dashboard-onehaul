@@ -21,4 +21,5 @@ geoip2==5.1.0
 ua_parser
 pyotp
 qrcode
+pillow
 git+ssh://git@github.com/Eagle-Inbrit/onehaul-back-utility.git@main#egg=onehaul-back-utility

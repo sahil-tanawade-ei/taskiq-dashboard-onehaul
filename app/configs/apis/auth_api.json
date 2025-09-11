@@ -39,12 +39,14 @@
     "method": "POST",
     "description": "Setup Totp Auth Configuration",
     "access_type": "private",
-    "skip_totp_authentication": true
+    "skip_totp_authentication": true,
+    "allowed_all_platform_modes": true
   },
   "verify_tenant_user_totp_auth": {
     "method": "POST",
     "description": "Verify Tenant User Totp Auth",
     "access_type": "private",
-    "skip_totp_authentication": true
+    "skip_totp_authentication": true,
+    "allowed_all_platform_modes": true
   }
 }
