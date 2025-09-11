@@ -42,7 +42,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         for row in csv_data:
             row["error"] = {}
             row["suggestions"] = {}
-            row["is_valid"] = False
+            row["is_valid"] = True
 
             self._validate_movement_type(row)
             self._validate_free_days(row, "origin_free_days")
@@ -61,9 +61,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             self._validate_validity_basis(row)
             self._validate_services(row)
 
-            if not row["error"]:
-                row["is_valid"] = True
-
         response_dict = {
             "rate_detail": {"id": rate_detail.id},
             "data": CSVManager().json_to_csv_url(csv_data)
@@ -77,6 +74,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         row["error"][field]["message"] = message
         if suggestions:
             row["error"][field]["suggestions"] = suggestions
+
+        row["is_valid"] = False
 
     def _validate_enum(self, row: dict[str, Any], field: str, enum_cls: type[Enum]) -> None:
         value = row.get(field)
@@ -280,3 +279,4 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         if errors:
             row.setdefault("error", {})["services"] = errors
+            row["is_valid"] = False
