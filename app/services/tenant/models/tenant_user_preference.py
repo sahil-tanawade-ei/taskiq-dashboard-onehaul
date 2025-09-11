@@ -12,7 +12,7 @@ class TenantUserPreference(PrimaryDbBaseModel):
     tenant_entity_id: Mapped[int] = mapped_column(ForeignKey("tenant_entities.id"), nullable=True)
     applicability: Mapped[str] = mapped_column(nullable=True)
     preference_type: Mapped[str] = mapped_column(nullable=False)
-    default_value: Mapped[str] = mapped_column(nullable=False)
+    default_value: Mapped[str] = mapped_column(nullable=True)
     state: Mapped[str] = mapped_column(nullable=False, default=TenantUserPreferenceState.ACTIVE.value)
     tenant_entity: Mapped["TenantEntity"] = relationship("TenantEntity")
 
