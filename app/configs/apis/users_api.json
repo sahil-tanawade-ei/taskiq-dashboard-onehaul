@@ -30,6 +30,12 @@
     "description": "List User Session Details",
     "access_type": "private",
     "allowed_all_platform_modes": true
+  },
+  "update_user": {
+    "method": "PUT",
+    "description": "Update User",
+    "access_type": "private",
+    "allowed_all_platform_modes": true
   }
 }
 

@@ -176,7 +176,7 @@ class BaseRepository:
         self.db_session.add(instance)
         return instance
 
-    async def get_by_with_includes(
+    async def get_associations_by_joinedload(
             self,
             model: Any,
             filters: dict[str, Any],
@@ -214,12 +214,12 @@ class BaseRepository:
         result = await self.db_session.execute(query)
         return result.scalars().first()
 
-    async def get_by_with_selectin_includes(
+    async def get_associations_by_selectin(
         self,
-        model: Any,
-        filters: dict[str, Any],
-        includes: list[str] | None = None
-    ):
+            model: Any,
+            filters: dict[str, Any],
+            includes: list[str] | None = None
+    ) -> Row[Any] | RowMapping | None | Any:
         options = []
         includes = includes or []
 
@@ -247,6 +247,15 @@ class BaseRepository:
 
         result = await self.db_session.execute(query)
         return result.scalars().first()
+
+    async def update_columns(self, instance, **kwargs):
+        for key, value in kwargs.items():
+            setattr(instance, key, value)
+
+        self.db_session.add(instance)
+        await self.db_session.flush()
+
+        return instance
 
     # ========================= Private Methods ================================
     # Internal utilities for model, table, and column resolution.

@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
     SeaFclFreightRateVersion,
@@ -32,12 +33,12 @@ class SeaFclFreightRateVersionRepository(BaseRepository):
             fcl_freight_rate_version = await self.find_by('id', update_dto.id)
 
             if not fcl_freight_rate_version:
-                raise ValueError("Sea FCL Freight Rate Version not found")
+                raise AppValidationError("SeaFclFreightRateVersion not found with the given ID")
 
             for key, value in update_dto.to_dict(mode='python', exclude_unset=True).items():
                 setattr(fcl_freight_rate_version, key, value)
 
-            await self.db_session.flush()
+            await self.update_and_flush(fcl_freight_rate_version)
             return SeaFclFreightRateVersionRead.model_validate(fcl_freight_rate_version)
         except Exception as e:
             raise e

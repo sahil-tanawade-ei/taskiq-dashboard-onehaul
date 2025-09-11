@@ -41,7 +41,7 @@ class LoginWithPassword(BaseCommand):
 
         includes = ["tenant.tenant_preferences", "auth_settings"]
 
-        tenant_user = await self.tenant_user_repo.get_by_with_includes(TenantUser, {"user_id": user.id},
+        tenant_user = await self.tenant_user_repo.get_associations_by_joinedload(TenantUser, {"user_id": user.id},
                                                                        includes=includes)
         is_totp_setup_required = totp_setup_required(tenant_user)
 

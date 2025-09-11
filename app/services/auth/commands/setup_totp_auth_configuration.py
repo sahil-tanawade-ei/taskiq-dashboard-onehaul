@@ -28,7 +28,7 @@ class GetTotpSetupDetails(AsyncBaseCommand):
     async def execute(self) -> SetupTotpAuthConfigurationResponse:
         includes = ["auth_settings"]
 
-        tenant_user = await self.tenant_user_repo.get_by_with_includes(TenantUser,
+        tenant_user = await self.tenant_user_repo.get_associations_by_joinedload(TenantUser,
                                                                        {"user_id": self.request_dto.user_id},
                                                                        includes=includes)
         auth_setting = None

@@ -6,7 +6,7 @@ from app.constants.enums.tenant_user_preference_enums import (
     TenantUserAnalyticsMode,
     TenantUserLogisticsMode,
     TenantUserPreferenceAdminMode,
-    TenantUserPreferenceTypeValue,
+    TenantUserPreferenceTypeValue, TenantUserPreferenceApplicability,
 )
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.commands.get_tenant_user_platform_modes import GetTenantUserPlatformModes
@@ -30,7 +30,7 @@ class GetTenantUserNavPreference(BaseCommand):
 
     async def execute(self) -> GetTenantUserNavPreferenceResponse:
         query = Select(TenantUserPreference).where(
-            TenantUserPreference.applicability == TenantUserPreferenceTypeValue.NAVIGATION_MODE.value,
+            TenantUserPreference.applicability == TenantUserPreferenceApplicability.NAVIGATION.value,
             TenantUserPreference.tenant_user_id == self.request_dto.tenant_user_id
         )
 
@@ -40,6 +40,7 @@ class GetTenantUserNavPreference(BaseCommand):
             query = query.options(joinedload(TenantUserPreference.tenant_entity))
 
         tenant_user_preferences = await self.platform_mode_repo.execute()
+        tenant_user_preferences.append(TenantUserPreferenceTypeValue.NAVIGATION_MODE.value)
 
         results = (await self.db_session.execute(query)).scalars().all()
         breakpoint()

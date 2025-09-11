@@ -10,6 +10,7 @@ from app.services.commodities.models.tenant_commodity import TenantCommodity
 from app.services.containers.models.tenant_container import TenantContainer
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.operators.models.tenant_operator import TenantOperator
+from app.services.rms.sea_fcl_freight.hooks.sea_fcl_freight_rate_hook import SeaFclFreightRateHook
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
     SeaFclFreightRateVersion,
@@ -24,6 +25,7 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import (
 class SeaFclFreightRateRepository(BaseRepository):
     def __init__(self, db_session):
         super().__init__(db_session=db_session, model=SeaFclFreightRate)
+        self.hook = SeaFclFreightRateHook(db_session=db_session)
 
     async def create_sea_fcl_freight(self, dto: SeaFclFreightRateCreate) -> SeaFclFreightRateRead:
         try:
@@ -40,7 +42,7 @@ class SeaFclFreightRateRepository(BaseRepository):
             raise AppValidationError(f"Sea FCL Freight Rate with id {sea_fcl_freight_rate_id} does not exist.")
 
         sea_fcl_freight_rate.current_version_id = version_id
-        updated_sea_fcl_freight_rate = await self.add_and_flush(sea_fcl_freight_rate)
+        updated_sea_fcl_freight_rate = await self.update_columns(sea_fcl_freight_rate)
 
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
 
@@ -55,19 +57,19 @@ class SeaFclFreightRateRepository(BaseRepository):
         for key, value in update_dto.to_dict(exclude_unset=True).items():
             setattr(sea_fcl_freight_rate, key, value)
 
-        updated_sea_fcl_freight_rate = await self.add_and_flush(sea_fcl_freight_rate)
+        updated_sea_fcl_freight_rate = await self.update_and_flush(sea_fcl_freight_rate)
 
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
 
     async def mark_as_active(self, sea_fcl_freight_rate: SeaFclFreightRate) -> SeaFclFreightRateRead:
         sea_fcl_freight_rate.state = SeaFclFreightRateState.ACTIVE.value
-        updated_sea_fcl_freight_rate = await self.add_and_flush(sea_fcl_freight_rate)
+        updated_sea_fcl_freight_rate = await self.update_and_flush(sea_fcl_freight_rate)
 
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
 
     async def mark_as_inactive(self, sea_fcl_freight_rate: SeaFclFreightRate) -> SeaFclFreightRateRead:
         sea_fcl_freight_rate.state = SeaFclFreightRateState.INACTIVE.value
-        updated_sea_fcl_freight_rate = await self.add_and_flush(sea_fcl_freight_rate)
+        updated_sea_fcl_freight_rate = await self.update_columns(sea_fcl_freight_rate)
 
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
 
