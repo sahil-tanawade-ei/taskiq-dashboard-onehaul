@@ -1,23 +1,29 @@
 import json
+from enum import Enum
+from http.client import responses
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
+from utility_app.constants.enums.location_enums import LocationType, LocationFacilityType
+from utility_app.services.locations.commands.list_locations import ListLocations
+from utility_app.services.locations.schemas.list_locations import ListLocationsRequestDto
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
-    SeaFclFreightRateFreeDaysType, SeaFclFreightRateTransportationMode, SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateFreeDaysType,
+    SeaFclFreightRateTransportationMode,
+    SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateServicePaymentTerm,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
-    BulkValidateSeaFclFreightRatesRequest,
+    BulkValidateSeaFclFreightRatesRequest, BulkValidateSeaFclFreightRatesResponse,
 )
 from app.utils.csv_manager import CSVManager
 
-
-# url = 'https://cdn.onehaul.dev/uploads/eba91f6569f430710a01d43e3e937d43/testing_rate_sheet.csv'
 
 class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     def __init__(self, db_session: AsyncSession, request_dto: BulkValidateSeaFclFreightRatesRequest):
@@ -25,7 +31,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         self.request_dto = request_dto
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 
-    async def execute(self) -> list[dict[str, Any]]:
+    async def execute(self) -> BulkValidateSeaFclFreightRatesResponse:
         rate_detail = await self.rate_detail_repo.find_by("id", self.request_dto.rate_detail_id)
 
         if not rate_detail:
@@ -43,322 +49,234 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             self._validate_free_days(row, "destination_free_days")
             self._validate_added_services(row)
 
-            # origin location and transportation mode validations
-            self._validate_origin_location1(row)
-            self._validate_origin_location2(row)
-            self._validate_origin_location3(row)
-            self._validate_origin_transportation_mode1(row)
-            self._validate_origin_transportation_mode2(row)
+            await self._validate_location_group(row, prefix="origin")
+            await self._validate_location_group(row, prefix="destination")
 
-            # destination location and transportation mode validations
-            self._validate_destination_location1(row)
-            self._validate_destination_location2(row)
-            self._validate_destination_location3(row)
-            self._validate_destination_transportation_mode1(row)
-            self._validate_destination_transportation_mode2(row)
+            await self._validate_movement_via_location(row)
+            await self._validate_container(row)
+            await self._validate_commodity(row)
+            await self._validate_operator(row)
 
-            # validate master data existence
-            self._validate_movement_via_location(row)
-            self._validate_container(row)
-            self._validate_commodity(row)
-            self._validate_operator(row)
             self._validate_validities(row)
             self._validate_validity_basis(row)
+            self._validate_services(row)
 
-        return csv_data
+            if not row["error"]:
+                row["is_valid"] = True
+
+        response_dict = {
+            "rate_detail": {"id": rate_detail.id},
+            "data": CSVManager().json_to_csv_url(csv_data)
+        }
+
+        return BulkValidateSeaFclFreightRatesResponse.model_validate(response_dict)
 
     @staticmethod
-    def _validate_movement_type(row: dict[str, Any]) -> None:
-        possible_values = SeaFclFreightRateMovementType._value2member_map_
-        movement_type = row.get("movement_type")
+    def _add_error(row: dict[str, Any], field: str, message: str, suggestions: list | None = None) -> None:
+        row["error"].setdefault(field, {})
+        row["error"][field]["message"] = message
+        if suggestions:
+            row["error"][field]["suggestions"] = suggestions
 
-        if movement_type not in possible_values:
-            row["error"]["movement_type"] = {
-                "message": f"Invalid movement type. Possible values are: {', '.join(possible_values)}"
-            }
+    def _validate_enum(self, row: dict[str, Any], field: str, enum_cls: type[Enum]) -> None:
+        value = row.get(field)
+        possible_values = [str(e.value) for e in enum_cls]
 
-    @staticmethod
-    def _validate_free_days(row: dict[str, Any], key: str) -> None:
+        if value not in possible_values:
+            self._add_error(
+                row, field,
+                f"Invalid {field}. Possible values: {', '.join(possible_values)}"
+            )
+
+    def _parse_json_field(self, row: dict[str, Any], key: str, expected_type: type) -> Any | None:
         raw_value = row.get(key)
-
-        if not raw_value:
-            return
-
+        if raw_value is None:
+            return None
         try:
-            free_days = json.loads(raw_value)
-        except json.JSONDecodeError:
-            row["error"][key] = {"_error": "Invalid JSON format"}
-            return
+            parsed = json.loads(raw_value)
+            if not isinstance(parsed, expected_type):
+                raise AppValidationError(f"{key} must be {expected_type.__name__}")
+            return parsed
+        except (json.JSONDecodeError, ValueError) as e:
+            self._add_error(row, key, str(e))
+            return None
 
-        row["error"][key] = {}
+    def _validate_movement_type(self, row: dict[str, Any]) -> None:
+        self._validate_enum(row, "movement_type", SeaFclFreightRateMovementType)
+
+    def _validate_free_days(self, row: dict[str, Any], key: str) -> None:
+        free_days = self._parse_json_field(row, key, dict)
+
+        if not free_days:
+            return
 
         possible_types = SeaFclFreightRateFreeDaysType._value2member_map_
+        fd_type = free_days.get("type")
 
-        free_days_type = free_days.get("type")
-
-        if not free_days_type:
-            row["error"][key]["type"] = {
-                "message": f"Free days type is required. Possible values are: {', '.join(possible_types)}"
-            }
+        if not fd_type or fd_type not in possible_types:
+            self._add_error(
+                row, key, f"Invalid free days type. Possible: {', '.join(possible_types)}"
+            )
             return
 
-        if free_days_type not in possible_types:
-            row["error"][key]["type"] = {
-                "message": f"Invalid free days type. Possible values are: {', '.join(possible_types)}"
-            }
-            return
-
-        if free_days_type == SeaFclFreightRateFreeDaysType.SPLIT.value:
+        if fd_type == SeaFclFreightRateFreeDaysType.COMBINED.value:
             free_days.setdefault("detention_free_days", 0)
             free_days.setdefault("demurrage_free_days", 0)
 
-        if free_days_type == SeaFclFreightRateFreeDaysType.COMBINED.value:
+        if fd_type == SeaFclFreightRateFreeDaysType.SPLIT.value:
             free_days.setdefault("total_free_days", 0)
 
         row[key] = json.dumps(free_days)
 
-    def _validate_origin_location1(self, row: dict[str, Any]) -> None:
-        if row.get("origin_location1") is None:
-            row["error"]["origin_location1"] = "Origin location1 is required."
-        else:
-            location_data = self._get_location_value(row, "origin_location1")
-            main_location = location_data.get("main_location")
-            suggestions = location_data.get("suggestions", [])
+    def _validate_added_services(self, row: dict[str, Any]) -> None:
+        added_services = self._parse_json_field(row, "added_services", list)
 
-            row["origin_location1"] = json.dumps(main_location)
+        if added_services is None:
+            self._add_error(row, "added_services", "Added services is required.")
+            return
 
-            if not main_location:
-                row["error"]["origin_location1"] = {
-                    "message": "Invalid location.", "suggestions": suggestions
-                }
+        possible_values = ServiceType._value2member_map_
+        invalid_services = [s for s in added_services if s not in possible_values]
 
-    def _validate_origin_location2(self, row: dict[str, Any]) -> None:
-        if row.get("origin_location2") is not None:
-            location_data = self._get_location_value(row, "origin_location2")
-            main_location = location_data.get("main_location")
-            suggestions = location_data.get("suggestions", [])
-
-            row["origin_location2"] = json.dumps(main_location)
-
-            if not main_location:
-                row["error"]["origin_location2"] = {
-                    "message": "Invalid location.", "suggestions": suggestions
-                }
-
-    def _validate_origin_location3(self, row: dict[str, Any]) -> None:
-        if row.get("origin_location3") is not None:
-            location_data = self._get_location_value(row, "origin_location3")
-            main_location = location_data.get("main_location")
-            suggestions = location_data.get("suggestions", [])
-
-            row["origin_location3"] = json.dumps(main_location)
-
-            if not main_location:
-                row["error"]["origin_location3"] = "Invalid location."
-                if suggestions:
-                    row["suggestions"]["origin_location3"] = suggestions
-
-    @staticmethod
-    def _validate_origin_transportation_mode1(row: dict[str, Any]) -> None:
-        if row.get("origin_location2") is not None:
-            possible_values = SeaFclFreightRateTransportationMode._value2member_map_
-
-            transportation_mode = row.get("origin_transportation_mode1")
-
-            if transportation_mode not in possible_values:
-                row["error"]["origin_transportation_mode1"] = (
-                    f"Invalid transportation mode. Possible values are: {', '.join(possible_values)}"
-                )
-        else:
-            row["origin_transportation_mode1"] = None
-
-    @staticmethod
-    def _validate_origin_transportation_mode2(row: dict[str, Any]) -> None:
-        if row.get("origin_location3") is not None:
-            possible_values = SeaFclFreightRateTransportationMode._value2member_map_
-
-            transportation_mode = row.get("origin_transportation_mode2")
-
-            if transportation_mode not in possible_values:
-                row["error"]["origin_transportation_mode2"] = (
-                    f"Invalid transportation mode. Possible values are: {', '.join(possible_values)}"
-                )
-        else:
-            row["origin_transportation_mode2"] = None
-
-    def _validate_destination_location1(self, row: dict[str, Any]) -> None:
-        if row.get("destination_location1") is None:
-            row["error"]["destination_location1"] = "Destination location1 is required."
-        else:
-            location_data = self._get_location_value(row, "destination_location1")
-            main_location = location_data.get("main_location")
-            suggestions = location_data.get("suggestions", [])
-
-            row["destination_location1"] = json.dumps(main_location)
-
-            if not main_location:
-                row["error"]["destination_location1"] = "Invalid location."
-                if suggestions:
-                    row["suggestions"]["destination_location1"] = suggestions
-
-    def _validate_destination_location2(self, row: dict[str, Any]) -> None:
-        if row.get("destination_location2") is not None:
-            location_data = self._get_location_value(row, "destination_location2")
-            main_location = location_data.get("main_location")
-            suggestions = location_data.get("suggestions", [])
-
-            row["destination_location2"] = json.dumps(main_location)
-
-            if not main_location:
-                row["error"]["destination_location2"] = "Invalid location."
-                if suggestions:
-                    row["suggestions"]["destination_location2"] = suggestions
-
-    def _validate_destination_location3(self, row: dict[str, Any]) -> None:
-        if row.get("destination_location3") is not None:
-            location_data = self._get_location_value(row, "destination_location3")
-            main_location = location_data.get("main_location")
-            suggestions = location_data.get("suggestions", [])
-
-            row["destination_location3"] = json.dumps(main_location)
-
-            if not main_location:
-                row["error"]["destination_location3"] = "Invalid location."
-                if suggestions:
-                    row["suggestions"]["destination_location3"] = suggestions
-
-    @staticmethod
-    def _validate_destination_transportation_mode1(row: dict[str, Any]) -> None:
-        if row.get("destination_location2") is not None:
-            possible_values = SeaFclFreightRateTransportationMode._value2member_map_
-
-            transportation_mode = row.get("destination_transportation_mode1")
-
-            if transportation_mode not in possible_values:
-                row["error"]["destination_transportation_mode1"] = (
-                    f"Invalid transportation mode. Possible values are: {', '.join(possible_values)}"
-                )
-        else:
-            row["destination_transportation_mode1"] = None
-
-    @staticmethod
-    def _validate_destination_transportation_mode2(row: dict[str, Any]) -> None:
-        if row.get("destination_location3") is not None:
-            possible_values = SeaFclFreightRateTransportationMode._value2member_map_
-
-            transportation_mode = row.get("destination_transportation_mode2")
-
-            if transportation_mode not in possible_values:
-                row["error"]["destination_transportation_mode2"] = (
-                    f"Invalid transportation mode. Possible values are: {', '.join(possible_values)}"
-                )
-        else:
-            row["destination_transportation_mode2"] = None
-
-    @staticmethod
-    def _validate_added_services(row: dict[str, Any]) -> None:
-        row["error"]["added_services"] = ""
-
-        if row.get("added_services") is None:
-            row["error"]["added_services"] = "Added services is required."
-
-        if row.get("added_services") is not None:
-            try:
-                added_services = json.loads(row.get("added_services"))
-            except json.JSONDecodeError:
-                row["error"]["added_services"] = {"_error": "Invalid JSON format"}
-                return
-
-            if not isinstance(added_services, list):
-                row["error"]["added_services"] = {"_error": "Added services must be a list"}
-                return
-
-            for service in added_services:
-                possible_values = ServiceType._value2member_map_
-
-                if service not in possible_values:
-                    row["error"]["added_services"] += f"Invalid service type '{service}',"
-
-    @staticmethod
-    def _validate_movement_via_location(row: dict[str, Any]) -> None:
-        if row.get("movement_via_location") is not None:
-            location_data = BulkValidateSeaFclFreightRates._get_location_value(row, "movement_via_location")
-            main_location = location_data.get("main_location")
-            suggestions = location_data.get("suggestions", [])
-
-            row["movement_via_location"] = json.dumps(main_location)
-
-            if not main_location:
-                row["error"]["movement_via_location"] = "Invalid location."
-                if suggestions:
-                    row["suggestions"]["movement_via_location"] = suggestions
-        else:
-            row["movement_via_location"] = None
-
-    @staticmethod
-    def _get_location_value(row: dict[str, Any], key: str) -> dict[str, Any]:
-        pass
-
-    @staticmethod
-    def _validate_container(row: dict[str, Any]) -> None:
-        if row.get("container") is None:
-            row["error"]["container"] = "Container is required."
-        else:
-            container = json.loads(row.get("container"))
-            if container.get("id"):
-                return
-            else:
-                # find container using name in db
-                pass
-
-    @staticmethod
-    def _validate_commodity(row: dict[str, Any]) -> None:
-        if row.get("commodity") is None:
-            row["error"]["commodity"] = "Commodity is required."
-        else:
-            commodity = json.loads(row.get("commodity"))
-            if commodity.get("id"):
-                return
-            else:
-                # find commodity using name in db
-                pass
-
-    @staticmethod
-    def _validate_operator(row: dict[str, Any]) -> None:
-        if row.get("operator") is None:
-            row["error"]["operator"] = "Operator is required."
-        else:
-            operator = json.loads(row.get("operator"))
-            if operator.get("id"):
-                return
-            else:
-                # find operator using name in db
-                pass
-
-    @staticmethod
-    def _validate_validities(row: dict[str, Any]) -> None:
-        if row.get("validity_start_date") is None:
-            row["error"]["validity_start_date"] = "Validity start date is required."
-
-        if row.get("validity_end_date") is None:
-            row["error"]["validity_end_date"] = "Validity end date is required."
-
-        if row.get("validity_start_date") and row.get("validity_end_date"):
-            try:
-                start_date = row.get("validity_start_date")
-                end_date = row.get("validity_end_date")
-
-                if start_date >= end_date:
-                    row["error"]["validity_start_date"] = "Validity start date must be before validity end date."
-            except Exception as e:
-                row["error"]["validity_end_date"] = f"Error validating dates: {str(e)}"
-
-    @staticmethod
-    def _validate_validity_basis(row: dict[str, Any]) -> None:
-        possible_values = SeaFclFreightRateValidityBasis._value2member_map_
-        validity_basis = row.get("validity_basis")
-
-        if validity_basis not in possible_values:
-            row["error"]["validity_basis"] = (
-                f"Invalid validity basis. Possible values are: {', '.join(possible_values)}"
+        if invalid_services:
+            self._add_error(
+                row,
+                "added_services",
+                f"Invalid service(s): {', '.join(invalid_services)}. "
+                f"Possible values: {', '.join(possible_values)}"
             )
+
+    async def _validate_location_group(self, row: dict[str, Any], prefix: str) -> None:
+        for index, facility_types in {
+            1: [LocationFacilityType.SEAPORT.value, LocationFacilityType.DEPOT.value, LocationFacilityType.ICD.value],
+            2: [LocationFacilityType.SEAPORT.value, LocationFacilityType.ICD.value],
+            3: [LocationFacilityType.SEAPORT.value],
+        }.items():
+            key = f"{prefix}_location{index}"
+
+            if row.get(key) is None and index == 1:
+                self._add_error(row, key, f"{prefix.capitalize()} location{index} is required.")
+                continue
+
+            if row.get(key) is not None:
+                filters = {
+                    "search_query": row[key].get("name"),
+                    "type": LocationType.FACILITY.value,
+                    "facility_type": facility_types,
+                }
+                location_data = await self._get_location_value(row, key, filters)
+                main_location = location_data.get("main_location")
+                row[key] = json.dumps(main_location)
+                if not main_location:
+                    self._add_error(row, key, "Invalid location.", location_data.get("suggestions"))
+
+            tm_key = f"{prefix}_transportation_mode{index - 1}"
+
+            if index > 1:
+                self._validate_enum(row, tm_key, SeaFclFreightRateTransportationMode)
+
+    async def _validate_movement_via_location(self, row: dict[str, Any]) -> None:
+        key = "movement_via_location"
+
+        if row.get(key) is None:
+            row[key] = None
+            return
+
+        filters = {
+            "search_query": row[key].get("name"),
+            "type": LocationType.FACILITY.value,
+            "facility_type": [LocationFacilityType.SEAPORT.value],
+        }
+
+        location_data = await self._get_location_value(row, key, filters)
+        main_location = location_data.get("main_location")
+        row[key] = json.dumps(main_location)
+
+        if not main_location:
+            self._add_error(row, key, "Invalid location.", location_data.get("suggestions"))
+
+    @staticmethod
+    async def _get_location_value(row: dict[str, Any], key: str, filters: dict[str, Any]) -> dict[str, Any]:
+        location_dto = ListLocationsRequestDto.model_validate({"filters": filters})
+        return await ListLocations(request_dto=location_dto).run()
+
+    async def _validate_container(self, row: dict[str, Any]) -> None:
+        if not row.get("container"):
+            self._add_error(row, "container", "Container is required.")
+
+    async def _validate_commodity(self, row: dict[str, Any]) -> None:
+        if not row.get("commodity"):
+            self._add_error(row, "commodity", "Commodity is required.")
+
+    async def _validate_operator(self, row: dict[str, Any]) -> None:
+        if not row.get("operator"):
+            self._add_error(row, "operator", "Operator is required.")
+
+    def _validate_validities(self, row: dict[str, Any]) -> None:
+        start, end = row.get("validity_start_date"), row.get("validity_end_date")
+
+        if not start:
+            self._add_error(row, "validity_start_date", "Validity start date is required.")
+        if not end:
+            self._add_error(row, "validity_end_date", "Validity end date is required.")
+        if start and end and start >= end:
+            self._add_error(row, "validity_start_date", "Start date must be before end date.")
+
+    def _validate_validity_basis(self, row: dict[str, Any]) -> None:
+        self._validate_enum(row, "validity_basis", SeaFclFreightRateValidityBasis)
+
+    def _validate_services(self, row: dict[str, Any]) -> None:
+        services = self._parse_json_field(row, "services", dict)
+
+        if not services:
+            return
+
+        errors: dict[str, Any] = {}
+
+        for service, line_items in services.items():
+            service_errors: dict[str, Any] = {}
+            service_name = service.split("_", 1)[-1] if "_" in service else service
+            valid_services = [s.value for s in ServiceType]
+
+            if service_name not in valid_services:
+                service_errors["__service__"] = {
+                    "message": f"Invalid service '{service_name}'. "
+                               f"Possible values: {', '.join(valid_services)}"
+                }
+                errors[service] = service_errors
+                continue
+
+            for charge_code, line_item_data in line_items.items():
+                if charge_code == "payment_term":  # skip reserved key
+                    continue
+
+                line_item_errors: dict[str, Any] = {}
+
+                if not line_item_data.get("unit"):
+                    line_item_errors["unit"] = {"message": "Unit is required."}
+
+                if not line_item_data.get("currency", {}).get("name"):
+                    line_item_errors["currency"] = {"message": "Currency is required."}
+
+                if line_item_data.get("value") is None:
+                    line_item_errors["value"] = {"message": "Value is required."}
+
+                if line_item_errors:
+                    service_errors[charge_code] = line_item_errors
+
+            payment_term = line_items.get("payment_term")
+            valid_terms = [t.value for t in SeaFclFreightRateServicePaymentTerm]
+
+            if not payment_term:
+                service_errors["payment_term"] = {"message": "Payment term is required."}
+            elif payment_term not in valid_terms:
+                service_errors["payment_term"] = {
+                    "message": f"Invalid payment term '{payment_term}'. "
+                               f"Possible values: {', '.join(valid_terms)}"
+                }
+
+            if service_errors:
+                errors[service] = service_errors
+
+        if errors:
+            row.setdefault("error", {})["services"] = errors
