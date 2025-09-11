@@ -1,4 +1,4 @@
-gfrom starlette.requests import Request
+from starlette.requests import Request
 
 from app.services.tenant.tenant_api_router import TenantApiRouter
 from app.services.tenant.commands.update_tenant_product_seat_mapping import UpdateTenantProductSeatMapping
