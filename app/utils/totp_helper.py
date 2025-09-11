@@ -8,11 +8,12 @@ from app.constants.enums.tenant_user_auth_setting_enums import TotpAppName
 
 
 def generate_totp_secret() -> str:
-    return pyotp.random_base32(length=16)
+    return pyotp.random_base32()
 
 
 def build_provisioning_uri(name: str, secret: str) -> str:
     totp = pyotp.TOTP(secret)
+
     return totp.provisioning_uri(name=name, issuer_name=TotpAppName.ONEHAUL.value)
 
 
