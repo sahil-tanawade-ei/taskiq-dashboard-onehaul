@@ -13,4 +13,5 @@ class TenantUserAuthSettingTotpState(enum.Enum):
     FAILED = "failed"
 
 class TotpAppName(enum.Enum):
-    EAGLEINBRIT = "eagleinbrit"
+    ONEHAUL = "OneHaul"
+

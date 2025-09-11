@@ -26,7 +26,7 @@ class GetTotpSetupDetails(AsyncBaseCommand):
         self.auth_setting_repo = TenantUserAuthSettingRepository(db_session=db_session)
 
     async def execute(self) -> SetupTotpAuthConfigurationResponse:
-        includes = ["auth_settings"]
+        includes = ["auth_settings", 'user']
 
         tenant_user = await self.tenant_user_repo.get_associations_by_joinedload(TenantUser,
                                                                        {"user_id": self.request_dto.user_id},
@@ -51,6 +51,6 @@ class GetTotpSetupDetails(AsyncBaseCommand):
 
         totp_secret = await self.auth_setting_repo.get_totp_secret(auth_setting)
 
-        image_base64 = setup_2fa(auth_setting.tenant_user_id, totp_secret)
+        image_base64 = setup_2fa(secret=totp_secret, tenant_name=self.request_dto.tenant_name.capitalize(), user_email=tenant_user.user.email)
 
         return SetupTotpAuthConfigurationResponse(totp_key=totp_secret,base64_qr_image_string=image_base64, id=auth_setting.id)
