@@ -5,6 +5,7 @@ from app.extensions.base_schema import BaseSchema
 
 
 class TenantSchema(BaseSchema):
+    id: int
     tenant_name: str
     domain: str
     subdomain: str
