@@ -37,7 +37,7 @@ class GetTenantDetails(AsyncBaseCommand):
                 includes.append("tenant_entities.branches.product_seat_mappings.tenant_product_seat")
 
         tenant_repo = TenantRepository(self.db_session)
-        tenant = await tenant_repo.get_by_with_selectin_includes(
+        tenant = await tenant_repo.get_associations_by_selectin(
             model=Tenant,
             filters={"id": self.request_dto.id},
             includes=includes
