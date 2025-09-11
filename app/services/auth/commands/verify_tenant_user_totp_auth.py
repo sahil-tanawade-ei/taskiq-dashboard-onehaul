@@ -1,3 +1,4 @@
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.tenant_user_auth_setting_enums import (
@@ -25,7 +26,9 @@ class VerifyTenantUserTotpAuth(AsyncBaseCommand):
         self.auth_setting_repo = TenantUserAuthSettingRepository(db_session=db_session)
 
     async def execute(self) -> VerifyTenantUserTotpAuthResponse:
-        auth_setting = await self.auth_setting_repo.find_by_id(self.request_dto.id)
+        auth_setting = await self.auth_setting_repo.find_or_initialized_by( {"id": self.request_dto.id, "tenant_user_id": self.request_dto.tenant_user_id})
+        if not auth_setting:
+            raise SQLAlchemyError("Auth setting not found")
 
         response = verify_2fa(secret=auth_setting.totp_secret, topt=self.request_dto.totp)
 

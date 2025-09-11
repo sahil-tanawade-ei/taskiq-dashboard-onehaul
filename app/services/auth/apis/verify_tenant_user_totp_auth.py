@@ -15,7 +15,9 @@ router = AuthApiRouter()
 async def verify_tenant_user_totp_auth(request: Request, request_dto: VerifyTenantUserTotpAuthRequest):
     db_session = request.state.db_session
     async with transaction(db_session):
+        tenant_user_id = request.state.current_tenant_user['id']
 
+        request_dto.tenant_user_id = tenant_user_id
         dto = VerifyTenantUserTotpAuthRequest.model_validate(request_dto)
 
         command = VerifyTenantUserTotpAuth(dto, db_session)
