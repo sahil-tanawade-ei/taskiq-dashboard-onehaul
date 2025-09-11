@@ -43,7 +43,7 @@ class GetTenantUserNavPreference(BaseCommand):
         tenant_user_preferences.append(TenantUserPreferenceTypeValue.NAVIGATION_MODE.value)
 
         results = (await self.db_session.execute(query)).scalars().all()
-        breakpoint()
+
         results = [
             {
                 **result.to_dict(),
