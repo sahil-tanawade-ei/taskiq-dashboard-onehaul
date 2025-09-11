@@ -21,6 +21,7 @@ class SeaFclFreightRateHook(BaseHooks):
 
     @before_flush
     async def validate_locations(self, instance: SeaFclFreightRate):
+        return instance
         locations = await self._find_locations_data(instance=instance)
 
         location_dict = {loc.id: loc for loc in locations}
