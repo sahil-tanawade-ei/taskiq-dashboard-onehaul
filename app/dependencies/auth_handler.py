@@ -227,8 +227,6 @@ class AuthHandler:
 
             request.state.current_user = session_data.get("user")
             request.state.current_tenant_user = current_tenant_user
-            #todo remove in future
-            request.state.tenant_user_id = session_data.get('tenant_user', {}).get('id')
 
             if not api_config.get('skip_totp_authentication', False):
                 if decoded_data.get('verify_totp') and not session_data.get('session').get('is_totp_verified'):
