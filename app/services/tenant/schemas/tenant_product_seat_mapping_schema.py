@@ -41,3 +41,6 @@ class OnboardTenantProductSeatMapping(BaseSchema):
     tenant_entity_branch_id: int | None = None
     tenant_product_seat_id: int
     state: TenantProductSeatMappingState = TenantProductSeatMappingState.ACTIVE
+
+class TenantProductSeatMappingWithDetails(TenantProductSeatMappingRead):
+    tenant_product_seat: TenantProductSeatReadSummary | None = None

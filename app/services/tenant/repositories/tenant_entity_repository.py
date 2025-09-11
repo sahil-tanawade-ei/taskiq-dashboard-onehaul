@@ -8,7 +8,9 @@ from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
+from app.services.tenant.models.tenant_entity_branch import TenantEntityBranch
 from app.services.tenant.schemas.tenant_entity import TenantEntityCreate, TenantEntityRead
+from app.services.tenant.schemas.update_tenant_entity_branch_schema import UpdateTenantEntityBranchRequest, UpdateTenantEntityBranchResponse
 
 
 class TenantEntityRepository(BaseRepository):
@@ -19,6 +21,7 @@ class TenantEntityRepository(BaseRepository):
         try:
             tenant_entity = TenantEntity(**create_dto.to_dict())
             tenant_entity = await self.add_and_flush(tenant_entity)
+            await self.db_session.commit()
             return TenantEntityRead.model_validate(tenant_entity)
         except SQLAlchemyError as e:
             raise AppDatabaseError("Failed to create tenant entity") from e
@@ -42,3 +45,18 @@ class TenantEntityRepository(BaseRepository):
         )
 
         return result.scalars().all()
+
+    async def update(self, update_dto):
+        try:
+            entity = await self.find_by_id(update_dto.id)
+            if not entity:
+                raise AppDatabaseError(f"TenantEntity with id {update_dto.id} not found")
+            update_data = update_dto.to_dict()
+            for field, value in update_data.items():
+                if field != "id" and value is not None:
+                    setattr(entity, field, value)
+            await self.db_session.flush()
+            await self.db_session.commit()
+            return TenantEntityRead.model_validate(entity)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError("Failed to update tenant entity") from e

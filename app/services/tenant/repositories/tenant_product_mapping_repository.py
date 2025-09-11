@@ -30,12 +30,10 @@ class TenantProductSeatMappingRepository(BaseRepository):
 
     async def update_mapping(self, update_dto: TenantProductSeatMappingUpdate) -> TenantProductSeatMappingRead:
         try:
-            # Find the existing mapping
             mapping = await self.find_by_id(update_dto.id)
             if not mapping:
                 raise AppDatabaseError(f"Tenant product seat mapping with id {update_dto.id} not found")
 
-            # Update only provided fields
             update_data = update_dto.to_dict(exclude_unset=True, exclude={'id'})
             for field, value in update_data.items():
                 if hasattr(mapping, field):

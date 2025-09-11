@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy import Row, RowMapping, Select, asc, desc, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy.orm import Load, joinedload
+from sqlalchemy.orm import Load, joinedload, selectinload
 from sqlalchemy.orm.attributes import InstrumentedAttribute
 from sqlalchemy.sql import Select
 
@@ -199,6 +199,40 @@ class BaseRepository:
                 current_model = getattr(current_model, part).property.mapper.class_
 
             options.append(current_loader)  # ✅ append final loader (not just root)
+
+        conditions = [
+            getattr(model, col) == val
+            for col, val in filters.items()
+        ]
+
+        query = (
+            select(model)
+            .where(*conditions)
+            .options(*options)
+        )
+
+        result = await self.db_session.execute(query)
+        return result.scalars().first()
+
+    async def get_by_with_selectin_includes(
+        self,
+        model: Any,
+        filters: dict[str, Any],
+        includes: list[str] | None = None
+    ):
+        options = []
+        includes = includes or []
+
+        for path in includes:
+            parts = path.split(".")
+            current_loader: Load = selectinload(getattr(model, parts[0]))
+            current_model = getattr(model, parts[0]).property.mapper.class_
+
+            for part in parts[1:]:
+                current_loader = current_loader.selectinload(getattr(current_model, part))
+                current_model = getattr(current_model, part).property.mapper.class_
+
+            options.append(current_loader)
 
         conditions = [
             getattr(model, col) == val

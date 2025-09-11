@@ -18,5 +18,6 @@ class CreateTenantEntityBranch(AsyncBaseCommand):
 
     async def execute(self) -> CreateTenantEntityBranchResponse:
         create_dto = TenantEntityBranchCreate.model_validate(self.request_dto)
+        breakpoint()
         tenant_entity_branch = await self.tenant_entity_branch_repo.create_branch(create_dto=create_dto)
         return CreateTenantEntityBranchResponse.model_validate(tenant_entity_branch)

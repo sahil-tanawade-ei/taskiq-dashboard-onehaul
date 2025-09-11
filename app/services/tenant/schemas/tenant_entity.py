@@ -1,4 +1,6 @@
+from app.constants.enums.tenant_enums import TenantEntityState
 from app.extensions.base_schema import BaseSchema
+from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchRead, TenantEntityBranchWithProductUnits
 
 
 class BaseTenantEntity(BaseSchema):
@@ -9,8 +11,10 @@ class BaseTenantEntity(BaseSchema):
     country_of_registration: str | None = None
 
 
+
 class TenantEntityCreate(BaseTenantEntity):
-    pass
+    tenant_id: int | None = None
+    state: TenantEntityState = TenantEntityState.ACTIVE
 
 
 class TenantEntityRead(BaseTenantEntity):
@@ -22,9 +26,22 @@ class TenantEntityReadSummary(BaseSchema):
     legal_name: str
     short_name: str
 
+
 class TenantEntityOnboard(BaseSchema):
     tenant_id: int | None = None
     legal_name: str | None = None
     short_name: str | None = None
     is_primary: bool = True
     country_of_registration: str | None = None
+
+
+class TenantEntityUpdate(BaseSchema):
+    id: int
+    legal_name: str | None = None
+    short_name: str | None = None
+    is_primary: bool | None = None
+    country_of_registration: str | None = None
+
+
+class TenantEntityWithBranches(TenantEntityRead):
+    branches: list[TenantEntityBranchWithProductUnits]
