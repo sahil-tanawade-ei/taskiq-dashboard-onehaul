@@ -1,5 +1,5 @@
 from app.extensions.base_schema import BaseSchema
-from app.constants.enums.tenant_enums import TenantState
+from app.constants.enums.tenant_enums import TenantState, TenantEntityBranchState
 from app.services.tenant.schemas.tenant_product_seat_mapping_schema import TenantProductSeatMappingWithDetails
 
 
@@ -14,7 +14,7 @@ class BaseTenantEntityBranch(BaseSchema):
 
 class TenantEntityBranchCreate(BaseTenantEntityBranch):
     tenant_id: int | None = None
-
+    state: TenantEntityBranchState = TenantEntityBranchState.ACTIVE
 
 class TenantEntityBranchRead(BaseTenantEntityBranch):
     id: int
