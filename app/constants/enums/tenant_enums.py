@@ -51,3 +51,8 @@ class TenantAliasNames(enum.Enum):
     ENTITY = "entity"
     BRANCH = "branch"
     PRODUCT_UNIT = "product_unit"
+
+
+class TenantEntityBranchState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"

@@ -23,7 +23,8 @@ class CreateTenantEntity(AsyncBaseCommand):
         self.tenant_product_seat_mapping_repo = TenantProductSeatMappingRepository(db_session=db_session)
 
     async def execute(self) -> CreateTenantEntityResponse:
-        create_dto = TenantEntityCreate.model_validate(self.request_dto)
+        create_dto = TenantEntityCreate(**self.request_dto.to_dict())
+
         created_entity = await self.tenant_entity_repo.create(create_dto=create_dto)
 
         branch_create_dto = TenantEntityBranchCreate(

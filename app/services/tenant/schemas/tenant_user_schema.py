@@ -1,6 +1,15 @@
 
 from app.constants.enums.tenant_enums import TenantUserOnboardingState
 from app.extensions.base_schema import BaseSchema
+from app.services.users.schemas.user_schema import UserRead
+
+
+class BaseTenantUser(BaseSchema):
+    user_id: int
+    tenant_id: int
+    employment_entity_id: int
+    is_exclusive: bool = False
+    reporting_manager_id: int | None = None
 
 
 class TenantUserCreate(BaseSchema):
@@ -13,3 +22,17 @@ class TenantUserCreate(BaseSchema):
     exclusive_entity_id: int | None = None
     allowed_login_methods: list[str] | None = None
     allowed_platform_modes: list[str] | None = None
+
+
+class TenantUserReadSummary(BaseTenantUser):
+    id: int
+    onboarding_state: TenantUserOnboardingState
+
+
+class TenantUserReadSummaryWithUser(BaseTenantUser):
+    id: int
+    onboarding_state: TenantUserOnboardingState
+    mandatory_totp_user: bool | None = None
+    excluded_totp_user: bool | None = None
+
+    user: UserRead | None = None

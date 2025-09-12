@@ -26,6 +26,9 @@ class GetTenantPreferenceDetails(AsyncBaseCommand):
         query = select(TenantPreference).where(TenantPreference.tenant_id == tenant_id).where(
             TenantPreference.state == TenantPreferenceState.ACTIVE.value)
 
+        if self.request_dto.preference_type:
+            query = query.where(TenantPreference.preference_type == self.request_dto.preference_type)
+
         result = await self.db_session.execute(query)
 
         preference_data = result.scalars().all()

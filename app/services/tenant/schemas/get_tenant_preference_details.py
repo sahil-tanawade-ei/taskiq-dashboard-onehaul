@@ -1,5 +1,7 @@
+from app.constants.enums.tenant_preference_enums import TenantPreferenceType
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.schemas.tenant_preference_schema import TenantPreferenceRead
+
 
 class GetTenantPreferenceDetailsResponse(BaseSchema):
     default_login_methods: TenantPreferenceRead | None = None
@@ -12,3 +14,4 @@ class GetTenantPreferenceDetailsResponse(BaseSchema):
 
 class GetTenantPreferenceDetailsRequest(BaseSchema):
     tenant_id: int
+    preference_type: TenantPreferenceType | None = None
