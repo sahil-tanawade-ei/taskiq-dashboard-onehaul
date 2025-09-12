@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, ForeignKey
+from sqlalchemy import Boolean, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
@@ -13,7 +13,7 @@ class TenantEntityBranch(PrimaryDbBaseModel):
     nickname: Mapped[str] = mapped_column(nullable=True)
     country_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
     is_auto_created: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-
+    state: Mapped[str] = mapped_column(String, default=False, nullable=False)
     # Relationships
     tenant_entity = relationship("TenantEntity", back_populates="branches")
     tenant = relationship("Tenant", back_populates="branches")

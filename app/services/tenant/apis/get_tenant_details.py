@@ -16,10 +16,9 @@ async def get_tenant_details(
     include_entities: bool = Query(False),
     include_branches: bool = Query(False),
     include_product_seats: bool = Query(False),
-    include_address: bool = Query(False)
 ):
     db_session = request.state.db_session
-    tenant_id = request.state.current_tenant['id']
+    tenant_id = request.state.current_tenant.id
     request_dto = GetTenantDetailsRequest(
         id=tenant_id,
         include_entities=include_entities,
