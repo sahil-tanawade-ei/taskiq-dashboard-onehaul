@@ -19,13 +19,12 @@ async def get_tenant_details(
     include_address: bool = Query(False)
 ):
     db_session = request.state.db_session
-    tenant_id = request.state.current_tenant_user['tenant_id']
+    tenant_id = request.state.current_tenant['id']
     request_dto = GetTenantDetailsRequest(
         id=tenant_id,
         include_entities=include_entities,
         include_branches=include_branches,
         include_product_seats=include_product_seats,
-        include_address=include_address,
     )
     result = await GetTenantDetails(request_dto, db_session).execute()
     return result

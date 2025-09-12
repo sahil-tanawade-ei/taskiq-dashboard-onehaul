@@ -8,6 +8,7 @@ from app.services.tenant.schemas.tenant_user_auth_setting_schema import (
     TenantUserAuthSettingUpdate,
 )
 from app.utils.totp_helper import generate_totp_secret
+from app.services.tenant.repositories.tenant_preference_repository import TenantPreferenceRepository
 
 
 class TenantUserAuthSettingRepository(BaseRepository):
@@ -55,6 +56,17 @@ class TenantUserAuthSettingRepository(BaseRepository):
 
         except Exception as e:
             raise Exception(f"Error updating auth_setting: {e!s}")
+
+    async def is_tenant_totp_mandatory(self, tenant_id: int) -> bool:
+        tenant_preference_repo = TenantPreferenceRepository(db_session=self.db_session)
+        response = await tenant_preference_repo.find_multiples({"tenant_id": tenant_id})
+
+        for preference in response:
+            if preference.preference_type == "totp_implementation":
+                if hasattr(preference, 'data') and isinstance(preference.data, dict):
+                    return preference.data.get('is_mandatory', False)
+
+        return False
 
     async def get_totp_secret(self, auth_setting: TenantUserAuthSettingRead) -> str | None:
         self.totp_secret = None

@@ -14,7 +14,7 @@ async def get_tenant_preference_details(request: Request):
     db_session = request.state.db_session
 
     async with transaction(db_session):
-        tenant_id = request.state.current_tenant_user.get('tenant_id')
+        tenant_id = request.state.current_tenant.id
 
         request_dto = GetTenantPreferenceDetailsRequest(tenant_id=tenant_id)
         tenant_preferences = GetTenantPreferenceDetails(request_dto=request_dto, db_session=db_session)

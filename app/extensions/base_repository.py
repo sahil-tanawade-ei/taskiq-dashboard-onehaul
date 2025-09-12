@@ -114,6 +114,15 @@ class BaseRepository:
         result = await self.db_session.execute(query)
         return result.scalar_one_or_none()
 
+    async def find_multiples(self, filters: dict[str, Any]):
+        model = self._get_model()
+        query = select(model)
+        for key, value in filters.items():
+            query = query.where(getattr(model, key) == value)
+        result = await self.db_session.execute(query)
+        return result.scalars().all()
+
+
     async def where_in(self, column_name: str, values: list[Any]):
         if not values:
             return []

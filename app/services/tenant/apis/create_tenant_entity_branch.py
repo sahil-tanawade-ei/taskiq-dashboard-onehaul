@@ -16,7 +16,7 @@ async def create_tenant_entity_branch(
 ):
     db_session = request.state.db_session
 
-    tenant_id = request.state.current_tenant_user['tenant_id']
+    tenant_id = request.state.current_tenant.id
     request_dto.tenant_id = tenant_id
 
     command = CreateTenantEntityBranch(request_dto, db_session)

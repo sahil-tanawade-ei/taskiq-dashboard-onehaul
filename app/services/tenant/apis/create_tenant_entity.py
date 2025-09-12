@@ -15,7 +15,7 @@ async def create_tenant_entity(
     request_dto: CreateTenantEntityRequest
 ):
     db_session = request.state.db_session
-    request_dto.tenant_id = request.state.current_tenant_user['tenant_id']
+    request_dto.tenant_id = request.state.current_tenant.id
     result = await CreateTenantEntity(request_dto, db_session).execute()
     return result
 

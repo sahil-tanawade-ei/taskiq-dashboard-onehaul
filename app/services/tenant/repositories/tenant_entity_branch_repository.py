@@ -1,8 +1,6 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
 
-from app.constants.enums.tenant_enums import TenantState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_entity_branch import TenantEntityBranch
@@ -40,7 +38,8 @@ class TenantEntityBranchRepository(BaseRepository):
                     if hasattr(existing_auto_branch, field):
                         setattr(existing_auto_branch, field, value)
 
-                existing_auto_branch = await self.add_and_flush(existing_auto_branch)
+                self.db_session.add(existing_auto_branch)
+                await self.db_session.flush()
                 return TenantEntityBranchRead.model_validate(existing_auto_branch)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to create tenant entity branch: {e!s}") from e
