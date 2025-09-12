@@ -12,6 +12,16 @@
       }
     }
   },
+  "list_tenant_totp_users": {
+    "method": "POST",
+    "description": "List tenant TOTP users with pagination and search functionality",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
   "create_tenant_user": {
     "method": "POST",
     "description": "Create a new user in the tenant",
@@ -261,7 +271,9 @@
     "description": "Create a new branch for a tenant entity",
     "access_type": "private",
     "platform_modes": {
-      "admin_center": { "allowed": true }
+      "admin_center": {
+        "allowed": true
+      }
     }
   },
   "update_tenant_entity_branch": {
@@ -269,7 +281,9 @@
     "description": "Update a branch for a tenant entity",
     "access_type": "private",
     "platform_modes": {
-      "admin_center": { "allowed": true }
+      "admin_center": {
+        "allowed": true
+      }
     }
   },
   "get_tenant_user_auth_configs": {
