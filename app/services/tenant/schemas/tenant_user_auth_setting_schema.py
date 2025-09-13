@@ -23,6 +23,8 @@ class TenantUserAuthSettingUpdate(BaseSchema):
 
 class TenantUserAuthSettingRead(TenantUserAuthSettingSchema):
     id: int
+    state: TenantUserAuthSettingState
+
 
 
 class TenantUserAuthSettingReadSecret(TenantUserAuthSettingRead):
