@@ -12,7 +12,6 @@ async def list_tenant_totp_users(request: Request, request_dto: ListTenantTotpUs
 
     db_session = request.state.db_session
     tenant_id = request.state.current_tenant.id
-
     filters = request_dto.filters
     filters.tenant_id = tenant_id
     request_dto.filters = filters

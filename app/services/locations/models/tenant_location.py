@@ -37,6 +37,14 @@ class TenantLocation(PrimaryDbBaseModel):
     location_icon: Mapped[str | None] = mapped_column(String, nullable=True)
 
     utility_location_id: Mapped[int | None] = mapped_column(nullable=True, index=True)
+    location_code_type: Mapped[str | None] = mapped_column(String, nullable=True)
+    country_flag: Mapped[str | None] = mapped_column(String, nullable=True)
+    data_source: Mapped[str | None] = mapped_column(String, nullable=True)
+    owner_type: Mapped[str | None] = mapped_column(String, nullable=True)
+    owner_id: Mapped[int | None] = mapped_column(nullable=True)
+    data_source_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    location_code: Mapped[str | None] = mapped_column(String, nullable=True)
+    ascii_name: Mapped[str | None] = mapped_column(String, nullable=True)
 
     # =========================== Relationships =========================
 
