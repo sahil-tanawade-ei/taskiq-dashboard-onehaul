@@ -3,6 +3,11 @@
     "method": "POST",
     "description": "List all locations",
     "access_type": "public"
+  },
+  "search_typesense_locations": {
+    "method": "POST",
+    "description": "Search locations using Typesense",
+    "access_type": "public"
   }
 }
 
