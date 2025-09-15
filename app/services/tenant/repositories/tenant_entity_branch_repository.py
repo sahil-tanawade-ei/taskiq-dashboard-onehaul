@@ -1,3 +1,4 @@
+from sqlalchemy import select, Select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -59,3 +60,10 @@ class TenantEntityBranchRepository(BaseRepository):
             return TenantEntityBranchRead.model_validate(branch)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to update tenant entity branch: {e!s}") from e
+
+
+    @staticmethod
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        return query.where(
+            TenantEntityBranch.name.ilike(f"%{search_query}%")
+        )

@@ -23,26 +23,16 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
     async def create_tenant_user_functional_mapping(
             self, create_dto: TenantUserFunctionalMappingCreate
     ) -> TenantUserFunctionalMappingRead:
-        tenant_user_functional_mapping = await self.find_or_initialized_by(
-            {
-                "tenant_user_id": create_dto.tenant_user_id,
-                "tenant_entity_id": create_dto.tenant_entity_id,
-                "platform_mode": create_dto.platform_mode
-            }
-        )
-
-        update_fields = create_dto.to_dict(exclude_unset=True)
-
-        for field, value in update_fields.items():
-            setattr(tenant_user_functional_mapping, field, value)
-
         try:
+            mapping_data = create_dto.to_dict(exclude_unset=True)
+            tenant_user_functional_mapping = TenantUserFunctionalMapping(**mapping_data)
+
             await self.add_and_flush(tenant_user_functional_mapping)
             return TenantUserFunctionalMappingRead.model_validate(tenant_user_functional_mapping)
         except SQLAlchemyError as e:
-            raise AppDatabaseError(f"Database error occurred while creating tenant: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while creating tenant user functional mapping: {e!s}") from e
         except Exception as e:
-            raise AppDatabaseError(f"Unexpected error during tenant creation: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during tenant user functional mapping creation: {e!s}") from e
 
     async def update_tenant_user_functional_mapping(
             self, update_dto: TenantUserFunctionalMappingUpdate
@@ -66,16 +56,11 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
         try:
             stmt = select(TenantUserFunctionalMapping)
 
-            # Always include tenant_entity
             stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_entity))
 
-            # Only load branches if explicitly requested
-            if dto.include_branches:
-                stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_entity_branch))
+            stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_entity_branch))
 
-            # Only load product seats if explicitly requested
-            if dto.include_product_seats:
-                stmt = stmt.options(joinedload(TenantUserFunctionalMapping.product_seat))
+            stmt = stmt.options(joinedload(TenantUserFunctionalMapping.product_seat))
 
             stmt = stmt.where(TenantUserFunctionalMapping.tenant_user_id == dto.tenant_user_id)
 

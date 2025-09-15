@@ -1,12 +1,15 @@
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.tenant.models.tenant_entity_branch import TenantEntityBranch
 from app.services.tenant.repositories.tenant_entity_branch_repository import (
     TenantEntityBranchRepository,
 )
 from app.services.tenant.schemas.list_tenant_entity_branches_schema import (
     ListTenantEntityBranchesRequest,
     ListTenantEntityBranchesResponse,
+    DirectFilterFields, IndirectFilterFields
 )
 
 
@@ -17,17 +20,20 @@ class ListTenantEntityBranches(AsyncBaseCommand):
         self.tenant_entity_branch_repo = TenantEntityBranchRepository(db_session=db_session)
 
     async def execute(self) -> ListTenantEntityBranchesResponse:
-        query = self.tenant_entity_branch_repo.get_base_query()
+
+        query = select(TenantEntityBranch)
 
         if self.request_dto.filters:
             query = self.tenant_entity_branch_repo.apply_direct_filter(
                 query=query,
-                filters=self.request_dto.filters
+                filters=self.request_dto.filters,
+                allowed_fields=DirectFilterFields.model_fields.keys()
             )
 
             query = self.tenant_entity_branch_repo.apply_indirect_filter(
                 query=query,
-                filters=self.request_dto.filters
+                filters=self.request_dto.filters,
+                allowed_fields=IndirectFilterFields.model_fields.keys()
             )
 
         total_count = await self.tenant_entity_branch_repo.find_total_count_by_query(query=query)
@@ -38,21 +44,11 @@ class ListTenantEntityBranches(AsyncBaseCommand):
             self.request_dto.sort_order
         )
 
-        query = self.tenant_entity_branch_repo.apply_pagination(
-            query,
-            self.request_dto.page,
-            self.request_dto.page_size
-        )
-
         tenant_entity_branches = await self.tenant_entity_branch_repo.execute_query(query=query)
-
-        branches_data = []
-        for branch in tenant_entity_branches:
-            branches_data.append(branch)
-
         return ListTenantEntityBranchesResponse(
-            data=branches_data,
+            data=tenant_entity_branches,
             total_count=total_count,
+            total_pages= ((total_count + self.request_dto.page_limit - 1) // self.request_dto.page_limit),
             page=self.request_dto.page,
-            page_size=self.request_dto.page_size
+            page_limit=self.request_dto.page_limit
         )

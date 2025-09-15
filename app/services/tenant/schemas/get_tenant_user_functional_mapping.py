@@ -6,8 +6,6 @@ from app.services.tenant.schemas.tenant_user_functional_mapping import TenantUse
 
 class GetTenantUserFunctionalMappingRequest(BaseSchema):
     tenant_user_id: int
-    include_branches: bool = False
-    include_product_seats: bool = False
 
 
 class TenantUserFunctionalMappingResponse(TenantUserFunctionalMappingWithEntityRead):
