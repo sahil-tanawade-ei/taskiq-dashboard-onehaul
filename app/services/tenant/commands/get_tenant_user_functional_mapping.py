@@ -20,7 +20,7 @@ class GetTenantUserFunctionalMapping(AsyncBaseCommand):
         functional_mappings = await self.functional_mapping_repo.fetch_by_tenant_user_id(
             self.request_dto
         )
-        breakpoint()
+
         return GetTenantUserFunctionalMappingResponse(
             data=functional_mappings
         )

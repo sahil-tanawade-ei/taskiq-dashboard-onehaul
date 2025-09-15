@@ -31,6 +31,8 @@ class TenantUserFunctionalMappingWithEntityRead(BaseTenantUserFunctionalMapping)
     id: int
     state: TenantUserFunctionalMappingState
     tenant_entity: TenantEntityRead
+    tenant_entity_branch: TenantEntityBranchReadSummary | None = None
+    product_seat: TenantProductSeatReadSummary | None = None
 
 
 # ===================== Update Schemas =====================

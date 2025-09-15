@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload, selectinload
+from sqlalchemy.orm import joinedload
 
 from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
 from app.core.error_handler import AppDatabaseError
@@ -69,17 +69,13 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
             # Always include tenant_entity
             stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_entity))
 
-            # Load branches - use selectinload if not requested to avoid lazy loading
+            # Only load branches if explicitly requested
             if dto.include_branches:
                 stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_entity_branch))
-            else:
-                stmt = stmt.options(selectinload(TenantUserFunctionalMapping.tenant_entity_branch))
 
-            # Load product seats - use selectinload if not requested to avoid lazy loading
+            # Only load product seats if explicitly requested
             if dto.include_product_seats:
                 stmt = stmt.options(joinedload(TenantUserFunctionalMapping.product_seat))
-            else:
-                stmt = stmt.options(selectinload(TenantUserFunctionalMapping.product_seat))
 
             stmt = stmt.where(TenantUserFunctionalMapping.tenant_user_id == dto.tenant_user_id)
 
