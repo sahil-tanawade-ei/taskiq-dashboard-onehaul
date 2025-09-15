@@ -1,13 +1,12 @@
 import json
 from enum import Enum
-from http.client import responses
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import LocationType, LocationFacilityType
-from utility_app.services.locations.commands.list_locations import ListLocations
-from utility_app.services.locations.schemas.list_locations import ListLocationsRequestDto
+from utility_app.services.locations.commands.search_typesense_locations import SearchTypesenseLocations
+from utility_app.services.locations.schemas.search_typesense_locations import SearchTypeSenseLocationsRequest
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
@@ -18,13 +17,16 @@ from app.constants.enums.rms_enums import (
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
+from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest
 from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
     BulkValidateSeaFclFreightRatesRequest, BulkValidateSeaFclFreightRatesResponse,
 )
 from app.utils.csv_manager import CSVManager
 
 
+# url = "https://cdn.onehaul.dev/uploads/81547f0ec38b017d608e2e16a482fd7a/rates.csv"
 class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     def __init__(self, db_session: AsyncSession, request_dto: BulkValidateSeaFclFreightRatesRequest):
         super().__init__(db_session=db_session)
@@ -36,6 +38,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         if not rate_detail:
             raise AppValidationError(details={"rate_detail_id": "Rate detail not found."})
+
+        await self._create_rate_detail_session(rate_detail.id)
 
         csv_data = CSVManager().csv_url_to_json(self.request_dto.csv_url)
 
@@ -53,6 +57,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             await self._validate_location_group(row, prefix="destination")
 
             await self._validate_movement_via_location(row)
+
             await self._validate_container(row)
             await self._validate_commodity(row)
             await self._validate_operator(row)
@@ -62,11 +67,23 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             self._validate_services(row)
 
         response_dict = {
-            "rate_detail": {"id": rate_detail.id},
-            "data": CSVManager().json_to_csv_url(csv_data)
+            "rate_detail_id": rate_detail.id,
+            "csv_url": CSVManager().json_to_csv_url(csv_data)
         }
 
         return BulkValidateSeaFclFreightRatesResponse.model_validate(response_dict)
+
+    async def _create_rate_detail_session(self, rate_detail_id: int) -> None:
+        create_dto = CreateRateDetailSessionRequest.model_validate(
+            {
+                "rate_detail_id": rate_detail_id,
+                "session_type": "validating",
+                "data_format": "csv",
+                "content": {"data": {"url": self.request_dto.csv_url}}
+            }
+        )
+
+        await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
 
     @staticmethod
     def _add_error(row: dict[str, Any], field: str, message: str, suggestions: list | None = None) -> None:
@@ -157,13 +174,16 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 self._add_error(row, key, f"{prefix.capitalize()} location{index} is required.")
                 continue
 
-            if row.get(key) is not None:
+            if row.get(key):
+                location_json = self._parse_json_field(row, key, dict)
+
                 filters = {
-                    "search_query": row[key].get("name"),
+                    "search_query": location_json.get("name"),
                     "type": LocationType.FACILITY.value,
                     "facility_type": facility_types,
                 }
                 location_data = await self._get_location_value(row, key, filters)
+
                 main_location = location_data.get("main_location")
                 row[key] = json.dumps(main_location)
                 if not main_location:
@@ -177,12 +197,14 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     async def _validate_movement_via_location(self, row: dict[str, Any]) -> None:
         key = "movement_via_location"
 
-        if row.get(key) is None:
+        if not row.get(key):
             row[key] = None
             return
 
+        location_json = self._parse_json_field(row, key, dict)
+
         filters = {
-            "search_query": row[key].get("name"),
+            "search_query": location_json.get("name"),
             "type": LocationType.FACILITY.value,
             "facility_type": [LocationFacilityType.SEAPORT.value],
         }
@@ -195,9 +217,25 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             self._add_error(row, key, "Invalid location.", location_data.get("suggestions"))
 
     @staticmethod
-    async def _get_location_value(row: dict[str, Any], key: str, filters: dict[str, Any]) -> dict[str, Any]:
-        location_dto = ListLocationsRequestDto.model_validate({"filters": filters})
-        return await ListLocations(request_dto=location_dto).run()
+    async def _get_location_value(_row: dict[str, Any], _key: str, filters: dict[str, Any]) -> dict[str, Any]:
+        search_dto = SearchTypeSenseLocationsRequest.model_validate({"filters": filters})
+        search_result = SearchTypesenseLocations(request_dto=search_dto).run()
+
+        for loc in search_result.data:
+            loc.pop("highlights", None)
+
+        main_location = search_result.data[0] if (
+                search_result.data[0] and search_result.data[0].get("confidence_score", 0) >= 0.7
+        ) else None
+
+        suggestions = [
+            loc for loc in search_result.data if loc.get("confidence_score", 0) >= 0.4
+        ] if main_location is None else []
+
+        return {
+            "main_location": main_location,
+            "suggestions": suggestions
+        }
 
     async def _validate_container(self, row: dict[str, Any]) -> None:
         if not row.get("container"):
