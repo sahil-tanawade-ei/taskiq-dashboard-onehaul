@@ -16,14 +16,12 @@ class TenantProductSeatMappingRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
         super().__init__(db_session=db_session, model=TenantProductSeatMapping)
 
-    async def \
-            create_mapping(self, create_dto: TenantProductSeatMappingCreate) -> TenantProductSeatMappingRead:
+    async def create_mapping(self, create_dto: TenantProductSeatMappingCreate) -> TenantProductSeatMappingRead:
         try:
             mapping_data = create_dto.to_dict()
-
             tenant_product_seat_mapping = TenantProductSeatMapping(**mapping_data)
             tenant_product_seat_mapping = await self.add_and_flush(tenant_product_seat_mapping)
-
+            # Remove commit - let the calling command handle transaction management
             return TenantProductSeatMappingRead.model_validate(tenant_product_seat_mapping)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to create tenant product seat mapping: {e!s}") from e
@@ -43,4 +41,3 @@ class TenantProductSeatMappingRepository(BaseRepository):
             return TenantProductSeatMappingRead.model_validate(mapping)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to update tenant product seat mapping: {e!s}") from e
-
