@@ -20,6 +20,7 @@ class TenantEntityBranch(PrimaryDbBaseModel):
     country = relationship("TenantLocation", foreign_keys=[country_id])
     product_seat_mappings = relationship("TenantProductSeatMapping", back_populates="tenant_entity_branch", cascade="all, delete-orphan")
     address_mappings = relationship("TenantAddressMapping", back_populates="branch", cascade="all, delete-orphan")
+    tenant_user_functional_mappings = relationship("TenantUserFunctionalMapping", back_populates="tenant_entity_branch")
 
     def __repr__(self):
         return (f"<TenantEntityBranch(id={self.id}, tenant_id={self.tenant_id}, "

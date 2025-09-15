@@ -1,10 +1,17 @@
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
+from typing import TYPE_CHECKING
 
 from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
+
+if TYPE_CHECKING:
+    from app.services.tenant.models.tenant_entity import TenantEntity
+    from app.services.tenant.models.tenant_user import TenantUser
+    from app.services.tenant.models.tenant_entity_branch import TenantEntityBranch
+    from app.services.product_seat.models.tenant_product_seat import TenantProductSeat
 
 
 class TenantUserFunctionalMapping(PrimaryDbBaseModel):
@@ -15,12 +22,20 @@ class TenantUserFunctionalMapping(PrimaryDbBaseModel):
     tenant_user_id: Mapped[int] = mapped_column(ForeignKey("tenant_users.id"), nullable=False, index=True)
     platform_mode: Mapped[str] = mapped_column(nullable=False)
     state: Mapped[str] = mapped_column(nullable=False, index=True)
+    tenant_entity_branch_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_entity_branches.id"), nullable=True, index=True)
+    product_seat_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_product_seats.id"), nullable=True, index=True)
 
     tenant_entity: Mapped["TenantEntity"] = relationship(
         "TenantEntity", back_populates="tenant_user_functional_mappings"
     )
     tenant_user: Mapped["TenantUser"] = relationship(
         "TenantUser", back_populates="tenant_user_functional_mappings"
+    )
+    tenant_entity_branch: Mapped["TenantEntityBranch | None"] = relationship(
+        "TenantEntityBranch", back_populates="tenant_user_functional_mappings"
+    )
+    product_seat: Mapped["TenantProductSeat | None"] = relationship(
+        "TenantProductSeat"
     )
 
     def __repr__(self) -> str:

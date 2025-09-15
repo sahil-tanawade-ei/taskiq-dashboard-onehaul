@@ -7,7 +7,6 @@ from app.services.tenant.repositories.tenant_user_functional_mapping_repository 
 from app.services.tenant.schemas.get_tenant_user_functional_mapping import (
     GetTenantUserFunctionalMappingRequest,
     GetTenantUserFunctionalMappingResponse,
-    TenantUserFunctionalMappingResponse,
 )
 
 
@@ -19,9 +18,9 @@ class GetTenantUserFunctionalMapping(AsyncBaseCommand):
 
     async def execute(self) -> GetTenantUserFunctionalMappingResponse:
         functional_mappings = await self.functional_mapping_repo.fetch_by_tenant_user_id(
-            tenant_user_id=self.request_dto.tenant_user_id
+            self.request_dto
         )
-
+        breakpoint()
         return GetTenantUserFunctionalMappingResponse(
-            data=[TenantUserFunctionalMappingResponse.model_validate(fm) for fm in functional_mappings]
+            data=functional_mappings
         )

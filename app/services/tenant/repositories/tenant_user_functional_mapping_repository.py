@@ -1,12 +1,13 @@
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 
 from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
+from app.services.tenant.schemas.get_tenant_user_functional_mapping import GetTenantUserFunctionalMappingRequest
 from app.services.tenant.schemas.tenant_user_functional_mapping import (
     TenantUserFunctionalMappingCreate,
     TenantUserFunctionalMappingRead,
@@ -61,13 +62,26 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during tenant update: {e!s}") from e
 
-    async def fetch_by_tenant_user_id(self, tenant_user_id: int) -> list[TenantUserFunctionalMappingWithEntityRead]:
+    async def fetch_by_tenant_user_id(self, dto: GetTenantUserFunctionalMappingRequest) -> list[TenantUserFunctionalMappingWithEntityRead]:
         try:
-            stmt = (
-                select(TenantUserFunctionalMapping)
-                .options(joinedload(TenantUserFunctionalMapping.tenant_entity))
-                .where(TenantUserFunctionalMapping.tenant_user_id == tenant_user_id)
-            )
+            stmt = select(TenantUserFunctionalMapping)
+
+            # Always include tenant_entity
+            stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_entity))
+
+            # Load branches - use selectinload if not requested to avoid lazy loading
+            if dto.include_branches:
+                stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_entity_branch))
+            else:
+                stmt = stmt.options(selectinload(TenantUserFunctionalMapping.tenant_entity_branch))
+
+            # Load product seats - use selectinload if not requested to avoid lazy loading
+            if dto.include_product_seats:
+                stmt = stmt.options(joinedload(TenantUserFunctionalMapping.product_seat))
+            else:
+                stmt = stmt.options(selectinload(TenantUserFunctionalMapping.product_seat))
+
+            stmt = stmt.where(TenantUserFunctionalMapping.tenant_user_id == dto.tenant_user_id)
 
             result = await self.db_session.execute(stmt)
             mappings = result.scalars().all()
