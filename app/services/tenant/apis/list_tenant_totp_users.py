@@ -15,5 +15,4 @@ async def list_tenant_totp_users(request: Request, request_dto: ListTenantTotpUs
     filters = request_dto.filters
     filters.tenant_id = tenant_id
     request_dto.filters = filters
-    breakpoint()
     return await ListTenantTotpUsers(request_dto, db_session).execute()
