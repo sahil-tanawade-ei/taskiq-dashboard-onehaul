@@ -26,14 +26,7 @@
     "method": "POST",
     "description": "List all entities in the tenant",
     "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
+    "allowed_all_platform_modes": true
   },
   "update_tenant_user": {
     "method": "PUT",

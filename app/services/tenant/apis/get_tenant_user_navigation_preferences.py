@@ -1,8 +1,12 @@
 from fastapi import Query, Request
 
 from app.constants.enums.global_enums import PlatformModes
-from app.constants.enums.tenant_user_preference_enums import TenantUserPreferenceAdminMode, TenantUserLogisticsMode, \
-    TenantUserAnalyticsMode, TenantUserPreferenceTypeValue, TenantUserPreferenceApplicability
+from app.constants.enums.tenant_user_preference_enums import (
+    TenantUserAnalyticsMode,
+    TenantUserLogisticsMode,
+    TenantUserPreferenceAdminMode,
+    TenantUserPreferenceTypeValue,
+)
 from app.db.transaction import transaction
 from app.services.tenant.commands.get_tenant_user_navigation_preferences import (
     GetTenantUserNavPreference,
