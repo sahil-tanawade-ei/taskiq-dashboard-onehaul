@@ -30,6 +30,8 @@ class GetTenantDetails(AsyncBaseCommand):
         includes = []
         if self.request_dto.include_entities:
             includes.append("tenant_entities")
+            #includes.append("tenant_entities.country")  # Include country for tenant entities
+
             if self.request_dto.include_branches:
                 includes.append("tenant_entities.branches")
             if self.request_dto.include_product_seats:

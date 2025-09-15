@@ -1,5 +1,6 @@
 from app.constants.enums.tenant_enums import TenantEntityState
 from app.extensions.base_schema import BaseSchema
+from app.services.locations.schemas.tenant_location import TenantLocationRead
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchRead, TenantEntityBranchWithProductUnits
 
 
@@ -8,6 +9,7 @@ class BaseTenantEntity(BaseSchema):
     legal_name: str
     short_name: str
     is_primary: bool = False
+    country_id: int | None = None
     country_of_registration: str | None = None
 
 
@@ -45,3 +47,4 @@ class TenantEntityUpdate(BaseSchema):
 
 class TenantEntityWithBranches(TenantEntityRead):
     branches: list[TenantEntityBranchWithProductUnits]
+    country: TenantLocationRead | None = None
