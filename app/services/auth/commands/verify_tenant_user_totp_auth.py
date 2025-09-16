@@ -38,6 +38,8 @@ class VerifyTenantUserTotpAuth(AsyncBaseCommand):
             totp_state = TenantUserAuthSettingTotpState.COMPLETED
             if self.request_dto.state == TenantUserAuthSettingState.INACTIVE.value:
                 state = TenantUserAuthSettingState.INACTIVE
+            else:
+                state = TenantUserAuthSettingState.ACTIVE
         else:
             totp_state = TenantUserAuthSettingTotpState.FAILED
 
