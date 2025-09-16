@@ -1,4 +1,4 @@
-from sqlalchemy import select, case
+from sqlalchemy import select, case, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -9,9 +9,10 @@ from app.services.tenant.repositories.tenant_user_repository import TenantUserRe
 from app.services.tenant.schemas.list_tenant_totp_users_schema import (
     ListTenantTotpUsersResponse,
     ListTenantTotpUsersRequest,
-    DirectFilterFields,
-    IndirectFilterFields
+    DirectFilterFields
 )
+from app.services.users.models.user import User
+from app.services.tenant.models.tenant_entity import TenantEntity
 
 
 class ListTenantTotpUsers(AsyncBaseCommand):
@@ -28,21 +29,30 @@ class ListTenantTotpUsers(AsyncBaseCommand):
                 selectinload(TenantUser.user),
                 selectinload(TenantUser.employment_entity),
                 selectinload(TenantUser.auth_settings)
-            ).join(TenantUser.auth_settings)
+            )
+            .join(TenantUser.user)
+            .outerjoin(TenantUser.employment_entity)
+            .join(TenantUser.auth_settings)
         )
 
         if self.request_dto.filters:
+            # Apply direct filters using repository
             query = self.tenant_user_repo.apply_direct_filter(
                 query=query,
                 filters=self.request_dto.filters,
                 allowed_fields=DirectFilterFields.model_fields.keys()
             )
 
-            query = self.tenant_user_repo.apply_indirect_filter(
-                query=query,
-                filters=self.request_dto.filters,
-                allowed_fields=IndirectFilterFields.model_fields.keys()
-            )
+            # Custom search query filter
+            if self.request_dto.filters.search_query:
+                search_term = f"%{self.request_dto.filters.search_query}%"
+                query = query.where(
+                    or_(
+                        User.name.ilike(search_term),
+                        User.email.ilike(search_term),
+                        TenantEntity.legal_name.ilike(search_term)
+                    )
+                )
 
         total_count = await self.tenant_user_repo.find_total_count_by_query(query=query)
 
