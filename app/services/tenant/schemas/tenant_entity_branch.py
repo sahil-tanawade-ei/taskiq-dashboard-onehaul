@@ -22,10 +22,8 @@ class TenantEntityBranchRead(BaseTenantEntityBranch):
 
 class TenantEntityBranchWithProductUnits(TenantEntityBranchRead):
     product_seat_mappings: list[TenantProductSeatMappingWithDetails] = []
-    functional_mappings_count: int | None = None
-    product_units_count: int | None = None
+    functional_mappings_count: int | None = 0
     product_seat_mappings_count: int = 0
-    tenant_user_functional_mappings_count: int = 0
 
 
 class TenantEntityBranchUpdate(BaseSchema):

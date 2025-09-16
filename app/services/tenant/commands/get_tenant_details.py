@@ -77,7 +77,7 @@ class GetTenantDetails(AsyncBaseCommand):
             data = branch.__dict__.copy()
 
             data['product_seat_mappings_count'] = len(getattr(branch, 'product_seat_mappings', []))
-            data['tenant_user_functional_mappings_count'] = len(getattr(branch, 'tenant_user_functional_mappings', []))
+            data['functional_mappings_count'] = len(getattr(branch, 'tenant_user_functional_mappings', []))
 
             if include_product_seats:
                 data['product_seat_mappings'] = [map_product_seat_mapping(psm).model_dump() for psm in getattr(branch, 'product_seat_mappings', [])]
@@ -101,7 +101,7 @@ class GetTenantDetails(AsyncBaseCommand):
                 total_functional_mappings += len(getattr(branch, 'tenant_user_functional_mappings', []))
 
             data['product_seat_mappings_count'] = total_product_seat_mappings
-            data['tenant_user_functional_mappings_count'] = total_functional_mappings
+            data['functional_mappings_count'] = total_functional_mappings
 
 
         def map_tenant(tenant, include_entities, include_branches, include_product_seats):

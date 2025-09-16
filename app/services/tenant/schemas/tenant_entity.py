@@ -49,5 +49,5 @@ class TenantEntityUpdate(BaseSchema):
 class TenantEntityWithBranches(TenantEntityRead):
     branches: list[TenantEntityBranchWithProductUnits]
     country: TenantLocationRead | None = None
+    functional_mappings_count: int | None = 0
     product_seat_mappings_count: int = 0
-    tenant_user_functional_mappings_count: int = 0
