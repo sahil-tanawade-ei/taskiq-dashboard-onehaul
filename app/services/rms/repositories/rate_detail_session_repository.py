@@ -1,5 +1,6 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
@@ -19,5 +20,19 @@ class RateDetailSessionRepository(BaseRepository):
             rate_detail_session = RateDetailSession(**rate_detail_session.to_dict())
             await self.add_and_flush(rate_detail_session)
             return RateDetailSessionRead.model_validate(rate_detail_session)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(details={"error": str(e)}) from e
+
+    async def get_current_by_rate_detail_id(self, rate_detail_id: int) -> RateDetailSessionRead | None:
+        try:
+            query = (
+                select(RateDetailSession).where(RateDetailSession.rate_detail_id == rate_detail_id).
+                order_by(RateDetailSession.created_at.desc()).limit(1)
+            )
+
+            rate_detail_sessions = await self.execute_query(query)
+            rate_detail_session = rate_detail_sessions[0] if rate_detail_sessions else None
+
+            return RateDetailSessionRead.model_validate(rate_detail_session) if rate_detail_session else None
         except SQLAlchemyError as e:
             raise AppDatabaseError(details={"error": str(e)}) from e

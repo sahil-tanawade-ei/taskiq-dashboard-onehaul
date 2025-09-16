@@ -57,5 +57,15 @@
         "allowed": true
       }
     }
+  },
+  "get_current_rate_detail_session": {
+    "method": "GET",
+    "description": "Get current rate detail session",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
