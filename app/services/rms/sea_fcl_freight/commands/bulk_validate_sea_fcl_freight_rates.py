@@ -24,9 +24,10 @@ from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rate
     BulkValidateSeaFclFreightRatesRequest, BulkValidateSeaFclFreightRatesResponse,
 )
 from app.utils.csv_manager import CSVManager
+from pprint import pprint
 
 
-# url = "https://cdn.onehaul.dev/uploads/81547f0ec38b017d608e2e16a482fd7a/rates.csv"
+# url = "https://cdn.onehaul.dev/uploads/76ca4b8ef8f55564691cdc4302ed6ccb/raw_rates.csv"
 class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     def __init__(self, db_session: AsyncSession, request_dto: BulkValidateSeaFclFreightRatesRequest):
         super().__init__(db_session=db_session)
@@ -45,8 +46,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         for row in csv_data:
             row["error"] = {}
-            row["suggestions"] = {}
             row["is_valid"] = True
+
+            row = self._remove_empty_fields(row)
 
             self._validate_movement_type(row)
             self._validate_free_days(row, "origin_free_days")
@@ -65,6 +67,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             self._validate_validities(row)
             self._validate_validity_basis(row)
             self._validate_services(row)
+
+            if row["error"]:
+                row["is_valid"] = False
 
         response_dict = {
             "rate_detail_id": rate_detail.id,
@@ -86,6 +91,14 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
 
     @staticmethod
+    def _remove_empty_fields(row: dict) -> dict:
+        for k, v in row.items():
+            if v in ["", "null", "[]", "{}"]:
+                row[k] = None
+
+        return row
+
+    @staticmethod
     def _add_error(row: dict[str, Any], field: str, message: str, suggestions: list | None = None) -> None:
         row["error"].setdefault(field, {})
         row["error"][field]["message"] = message
@@ -95,13 +108,14 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         row["is_valid"] = False
 
     def _validate_enum(self, row: dict[str, Any], field: str, enum_cls: type[Enum]) -> None:
-        value = row.get(field)
+        value = row.get(field).lower() if row.get(field) else None
         possible_values = [str(e.value) for e in enum_cls]
 
         if value not in possible_values:
             self._add_error(
                 row, field,
-                f"Invalid {field}. Possible values: {', '.join(possible_values)}"
+                f"Invalid {field}",
+                list(possible_values)
             )
 
     def _parse_json_field(self, row: dict[str, Any], key: str, expected_type: type) -> Any | None:
@@ -118,7 +132,21 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             return None
 
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
-        self._validate_enum(row, "movement_type", SeaFclFreightRateMovementType)
+        movement_type = row.get("movement_type")
+
+        possible_values = SeaFclFreightRateMovementType._value2member_map_
+
+        for value in possible_values:
+            if movement_type in value:
+                row["movement_type"] = value
+                break
+
+        if row.get("movement_type") not in possible_values:
+            self._add_error(
+                row=row, field="movement_type",
+                message=f"Invalid movement type: {movement_type}",
+                suggestions=list(possible_values)
+            )
 
     def _validate_free_days(self, row: dict[str, Any], key: str) -> None:
         free_days = self._parse_json_field(row, key, dict)
@@ -131,7 +159,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         if not fd_type or fd_type not in possible_types:
             self._add_error(
-                row, key, f"Invalid free days type. Possible: {', '.join(possible_types)}"
+                row, key, f"Invalid free days type", list(possible_types)
             )
             return
 
@@ -152,7 +180,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             return
 
         possible_values = ServiceType._value2member_map_
-        invalid_services = [s for s in added_services if s not in possible_values]
+        invalid_services = [s for s in added_services if s.lower() not in possible_values]
 
         if invalid_services:
             self._add_error(
@@ -175,10 +203,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 continue
 
             if row.get(key):
-                location_json = self._parse_json_field(row, key, dict)
-
                 filters = {
-                    "search_query": location_json.get("name"),
+                    "search_query": row.get(key),
                     "type": LocationType.FACILITY.value,
                     "facility_type": facility_types,
                 }
@@ -240,14 +266,20 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     async def _validate_container(self, row: dict[str, Any]) -> None:
         if not row.get("container"):
             self._add_error(row, "container", "Container is required.")
+        else:
+            self._add_error(row, "container", "Typesense is not enabled for container.")
 
     async def _validate_commodity(self, row: dict[str, Any]) -> None:
         if not row.get("commodity"):
             self._add_error(row, "commodity", "Commodity is required.")
+        else:
+            self._add_error(row, "commodity", "Typesense is not enabled for commodity.")
 
     async def _validate_operator(self, row: dict[str, Any]) -> None:
         if not row.get("operator"):
             self._add_error(row, "operator", "Operator is required.")
+        else:
+            self._add_error(row, "operator", "Typesense is not enabled for operator.")
 
     def _validate_validities(self, row: dict[str, Any]) -> None:
         start, end = row.get("validity_start_date"), row.get("validity_end_date")
@@ -271,50 +303,59 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         errors: dict[str, Any] = {}
 
         for service, line_items in services.items():
-            service_errors: dict[str, Any] = {}
-            service_name = service.split("_", 1)[-1] if "_" in service else service
+            errors[service] = {}
+
+            if service == 'sea_fcl_freight':
+                service_name = 'sea_fcl_freight'
+            else:
+                service_name = service.split("_", 1)[-1] if "_" in service else service
             valid_services = [s.value for s in ServiceType]
 
             if service_name not in valid_services:
-                service_errors["__service__"] = {
-                    "message": f"Invalid service '{service_name}'. "
-                               f"Possible values: {', '.join(valid_services)}"
+                service_errors = {
+                    "message": f"Invalid service '{service_name}'. ",
+                    "suggestions": valid_services
                 }
+
                 errors[service] = service_errors
                 continue
 
-            for charge_code, line_item_data in line_items.items():
-                if charge_code == "payment_term":  # skip reserved key
-                    continue
-
+            for charge_code, line_item_data in line_items["line_items"].items():
                 line_item_errors: dict[str, Any] = {}
+                errors[service]['line_items'] = {}
+                errors[service]['line_items'][charge_code] = {}
 
                 if not line_item_data.get("unit"):
                     line_item_errors["unit"] = {"message": "Unit is required."}
 
-                if not line_item_data.get("currency", {}).get("name"):
+                if not line_item_data.get("currency"):
                     line_item_errors["currency"] = {"message": "Currency is required."}
+                else:
+                    currency = self._get_currency_value(line_item_data.get("currency"))
+
+                    if not currency:
+                        line_item_errors["currency"] = {"message": "Invalid currency."}
 
                 if line_item_data.get("value") is None:
                     line_item_errors["value"] = {"message": "Value is required."}
 
                 if line_item_errors:
-                    service_errors[charge_code] = line_item_errors
+                    errors[service]['line_items'][charge_code] = line_item_errors
 
             payment_term = line_items.get("payment_term")
             valid_terms = [t.value for t in SeaFclFreightRateServicePaymentTerm]
 
             if not payment_term:
-                service_errors["payment_term"] = {"message": "Payment term is required."}
+                errors[service]["payment_term"] = {"message": "Payment term is required."}
             elif payment_term not in valid_terms:
-                service_errors["payment_term"] = {
-                    "message": f"Invalid payment term '{payment_term}'. "
-                               f"Possible values: {', '.join(valid_terms)}"
+                errors[service]["payment_term"] = {
+                    "message": f"Invalid payment term '{payment_term}'. ",
+                    "suggestions": valid_terms
                 }
 
-            if service_errors:
-                errors[service] = service_errors
-
         if errors:
-            row.setdefault("error", {})["services"] = errors
-            row["is_valid"] = False
+            row["error"]["services"] = errors
+
+    @staticmethod
+    def _get_currency_value(value: str) -> str | None:
+        return None
