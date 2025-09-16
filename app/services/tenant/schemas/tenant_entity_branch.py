@@ -18,7 +18,7 @@ class TenantEntityBranchCreate(BaseTenantEntityBranch):
 
 class TenantEntityBranchRead(BaseTenantEntityBranch):
     id: int
-    state: TenantState | None = None
+    state: TenantEntityBranchState | None = None
 
 class TenantEntityBranchWithProductUnits(TenantEntityBranchRead):
     product_seat_mappings: list[TenantProductSeatMappingWithDetails] = []
