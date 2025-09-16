@@ -1,3 +1,4 @@
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_repository import BaseRepository
@@ -85,3 +86,16 @@ class TenantUserAuthSettingRepository(BaseRepository):
 
         self.totp_secret = auth_setting.totp_secret
         return None
+
+    async def reset_totp_flags_for_tenant(self, tenant_id: int) -> None:
+        update_stmt = (
+            update(TenantUserAuthSetting)
+            .where(TenantUserAuthSetting.tenant_id == tenant_id)
+            .values(
+                is_totp_mandatory=False,
+                is_totp_exempted=False
+            )
+        )
+
+        await self.db_session.execute(update_stmt)
+        await self.db_session.flush()

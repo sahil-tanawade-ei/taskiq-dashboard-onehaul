@@ -10,7 +10,7 @@ from app.services.tenant.schemas.tenant_preference_schema import TenantPreferenc
 from app.services.tenant.commands.create_tenant_user_auth_setting import CreateTenantUserAuthSetting
 from app.services.tenant.schemas.create_tenant_user_auth_setting_schema import CreateTenantUserAuthSettingRequest
 from app.constants.enums.tenant_user_auth_setting_enums import TenantUserAuthSettingState
-
+from app.services.tenant.repositories.tenant_user_auth_setting_repository import TenantUserAuthSettingRepository
 
 class SetTenantTotpConfigs(AsyncBaseCommand):
     def __init__(self, request_dto: SetTenantTotpConfigsRequest, db_session: AsyncSession):
@@ -18,11 +18,14 @@ class SetTenantTotpConfigs(AsyncBaseCommand):
         self.request_dto = request_dto
         self.db_session = db_session
         self.tenant_preference_repo = TenantPreferenceRepository(db_session=db_session)
-
+        self.tenant_ = TenantUserAuthSettingRepository()
+        self.tenant_user_auth_setting_repo = TenantUserAuthSettingRepository(db_session=db_session)
     async def execute(self) -> SetTenantTotpConfigsResponse:
         tenant_preference = self.request_dto.tenant_preference
 
         tenant_id = self.request_dto.tenant_id
+
+        await self.tenant_user_auth_setting_repo.reset_totp_flags_for_tenant(tenant_id=tenant_id)
 
         if tenant_preference:
             tenant_preference.tenant_id = tenant_id
