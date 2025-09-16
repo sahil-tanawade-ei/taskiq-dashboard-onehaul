@@ -1,4 +1,3 @@
-
 from app.constants.enums.tenant_enums import TenantUserOnboardingState
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.schemas.tenant_entity import TenantEntityRead
@@ -33,7 +32,7 @@ class TenantUserReadSummary(BaseTenantUser):
 class TenantUserReadSummaryWithUser(BaseTenantUser):
     id: int
     onboarding_state: TenantUserOnboardingState
-    mandatory_totp_user: bool | None = None
-    excluded_totp_user: bool | None = None
     employment_entity: TenantEntityRead | None = None
     user: UserRead | None = None
+    is_totp_mandatory: bool | None = None
+    is_totp_exempted: bool | None = None
