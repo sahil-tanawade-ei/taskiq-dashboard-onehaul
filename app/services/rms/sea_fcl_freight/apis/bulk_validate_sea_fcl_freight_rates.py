@@ -17,7 +17,7 @@ router = SeaFclFreightApiRouter()
 async def bulk_validate_sea_fcl_freight_rates(request: Request, request_dto: BulkValidateSeaFclFreightRatesRequest):
     db_session = request.state.db_session
 
-    async with transaction(db_session=db_session):
+    async with transaction(session=db_session):
         create_dto = CreateRateDetailSessionRequest.model_validate(
             {
                 "rate_detail_id": request_dto.rate_detail_id,
