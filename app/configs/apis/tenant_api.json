@@ -272,6 +272,36 @@
       }
     }
   },
+  "create_tenant_product_units": {
+    "method": "POST",
+    "description": "Create a tenant product seat units",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "update_tenant_product_units": {
+    "method": "PUT",
+    "description": "Update a tenant product seat units",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "list_tenant_product_units": {
+    "method": "POST",
+    "description": "List tenant product seat units",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
   "list_tenant_entity_branches": {
     "method": "POST",
     "description": "List tenant entity branches with pagination and filtering",

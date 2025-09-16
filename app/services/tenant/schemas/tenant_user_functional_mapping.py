@@ -4,6 +4,7 @@ from app.extensions.base_schema import BaseSchema
 from app.services.product_seat.schema.tenant_product_seat_schema import TenantProductSeatReadSummary
 from app.services.tenant.schemas.tenant_entity import TenantEntityRead
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchReadSummary
+from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsRead
 
 
 # ===================== Base & Create Schemas =====================
@@ -15,7 +16,7 @@ class BaseTenantUserFunctionalMapping(BaseSchema):
     tenant_id: int
     platform_mode: PlatformModes
     tenant_entity_branch_id: int | None = None
-    product_seat_id: int | None = None
+    tenant_product_unit_id: int | None = None
 
 class TenantUserFunctionalMappingCreate(BaseTenantUserFunctionalMapping):
     state: TenantUserFunctionalMappingState = TenantUserFunctionalMappingState.ACTIVE
@@ -33,7 +34,7 @@ class TenantUserFunctionalMappingWithEntityRead(BaseTenantUserFunctionalMapping)
     state: TenantUserFunctionalMappingState
     tenant_entity: TenantEntityRead
     tenant_entity_branch: TenantEntityBranchReadSummary | None = None
-    product_seat: TenantProductSeatReadSummary | None = None
+    tenant_product_unit: TenantProductUnitsRead | None = None
 
 
 # ===================== Update Schemas =====================

@@ -11,7 +11,7 @@ if TYPE_CHECKING:
     from app.services.tenant.models.tenant_entity import TenantEntity
     from app.services.tenant.models.tenant_user import TenantUser
     from app.services.tenant.models.tenant_entity_branch import TenantEntityBranch
-    from app.services.product_seat.models.tenant_product_seat import TenantProductSeat
+    from app.services.tenant.models.tenant_product_unit import TenantProductUnit
 
 
 class TenantUserFunctionalMapping(PrimaryDbBaseModel):
@@ -25,7 +25,7 @@ class TenantUserFunctionalMapping(PrimaryDbBaseModel):
     platform_mode: Mapped[str] = mapped_column(nullable=False)
     state: Mapped[str] = mapped_column(nullable=False, index=True)
     tenant_entity_branch_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_entity_branches.id"), nullable=True, index=True)
-    product_seat_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_product_seats.id"), nullable=True, index=True)
+    tenant_product_unit_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_product_units.id"), nullable=True, index=True)
 
     tenant: Mapped["Tenant"] = relationship(
         "Tenant", back_populates="tenant_user_functional_mappings"
@@ -40,8 +40,8 @@ class TenantUserFunctionalMapping(PrimaryDbBaseModel):
     tenant_entity_branch: Mapped["TenantEntityBranch | None"] = relationship(
         "TenantEntityBranch", back_populates="tenant_user_functional_mappings"
     )
-    product_seat: Mapped["TenantProductSeat | None"] = relationship(
-        "TenantProductSeat"
+    tenant_product_unit: Mapped["TenantProductUnit | None"] = relationship(
+        "TenantProductUnit"
     )
 
     def __repr__(self) -> str:

@@ -47,6 +47,11 @@ class Tenant(PrimaryDbBaseModel):
         "TenantProductSeatMapping", back_populates="tenant", cascade="all, delete-orphan"
     )
 
+
+    product_units = relationship(
+        "TenantProductUnit", back_populates="tenant", cascade="all, delete-orphan"
+    )
+
     def __repr__(self):
         return (
             f"<Tenant(id={self.id}, tenant_name='{self.tenant_name}', subdomain='{self.subdomain}',"

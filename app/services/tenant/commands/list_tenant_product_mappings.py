@@ -4,7 +4,7 @@ from sqlalchemy.orm import selectinload
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.models.tenant_product_seat_mapping import TenantProductSeatMapping
-from app.services.tenant.repositories.tenant_product_mapping_repository import (
+from app.services.tenant.repositories.tenant_product_seat_mapping_repository import (
     TenantProductSeatMappingRepository,
 )
 from app.services.tenant.schemas.list_tenant_product_mapping_schema import (

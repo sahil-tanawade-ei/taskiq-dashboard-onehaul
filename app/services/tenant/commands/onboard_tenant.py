@@ -5,17 +5,17 @@ from app.services.tenant.repositories.tenant_repository import TenantRepository
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
 from app.services.tenant.repositories.tenant_entity_branch_repository import TenantEntityBranchRepository
 from app.services.product_seat.repositories.tenant_product_seat_repository import TenantProductSeatRepository
-from app.services.tenant.repositories.tenant_product_mapping_repository import TenantProductSeatMappingRepository
+from app.services.tenant.repositories.tenant_product_seat_mapping_repository import TenantProductSeatMappingRepository
 from app.services.tenant.schemas.onboard_tenant_schema import (
     OnboardTenantRequest,
     OnboardTenantResponse,
 )
+from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsCreate
 from app.services.tenant.schemas.tenant_schema import TenantCreate
 from app.services.tenant.schemas.tenant_entity import TenantEntityCreate
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchCreate
 from app.services.tenant.schemas.tenant_product_seat_mapping_schema import TenantProductSeatMappingCreate
-from app.services.product_seat.schema.tenant_product_seat_schema import TenantProductSeatCreate
-
+from app.services.tenant.repositories.tenant_product_unit_repository import TenantProductUnitsRepository
 
 class OnboardTenant(AsyncBaseCommand):
     def __init__(self, request_dto: OnboardTenantRequest, db_session: AsyncSession):
@@ -27,9 +27,9 @@ class OnboardTenant(AsyncBaseCommand):
         self.tenant_entity_branch_repo = TenantEntityBranchRepository(db_session=db_session)
         self.tenant_product_seat_repo = TenantProductSeatRepository(db_session=db_session)
         self.tenant_product_seat_mapping_repo = TenantProductSeatMappingRepository(db_session=db_session)
+        self.tenant_product_units_repo = TenantProductUnitsRepository(db_session=db_session)
 
     async def execute(self) -> OnboardTenantResponse:
-
         tenant_create_dto = TenantCreate.model_validate(self.request_dto.tenant)
         created_tenant = await self.tenant_repo.create_tenant(data=tenant_create_dto)
 
@@ -56,17 +56,16 @@ class OnboardTenant(AsyncBaseCommand):
 
         if self.request_dto.product_seats:
             for product_seat_data in self.request_dto.product_seats:
-                product_seat_data.tenant_id = created_tenant.id
-                product_seat_data.tenant_entity_id = created_entity.id
-                product_seat_data.tenant_entity_branch_id = created_branch.id
-
                 mapping_create_dto = TenantProductSeatMappingCreate(
                     tenant_id=created_tenant.id,
                     tenant_entity_id=created_entity.id,
-                    tenant_entity_branch_id=created_branch.id if created_branch else None,
-                    tenant_product_seat_id=product_seat_data.tenant_product_seat_id
+                    tenant_product_seat_id=product_seat_data.tenant_product_seat_id,
+                    state=product_seat_data.state
                 )
-
                 await self.tenant_product_seat_mapping_repo.create_mapping(create_dto=mapping_create_dto)
 
+                product_unit_dto = TenantProductUnitsCreate(**mapping_create_dto.to_dict())
+
+                product_unit_dto.tenant_entity_branch_id = created_branch.id if created_branch else None
+                await self.tenant_product_units_repo.create_units(create_dto=product_unit_dto)
         return OnboardTenantResponse.model_validate(created_tenant)

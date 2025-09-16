@@ -31,6 +31,8 @@ class TenantEntity(PrimaryDbBaseModel):
 
     product_seat_mappings = relationship('TenantProductSeatMapping', back_populates='tenant_entity', cascade='all, delete-orphan')
 
+    product_units = relationship('TenantProductUnit', back_populates='tenant_entity', cascade='all, delete-orphan')
+
     country = relationship('TenantLocation')
 
     def __repr__(self):

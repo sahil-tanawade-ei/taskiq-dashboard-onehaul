@@ -1,6 +1,5 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
@@ -22,7 +21,6 @@ class TenantProductSeatMappingRepository(BaseRepository):
             tenant_product_seat_mapping = TenantProductSeatMapping(**mapping_data)
             self.db_session.add(tenant_product_seat_mapping)
             await self.db_session.flush()
-
             return TenantProductSeatMappingRead.model_validate(tenant_product_seat_mapping)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to create tenant product seat mapping: {e!s}") from e

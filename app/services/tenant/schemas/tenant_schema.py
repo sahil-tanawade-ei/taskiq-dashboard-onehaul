@@ -22,6 +22,7 @@ class TenantRead(TenantSchema):
 
 class TenantCreate(TenantSchema):
     state: TenantState = TenantState.ACTIVE
+    id: int | None = None
 
 
 class TenantUpdate(BaseSchema):
@@ -49,6 +50,7 @@ class TenantEntityUserCreate(BaseSchema):
 
 
 class OnboardTenantSchema(TenantSchema):
+    id: int | None = None
     tenant_name: str
     domain: str
     subdomain: str

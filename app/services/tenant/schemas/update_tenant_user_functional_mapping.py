@@ -6,7 +6,7 @@ from app.extensions.base_schema import BaseSchema
 class UpdateTenantUserFunctionalMappingRequest(BaseSchema):
     id: int
     tenant_entity_branch_id: int | None = None
-    product_seat_id: int | None = None
+    tenant_product_unit_id: int | None = None
     state: TenantUserFunctionalMappingState
 
 

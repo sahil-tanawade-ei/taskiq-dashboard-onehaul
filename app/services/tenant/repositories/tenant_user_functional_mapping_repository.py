@@ -60,7 +60,7 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
 
             stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_entity_branch))
 
-            stmt = stmt.options(joinedload(TenantUserFunctionalMapping.product_seat))
+            stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_product_unit))
 
             stmt = stmt.where(TenantUserFunctionalMapping.tenant_user_id == dto.tenant_user_id)
 

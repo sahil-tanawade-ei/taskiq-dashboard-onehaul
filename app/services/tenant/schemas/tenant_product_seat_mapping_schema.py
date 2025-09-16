@@ -5,7 +5,6 @@ from app.constants.enums.tenant_product_seat_enums import TenantProductSeatMappi
 class BaseTenantProductSeatMapping(BaseSchema):
     tenant_id: int
     tenant_entity_id: int
-    tenant_entity_branch_id: int | None = None
     tenant_product_seat_id: int
     state: TenantProductSeatMappingState | None = None
 
@@ -17,15 +16,12 @@ class TenantProductSeatMappingCreate(BaseTenantProductSeatMapping):
 
 class TenantProductSeatMappingRead(BaseTenantProductSeatMapping):
     id: int
-    tenant_product_seat: TenantProductSeatReadSummary | None = None
-
 
 
 class TenantProductSeatMappingUpdate(BaseSchema):
     id: int
     tenant_id: int | None = None
     tenant_entity_id: int | None = None
-    tenant_entity_branch_id: int | None = None
     tenant_product_seat_id: int | None = None
     state: TenantProductSeatMappingState | None = None
 
@@ -33,14 +29,12 @@ class TenantProductSeatMappingReadSummary(BaseSchema):
     id: int
     tenant_id: int
     tenant_entity_id: int
-    tenant_entity_branch_id: int | None = None
     tenant_product_seat_id: int
 
 
 class OnboardTenantProductSeatMapping(BaseSchema):
     tenant_id: int | None = None
     tenant_entity_id: int | None = None
-    tenant_entity_branch_id: int | None = None
     tenant_product_seat_id: int
     state: TenantProductSeatMappingState = TenantProductSeatMappingState.ACTIVE
 
