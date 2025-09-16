@@ -7,6 +7,7 @@ class CreateTenantUserFunctionalMappingRequest(BaseSchema):
     tenant_user_id: int
     platform_mode: PlatformModes = PlatformModes.LOGISTICS
     tenant_entity_id: int
+    tenant_id: int
     product_seat_id: int | None = None
     tenant_entity_branch_id: int | None = None
     state: TenantUserFunctionalMappingState = TenantUserFunctionalMappingState.ACTIVE

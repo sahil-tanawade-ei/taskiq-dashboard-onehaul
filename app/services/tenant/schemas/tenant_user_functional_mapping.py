@@ -12,6 +12,7 @@ from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchR
 class BaseTenantUserFunctionalMapping(BaseSchema):
     tenant_entity_id: int
     tenant_user_id: int
+    tenant_id: int
     platform_mode: PlatformModes
     tenant_entity_branch_id: int | None = None
     product_seat_id: int | None = None

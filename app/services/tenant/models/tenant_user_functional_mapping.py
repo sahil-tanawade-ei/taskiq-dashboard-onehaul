@@ -20,10 +20,16 @@ class TenantUserFunctionalMapping(PrimaryDbBaseModel):
     id: Mapped[int] = mapped_column(primary_key=True)
     tenant_entity_id: Mapped[int] = mapped_column(ForeignKey("tenant_entities.id"), nullable=False, index=True)
     tenant_user_id: Mapped[int] = mapped_column(ForeignKey("tenant_users.id"), nullable=False, index=True)
+    tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id"), nullable=False, index=True)
+
     platform_mode: Mapped[str] = mapped_column(nullable=False)
     state: Mapped[str] = mapped_column(nullable=False, index=True)
     tenant_entity_branch_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_entity_branches.id"), nullable=True, index=True)
     product_seat_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_product_seats.id"), nullable=True, index=True)
+
+    tenant: Mapped["Tenant"] = relationship(
+        "Tenant", back_populates="tenant_user_functional_mappings"
+    )
 
     tenant_entity: Mapped["TenantEntity"] = relationship(
         "TenantEntity", back_populates="tenant_user_functional_mappings"

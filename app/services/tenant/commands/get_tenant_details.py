@@ -28,8 +28,16 @@ class GetTenantDetails(AsyncBaseCommand):
 
     async def execute(self) -> GetTenantDetailsResponse:
         includes = []
+
+        # if self.request_dto.include_product_seat_counts:
+        #     includes.append("product_seat_mappings")
+        #
+        # if self.request_dto.include_functional_mapping_counts:
+        #     includes.append("tenant_user_functional_mappings")
+
         if self.request_dto.include_entities:
             includes.append("tenant_entities")
+
             #includes.append("tenant_entities.country")  # Include country for tenant entities
 
             if self.request_dto.include_branches:
@@ -37,8 +45,10 @@ class GetTenantDetails(AsyncBaseCommand):
             if self.request_dto.include_product_seats:
                 includes.append("tenant_entities.branches.product_seat_mappings")
                 includes.append("tenant_entities.branches.product_seat_mappings.tenant_product_seat")
+                includes.append("tenant_entities.branches.tenant_user_functional_mappings")
 
         tenant_repo = TenantRepository(self.db_session)
+
         tenant = await tenant_repo.get_associations_by_selectin(
             model=Tenant,
             filters={"id": self.request_dto.id},
@@ -65,6 +75,10 @@ class GetTenantDetails(AsyncBaseCommand):
 
         def map_branch(branch, include_product_seats):
             data = branch.__dict__.copy()
+
+            data['product_seat_mappings_count'] = len(getattr(branch, 'product_seat_mappings', []))
+            data['tenant_user_functional_mappings_count'] = len(getattr(branch, 'tenant_user_functional_mappings', []))
+
             if include_product_seats:
                 data['product_seat_mappings'] = [map_product_seat_mapping(psm).model_dump() for psm in getattr(branch, 'product_seat_mappings', [])]
             else:
@@ -78,6 +92,17 @@ class GetTenantDetails(AsyncBaseCommand):
             else:
                 data['branches'] = []
             return TenantEntityWithBranches.model_validate(data)
+
+            total_product_seat_mappings = 0
+            total_functional_mappings = 0
+
+            for branch in getattr(entity, 'branches', []):
+                total_product_seat_mappings += len(getattr(branch, 'product_seat_mappings', []))
+                total_functional_mappings += len(getattr(branch, 'tenant_user_functional_mappings', []))
+
+            data['product_seat_mappings_count'] = total_product_seat_mappings
+            data['tenant_user_functional_mappings_count'] = total_functional_mappings
+
 
         def map_tenant(tenant, include_entities, include_branches, include_product_seats):
             data = tenant.__dict__.copy()

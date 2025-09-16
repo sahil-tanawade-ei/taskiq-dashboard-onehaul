@@ -8,6 +8,8 @@ class GetTenantDetailsRequest(BaseSchema):
     include_entities: bool = False
     include_branches: bool = False
     include_product_seats: bool = False
+    include_product_seat_counts: bool = False
+    include_functional_mapping_counts: bool = False
 
 
 class TenantDetailsWithEntities(TenantRead):

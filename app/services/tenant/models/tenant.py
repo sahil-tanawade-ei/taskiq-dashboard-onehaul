@@ -40,6 +40,9 @@ class Tenant(PrimaryDbBaseModel):
         "TenantUserAuthSetting", back_populates="tenant", cascade="all, delete-orphan"
     )
 
+    tenant_user_functional_mappings = relationship('TenantUserFunctionalMapping', back_populates='tenant')
+
+
     product_seat_mappings = relationship(
         "TenantProductSeatMapping", back_populates="tenant", cascade="all, delete-orphan"
     )
