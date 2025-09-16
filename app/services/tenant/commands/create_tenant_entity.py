@@ -47,5 +47,5 @@ class CreateTenantEntity(AsyncBaseCommand):
                 )
 
                 await self.tenant_product_seat_mapping_repo.create_mapping(create_dto=mapping_create_dto)
-
+        await self.db_session.commit()
         return CreateTenantEntityResponse.model_validate(created_entity)

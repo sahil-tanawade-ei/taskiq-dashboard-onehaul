@@ -21,7 +21,6 @@ class TenantEntityRepository(BaseRepository):
         try:
             tenant_entity = TenantEntity(**create_dto.to_dict())
             tenant_entity = await self.add_and_flush(tenant_entity)
-            await self.db_session.commit()
             return TenantEntityRead.model_validate(tenant_entity)
         except SQLAlchemyError as e:
             raise AppDatabaseError("Failed to create tenant entity") from e
@@ -56,7 +55,6 @@ class TenantEntityRepository(BaseRepository):
                 if field != "id" and value is not None:
                     setattr(entity, field, value)
             await self.db_session.flush()
-            await self.db_session.commit()
             return TenantEntityRead.model_validate(entity)
         except SQLAlchemyError as e:
             raise AppDatabaseError("Failed to update tenant entity") from e

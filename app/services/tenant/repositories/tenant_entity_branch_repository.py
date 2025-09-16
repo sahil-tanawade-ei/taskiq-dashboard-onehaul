@@ -32,7 +32,6 @@ class TenantEntityBranchRepository(BaseRepository):
                         setattr(existing_auto_branch, field, value)
 
                 await self.db_session.flush()
-                await self.db_session.commit()
 
                 return TenantEntityBranchRead.model_validate(existing_auto_branch)
             else:
@@ -43,7 +42,7 @@ class TenantEntityBranchRepository(BaseRepository):
 
                 self.db_session.add(existing_auto_branch)
                 await self.db_session.flush()
-                await self.db_session.commit()
+
                 return TenantEntityBranchRead.model_validate(existing_auto_branch)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to create tenant entity branch: {e!s}") from e

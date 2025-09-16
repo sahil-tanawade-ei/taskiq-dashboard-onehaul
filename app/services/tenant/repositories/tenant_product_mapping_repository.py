@@ -20,8 +20,9 @@ class TenantProductSeatMappingRepository(BaseRepository):
         try:
             mapping_data = create_dto.to_dict()
             tenant_product_seat_mapping = TenantProductSeatMapping(**mapping_data)
-            tenant_product_seat_mapping = await self.add_and_flush(tenant_product_seat_mapping)
-            # Remove commit - let the calling command handle transaction management
+            self.db_session.add(tenant_product_seat_mapping)
+            await self.db_session.flush()
+
             return TenantProductSeatMappingRead.model_validate(tenant_product_seat_mapping)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to create tenant product seat mapping: {e!s}") from e
