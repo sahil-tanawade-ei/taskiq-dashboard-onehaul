@@ -13,7 +13,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateFreeDaysType,
     SeaFclFreightRateTransportationMode,
     SeaFclFreightRateValidityBasis,
-    SeaFclFreightRateServicePaymentTerm,
+    SeaFclFreightRateServicePaymentTerm, RateDetailSessionSessionType,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -39,8 +39,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         if not rate_detail:
             raise AppValidationError(details={"rate_detail_id": "Rate detail not found."})
-
-        await self._create_rate_detail_session(rate_detail.id)
 
         csv_data = CSVManager().csv_url_to_json(self.request_dto.csv_url)
 
@@ -76,15 +74,17 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             "csv_url": CSVManager().json_to_csv_url(csv_data)
         }
 
+        await self._create_rate_detail_session(rate_detail.id, response_dict['csv_url'])
+
         return BulkValidateSeaFclFreightRatesResponse.model_validate(response_dict)
 
-    async def _create_rate_detail_session(self, rate_detail_id: int) -> None:
+    async def _create_rate_detail_session(self, rate_detail_id: int, csv_url: str) -> None:
         create_dto = CreateRateDetailSessionRequest.model_validate(
             {
                 "rate_detail_id": rate_detail_id,
-                "session_type": "validating",
+                "session_type": RateDetailSessionSessionType.REVIEW.value,
                 "data_format": "csv",
-                "content": {"data": {"url": self.request_dto.csv_url}}
+                "content": {"data": {"url": csv_url}}
             }
         )
 

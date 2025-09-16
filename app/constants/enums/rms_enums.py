@@ -110,7 +110,7 @@ class RateOneAssistMovementTerm(Enum):
 class RateDetailSessionSessionType(Enum):
     INITIAL = "initial"
     VALIDATING = "validating"
-    REVIEW = "review"
+    REVIEW = "in_review"
 
 
 class RateDetailSessionDataFormat(Enum):

@@ -10,5 +10,5 @@ class BulkValidateSeaFclFreightRatesRequest(BaseBulkValidateSeaFclFreightRates):
     pass
 
 
-class BulkValidateSeaFclFreightRatesResponse(BaseBulkValidateSeaFclFreightRates):
-    pass
+class BulkValidateSeaFclFreightRatesResponse(BaseSchema):
+    rate_detail_id: int

@@ -21,3 +21,9 @@ class RateDetailSessionCreate(BaseRateDetailSession):
 
 class RateDetailSessionRead(BaseRateDetailSession):
     id: int
+
+
+class RateDetailSessionUpdate(BaseRateDetailSession):
+    session_type: RateDetailSessionSessionType | None = None
+    data_format: RateDetailSessionDataFormat | None = None
+    content: RateDetailSessionContent | None = None

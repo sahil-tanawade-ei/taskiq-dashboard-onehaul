@@ -7,7 +7,7 @@ from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.rate_detail_session import RateDetailSession
 from app.services.rms.schemas.rate_detail_session import (
     RateDetailSessionCreate,
-    RateDetailSessionRead,
+    RateDetailSessionRead, RateDetailSessionUpdate,
 )
 
 
@@ -34,5 +34,18 @@ class RateDetailSessionRepository(BaseRepository):
             rate_detail_session = rate_detail_sessions[0] if rate_detail_sessions else None
 
             return RateDetailSessionRead.model_validate(rate_detail_session) if rate_detail_session else None
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(details={"error": str(e)}) from e
+
+    async def update_rate_detail_session(
+            self, rate_detail_session: RateDetailSession, update_dto: RateDetailSessionUpdate
+    ) -> RateDetailSessionRead:
+        try:
+            for key, value in update_dto.to_dict(mode='python', exclude_unset=True).items():
+                setattr(rate_detail_session, key, value)
+
+            await self.update_and_flush(rate_detail_session)
+
+            return RateDetailSessionRead.model_validate(rate_detail_session)
         except SQLAlchemyError as e:
             raise AppDatabaseError(details={"error": str(e)}) from e
