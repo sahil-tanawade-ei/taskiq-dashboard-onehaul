@@ -21,6 +21,7 @@ class TenantEntityCreate(BaseTenantEntity):
 
 class TenantEntityRead(BaseTenantEntity):
     id: int
+    state: TenantEntityState | None = None
 
 
 class TenantEntityReadSummary(BaseSchema):
