@@ -23,7 +23,7 @@ class GetTenantUserAuthConfigsCommand(AsyncBaseCommand):
         if auth_settings:
             from app.services.tenant.schemas.tenant_user_auth_setting_schema import TenantUserAuthSettingRead
             auth_setting_data = TenantUserAuthSettingRead.model_validate(auth_settings)
-            is_user_totp_mandatory = auth_setting_data and auth_setting_data.is_totp_tenant_enforced and auth_setting_data.state == TenantUserAuthSettingState.ACTIVE.value
+            is_user_totp_mandatory = auth_setting_data and auth_setting_data.is_totp_mandatory
 
         is_tenant_totp_mandatory = await self.auth_setting_repo.is_tenant_totp_mandatory( self.request_dto.tenant_id)
 

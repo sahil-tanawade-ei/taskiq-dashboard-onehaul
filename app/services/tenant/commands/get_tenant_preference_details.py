@@ -1,4 +1,4 @@
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.tenant_enums import TenantLoginMethods
@@ -38,7 +38,13 @@ class GetTenantPreferenceDetails(AsyncBaseCommand):
                 TenantUserAuthSetting.state,
                 func.array_agg(TenantUserAuthSetting.tenant_user_id).label('tenant_user_ids')
             )
-            .where(TenantUserAuthSetting.tenant_id == tenant_id).where(TenantUserAuthSetting.is_totp_tenant_enforced == True)
+            .where(TenantUserAuthSetting.tenant_id == tenant_id)
+            .where(
+                or_(
+                    TenantUserAuthSetting.is_totp_mandatory == True,
+                    TenantUserAuthSetting.is_totp_exempted == True
+                )
+            )
             .where(TenantUserAuthSetting.state.in_([
                 TenantUserAuthSettingState.ACTIVE.value,
                 TenantUserAuthSettingState.INACTIVE.value

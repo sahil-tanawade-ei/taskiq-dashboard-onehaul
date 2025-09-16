@@ -10,8 +10,8 @@ class TenantUserAuthSettingSchema(BaseSchema):
     tenant_user_id: int
     tenant_id: int
     totp_state: TenantUserAuthSettingTotpState | None = TenantUserAuthSettingTotpState.PENDING
-    is_totp_tenant_enforced: bool | None = False
-
+    is_totp_mandatory: bool | None = False
+    is_totp_exempted: bool | None = False
 
 class TenantUserAuthSettingUpdate(BaseSchema):
     id: int

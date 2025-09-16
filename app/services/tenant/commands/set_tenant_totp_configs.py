@@ -35,7 +35,7 @@ class SetTenantTotpConfigs(AsyncBaseCommand):
                     tenant_user_id=tenant_user_id,
                     tenant_id=tenant_id,
                     state=TenantUserAuthSettingState.ACTIVE,
-                    is_totp_tenant_enforced=True
+                    is_totp_mandatory=True
                 )
 
                 create_command = CreateTenantUserAuthSetting(
@@ -51,7 +51,7 @@ class SetTenantTotpConfigs(AsyncBaseCommand):
                     tenant_user_id=tenant_user_id,
                     tenant_id=tenant_id,
                     state=TenantUserAuthSettingState.INACTIVE,
-                    is_totp_tenant_enforced=True
+                    is_totp_exempted=True
                 )
 
                 create_command = CreateTenantUserAuthSetting(

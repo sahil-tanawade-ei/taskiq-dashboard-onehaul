@@ -27,8 +27,6 @@ class TenantUserAuthSetting(PrimaryDbBaseModel):
 
     state: Mapped[str] = mapped_column(String, default=TenantUserAuthSettingState.ACTIVE.value)
 
-    is_totp_tenant_enforced: Mapped[bool] = mapped_column(default=False, nullable=True)
-
     is_totp_mandatory: Mapped[bool] = mapped_column(default=False, nullable=True)
 
     is_totp_exempted: Mapped[bool] = mapped_column(default=False, nullable=True)
