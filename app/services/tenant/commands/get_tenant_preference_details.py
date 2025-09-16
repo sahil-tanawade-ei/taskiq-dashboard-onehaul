@@ -35,8 +35,9 @@ class GetTenantPreferenceDetails(AsyncBaseCommand):
 
         query_auth_setting = (
             select(
-                TenantUserAuthSetting.state,
-                func.array_agg(TenantUserAuthSetting.tenant_user_id).label('tenant_user_ids')
+                TenantUserAuthSetting.is_totp_mandatory == True,
+                TenantUserAuthSetting.is_totp_exempted == True,
+                TenantUserAuthSetting.tenant_user_id
             )
             .where(TenantUserAuthSetting.tenant_id == tenant_id)
             .where(
@@ -45,24 +46,19 @@ class GetTenantPreferenceDetails(AsyncBaseCommand):
                     TenantUserAuthSetting.is_totp_exempted == True
                 )
             )
-            .where(TenantUserAuthSetting.state.in_([
-                TenantUserAuthSettingState.ACTIVE.value,
-                TenantUserAuthSettingState.INACTIVE.value
-            ]))
-            .group_by(TenantUserAuthSetting.state)
         )
 
         user_auth_setting = await self.db_session.execute(query_auth_setting)
-        user_auth_settings_data = user_auth_setting.all()
+        user_auth_settings_data = user_auth_setting.fetchall()
 
         mandatory_totp_tenant_user_ids = []
         excluded_totp_tenant_user_ids = []
 
         for row in user_auth_settings_data:
-            if row.state == TenantUserAuthSettingState.ACTIVE.value:
-                mandatory_totp_tenant_user_ids = row.tenant_user_ids or []
-            elif row.state == TenantUserAuthSettingState.INACTIVE.value:
-                excluded_totp_tenant_user_ids = row.tenant_user_ids or []
+            if row[0]:
+                mandatory_totp_tenant_user_ids.append(row[2])
+            elif row[1]:
+                excluded_totp_tenant_user_ids.append(row[2])
 
         default_login_methods = None
         allowed_login_methods = None
