@@ -4,7 +4,7 @@ from app.extensions.base_schema import BaseSchema
 
 class VerifyTenantUserTotpAuthRequest(BaseSchema):
     totp: str | None = None
-    id: int
+    id: int | None = None
     tenant_user_id: int | None = None
     state: TenantUserAuthSettingState | None = None
 

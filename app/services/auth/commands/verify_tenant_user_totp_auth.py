@@ -26,7 +26,12 @@ class VerifyTenantUserTotpAuth(AsyncBaseCommand):
         self.auth_setting_repo = TenantUserAuthSettingRepository(db_session=db_session)
 
     async def execute(self) -> VerifyTenantUserTotpAuthResponse:
-        auth_setting = await self.auth_setting_repo.find_or_initialized_by( {"id": self.request_dto.id, "tenant_user_id": self.request_dto.tenant_user_id})
+        query = {"tenant_user_id": self.request_dto.tenant_user_id}
+
+        if self.request_dto.id:
+                query["id"] = self.request_dto.id
+
+        auth_setting = await self.auth_setting_repo.find_or_initialized_by(query)
         if not auth_setting:
             raise SQLAlchemyError("Auth setting not found")
 
