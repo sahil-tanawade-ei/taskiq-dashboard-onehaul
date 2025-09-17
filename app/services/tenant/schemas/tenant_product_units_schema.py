@@ -46,6 +46,8 @@ class OnboardTenantProductUnits(BaseSchema):
     tenant_product_seat_mapping_id: int | None = None
     tenant_entity_branch_id: int | None = None
     state: TenantProductUnitState
+    product_unit_name: str | None = None
+
 
 
 class TenantProductUnitsWithDetails(TenantProductUnitsRead):

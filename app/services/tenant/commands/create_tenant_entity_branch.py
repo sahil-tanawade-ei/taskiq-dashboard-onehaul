@@ -45,20 +45,8 @@ class CreateTenantEntityBranch(AsyncBaseCommand):
 
                 product_unit_dto = TenantProductUnitsCreate(**mapping_create_dto.to_dict())
 
-                product_unit_dto.tenant_product_seat_mapping_id = response.id
+                product_unit_dto.name = product_seat_data.product_unit_name
 
                 await self.tenant_product_units_repo.create_units(create_dto=product_unit_dto)
-
-
-        # if self.request_dto.product_units:
-        #     for product_unit_data in self.request_dto.product_units:
-        #         product_unit_dto = TenantProductUnitsCreate(
-        #             tenant_id=created_branch.tenant_id,
-        #             tenant_entity_id=created_branch.tenant_entity_id,
-        #             tenant_product_seat_id=product_unit_data.tenant_product_seat_id,
-        #             tenant_entity_branch_id=created_branch.id if created_branch else None,
-        #             tenant_product_seat_mapping_id=create_seat_id_mappings.get(product_unit_data.tenant_product_seat_id)
-        #         )
-        #         await self.tenant_product_units_repo.create_units(create_dto=product_unit_dto)
 
         return CreateTenantEntityBranchResponse.model_validate(created_branch)

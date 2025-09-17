@@ -50,15 +50,13 @@ class CreateTenantEntity(AsyncBaseCommand):
                     hierarchy_type=TenantProductSeatHierarchyType.TENANT_ENTITY.value
                 )
 
-                product_seat_data = await self.tenant_product_seat_mapping_repo.create_mapping(create_dto=mapping_create_dto)
+                await self.tenant_product_seat_mapping_repo.create_mapping(create_dto=mapping_create_dto)
 
                 product_unit_dto = TenantProductUnitsCreate(**mapping_create_dto.to_dict())
 
                 product_unit_dto.tenant_entity_branch_id = created_branch.id if created_branch else None
 
-                product_unit_dto.tenant_product_seat_mapping_id = product_seat_data.id
-
+                product_unit_dto.name = product_seat_data.product_unit_name
                 await self.tenant_product_units_repo.create_units(create_dto=product_unit_dto)
-
         await self.db_session.commit()
         return CreateTenantEntityResponse.model_validate(created_entity)
