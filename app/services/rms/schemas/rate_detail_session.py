@@ -15,17 +15,17 @@ class RateDetailSessionContent(BaseSchema):
 class BaseRateDetailSession(BaseSchema):
     rate_detail_id: int
     session_type: RateDetailSessionSessionType
-    state: RateDetailSessionState | None = None
     data_format: RateDetailSessionDataFormat
     content: RateDetailSessionContent
 
 
 class RateDetailSessionCreate(BaseRateDetailSession):
-    pass
+    state: RateDetailSessionState = RateDetailSessionState.ACTIVE
 
 
 class RateDetailSessionRead(BaseRateDetailSession):
     id: int
+    state: RateDetailSessionState
 
 
 class RateDetailSessionUpdate(BaseSchema):
