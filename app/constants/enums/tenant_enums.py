@@ -59,3 +59,8 @@ class TenantEntityBranchState(enum.Enum):
 class TenantProductUnitState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
+class TenantProductSeatHierarchyType(enum.Enum):
+    TENANT = "tenant"
+    TENANT_ENTITY = "tenant_entity"
+    TENANT_ENTITY_BRANCH = "tenant_entity_branch"

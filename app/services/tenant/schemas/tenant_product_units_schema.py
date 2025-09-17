@@ -13,13 +13,13 @@ class BaseTenantProductUnits(BaseSchema):
 
 
 class TenantProductUnitsCreate(BaseTenantProductUnits):
-    id: int
     state: TenantProductUnitState = TenantProductUnitState.ACTIVE
 
 
 class TenantProductUnitsRead(BaseTenantProductUnits):
     id: int
     name: str | None = None
+    state: TenantProductUnitState | None = None
 
 class TenantProductUnitsUpdate(BaseSchema):
     id: int

@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.tenant_enums import TenantProductSeatHierarchyType
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.repositories.tenant_repository import TenantRepository
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
@@ -16,6 +17,7 @@ from app.services.tenant.schemas.tenant_entity import TenantEntityCreate
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchCreate
 from app.services.tenant.schemas.tenant_product_seat_mapping_schema import TenantProductSeatMappingCreate
 from app.services.tenant.repositories.tenant_product_unit_repository import TenantProductUnitsRepository
+
 
 class OnboardTenant(AsyncBaseCommand):
     def __init__(self, request_dto: OnboardTenantRequest, db_session: AsyncSession):
@@ -60,12 +62,15 @@ class OnboardTenant(AsyncBaseCommand):
                     tenant_id=created_tenant.id,
                     tenant_entity_id=created_entity.id,
                     tenant_product_seat_id=product_seat_data.tenant_product_seat_id,
-                    state=product_seat_data.state
+                    state=product_seat_data.state,
+                    hierarchy_type=TenantProductSeatHierarchyType.TENANT.value
                 )
-                await self.tenant_product_seat_mapping_repo.create_mapping(create_dto=mapping_create_dto)
+                product_seat_mapping = await self.tenant_product_seat_mapping_repo.create_mapping(create_dto=mapping_create_dto)
 
                 product_unit_dto = TenantProductUnitsCreate(**mapping_create_dto.to_dict())
 
                 product_unit_dto.tenant_entity_branch_id = created_branch.id if created_branch else None
+                product_unit_dto.tenant_product_seat_mapping_id = product_seat_mapping.id
+
                 await self.tenant_product_units_repo.create_units(create_dto=product_unit_dto)
         return OnboardTenantResponse.model_validate(created_tenant)

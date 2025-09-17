@@ -1,3 +1,4 @@
+from app.constants.enums.tenant_enums import TenantProductSeatHierarchyType
 from app.extensions.base_schema import BaseSchema
 from app.services.product_seat.schema.tenant_product_seat_schema import TenantProductSeatReadSummary
 from app.constants.enums.tenant_product_seat_enums import TenantProductSeatMappingState
@@ -6,6 +7,7 @@ class BaseTenantProductSeatMapping(BaseSchema):
     tenant_id: int
     tenant_entity_id: int
     tenant_product_seat_id: int
+    hierarchy_type: str
     state: TenantProductSeatMappingState | None = None
 
 
@@ -23,6 +25,7 @@ class TenantProductSeatMappingUpdate(BaseSchema):
     tenant_id: int | None = None
     tenant_entity_id: int | None = None
     tenant_product_seat_id: int | None = None
+    hierarchy_type: str | None = None
     state: TenantProductSeatMappingState | None = None
 
 class TenantProductSeatMappingReadSummary(BaseSchema):
@@ -36,6 +39,7 @@ class OnboardTenantProductSeatMapping(BaseSchema):
     tenant_id: int | None = None
     tenant_entity_id: int | None = None
     tenant_product_seat_id: int
+    hierarchy_type: TenantProductSeatHierarchyType | None = None
     state: TenantProductSeatMappingState = TenantProductSeatMappingState.ACTIVE
 
 class TenantProductSeatMappingWithDetails(TenantProductSeatMappingRead):
