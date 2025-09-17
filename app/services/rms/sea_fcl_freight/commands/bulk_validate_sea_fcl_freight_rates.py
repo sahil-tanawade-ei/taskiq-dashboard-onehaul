@@ -82,7 +82,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         create_dto = CreateRateDetailSessionRequest.model_validate(
             {
                 "rate_detail_id": rate_detail_id,
-                "session_type": RateDetailSessionSessionType.REVIEW.value,
+                "session_type": RateDetailSessionSessionType.VALIDATION.value,
                 "data_format": "csv",
                 "content": {"data": {"url": csv_url}}
             }

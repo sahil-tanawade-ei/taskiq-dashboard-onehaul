@@ -42,6 +42,7 @@ class RateDetailSessionRepository(BaseRepository):
             self, rate_detail_session: RateDetailSession, update_dto: RateDetailSessionUpdate
     ) -> RateDetailSessionRead:
         try:
+
             for key, value in update_dto.to_dict(mode='python', exclude_unset=True).items():
                 setattr(rate_detail_session, key, value)
 

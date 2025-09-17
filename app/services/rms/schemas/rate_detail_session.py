@@ -25,7 +25,7 @@ class RateDetailSessionRead(BaseRateDetailSession):
     id: int
 
 
-class RateDetailSessionUpdate(BaseRateDetailSession):
+class RateDetailSessionUpdate(BaseSchema):
     session_type: RateDetailSessionSessionType | None = None
     state: RateDetailSessionState | None = None
     data_format: RateDetailSessionDataFormat | None = None
