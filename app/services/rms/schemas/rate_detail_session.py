@@ -9,7 +9,7 @@ from app.extensions.base_schema import BaseSchema
 
 
 class RateDetailSessionContent(BaseSchema):
-    data: Any
+    data: Any | None = None
 
 
 class BaseRateDetailSession(BaseSchema):
