@@ -13,7 +13,6 @@ router = TenantApiRouter()
 
 @router.post("/list_tenant_entity_branches", response_model=ListTenantEntityBranchesResponse)
 async def list_tenant_entity_branches(request: Request, request_dto: ListTenantEntityBranchesRequest):
-
     db_session = request.state.db_session
     tenant_id = request.state.current_tenant.id
 

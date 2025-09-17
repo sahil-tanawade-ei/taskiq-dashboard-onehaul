@@ -9,10 +9,13 @@ class TenantProductUnit(PrimaryDbBaseModel):
     id: Mapped[int] = mapped_column(primary_key=True)
     tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id"), nullable=False, index=True)
     tenant_entity_id: Mapped[int] = mapped_column(ForeignKey("tenant_entities.id"), nullable=False, index=True)
-    tenant_product_seat_id: Mapped[int] = mapped_column(ForeignKey("tenant_product_seats.id"), nullable=False, index=False)
-    tenant_product_seat_mapping_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_product_seat_mappings.id"), nullable=True, index=False)
+    tenant_product_seat_id: Mapped[int] = mapped_column(ForeignKey("tenant_product_seats.id"), nullable=False,
+                                                        index=False)
+    tenant_product_seat_mapping_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_product_seat_mappings.id"),
+                                                                       nullable=True, index=False)
     name: Mapped[str] = mapped_column(String, nullable=True)
-    tenant_entity_branch_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_entity_branches.id"), nullable=True, index=True)
+    tenant_entity_branch_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_entity_branches.id"), nullable=True,
+                                                                index=True)
     state: Mapped[str] = mapped_column(nullable=False)
     # Relationships
     tenant: Mapped["Tenant"] = relationship(back_populates="product_units")

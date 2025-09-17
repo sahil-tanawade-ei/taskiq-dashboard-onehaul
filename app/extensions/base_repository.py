@@ -207,7 +207,7 @@ class BaseRepository:
                 current_loader = current_loader.joinedload(getattr(current_model, part))
                 current_model = getattr(current_model, part).property.mapper.class_
 
-            options.append(current_loader)  # ✅ append final loader (not just root)
+            options.append(current_loader)
 
         conditions = [
             getattr(model, col) == val

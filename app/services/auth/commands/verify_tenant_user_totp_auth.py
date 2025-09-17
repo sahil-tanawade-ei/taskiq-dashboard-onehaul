@@ -1,10 +1,6 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.constants.enums.tenant_enums import (
-    TenantUserAuthSettingState,
-    TenantUserAuthSettingTotpState,
-)
+from app.constants.enums.tenant_enums import TenantUserAuthSettingTotpState, TenantUserAuthSettingState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.auth.schemas.verify_tenant_user_totp_auth_schema import (
     VerifyTenantUserTotpAuthRequest,

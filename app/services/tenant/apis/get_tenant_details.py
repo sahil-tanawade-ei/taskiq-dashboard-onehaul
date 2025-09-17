@@ -10,14 +10,15 @@ from app.services.tenant.schemas.get_tenant_details_schema import (
 
 router = TenantApiRouter()
 
+
 @router.get("/get_tenant_details", response_model=GetTenantDetailsResponse)
 async def get_tenant_details(
-    request: Request,
-    include_entities: bool = Query(False),
-    include_branches: bool = Query(False),
-    include_product_seats: bool = Query(False),
-    include_product_seat_counts: bool = Query(False),
-    include_functional_mapping_counts: bool = Query(False)
+        request: Request,
+        include_entities: bool = Query(False),
+        include_branches: bool = Query(False),
+        include_product_seats: bool = Query(False),
+        include_product_seat_counts: bool = Query(False),
+        include_functional_mapping_counts: bool = Query(False)
 ):
     db_session = request.state.db_session
     tenant_id = request.state.current_tenant.id

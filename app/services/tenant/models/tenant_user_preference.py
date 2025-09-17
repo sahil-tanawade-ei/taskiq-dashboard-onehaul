@@ -16,6 +16,8 @@ class TenantUserPreference(PrimaryDbBaseModel):
     state: Mapped[str] = mapped_column(nullable=False, default=TenantUserPreferenceState.ACTIVE.value)
     tenant_entity: Mapped["TenantEntity"] = relationship("TenantEntity")
 
+    # Relationships
+
     tenant_user: Mapped["TenantUser"] = relationship(
         "TenantUser", back_populates="tenant_user_preferences"
     )

@@ -72,7 +72,8 @@ class GetTenantDetails(AsyncBaseCommand):
             data['functional_mappings_count'] = len(getattr(branch, 'tenant_user_functional_mappings', []))
 
             if include_product_seats:
-                data['product_units'] = [map_product_unit(pu).model_dump() for pu in getattr(branch, 'product_units', [])]
+                data['product_units'] = [map_product_unit(pu).model_dump() for pu in
+                                         getattr(branch, 'product_units', [])]
             else:
                 data['product_units'] = []
             return TenantEntityBranchWithProductUnits.model_validate(data)
@@ -80,7 +81,8 @@ class GetTenantDetails(AsyncBaseCommand):
         def map_entity(entity, include_branches, include_product_seats):
             data = entity.__dict__.copy()
             if include_branches:
-                data['branches'] = [map_branch(branch, include_product_seats) for branch in getattr(entity, 'branches', [])]
+                data['branches'] = [map_branch(branch, include_product_seats) for branch in
+                                    getattr(entity, 'branches', [])]
             else:
                 data['branches'] = []
 
@@ -99,7 +101,8 @@ class GetTenantDetails(AsyncBaseCommand):
         def map_tenant(tenant, include_entities, include_branches, include_product_seats):
             data = tenant.__dict__.copy()
             if include_entities:
-                data['tenant_entities'] = [map_entity(entity, include_branches, include_product_seats) for entity in getattr(tenant, 'tenant_entities', [])]
+                data['tenant_entities'] = [map_entity(entity, include_branches, include_product_seats) for entity in
+                                           getattr(tenant, 'tenant_entities', [])]
             else:
                 data['tenant_entities'] = []
             return TenantDetailsWithEntities.model_validate(data)

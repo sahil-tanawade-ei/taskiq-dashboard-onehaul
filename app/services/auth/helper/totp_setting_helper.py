@@ -1,6 +1,6 @@
 from app.constants.enums.tenant_enums import (
     TenantUserAuthSettingState,
-    TenantUserAuthSettingTotpState,TenantPreferenceType
+    TenantUserAuthSettingTotpState, TenantPreferenceType
 )
 from app.services.tenant.models.tenant_user import TenantUser
 

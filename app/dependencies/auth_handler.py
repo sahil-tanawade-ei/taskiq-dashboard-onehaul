@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.constants.enums.global_enums import PlatformModes
+from app.constants.enums.user_session_enums import ApiConfigConstants
 from app.core.error_handler import (
     AppAuthenticationError,
     AppAuthorizationError,
@@ -228,7 +229,7 @@ class AuthHandler:
             request.state.current_user = session_data.get("user")
             request.state.current_tenant_user = current_tenant_user
 
-            if not api_config.get('skip_totp_authentication', False):
+            if not api_config.get(ApiConfigConstants.SKIP_TOTOP_AUTHENTICATION.value, False):
                 if decoded_data.get('verify_totp') and not session_data.get('session').get('is_totp_verified'):
                     raise AppAuthenticationError(
                         "TOTP verification is mandatory for the user"

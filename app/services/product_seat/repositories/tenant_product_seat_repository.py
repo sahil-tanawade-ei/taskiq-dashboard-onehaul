@@ -17,7 +17,6 @@ class TenantProductSeatRepository(BaseRepository):
         super().__init__(db_session, model=TenantProductSeat)
 
     async def create_tenant_product_seat(self, payload: TenantProductSeatCreate) -> TenantProductSeatRead:
-        """Create a new tenant product seat"""
         try:
             product_seat_data = payload.to_dict()
             tenant_product_seat = TenantProductSeat(**product_seat_data)
@@ -28,12 +27,10 @@ class TenantProductSeatRepository(BaseRepository):
 
     async def update_tenant_product_seat(self, update_dto: TenantProductSeatUpdate) -> TenantProductSeatRead:
         try:
-            # Find the existing product seat
             product_seat = await self.find_by_id(update_dto.id)
             if not product_seat:
                 raise AppDatabaseError(f"Tenant product seat with id {update_dto.id} not found")
 
-            # Update only provided fields
             update_data = update_dto.to_dict(exclude_unset=True, exclude={'id'})
             for field, value in update_data.items():
                 if hasattr(product_seat, field):

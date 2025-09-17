@@ -16,6 +16,7 @@ class TenantAddressMapping(PrimaryDbBaseModel):
     is_primary: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     # Relationships
+
     tenant: Mapped["Tenant"] = relationship()
     tenant_entity: Mapped["TenantEntity"] = relationship()
     branch: Mapped["TenantEntityBranch"] = relationship()

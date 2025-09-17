@@ -17,4 +17,3 @@ async def create_tenant_product_unit(request: Request, request_dto: CreateTenant
 
     result = await CreateTenantProductUnits(request_dto, db_session).run()
     return result
-

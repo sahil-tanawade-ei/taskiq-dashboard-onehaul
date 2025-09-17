@@ -14,12 +14,16 @@ class TenantEntityBranch(PrimaryDbBaseModel):
     country_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
     is_auto_created: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     state: Mapped[str] = mapped_column(String, nullable=False)
+
     # Relationships
+
     tenant_entity = relationship("TenantEntity", back_populates="branches")
     tenant = relationship("Tenant", back_populates="branches")
     country = relationship("TenantLocation", foreign_keys=[country_id])
-    product_units = relationship("TenantProductUnit", back_populates="tenant_entity_branch", cascade="all, delete-orphan")
-    product_seat_mappings = relationship("TenantProductSeatMapping", back_populates="tenant_entity_branch", cascade="all, delete-orphan")
+    product_units = relationship("TenantProductUnit", back_populates="tenant_entity_branch",
+                                 cascade="all, delete-orphan")
+    product_seat_mappings = relationship("TenantProductSeatMapping", back_populates="tenant_entity_branch",
+                                         cascade="all, delete-orphan")
     address_mappings = relationship("TenantAddressMapping", back_populates="branch", cascade="all, delete-orphan")
     tenant_user_functional_mappings = relationship("TenantUserFunctionalMapping", back_populates="tenant_entity_branch")
 

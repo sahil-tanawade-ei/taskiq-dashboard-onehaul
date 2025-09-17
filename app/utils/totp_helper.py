@@ -8,7 +8,7 @@ from app.constants.enums.tenant_enums import TotpAppName
 
 
 def generate_totp_secret() -> str:
-    return pyotp.random_base32()
+    return pyotp.random_base32()[:20]
 
 
 def build_provisioning_uri(name: str, secret: str) -> str:

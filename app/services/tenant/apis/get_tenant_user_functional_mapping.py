@@ -15,9 +15,9 @@ router = TenantApiRouter()
 
 
 def create_request_dto(
-    tenant_user_id: int = Query(..., description="ID of the tenant user"),
-    include_branches: bool = Query(False, description="Include branch information"),
-    include_product_seats: bool = Query(False, description="Include product seat information")
+        tenant_user_id: int = Query(..., description="ID of the tenant user"),
+        include_branches: bool = Query(False, description="Include branch information"),
+        include_product_seats: bool = Query(False, description="Include product seat information")
 ) -> GetTenantUserFunctionalMappingRequest:
     return GetTenantUserFunctionalMappingRequest(
         tenant_user_id=tenant_user_id,
@@ -28,8 +28,8 @@ def create_request_dto(
 
 @router.get("/get_tenant_user_functional_mapping", response_model=GetTenantUserFunctionalMappingResponse)
 async def get_tenant_user_functional_mapping(
-    request: Request,
-    request_dto: GetTenantUserFunctionalMappingRequest = Depends(create_request_dto)
+        request: Request,
+        request_dto: GetTenantUserFunctionalMappingRequest = Depends(create_request_dto)
 ) -> GetTenantUserFunctionalMappingResponse:
     db_session = request.state.db_session
 

@@ -13,7 +13,9 @@ class TenantProductSeatMapping(PrimaryDbBaseModel):
     hierarchy_type: Mapped[str] = mapped_column(nullable=False)
     tenant_entity_branch_id: Mapped[int] = mapped_column(ForeignKey("tenant_entity_branches.id"), nullable=True)
     state: Mapped[str] = mapped_column(nullable=False)
+
     # Relationships
+
     tenant: Mapped["Tenant"] = relationship(back_populates="product_seat_mappings")
     tenant_entity: Mapped["TenantEntity"] = relationship(back_populates="product_seat_mappings")
     tenant_product_seat: Mapped["TenantProductSeat"] = relationship()

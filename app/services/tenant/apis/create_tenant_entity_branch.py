@@ -9,10 +9,11 @@ from app.services.tenant.tenant_api_router import TenantApiRouter
 
 router = TenantApiRouter()
 
+
 @router.post("/create_tenant_entity_branch", response_model=CreateTenantEntityBranchResponse)
 async def create_tenant_entity_branch(
-    request: Request,
-    request_dto: CreateTenantEntityBranchRequest
+        request: Request,
+        request_dto: CreateTenantEntityBranchRequest
 ):
     db_session = request.state.db_session
 
@@ -22,4 +23,3 @@ async def create_tenant_entity_branch(
     command = CreateTenantEntityBranch(request_dto, db_session)
     result = await command.run()
     return result
-

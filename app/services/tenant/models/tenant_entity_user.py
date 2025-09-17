@@ -12,6 +12,8 @@ class TenantEntityUser(PrimaryDbBaseModel):
     user_id = Column(Integer, ForeignKey('users.id'), nullable=False)
     state = Column(String(50), default='active', nullable=False, index=True)
 
+    # Relationships
+
     tenant_entity = relationship('TenantEntity', back_populates='tenant_entity_users')
     user = relationship('User')
 

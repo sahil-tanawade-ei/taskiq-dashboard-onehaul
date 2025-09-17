@@ -21,6 +21,8 @@ class TenantEntity(PrimaryDbBaseModel):
     )
     country_of_registration: Mapped[str] = mapped_column(String(50), nullable=True)
 
+    # Relationships
+
     tenant = relationship('Tenant', back_populates='tenant_entities')
     tenant_entity_users = relationship(
         'TenantEntityUser', back_populates='tenant_entity', cascade='all, delete-orphan'
@@ -29,7 +31,8 @@ class TenantEntity(PrimaryDbBaseModel):
 
     branches = relationship('TenantEntityBranch', back_populates='tenant_entity', cascade='all, delete-orphan')
 
-    product_seat_mappings = relationship('TenantProductSeatMapping', back_populates='tenant_entity', cascade='all, delete-orphan')
+    product_seat_mappings = relationship('TenantProductSeatMapping', back_populates='tenant_entity',
+                                         cascade='all, delete-orphan')
 
     product_units = relationship('TenantProductUnit', back_populates='tenant_entity', cascade='all, delete-orphan')
 

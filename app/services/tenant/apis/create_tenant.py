@@ -13,4 +13,4 @@ router = TenantApiRouter()
 @router.post("/create_tenant", response_model=CreateTenantResponse)
 async def create_tenant(request: Request, request_dto: CreateTenantRequest):
     db_session = request.state.db_session
-    return await CreateTenant(request_dto=request_dto, db_session=db_session).run()
+    return await CreateTenant(request_dto=request_dto, db_session=db_session).execute()

@@ -15,7 +15,9 @@ class TenantPreference(PrimaryDbBaseModel):
     tenant_id: Mapped[int] = mapped_column(Integer, ForeignKey("tenants.id"), nullable=False, index=True)
     preference_type: Mapped[str] = mapped_column(String, nullable=False)
     data: Mapped[dict] = mapped_column(JSON, nullable=False)
-    state: Mapped[str] = mapped_column(String,nullable=False, default=TenantPreferenceState.ACTIVE.value)
+    state: Mapped[str] = mapped_column(String, nullable=False, default=TenantPreferenceState.ACTIVE.value)
+
+    # Relationships
 
     tenant: Mapped["Tenant"] = relationship(
         "Tenant", back_populates="tenant_preferences"

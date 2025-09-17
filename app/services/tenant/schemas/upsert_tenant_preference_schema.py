@@ -8,5 +8,6 @@ class UpsertTenantPreferenceRequest(TenantPreferenceUpsert):
     tenant_id: int | None = None
     pass
 
+
 class UpsertTenantPreferenceResponse(TenantPreferenceRead):
     pass

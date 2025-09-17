@@ -3,7 +3,8 @@ from starlette.requests import Request
 from app.db.transaction import transaction
 from app.services.tenant.tenant_api_router import TenantApiRouter
 
-from app.services.tenant.schemas.get_tenant_preference_details import GetTenantPreferenceDetailsRequest, GetTenantPreferenceDetailsResponse
+from app.services.tenant.schemas.get_tenant_preference_details import GetTenantPreferenceDetailsRequest, \
+    GetTenantPreferenceDetailsResponse
 from app.services.tenant.commands.get_tenant_preference_details import GetTenantPreferenceDetails
 
 router = TenantApiRouter()

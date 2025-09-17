@@ -12,7 +12,6 @@ router = TenantApiRouter()
 
 @router.post("/list_tenant_product_units", response_model=ListTenantProductUnitsResponse)
 async def list_tenant_product_units(request: Request, request_dto: ListTenantProductUnitsRequest):
-
     db_session = request.state.db_session
     tenant_id = request.state.current_tenant.id
 

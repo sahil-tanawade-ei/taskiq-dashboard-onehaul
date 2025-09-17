@@ -10,9 +10,10 @@ from app.services.tenant.schemas.get_tenant_user_auth_configs import (
 
 router = TenantApiRouter()
 
+
 @router.get("/get_tenant_user_auth_configs", response_model=GetTenantUserAuthConfigsResponse)
 async def get_tenant_user_auth_configs(
-    request: Request
+        request: Request
 ):
     db_session = request.state.db_session
 
