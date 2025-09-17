@@ -64,7 +64,7 @@ class CreateRateDetail(AsyncBaseCommand):
                 "rate_detail_id": rate_detail_id,
                 "session_type": RateDetailSessionSessionType.INITIAL.value,
                 "data_format": RateDetailSessionDataFormat.CSV.value,
-                "content": {"date": None}
+                "content": {"data": None}
             }
         )
 
