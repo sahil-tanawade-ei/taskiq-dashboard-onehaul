@@ -18,7 +18,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateTransportationMode,
-    SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateValidityBasis, RateDetailSessionState,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -90,7 +90,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 "rate_detail_id": rate_detail_id,
                 "session_type": RateDetailSessionSessionType.VALIDATION.value,
                 "data_format": "csv",
-                "content": {"data": {"url": csv_url}}
+                "content": {"data": {"url": csv_url}},
+                "state": RateDetailSessionState.ACTIVE.value,
             }
         )
 
