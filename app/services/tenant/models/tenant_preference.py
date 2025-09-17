@@ -1,7 +1,7 @@
 from sqlalchemy import JSON, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.constants.enums.tenant_preference_enums import TenantPreferenceState
+from app.constants.enums.tenant_enums import TenantPreferenceState
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 

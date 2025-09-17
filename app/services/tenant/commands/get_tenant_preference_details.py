@@ -1,13 +1,11 @@
 from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.tenant_enums import TenantLoginMethods
-from app.constants.enums.tenant_preference_enums import TenantPreferenceState, TenantPreferenceType
-from app.constants.enums.tenant_user_auth_setting_enums import TenantUserAuthSettingState
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.tenant.repositories.tenant_preference_repository import TenantPreferenceRepository
+from app.constants.enums.tenant_enums import TenantPreferenceState, TenantPreferenceType
 from app.services.tenant.models.tenant_preference import TenantPreference
 from app.services.tenant.models.tenant_user_auth_settings import TenantUserAuthSetting
-from app.services.tenant.repositories.tenant_preference_repository import TenantPreferenceRepository
 from app.services.tenant.schemas.get_tenant_preference_details import GetTenantPreferenceDetailsRequest, \
     GetTenantPreferenceDetailsResponse
 from app.services.tenant.schemas.tenant_preference_schema import TenantPreferenceRead

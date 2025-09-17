@@ -1,7 +1,7 @@
 from fastapi import Query, Request
 
 from app.constants.enums.global_enums import PlatformModes
-from app.constants.enums.tenant_user_preference_enums import (
+from app.constants.enums.tenant_enums import (
     TenantUserAnalyticsMode,
     TenantUserLogisticsMode,
     TenantUserPreferenceAdminMode,

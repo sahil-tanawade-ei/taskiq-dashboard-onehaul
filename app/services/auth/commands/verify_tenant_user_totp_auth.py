@@ -1,7 +1,7 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.tenant_user_auth_setting_enums import (
+from app.constants.enums.tenant_enums import (
     TenantUserAuthSettingState,
     TenantUserAuthSettingTotpState,
 )

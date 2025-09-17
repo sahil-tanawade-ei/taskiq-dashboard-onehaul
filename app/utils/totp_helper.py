@@ -4,7 +4,7 @@ import io
 import pyotp
 import qrcode
 
-from app.constants.enums.tenant_user_auth_setting_enums import TotpAppName
+from app.constants.enums.tenant_enums import TotpAppName
 
 
 def generate_totp_secret() -> str:

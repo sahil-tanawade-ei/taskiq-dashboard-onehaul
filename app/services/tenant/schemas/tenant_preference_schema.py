@@ -1,6 +1,6 @@
 from typing import Any
 
-from app.constants.enums.tenant_preference_enums import TenantPreferenceState, TenantPreferenceType
+from app.constants.enums.tenant_enums import TenantPreferenceState, TenantPreferenceType
 from app.extensions.base_schema import BaseSchema
 
 

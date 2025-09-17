@@ -2,10 +2,8 @@ from sqlalchemy import Select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from app.constants.enums.tenant_user_preference_enums import (
-    TenantUserAnalyticsMode,
-    TenantUserLogisticsMode,
-    TenantUserPreferenceAdminMode,
+from app.constants.enums.tenant_enums import (
+    TenantUserPreferenceState,
     TenantUserPreferenceApplicability,
     TenantUserPreferenceTypeValue,
 )

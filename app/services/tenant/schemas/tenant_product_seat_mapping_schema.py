@@ -1,7 +1,6 @@
-from app.constants.enums.tenant_enums import TenantProductSeatHierarchyType
+from app.constants.enums.tenant_enums import TenantProductSeatHierarchyType, TenantProductSeatMappingState
 from app.extensions.base_schema import BaseSchema
 from app.services.product_seat.schema.tenant_product_seat_schema import TenantProductSeatReadSummary
-from app.constants.enums.tenant_product_seat_enums import TenantProductSeatMappingState
 from app.services.tenant.schemas.tenant_product_units_schema import OnboardTenantProductUnits
 
 

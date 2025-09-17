@@ -52,15 +52,86 @@ class TenantAliasNames(enum.Enum):
     BRANCH = "branch"
     PRODUCT_UNIT = "product_unit"
 
+
 class TenantEntityBranchState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
 
 class TenantProductUnitState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
 
+
 class TenantProductSeatHierarchyType(enum.Enum):
     TENANT = "tenant"
     TENANT_ENTITY = "tenant_entity"
     TENANT_ENTITY_BRANCH = "tenant_entity_branch"
+
+
+class TenantPreferenceState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class TenantPreferenceType(enum.Enum):
+    DEFAULT_LOGIN_METHODS = "default_login_methods"
+    ALLOWED_LOGIN_METHODS = "allowed_login_methods"
+    TOTP_IMPLEMENTATION = "totp_implementation"
+
+
+class TotoImplementation(enum.Enum):
+    IS_MANDATORY = "is_mandatory"
+
+
+class TenantUserAuthSettingState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class TenantUserAuthSettingTotpState(enum.Enum):
+    PENDING = "pending"
+    COMPLETED = "completed"
+    INITIALIZED = "initialized"
+    FAILED = "failed"
+
+
+class TotpAppName(enum.Enum):
+    ONEHAUL = "OneHaul"
+
+
+import enum
+
+
+class TenantUserPreferenceState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class TenantUserPreferenceApplicability(enum.Enum):
+    NAVIGATION = "navigation"
+
+
+class TenantUserPreferenceTypeValue(enum.Enum):
+    ADMIN_CENTER = "admin_center"
+    LOGISTICS = "logistics"
+    ANALYTICS = "analytics"
+    NAVIGATION_MODE = "navigation_mode"
+
+
+class TenantUserPreferenceAdminMode(enum.Enum):
+    GENERAL = "general"
+
+
+class TenantUserLogisticsMode(enum.Enum):
+    RMS = "rms"
+    GENERAL = "general"
+
+
+class TenantUserAnalyticsMode(enum.Enum):
+    GENERAL = "general"
+
+
+class TenantProductSeatMappingState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"

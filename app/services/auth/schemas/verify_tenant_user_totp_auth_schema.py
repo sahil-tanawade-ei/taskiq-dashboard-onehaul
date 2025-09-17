@@ -1,4 +1,4 @@
-from app.constants.enums.tenant_user_auth_setting_enums import TenantUserAuthSettingState
+from app.constants.enums.tenant_enums import TenantUserAuthSettingState
 from app.extensions.base_schema import BaseSchema
 
 
