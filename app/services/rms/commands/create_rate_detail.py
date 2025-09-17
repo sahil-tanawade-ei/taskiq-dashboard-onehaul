@@ -1,13 +1,20 @@
 from sqlalchemy.ext.asyncio.session import AsyncSession
 from starlette.requests import Request
 
+from app.constants.enums.rms_enums import (
+    RateAdditionMode,
+    RateDetailSessionDataFormat,
+    RateDetailSessionSessionType,
+)
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
 from app.services.rms.commands.create_rate_document import CreatRateDocument
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.schemas.create_rate_detail import (
     CreateRateDetailRequest,
     CreateRateDetailResponse,
 )
+from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest
 from app.services.rms.schemas.create_rate_document import CreateRateDocumentRequest
 from app.services.rms.schemas.rate_detail import RateDetailCreate
 
@@ -32,6 +39,7 @@ class CreateRateDetail(AsyncBaseCommand):
         rate_detail = await self.rate_detail_repo.create_rate_detail(create_dto)
 
         await self._create_rate_document(rate_detail.id)
+        await self._create_rate_detail_session(rate_detail.id)
 
         return CreateRateDetailResponse.model_validate(rate_detail)
 
@@ -44,3 +52,22 @@ class CreateRateDetail(AsyncBaseCommand):
                 {**proof.to_dict(), "rate_detail_id": rate_detail_id}
             )
             await CreatRateDocument(request_dto=create_document_request, db_session=self.db_session).run()
+
+    async def _create_rate_detail_session(self, rate_detail_id: int):
+        if self.request_dto.rate_addition_mode not in (
+                RateAdditionMode.BULK_ADD.value, RateAdditionMode.MANUAL_BULK_ADD.value
+        ):
+            return
+
+        request_dto = CreateRateDetailSessionRequest.model_validate(
+            {
+                "rate_detail_id": rate_detail_id,
+                "session_type": RateDetailSessionSessionType.INITIAL.value,
+                "data_format": RateDetailSessionDataFormat.CSV.value,
+                "content": {"data": None}
+            }
+        )
+
+        await CreateRateDetailSession(
+            db_session=self.db_session, request_dto=request_dto
+        ).run()

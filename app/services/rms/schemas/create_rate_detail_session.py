@@ -1,9 +1,12 @@
-from app.services.rms.schemas.rate_detail_session import BaseRateDetailSession
+from app.services.rms.schemas.rate_detail_session import (
+    RateDetailSessionCreate,
+    RateDetailSessionRead,
+)
 
 
-class CreateRateDetailSessionRequest(BaseRateDetailSession):
+class CreateRateDetailSessionRequest(RateDetailSessionCreate):
     pass
 
 
-class CreateRateDetailSessionResponse(BaseRateDetailSession):
-    id: int
+class CreateRateDetailSessionResponse(RateDetailSessionRead):
+    pass

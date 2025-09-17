@@ -27,6 +27,7 @@ def upgrade() -> None:
                     sa.Column('session_type', sa.String(), nullable=False),
                     sa.Column('data_format', sa.String(), nullable=False),
                     sa.Column('content', postgresql.JSONB(astext_type=sa.Text()), nullable=False),
+                    sa.Column('state', sa.String(), nullable=True),
                     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'),
                               nullable=False),
                     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'),
@@ -35,6 +36,8 @@ def upgrade() -> None:
                     sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
                     sa.PrimaryKeyConstraint('id')
                     )
+
+    op.create_index(op.f('ix_rate_detail_sessions_state'), 'rate_detail_sessions', ['state'], unique=False)
     op.create_index(op.f('ix_rate_detail_sessions_is_deleted'), 'rate_detail_sessions', ['is_deleted'], unique=False)
     op.create_index(op.f('ix_rate_detail_sessions_rate_detail_id'), 'rate_detail_sessions', ['rate_detail_id'],
                     unique=False)

@@ -1,9 +1,14 @@
 from app.extensions.base_schema import BaseSchema
 
 
-class BulkValidateSeaFclFreightRatesRequest(BaseSchema):
+class BaseBulkValidateSeaFclFreightRates(BaseSchema):
+    rate_detail_id: int
+    csv_url: str
+
+
+class BulkValidateSeaFclFreightRatesRequest(BaseBulkValidateSeaFclFreightRates):
     pass
+
 
 class BulkValidateSeaFclFreightRatesResponse(BaseSchema):
-    pass
-
+    rate_detail_id: int
