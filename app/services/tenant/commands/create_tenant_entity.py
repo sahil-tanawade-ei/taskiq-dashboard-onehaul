@@ -35,7 +35,7 @@ class CreateTenantEntity(AsyncBaseCommand):
             tenant_id=created_entity.tenant_id,
             tenant_entity_id=created_entity.id,
             name=created_entity.legal_name,
-            nickname=created_entity.short_name,
+            short_name=created_entity.short_name,
             is_auto_created=True
         )
 

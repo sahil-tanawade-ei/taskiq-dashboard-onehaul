@@ -10,7 +10,7 @@ class TenantEntityBranch(PrimaryDbBaseModel):
     tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id"), nullable=False, index=True)
     tenant_entity_id: Mapped[int] = mapped_column(ForeignKey("tenant_entities.id"), nullable=False, index=True)
     name: Mapped[str] = mapped_column(nullable=False)
-    nickname: Mapped[str] = mapped_column(nullable=True)
+    short_name: Mapped[str] = mapped_column(nullable=True)
     country_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
     is_auto_created: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     state: Mapped[str] = mapped_column(String, nullable=False)

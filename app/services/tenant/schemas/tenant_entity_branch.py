@@ -8,7 +8,7 @@ class BaseTenantEntityBranch(BaseSchema):
     tenant_id: int
     tenant_entity_id: int
     name: str
-    nickname: str | None = None
+    short_name: str | None = None
     country_id: int | None = None
     is_auto_created: bool = False
 
@@ -30,7 +30,7 @@ class TenantEntityBranchWithProductUnits(TenantEntityBranchRead):
 class TenantEntityBranchUpdate(BaseSchema):
     id: int
     name: str | None = None
-    nickname: str | None = None
+    short_name: str | None = None
     country_id: int | None = None
     state: TenantState | None = None
     is_auto_created: bool | None = None
@@ -39,14 +39,14 @@ class TenantEntityBranchUpdate(BaseSchema):
 class TenantEntityBranchReadSummary(BaseSchema):
     id: int
     name: str
-    nickname: str | None = None
+    short_name: str | None = None
     state: TenantState | None = None
     is_auto_created: bool = False
 
 
 class OnboardTenantEntityBranch(BaseSchema):
     name: str
-    nickname: str | None = None
+    short_name: str | None = None
     country_id: int | None = None
     state: TenantState = TenantState.ACTIVE
     is_auto_created: bool = False
