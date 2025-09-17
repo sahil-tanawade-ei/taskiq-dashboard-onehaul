@@ -1,7 +1,11 @@
 from sqlalchemy.ext.asyncio.session import AsyncSession
 from starlette.requests import Request
 
-from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionDataFormat, RateAdditionMode
+from app.constants.enums.rms_enums import (
+    RateAdditionMode,
+    RateDetailSessionDataFormat,
+    RateDetailSessionSessionType,
+)
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
 from app.services.rms.commands.create_rate_document import CreatRateDocument

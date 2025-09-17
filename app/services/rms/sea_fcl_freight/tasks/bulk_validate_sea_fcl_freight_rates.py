@@ -1,9 +1,12 @@
 import asyncio
 
 from app.db.primary_db.engine import get_primary_db_session
-from app.services.rms.sea_fcl_freight.commands.bulk_validate_sea_fcl_freight_rates import BulkValidateSeaFclFreightRates
-from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import \
-    BulkValidateSeaFclFreightRatesRequest
+from app.services.rms.sea_fcl_freight.commands.bulk_validate_sea_fcl_freight_rates import (
+    BulkValidateSeaFclFreightRates,
+)
+from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
+    BulkValidateSeaFclFreightRatesRequest,
+)
 from celery_worker import celery_app
 
 

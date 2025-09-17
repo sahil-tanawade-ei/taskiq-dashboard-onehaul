@@ -4,16 +4,21 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
-from utility_app.constants.enums.location_enums import LocationType, LocationFacilityType
-from utility_app.services.locations.commands.search_typesense_locations import SearchTypesenseLocations
-from utility_app.services.locations.schemas.search_typesense_locations import SearchTypeSenseLocationsRequest
+from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
+from utility_app.services.locations.commands.search_typesense_locations import (
+    SearchTypesenseLocations,
+)
+from utility_app.services.locations.schemas.search_typesense_locations import (
+    SearchTypeSenseLocationsRequest,
+)
 
 from app.constants.enums.rms_enums import (
-    SeaFclFreightRateMovementType,
+    RateDetailSessionSessionType,
     SeaFclFreightRateFreeDaysType,
+    SeaFclFreightRateMovementType,
+    SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateTransportationMode,
     SeaFclFreightRateValidityBasis,
-    SeaFclFreightRateServicePaymentTerm, RateDetailSessionSessionType,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -21,10 +26,10 @@ from app.services.rms.commands.create_rate_detail_session import CreateRateDetai
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest
 from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
-    BulkValidateSeaFclFreightRatesRequest, BulkValidateSeaFclFreightRatesResponse,
+    BulkValidateSeaFclFreightRatesRequest,
+    BulkValidateSeaFclFreightRatesResponse,
 )
 from app.utils.csv_manager import CSVManager
-from pprint import pprint
 
 
 # url = "https://cdn.onehaul.dev/uploads/76ca4b8ef8f55564691cdc4302ed6ccb/raw_rates.csv"
@@ -159,7 +164,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         if not fd_type or fd_type not in possible_types:
             self._add_error(
-                row, key, f"Invalid free days type", list(possible_types)
+                row, key, "Invalid free days type", list(possible_types)
             )
             return
 

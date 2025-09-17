@@ -1,7 +1,10 @@
 from typing import Any
 
-from app.constants.enums.rms_enums import RateDetailSessionDataFormat, RateDetailSessionSessionType, \
-    RateDetailSessionState
+from app.constants.enums.rms_enums import (
+    RateDetailSessionDataFormat,
+    RateDetailSessionSessionType,
+    RateDetailSessionState,
+)
 from app.extensions.base_schema import BaseSchema
 
 

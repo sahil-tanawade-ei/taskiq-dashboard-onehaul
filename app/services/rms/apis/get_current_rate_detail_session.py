@@ -4,8 +4,8 @@ from starlette.requests import Request
 from app.services.rms.commands.get_current_rate_detail_session import GetCurrentRateDetailSession
 from app.services.rms.rms_api_router import RmsApiRouter
 from app.services.rms.schemas.get_current_rate_detail_session import (
-    GetCurrentRateDetailSessionResponse,
     GetCurrentRateDetailSessionRequest,
+    GetCurrentRateDetailSessionResponse,
 )
 
 router = RmsApiRouter()

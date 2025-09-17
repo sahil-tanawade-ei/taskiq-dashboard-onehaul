@@ -8,7 +8,8 @@ from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.rate_detail_session import RateDetailSession
 from app.services.rms.schemas.rate_detail_session import (
     RateDetailSessionCreate,
-    RateDetailSessionRead, RateDetailSessionUpdate,
+    RateDetailSessionRead,
+    RateDetailSessionUpdate,
 )
 
 

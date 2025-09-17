@@ -2,8 +2,9 @@ import csv
 import os
 import tempfile
 import uuid
+from collections.abc import Generator
 from io import StringIO
-from typing import Any, Generator
+from typing import Any
 
 import requests
 

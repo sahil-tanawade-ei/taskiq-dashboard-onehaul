@@ -1,10 +1,14 @@
 from starlette.requests import Request
 
 from app.db.transaction import transaction
-from app.services.rms.commands.deactivate_current_rate_detail_session import DeactivateCurrentRateDetailSession
+from app.services.rms.commands.deactivate_current_rate_detail_session import (
+    DeactivateCurrentRateDetailSession,
+)
 from app.services.rms.rms_api_router import RmsApiRouter
-from app.services.rms.schemas.deactivate_current_rate_detail_session import DeactivateCurrentRateDetailSessionResponse, \
-    DeactivateCurrentRateDetailSessionRequest
+from app.services.rms.schemas.deactivate_current_rate_detail_session import (
+    DeactivateCurrentRateDetailSessionRequest,
+    DeactivateCurrentRateDetailSessionResponse,
+)
 
 router = RmsApiRouter()
 

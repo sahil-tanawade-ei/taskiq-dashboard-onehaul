@@ -3,10 +3,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.constants.enums.rms_enums import RateDetailSessionState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.rms.models.rate_detail_session import RateDetailSession
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
-from app.services.rms.schemas.deactivate_current_rate_detail_session import DeactivateCurrentRateDetailSessionRequest, \
-    DeactivateCurrentRateDetailSessionResponse
+from app.services.rms.schemas.deactivate_current_rate_detail_session import (
+    DeactivateCurrentRateDetailSessionRequest,
+    DeactivateCurrentRateDetailSessionResponse,
+)
 
 
 class DeactivateCurrentRateDetailSession(AsyncBaseCommand):

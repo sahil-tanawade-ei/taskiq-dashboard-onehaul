@@ -1,5 +1,4 @@
 import importlib
-import ssl
 from pathlib import Path
 
 from celery import Celery
