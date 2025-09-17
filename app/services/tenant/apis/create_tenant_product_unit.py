@@ -15,5 +15,6 @@ async def create_tenant_product_unit(
     request_dto: CreateTenantProductUnitsRequest
 ):
     db_session = request.state.db_session
+    request_dto.tenant_id = request.state.current_tenant.id
     result = await CreateTenantProductUnits(request_dto, db_session).execute()
     return result
