@@ -9,8 +9,8 @@ from app.services.tenant.schemas.update_tenant_product_units_schema import (
 
 router = TenantApiRouter()
 
-@router.put("/update_tenant_product__units", response_model=UpdateTenantProductUnitsResponse)
-async def update_tenant_product__units(
+@router.put("/update_tenant_product_units", response_model=UpdateTenantProductUnitsResponse)
+async def update_tenant_product_units(
     request: Request,
     request_dto: UpdateTenantProductUnitsRequest
 ):
