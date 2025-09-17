@@ -4,7 +4,7 @@ from app.constants.enums.tenant_enums import TenantProductUnitState
 
 
 class BaseTenantProductUnits(BaseSchema):
-    tenant_id: int
+    tenant_id: int | None = None
     tenant_entity_id: int
     tenant_product_seat_id: int
     name: str | None = None
