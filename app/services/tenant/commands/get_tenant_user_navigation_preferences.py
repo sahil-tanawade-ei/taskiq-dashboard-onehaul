@@ -6,6 +6,9 @@ from app.constants.enums.tenant_enums import (
     TenantUserPreferenceState,
     TenantUserPreferenceApplicability,
     TenantUserPreferenceTypeValue,
+    TenantUserPreferenceAdminMode,
+    TenantUserLogisticsMode,
+    TenantUserAnalyticsMode,
 )
 from app.extensions.base_command import BaseCommand
 from app.services.tenant.commands.get_tenant_user_platform_modes import GetTenantUserPlatformModes
