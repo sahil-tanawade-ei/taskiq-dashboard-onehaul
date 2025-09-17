@@ -91,7 +91,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 "session_type": RateDetailSessionSessionType.VALIDATION.value,
                 "data_format": "csv",
                 "content": {"data": {"url": csv_url}},
-                "state": RateDetailSessionState.ACTIVE.value,
+                "state": RateDetailSessionState.ACTIVE,
             }
         )
 
