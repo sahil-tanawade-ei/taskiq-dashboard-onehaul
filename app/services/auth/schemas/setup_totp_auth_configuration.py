@@ -4,7 +4,6 @@ from app.extensions.base_schema import BaseSchema
 class SetupTotpAuthConfigurationRequest(BaseSchema):
     user_id: int
     tenant_name: str | None = None
-    pass
 
 
 class SetupTotpAuthConfigurationResponse(BaseSchema):

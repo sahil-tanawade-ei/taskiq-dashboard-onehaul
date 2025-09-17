@@ -1,5 +1,5 @@
-from app.constants.enums.tenant_enums import TenantPreferenceType
 from app.extensions.base_schema import BaseSchema
+from app.constants.enums.tenant_enums import TenantPreferenceType
 from app.services.tenant.schemas.tenant_preference_schema import TenantPreferenceRead
 
 
@@ -11,6 +11,7 @@ class GetTenantPreferenceDetailsResponse(BaseSchema):
     login_methods: list[str] | None = None
     mandatory_totp_tenant_user_ids: list[int] | None = None
     excluded_totp_tenant_user_ids: list[int] | None = None
+
 
 class GetTenantPreferenceDetailsRequest(BaseSchema):
     tenant_id: int

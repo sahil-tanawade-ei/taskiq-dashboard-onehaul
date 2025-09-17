@@ -84,6 +84,11 @@ class TotoImplementation(enum.Enum):
     IS_MANDATORY = "is_mandatory"
 
 
+class TenantProductSeatMappingState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
 class TenantUserAuthSettingState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
@@ -98,9 +103,6 @@ class TenantUserAuthSettingTotpState(enum.Enum):
 
 class TotpAppName(enum.Enum):
     ONEHAUL = "OneHaul"
-
-
-import enum
 
 
 class TenantUserPreferenceState(enum.Enum):
@@ -130,8 +132,3 @@ class TenantUserLogisticsMode(enum.Enum):
 
 class TenantUserAnalyticsMode(enum.Enum):
     GENERAL = "general"
-
-
-class TenantProductSeatMappingState(enum.Enum):
-    ACTIVE = "active"
-    INACTIVE = "inactive"

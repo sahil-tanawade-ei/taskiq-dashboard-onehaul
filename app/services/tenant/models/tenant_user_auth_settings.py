@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, Integer, String
+from sqlalchemy import ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.constants.enums.tenant_enums import (
@@ -10,6 +10,9 @@ from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 class TenantUserAuthSetting(PrimaryDbBaseModel):
     __tablename__ = "tenant_user_auth_settings"
+    __table_args__ = (
+        UniqueConstraint('tenant_user_id', 'tenant_id', name='uix_tenant_user_auth_setting_tenant_user_tenant'),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
 

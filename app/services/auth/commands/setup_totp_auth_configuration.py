@@ -18,7 +18,7 @@ from app.services.tenant.schemas.tenant_user_auth_setting_schema import (
 from app.utils.totp_helper import setup_2fa
 
 
-class GetTotpSetupDetails(AsyncBaseCommand):
+class SetupTotpAuthConfiguration(AsyncBaseCommand):
     def __init__(self, request_dto: SetupTotpAuthConfigurationRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto

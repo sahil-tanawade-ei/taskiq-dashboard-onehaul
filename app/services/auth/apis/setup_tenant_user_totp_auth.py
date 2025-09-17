@@ -2,7 +2,7 @@ from fastapi import Request
 
 from app.db.transaction import transaction
 from app.services.auth.auth_api_router import AuthApiRouter
-from app.services.auth.commands.setup_totp_auth_configuration import GetTotpSetupDetails
+from app.services.auth.commands.setup_totp_auth_configuration import SetupTotpAuthConfiguration
 from app.services.auth.schemas.setup_totp_auth_configuration import (
     SetupTotpAuthConfigurationRequest,
     SetupTotpAuthConfigurationResponse,
@@ -20,7 +20,7 @@ async def setup_tenant_user_totp_auth(request: Request):
 
         dto = SetupTotpAuthConfigurationRequest(user_id=user_id, tenant_name=tenant_name)
 
-        command = GetTotpSetupDetails(dto, db_session)
+        command = SetupTotpAuthConfiguration(dto, db_session)
 
         response = await command.run()
 
