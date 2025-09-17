@@ -16,7 +16,7 @@ from app.services.tenant.repositories.tenant_user_auth_setting_repository import
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.tenant.schemas.tenant_user_auth_setting_schema import TenantUserAuthSettingUpdate
 from app.utils.totp_helper import verify_2fa
-
+from app.services.users.repositories.user_session_repository import UserSessionRepository
 
 class VerifyTenantUserTotpAuth(AsyncBaseCommand):
     def __init__(self, request_dto: VerifyTenantUserTotpAuthRequest, db_session: AsyncSession):
@@ -24,6 +24,7 @@ class VerifyTenantUserTotpAuth(AsyncBaseCommand):
         self.request_dto = request_dto
         self.tenant_user_repo = TenantUserRepository(db_session=db_session)
         self.auth_setting_repo = TenantUserAuthSettingRepository(db_session=db_session)
+        self.user_session_repo = UserSessionRepository(db_session=db_session)
 
     async def execute(self) -> VerifyTenantUserTotpAuthResponse:
         query = {"tenant_user_id": self.request_dto.tenant_user_id}
@@ -57,5 +58,7 @@ class VerifyTenantUserTotpAuth(AsyncBaseCommand):
             update_dto.state = state
 
         await self.auth_setting_repo.update_auth_setting(update_dto=update_dto)
+
+        await self.user_session_repo.verify_totp_user_session(self.request_dto.session_id)
 
         return VerifyTenantUserTotpAuthResponse(verified=response)

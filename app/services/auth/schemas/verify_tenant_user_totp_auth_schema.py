@@ -6,6 +6,8 @@ class VerifyTenantUserTotpAuthRequest(BaseSchema):
     totp: str | None = None
     id: int | None = None
     tenant_user_id: int | None = None
+    session_id: str | None = None
+    is_login_flow: bool = False
     state: TenantUserAuthSettingState | None = None
 
 

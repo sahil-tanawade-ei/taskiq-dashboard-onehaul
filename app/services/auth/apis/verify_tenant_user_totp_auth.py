@@ -19,7 +19,7 @@ async def verify_tenant_user_totp_auth(request: Request, request_dto: VerifyTena
 
         request_dto.tenant_user_id = tenant_user_id
         dto = VerifyTenantUserTotpAuthRequest.model_validate(request_dto)
-
+        dto.session_id = request.state.session_id
         command = VerifyTenantUserTotpAuth(dto, db_session)
 
         response = await command.run()
