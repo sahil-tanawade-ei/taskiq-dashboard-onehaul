@@ -11,11 +11,13 @@ class TenantProductSeatMapping(PrimaryDbBaseModel):
     tenant_entity_id: Mapped[int] = mapped_column(ForeignKey("tenant_entities.id"), nullable=False, index=True)
     tenant_product_seat_id: Mapped[int] = mapped_column(ForeignKey("tenant_product_seats.id"), nullable=False, index=True)
     hierarchy_type: Mapped[str] = mapped_column(nullable=False)
+    tenant_entity_branch_id: Mapped[int] = mapped_column(ForeignKey("tenant_entity_branches.id"), nullable=True)
     state: Mapped[str] = mapped_column(nullable=False)
     # Relationships
     tenant: Mapped["Tenant"] = relationship(back_populates="product_seat_mappings")
     tenant_entity: Mapped["TenantEntity"] = relationship(back_populates="product_seat_mappings")
     tenant_product_seat: Mapped["TenantProductSeat"] = relationship()
+    tenant_entity_branch: Mapped["TenantEntityBranch"] = relationship()
 
     def __repr__(self):
         return (f"<TenantProductSeatMapping(id={self.id}, tenant_id={self.tenant_id}, "
