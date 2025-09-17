@@ -54,7 +54,9 @@ class CreateRateDetail(AsyncBaseCommand):
             await CreatRateDocument(request_dto=create_document_request, db_session=self.db_session).run()
 
     async def _create_rate_detail_session(self, rate_detail_id: int):
-        if self.request_dto.rate_addition_mode != RateAdditionMode.BULK_ADD.value:
+        if self.request_dto.rate_addition_mode not in (
+                RateAdditionMode.BULK_ADD.value, RateAdditionMode.MANUAL_BULK_ADD.value
+        ):
             return
 
         request_dto = CreateRateDetailSessionRequest.model_validate(
