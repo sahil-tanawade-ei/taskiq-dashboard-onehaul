@@ -1,6 +1,7 @@
 from typing import Any
 
-from app.constants.enums.rms_enums import RateDetailSessionDataFormat, RateDetailSessionSessionType
+from app.constants.enums.rms_enums import RateDetailSessionDataFormat, RateDetailSessionSessionType, \
+    RateDetailSessionState
 from app.extensions.base_schema import BaseSchema
 
 
@@ -11,6 +12,7 @@ class RateDetailSessionContent(BaseSchema):
 class BaseRateDetailSession(BaseSchema):
     rate_detail_id: int
     session_type: RateDetailSessionSessionType
+    state: RateDetailSessionState | None = None
     data_format: RateDetailSessionDataFormat
     content: RateDetailSessionContent
 
@@ -25,5 +27,6 @@ class RateDetailSessionRead(BaseRateDetailSession):
 
 class RateDetailSessionUpdate(BaseRateDetailSession):
     session_type: RateDetailSessionSessionType | None = None
+    state: RateDetailSessionState | None = None
     data_format: RateDetailSessionDataFormat | None = None
     content: RateDetailSessionContent | None = None

@@ -2,6 +2,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
+from app.constants.enums.rms_enums import RateDetailSessionState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.rate_detail_session import RateDetailSession
@@ -44,6 +45,22 @@ class RateDetailSessionRepository(BaseRepository):
             for key, value in update_dto.to_dict(mode='python', exclude_unset=True).items():
                 setattr(rate_detail_session, key, value)
 
+            await self.update_and_flush(rate_detail_session)
+
+            return RateDetailSessionRead.model_validate(rate_detail_session)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(details={"error": str(e)}) from e
+
+    async def update_rate_detail_session_state(
+            self, rate_detail_session_id: int, new_state: RateDetailSessionState
+    ) -> RateDetailSessionRead | None:
+        try:
+            rate_detail_session = await self.find_by_id(rate_detail_session_id)
+
+            if not rate_detail_session:
+                return None
+
+            rate_detail_session.state = new_state.value
             await self.update_and_flush(rate_detail_session)
 
             return RateDetailSessionRead.model_validate(rate_detail_session)
