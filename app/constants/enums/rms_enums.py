@@ -3,6 +3,7 @@ from enum import Enum
 
 class RateAdditionMode(Enum):
     QUICK_ADD = "quick_add"
+    BULK_ADD = "bulk_add"
     MANUAL_BULK_ADD = "manual_bulk_add"
     SHEET_UPLOAD = "sheet_upload"
     SL_INTEGRATION = "sl_integration"
@@ -109,8 +110,15 @@ class RateOneAssistMovementTerm(Enum):
 
 class RateDetailSessionSessionType(Enum):
     INITIAL = "initial"
-    VALIDATING = "validating"
-    REVIEW = "review"
+    VALIDATION = "in_validation"
+    REVIEW = "in_review"
+
+
+class RateDetailSessionState(Enum):
+    INACTIVE = "inactive"
+    ACTIVE = "active"
+    IN_PROGRESS = "in_progress"
+    FAILED = "failed"
 
 
 class RateDetailSessionDataFormat(Enum):
