@@ -5,9 +5,10 @@ from app.constants.enums.tenant_product_seat_enums import TenantProductSeatMappi
 
 class BaseTenantProductSeatMapping(BaseSchema):
     tenant_id: int
-    tenant_entity_id: int
+    tenant_entity_id: int | None = None
     tenant_product_seat_id: int
     hierarchy_type: str
+    tenant_entity_branch_id: int | None = None
     state: TenantProductSeatMappingState | None = None
 
 

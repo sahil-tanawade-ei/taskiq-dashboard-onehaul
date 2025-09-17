@@ -272,7 +272,7 @@
       }
     }
   },
-  "create_tenant_product_units": {
+  "create_tenant_product_unit": {
     "method": "POST",
     "description": "Create a tenant product seat units",
     "access_type": "private",
