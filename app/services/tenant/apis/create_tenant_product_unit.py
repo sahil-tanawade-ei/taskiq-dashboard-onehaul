@@ -9,12 +9,12 @@ from app.services.tenant.schemas.create_tenant_product_units_schema import (
 
 router = TenantApiRouter()
 
+
 @router.post("/create_tenant_product_unit", response_model=CreateTenantProductUnitsResponse)
-async def create_tenant_product_unit(
-    request: Request,
-    request_dto: CreateTenantProductUnitsRequest
-):
+async def create_tenant_product_unit(request: Request, request_dto: CreateTenantProductUnitsRequest):
     db_session = request.state.db_session
     request_dto.tenant_id = request.state.current_tenant.id
-    result = await CreateTenantProductUnits(request_dto, db_session).execute()
+
+    result = await CreateTenantProductUnits(request_dto, db_session).run()
     return result
+

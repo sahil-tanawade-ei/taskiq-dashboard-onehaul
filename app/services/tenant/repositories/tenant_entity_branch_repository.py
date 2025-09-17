@@ -63,6 +63,16 @@ class TenantEntityBranchRepository(BaseRepository):
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to update tenant entity branch: {e!s}") from e
 
+    async def get_first_tenant_entity_branch(self, tenant_id: int, tenant_entity_id: int) -> TenantEntityBranchRead:
+        branch = await self.db_session.execute(
+            select(TenantEntityBranch).where(TenantEntityBranch.tenant_entity_id == tenant_entity_id,
+                                             TenantEntityBranch.tenant_id == tenant_id).order_by(
+                TenantEntityBranch.created_at.asc()).limit(1)
+        )
+        branch_instance = branch.scalars().first()
+        if branch_instance:
+            return TenantEntityBranchRead.model_validate(branch_instance)
+        return None
 
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
