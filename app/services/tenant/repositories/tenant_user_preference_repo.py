@@ -1,7 +1,7 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.error_handler import AppDatabaseError
+from app.core.error_handler import AppDatabaseError, AppValidationError
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user_preference import TenantUserPreference
 from app.services.tenant.schemas.tenant_user_preference import (
@@ -30,8 +30,9 @@ class TenantUserPreferenceRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during tenant creation: {e!s}") from e
 
-    async def update_tenant_user_preferences(self, dto: TenantUserPreferenceUpdate) -> TenantUserNavPreferenceReadSummary:
-
+    async def update_tenant_user_preferences(
+            self, dto: TenantUserPreferenceUpdate
+    ) -> TenantUserNavPreferenceReadSummary:
         tenant_user_id = dto.tenant_user_id
         preference_type = dto.preference_type
         applicability = dto.applicability
@@ -39,21 +40,15 @@ class TenantUserPreferenceRepository(BaseRepository):
             {"tenant_user_id": tenant_user_id, "preference_type": preference_type, "applicability": applicability})
 
         if not tenant_user_preference:
-            raise Exception(f"tenant_user_preference with id {id} not found")
+            raise AppValidationError(f"tenant_user_preference with id {id} not found")
 
         try:
-            
-            tenant_user_preference = await self.update(tenant_user_preference, **dto.to_dict())
+            for key, value in dto.to_dict().items():
+                if value is not None and hasattr(tenant_user_preference, key):
+                    setattr(tenant_user_preference, key, value)
+
+            tenant_user_preference = await self.update_and_flush(tenant_user_preference)
 
             return TenantUserNavPreferenceReadSummary.model_validate(tenant_user_preference)
-        except Exception as e:
-            raise Exception(f"Error creating tenant_user_preference: {e!s}")
-
-
-
-
-
-
-
-
-
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Error creating tenant_user_preference: {e!s}")

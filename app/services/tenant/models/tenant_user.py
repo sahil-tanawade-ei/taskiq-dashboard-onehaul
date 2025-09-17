@@ -40,6 +40,7 @@ class TenantUser(PrimaryDbBaseModel):
     exclusive_entity = relationship('TenantEntity', foreign_keys='TenantUser.exclusive_entity_id')
     tenant_user_functional_mappings = relationship('TenantUserFunctionalMapping', back_populates='tenant_user')
     tenant_user_preferences = relationship('TenantUserPreference', back_populates='tenant_user')
+    auth_settings = relationship('TenantUserAuthSetting', back_populates='tenant_user')
 
     # =========== Indexes ===============
 

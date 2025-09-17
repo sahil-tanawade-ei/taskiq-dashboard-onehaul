@@ -10,6 +10,7 @@ from app.extensions.base_schema import BaseSchema
 class GenerateAuthTokenRequest(BaseSchema):
     user_id: int
     user_session_id: int
+    verify_totp: bool = False
 
 
 class GenerateAuthToken(BaseCommand):

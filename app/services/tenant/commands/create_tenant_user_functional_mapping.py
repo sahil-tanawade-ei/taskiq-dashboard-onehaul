@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.tenant.repositories.tenant_entity_branch_repository import TenantEntityBranchRepository
 from app.services.tenant.repositories.tenant_user_functional_mapping_repository import (
     TenantUserFunctionalMappingRepository,
 )
@@ -21,6 +22,7 @@ class CreateTenantUserFunctionalMapping(AsyncBaseCommand):
         self.request_dto = request_dto
         self.functional_mapping_repo = TenantUserFunctionalMappingRepository(db_session=db_session)
         self.tenant_user_repo = TenantUserRepository(db_session=db_session)
+        self.tenant_entity_branch_repo = TenantEntityBranchRepository(db_session=db_session)
 
     async def execute(self) -> CreateTenantUserFunctionalMappingResponse:
         tenant_user = await self.tenant_user_repo.find_by_id(self.request_dto.tenant_user_id)
@@ -35,6 +37,12 @@ class CreateTenantUserFunctionalMapping(AsyncBaseCommand):
             )
 
         create_dto = TenantUserFunctionalMappingCreate.model_validate(self.request_dto)
+
+        if not create_dto.tenant_entity_branch_id:
+            branch = await self.tenant_entity_branch_repo.get_first_tenant_entity_branch(tenant_id=create_dto.tenant_id,
+                                                                                         tenant_entity_id=create_dto.tenant_entity_id)
+            create_dto.tenant_entity_branch_id = branch.id
+
 
         functional_mapping = await self.functional_mapping_repo.create_tenant_user_functional_mapping(
             create_dto=create_dto

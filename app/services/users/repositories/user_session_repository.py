@@ -5,6 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
+from sqlalchemy import update
 
 from app.constants.enums.user_session_enums import UserSessionState
 from app.core.error_handler import AppDatabaseError
@@ -130,3 +131,30 @@ class UserSessionRepository(BaseRepository):
 
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during active sessions retrieval: {e!s}") from e
+
+    async def verify_totp_user_session(self, user_session_id: int) -> UserSession:
+        try:
+            query = await self.db_session.execute(
+                select(UserSession).where(
+                    UserSession.id == user_session_id,
+                    UserSession.state == UserSessionState.ACTIVE.value,
+                )
+            )
+
+            user_session = query.scalar_one_or_none()
+
+            if not user_session:
+                raise AppDatabaseError(f"Active user session with id {user_session_id} not found")
+
+            user_session.is_totp_verified = True
+            self.db_session.add(user_session)
+            await self.db_session.flush()
+
+            await self.invalidate_user_session_cache(user_session)
+            return user_session
+
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Database error occurred while verifying TOTP for user session: {e!s}") from e
+
+        except Exception as e:
+            raise AppDatabaseError(f"Unexpected error during TOTP verification: {e!s}") from e

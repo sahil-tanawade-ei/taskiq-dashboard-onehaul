@@ -1,0 +1,43 @@
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.error_handler import AppDatabaseError
+from app.extensions.base_repository import BaseRepository
+from app.services.tenant.models.tenant_product_unit import TenantProductUnit
+from app.services.tenant.schemas.tenant_product_units_schema import (
+    TenantProductUnitsCreate,
+    TenantProductUnitsRead,
+    TenantProductUnitsUpdate,
+)
+
+
+class TenantProductUnitsRepository(BaseRepository):
+    def __init__(self, db_session: AsyncSession):
+        super().__init__(db_session=db_session, model=TenantProductUnit)
+
+    async def create_units(self, create_dto: TenantProductUnitsCreate) -> TenantProductUnitsRead:
+        try:
+            units_data = create_dto.to_dict()
+            tenant_product_units = TenantProductUnit(**units_data)
+            self.db_session.add(tenant_product_units)
+            await self.db_session.flush()
+
+            return TenantProductUnitsRead.model_validate(tenant_product_units)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Failed to create tenant product  units: {e!s}") from e
+
+    async def update_units(self, update_dto: TenantProductUnitsUpdate) -> TenantProductUnitsRead:
+        try:
+            units = await self.find_by_id(update_dto.id)
+            if not units:
+                raise AppDatabaseError(f"Tenant product  units with id {update_dto.id} not found")
+
+            update_data = update_dto.to_dict(exclude_unset=True, exclude={'id'})
+            for field, value in update_data.items():
+                if hasattr(units, field):
+                    setattr(units, field, value)
+
+            await self.db_session.flush()
+            return TenantProductUnitsRead.model_validate(units)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Failed to update tenant product  units: {e!s}") from e

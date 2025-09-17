@@ -1,7 +1,7 @@
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.constants.enums.tenant_user_preference_enums import TenantUserPreferenceState
+from app.constants.enums.tenant_enums import TenantUserPreferenceState
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
@@ -15,6 +15,8 @@ class TenantUserPreference(PrimaryDbBaseModel):
     default_value: Mapped[str] = mapped_column(nullable=True)
     state: Mapped[str] = mapped_column(nullable=False, default=TenantUserPreferenceState.ACTIVE.value)
     tenant_entity: Mapped["TenantEntity"] = relationship("TenantEntity")
+
+    # Relationships
 
     tenant_user: Mapped["TenantUser"] = relationship(
         "TenantUser", back_populates="tenant_user_preferences"

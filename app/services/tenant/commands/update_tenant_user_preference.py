@@ -1,20 +1,20 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.extensions.base_command import BaseCommand
+from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.repositories.tenant_user_preference_repo import (
     TenantUserPreferenceRepository,
 )
 from app.services.tenant.schemas.tenant_user_preference import TenantUserPreferenceUpdate
-from app.services.tenant.schemas.update_tenant_user_nav_preference import (
+from app.services.tenant.schemas.update_tenant_user_nav_preference_schema import (
     UpdateTenantUserNavigationPreferenceRequest,
     UpdateTenantUserNavigationPreferenceResponse,
 )
 
 
-class UpdateTenantUserPreference(BaseCommand):
+class UpdateTenantUserPreference(AsyncBaseCommand):
     def __init__(self, request_dto: UpdateTenantUserNavigationPreferenceRequest, db_session: AsyncSession):
+        super().__init__(db_session)
         self.request_dto = request_dto
-        self.db_session = db_session
         self.tenant_user_preference_repo = TenantUserPreferenceRepository(db_session=db_session)
 
     async def execute(self) -> UpdateTenantUserNavigationPreferenceResponse:

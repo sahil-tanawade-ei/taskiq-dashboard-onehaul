@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.constants.enums.global_enums import PlatformModes
+from app.constants.enums.user_session_enums import ApiConfigConstants
 from app.core.error_handler import (
     AppAuthenticationError,
     AppAuthorizationError,
@@ -162,7 +163,6 @@ class AuthHandler:
         request.state.user_id = user_id
         request.state.session_id = session_id
 
-
         self._validate_platform_mode_access(request.state.platform_mode, api_config)
 
         if path_info.api_name != "get_user_session":
@@ -228,13 +228,19 @@ class AuthHandler:
 
             request.state.current_user = session_data.get("user")
             request.state.current_tenant_user = current_tenant_user
-            request.state.tenant_user_id = session_data.get('tenant_user', {}).get('id')
+
+            if not api_config.get(ApiConfigConstants.SKIP_TOTOP_AUTHENTICATION.value, False):
+                if decoded_data.get('verify_totp') and not session_data.get('session').get('is_totp_verified'):
+                    raise AppAuthenticationError(
+                        "TOTP verification is mandatory for the user"
+                    )
 
             if not api_config.get("allowed_all_platform_modes", False) and request.state.platform_mode not in \
                     current_tenant_user["allowed_platform_modes"]:
                 raise AppAuthenticationError(
                     f"Platform mode '{request.state.platform_mode}' not allowed for user"
                 )
+
 
         except ValueError as e:
             logger.warning(f"Session validation error: {e}")
