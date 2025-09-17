@@ -12,6 +12,7 @@ class RateDetailSession(PrimaryDbBaseModel):
     id: Mapped[int] = mapped_column(primary_key=True)
     rate_detail_id: Mapped[int] = mapped_column(nullable=False, index=True)
     session_type: Mapped[str] = mapped_column(nullable=False, index=True)
+    state: Mapped[str] = mapped_column(nullable=True, index=True)
     data_format: Mapped[str] = mapped_column(nullable=False)
     content: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
 
