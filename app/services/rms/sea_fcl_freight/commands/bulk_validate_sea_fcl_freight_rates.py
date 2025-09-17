@@ -72,6 +72,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             self._validate_services(row)
 
             if row["error"]:
+                row["error"] = json.dumps(row["error"])
                 row["is_valid"] = False
 
         response_dict = {
