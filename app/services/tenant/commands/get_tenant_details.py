@@ -27,6 +27,17 @@ class GetTenantDetails(AsyncBaseCommand):
         self.tenant_product_unit_repo = TenantProductUnitsRepository(db_session=db_session)
 
     async def execute(self) -> GetTenantDetailsResponse:
+
+        includes = self._build_includes()
+        tenant = await self._fetch_tenant_with_associations(includes)
+
+        if not tenant:
+            raise AppDatabaseError(f"Tenant with id {self.request_dto.id} not found")
+
+        tenant_schema = self._map_tenant_to_schema(tenant)
+        return GetTenantDetailsResponse(tenant=tenant_schema)
+
+    def _build_includes(self) -> list[str]:
         includes = []
 
         if self.request_dto.include_entities:
@@ -34,85 +45,145 @@ class GetTenantDetails(AsyncBaseCommand):
 
             if self.request_dto.include_branches:
                 includes.append("tenant_entities.branches")
+                includes.append("tenant_entities.product_seat_mappings")
+                includes.append("tenant_entities.tenant_user_functional_mappings")
+
             if self.request_dto.include_product_seats:
-                includes.append("tenant_entities.branches.product_units")
-                includes.append("tenant_entities.branches.product_units.tenant_product_seat")
-                includes.append("tenant_entities.branches.tenant_user_functional_mappings")
+                includes.extend([
+                    "tenant_entities.branches.product_units",
+                    "tenant_entities.branches.product_units.tenant_product_seat"
+                ])
 
+        return includes
+
+    async def _fetch_tenant_with_associations(self, includes: list[str]) -> Tenant:
         tenant_repo = TenantRepository(self.db_session)
-
-        tenant = await tenant_repo.get_associations_by_selectin(
+        return await tenant_repo.get_associations_by_selectin(
             model=Tenant,
             filters={"id": self.request_dto.id},
             includes=includes
         )
 
-        if not tenant:
-            raise AppDatabaseError(f"Tenant with id {self.request_dto.id} not found")
+    def _map_product_unit_to_schema(self, product_unit) -> TenantProductUnitsWithDetails:
+        if hasattr(product_unit, '__dict__'):
+            pu_data = product_unit.__dict__.copy()
+        else:
+            pu_data = dict(product_unit)
 
-        def map_product_unit(pu):
-            if hasattr(pu, '__dict__'):
-                pu_data = pu.__dict__.copy()
+        product_seat = getattr(product_unit, 'tenant_product_seat', None)
+        if product_seat:
+            if hasattr(product_seat, '__dict__'):
+                pu_data['tenant_product_seat'] = product_seat.__dict__.copy()
             else:
-                pu_data = dict(pu)
-            product_seat = getattr(pu, 'tenant_product_seat', None)
-            if product_seat:
-                if hasattr(product_seat, '__dict__'):
-                    pu_data['tenant_product_seat'] = product_seat.__dict__.copy()
-                else:
-                    pu_data['tenant_product_seat'] = dict(product_seat)
-            else:
-                pu_data['tenant_product_seat'] = None
-            return TenantProductUnitsWithDetails.model_validate(pu_data)
+                pu_data['tenant_product_seat'] = dict(product_seat)
+        else:
+            pu_data['tenant_product_seat'] = None
 
-        def map_branch(branch, include_product_seats):
-            data = branch.__dict__.copy()
+        return TenantProductUnitsWithDetails.model_validate(pu_data)
 
-            # Filter only active product units
-            active_product_units = [pu for pu in getattr(branch, 'product_units', []) if getattr(pu, 'state', None) == 'active']
+    def _get_active_product_units(self, branch) -> list:
+        return [pu for pu in getattr(branch, 'product_units', [])
+                if getattr(pu, 'state', None) == 'active']
 
-            data['product_units_count'] = len(active_product_units)
-            data['functional_mappings_count'] = len(getattr(branch, 'tenant_user_functional_mappings', []))
+    def _map_branch_to_schema(self, entity, branch, include_product_seats: bool) -> TenantEntityBranchWithProductUnits:
+        data = branch.__dict__.copy()
 
-            if include_product_seats:
-                data['product_units'] = [map_product_unit(pu).model_dump() for pu in active_product_units]
-            else:
-                data['product_units'] = []
-            return TenantEntityBranchWithProductUnits.model_validate(data)
+        if include_product_seats:
+            active_product_units = self._get_active_product_units(branch)
+            data['product_units'] = [
+                self._map_product_unit_to_schema(pu).model_dump()
+                for pu in active_product_units
+            ]
+        else:
+            data['product_units'] = []
 
-        def map_entity(entity, include_branches, include_product_seats):
-            data = entity.__dict__.copy()
-            if include_branches:
-                data['branches'] = [map_branch(branch, include_product_seats) for branch in
-                                    getattr(entity, 'branches', [])]
-            else:
-                data['branches'] = []
+        active_product_seat_mappings_count = self._count_active_branch_product_seat_mappings(entity, branch)
+        active_functional_mappings_count = self._count_active_branch_functional_mappings(entity, branch)
 
-            total_product_units = 0
-            total_functional_mappings = 0
+        data['product_seat_mappings_count'] = active_product_seat_mappings_count
+        data['functional_mappings_count'] = active_functional_mappings_count
 
-            for branch in getattr(entity, 'branches', []):
-                active_product_units = [pu for pu in getattr(branch, 'product_units', []) if getattr(pu, 'state', None) == 'active']
-                total_product_units += len(active_product_units)
-            data['product_units_count'] = total_product_units
-            data['functional_mappings_count'] = total_functional_mappings
+        return TenantEntityBranchWithProductUnits.model_validate(data)
 
-            return TenantEntityWithBranches.model_validate(data)
+    def _count_active_branch_product_seat_mappings(self, entity, branch) -> int:
+        product_seat_mappings = getattr(entity, 'product_seat_mappings', [])
 
-        def map_tenant(tenant, include_entities, include_branches, include_product_seats):
-            data = tenant.__dict__.copy()
-            if include_entities:
-                data['tenant_entities'] = [map_entity(entity, include_branches, include_product_seats) for entity in
-                                           getattr(tenant, 'tenant_entities', [])]
-            else:
-                data['tenant_entities'] = []
-            return TenantDetailsWithEntities.model_validate(data)
+        active_branch_mappings = [
+            mapping for mapping in product_seat_mappings
+            if getattr(mapping, 'state', None) == 'active' and
+               getattr(mapping, 'hierarchy_type', None) == 'tenant_entity_branch' and
+               getattr(mapping, 'tenant_entity_branch_id', None) == branch.id
+        ]
 
-        tenant_schema = map_tenant(
-            tenant,
-            self.request_dto.include_entities,
-            self.request_dto.include_branches,
-            self.request_dto.include_product_seats
-        )
+        return len(active_branch_mappings)
 
-        return GetTenantDetailsResponse(tenant=tenant_schema)
+    def _count_active_branch_functional_mappings(self, entity, branch) -> int:
+        functional_mappings = getattr(entity, 'tenant_user_functional_mappings', [])
+
+        active_functional_mappings = [
+            mapping for mapping in functional_mappings
+            if getattr(mapping, 'state', None) == 'active' and
+               getattr(mapping, 'tenant_product_unit_id', None) is not None and
+               getattr(mapping, 'tenant_entity_branch_id', None) == branch.id
+        ]
+
+        return len(active_functional_mappings)
+
+    def _map_entity_to_schema(self, entity, include_branches: bool,
+                              include_product_seats: bool) -> TenantEntityWithBranches:
+        data = entity.__dict__.copy()
+
+        if include_branches:
+            data['branches'] = [
+                self._map_branch_to_schema(entity, branch, include_product_seats)
+                for branch in getattr(entity, 'branches', [])
+            ]
+        else:
+            data['branches'] = []
+
+        active_product_seat_mappings_count = self._count_active_entity_product_seat_mappings(entity)
+        active_functional_mappings_count = self._count_active_entity_functional_mappings(entity)
+
+        data['product_seat_mappings_count'] = active_product_seat_mappings_count
+        data['functional_mappings_count'] = active_functional_mappings_count
+
+        return TenantEntityWithBranches.model_validate(data)
+
+    def _count_active_entity_product_seat_mappings(self, entity) -> int:
+        product_seat_mappings = getattr(entity, 'product_seat_mappings', [])
+
+        active_entity_mappings = [
+            mapping for mapping in product_seat_mappings
+            if getattr(mapping, 'state', None) == 'active' and
+               getattr(mapping, 'hierarchy_type', None) == 'tenant_entity'
+        ]
+
+        return len(active_entity_mappings)
+
+    def _count_active_entity_functional_mappings(self, entity) -> int:
+        functional_mappings = getattr(entity, 'tenant_user_functional_mappings', [])
+
+        active_functional_mappings = [
+            mapping for mapping in functional_mappings
+            if getattr(mapping, 'state', None) == 'active' and
+               getattr(mapping, 'tenant_product_unit_id', None) is not None
+        ]
+
+        return len(active_functional_mappings)
+
+    def _map_tenant_to_schema(self, tenant) -> TenantDetailsWithEntities:
+        data = tenant.__dict__.copy()
+
+        if self.request_dto.include_entities:
+            data['tenant_entities'] = [
+                self._map_entity_to_schema(
+                    entity,
+                    self.request_dto.include_branches,
+                    self.request_dto.include_product_seats
+                )
+                for entity in getattr(tenant, 'tenant_entities', [])
+            ]
+        else:
+            data['tenant_entities'] = []
+
+        return TenantDetailsWithEntities.model_validate(data)

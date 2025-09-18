@@ -53,7 +53,7 @@ class ListTenantTotpUsers(AsyncBaseCommand):
             )
             .join(TenantUser.user)
             .outerjoin(TenantUser.employment_entity)
-            .outerjoin(TenantUser.auth_settings)  # Changed from join to outerjoin
+            .outerjoin(TenantUser.auth_settings)
         )
 
     def _apply_filters(self, query):
@@ -142,7 +142,7 @@ class ListTenantTotpUsers(AsyncBaseCommand):
                     user_data['is_totp_mandatory'] = auth_setting.is_totp_mandatory
                 if auth_setting.is_totp_exempted is not None:
                     user_data['is_totp_exempted'] = auth_setting.is_totp_exempted
-                break  # Take the first auth setting
+                break
 
         return user_data
 
