@@ -30,7 +30,7 @@ class TenantProductUnitsRepository(BaseRepository):
         try:
             units = await self.find_by_id(update_dto.id)
             if not units:
-                raise AppDatabaseError(f"Tenant product  units with id {update_dto.id} not found")
+                raise AppDatabaseError(f"Tenant product units with id {update_dto.id} not found")
 
             update_data = update_dto.to_dict(exclude_unset=True, exclude={'id'})
             for field, value in update_data.items():
