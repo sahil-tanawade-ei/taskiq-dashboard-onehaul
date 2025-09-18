@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
+from app.constants.enums.tenant_enums import TenantProductUnitState
 from app.services.tenant.models.tenant_product_unit import TenantProductUnit
 from app.services.tenant.schemas.tenant_product_units_schema import (
     TenantProductUnitsCreate,
@@ -41,3 +42,10 @@ class TenantProductUnitsRepository(BaseRepository):
             return TenantProductUnitsRead.model_validate(units)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to update tenant product  units: {e!s}") from e
+
+    async def get_by_branch_id(self, branch_id: int) -> list[TenantProductUnit]:
+        try:
+            filters = {"tenant_entity_branch_id": branch_id, "state": TenantProductUnitState.ACTIVE.value}
+            return await self.find_multiples(filters)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Failed to get product units by branch id: {e!s}") from e

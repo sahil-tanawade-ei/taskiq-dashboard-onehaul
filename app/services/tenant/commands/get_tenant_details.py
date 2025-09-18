@@ -68,12 +68,14 @@ class GetTenantDetails(AsyncBaseCommand):
         def map_branch(branch, include_product_seats):
             data = branch.__dict__.copy()
 
-            data['product_units_count'] = len(getattr(branch, 'product_units', []))
+            # Filter only active product units
+            active_product_units = [pu for pu in getattr(branch, 'product_units', []) if getattr(pu, 'state', None) == 'active']
+
+            data['product_units_count'] = len(active_product_units)
             data['functional_mappings_count'] = len(getattr(branch, 'tenant_user_functional_mappings', []))
 
             if include_product_seats:
-                data['product_units'] = [map_product_unit(pu).model_dump() for pu in
-                                         getattr(branch, 'product_units', [])]
+                data['product_units'] = [map_product_unit(pu).model_dump() for pu in active_product_units]
             else:
                 data['product_units'] = []
             return TenantEntityBranchWithProductUnits.model_validate(data)
@@ -90,9 +92,8 @@ class GetTenantDetails(AsyncBaseCommand):
             total_functional_mappings = 0
 
             for branch in getattr(entity, 'branches', []):
-                total_product_units += len(getattr(branch, 'product_seat_units', []))
-                total_functional_mappings += len(getattr(branch, 'tenant_user_functional_mappings', []))
-
+                active_product_units = [pu for pu in getattr(branch, 'product_units', []) if getattr(pu, 'state', None) == 'active']
+                total_product_units += len(active_product_units)
             data['product_units_count'] = total_product_units
             data['functional_mappings_count'] = total_functional_mappings
 
