@@ -13,3 +13,5 @@ class LoginResponse(BaseSchema):
     access_token: str
     success: bool | None = True
     tenant_user: dict[str, Any]
+    is_totp_setup_required: bool | None = False
+    is_totp_verification_required: bool | None = False

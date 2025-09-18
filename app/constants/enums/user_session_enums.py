@@ -23,4 +23,7 @@ class UserSessionDeviceType(enum.Enum):
     TABLET = "tablet"
     OTHER = "other"
 
+class ApiConfigConstants(enum.Enum):
+    SKIP_TOTOP_AUTHENTICATION = 'skip_totp_authentication'
+
 DEFAULT_SESSION_EXPIRES_AT = 3600 * 24  # Default session expiration time in seconds (24 hours)

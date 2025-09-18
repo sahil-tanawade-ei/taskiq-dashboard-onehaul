@@ -1,7 +1,7 @@
 from fastapi import Query, Request
 
 from app.constants.enums.global_enums import PlatformModes
-from app.constants.enums.tenant_user_preference_enums import (
+from app.constants.enums.tenant_enums import (
     TenantUserAnalyticsMode,
     TenantUserLogisticsMode,
     TenantUserPreferenceAdminMode,
@@ -26,7 +26,7 @@ async def get_tenant_user_navigation_preferences(request: Request,
     db_session = request.state.db_session
 
     async with transaction(db_session):
-        tenant_user_id = request.state.tenant_user_id
+        tenant_user_id = request.state.current_tenant_user['id']
 
         request_dto = GetTenantUserNavPreferenceRequest(tenant_user_id=tenant_user_id, include_entity=include_entity)
 

@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy import Row, RowMapping, Select, asc, desc, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy.orm import Load, joinedload, selectinload
 from sqlalchemy.orm.attributes import InstrumentedAttribute
 from sqlalchemy.sql import Select
 
@@ -113,6 +114,15 @@ class BaseRepository:
         result = await self.db_session.execute(query)
         return result.scalar_one_or_none()
 
+    async def find_multiples(self, filters: dict[str, Any]):
+        model = self._get_model()
+        query = select(model)
+        for key, value in filters.items():
+            query = query.where(getattr(model, key) == value)
+        result = await self.db_session.execute(query)
+        return result.scalars().all()
+
+
     async def where_in(self, column_name: str, values: list[Any]):
         if not values:
             return []
@@ -174,6 +184,78 @@ class BaseRepository:
 
         self.db_session.add(instance)
         return instance
+
+    async def get_associations_by_joinedload(
+            self,
+            model: Any,
+            filters: dict[str, Any],
+            includes: list[str] | None = None
+    ):
+        """
+        Fetch a single object by filters with dynamic joinedload includes.
+        Supports nested relations like ["tenant", "tenant.tenant_preferences"].
+        """
+        options = []
+        includes = includes or []
+
+        for path in includes:
+            parts = path.split(".")
+            current_loader: Load = joinedload(getattr(model, parts[0]))
+            current_model = getattr(model, parts[0]).property.mapper.class_
+
+            for part in parts[1:]:
+                current_loader = current_loader.joinedload(getattr(current_model, part))
+                current_model = getattr(current_model, part).property.mapper.class_
+
+            options.append(current_loader)
+
+        conditions = [
+            getattr(model, col) == val
+            for col, val in filters.items()
+        ]
+
+        query = (
+            select(model)
+            .where(*conditions)
+            .options(*options)
+        )
+
+        result = await self.db_session.execute(query)
+        return result.scalars().first()
+
+    async def get_associations_by_selectin(
+        self,
+            model: Any,
+            filters: dict[str, Any],
+            includes: list[str] | None = None
+    ) -> Row[Any] | RowMapping | None | Any:
+        options = []
+        includes = includes or []
+
+        for path in includes:
+            parts = path.split(".")
+            current_loader: Load = selectinload(getattr(model, parts[0]))
+            current_model = getattr(model, parts[0]).property.mapper.class_
+
+            for part in parts[1:]:
+                current_loader = current_loader.selectinload(getattr(current_model, part))
+                current_model = getattr(current_model, part).property.mapper.class_
+
+            options.append(current_loader)
+
+        conditions = [
+            getattr(model, col) == val
+            for col, val in filters.items()
+        ]
+
+        query = (
+            select(model)
+            .where(*conditions)
+            .options(*options)
+        )
+
+        result = await self.db_session.execute(query)
+        return result.scalars().first()
 
     async def update_columns(self, instance, **kwargs):
         for key, value in kwargs.items():

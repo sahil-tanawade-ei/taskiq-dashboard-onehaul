@@ -7,6 +7,7 @@ from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
+from app.services.tenant.schemas.get_tenant_user_functional_mapping import GetTenantUserFunctionalMappingRequest
 from app.services.tenant.schemas.tenant_user_functional_mapping import (
     TenantUserFunctionalMappingCreate,
     TenantUserFunctionalMappingRead,
@@ -22,26 +23,16 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
     async def create_tenant_user_functional_mapping(
             self, create_dto: TenantUserFunctionalMappingCreate
     ) -> TenantUserFunctionalMappingRead:
-        tenant_user_functional_mapping = await self.find_or_initialized_by(
-            {
-                "tenant_user_id": create_dto.tenant_user_id,
-                "tenant_entity_id": create_dto.tenant_entity_id,
-                "platform_mode": create_dto.platform_mode
-            }
-        )
-
-        update_fields = create_dto.to_dict(exclude_unset=True)
-
-        for field, value in update_fields.items():
-            setattr(tenant_user_functional_mapping, field, value)
-
         try:
+            mapping_data = create_dto.to_dict(exclude_unset=True)
+            tenant_user_functional_mapping = TenantUserFunctionalMapping(**mapping_data)
+
             await self.add_and_flush(tenant_user_functional_mapping)
             return TenantUserFunctionalMappingRead.model_validate(tenant_user_functional_mapping)
         except SQLAlchemyError as e:
-            raise AppDatabaseError(f"Database error occurred while creating tenant: {e!s}") from e
+            raise AppDatabaseError(f"Database error occurred while creating tenant user functional mapping: {e!s}") from e
         except Exception as e:
-            raise AppDatabaseError(f"Unexpected error during tenant creation: {e!s}") from e
+            raise AppDatabaseError(f"Unexpected error during tenant user functional mapping creation: {e!s}") from e
 
     async def update_tenant_user_functional_mapping(
             self, update_dto: TenantUserFunctionalMappingUpdate
@@ -61,12 +52,21 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during tenant update: {e!s}") from e
 
-    async def fetch_by_tenant_user_id(self, tenant_user_id: int) -> list[TenantUserFunctionalMappingWithEntityRead]:
+    async def fetch_by_tenant_user_id(self, dto: GetTenantUserFunctionalMappingRequest) -> list[TenantUserFunctionalMappingWithEntityRead]:
         try:
-            stmt = (
-                select(TenantUserFunctionalMapping)
-                .options(joinedload(TenantUserFunctionalMapping.tenant_entity))
-                .where(TenantUserFunctionalMapping.tenant_user_id == tenant_user_id)
+            stmt = select(TenantUserFunctionalMapping)
+
+            stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_entity))
+
+            stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_entity_branch))
+
+            stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_product_unit))
+
+            stmt = stmt.where(TenantUserFunctionalMapping.tenant_user_id == dto.tenant_user_id)
+
+            stmt = stmt.where(
+                (TenantUserFunctionalMapping.tenant_entity_branch_id.is_(None)) |
+                (TenantUserFunctionalMapping.tenant_entity_branch.has(is_auto_created=False))
             )
 
             result = await self.db_session.execute(stmt)

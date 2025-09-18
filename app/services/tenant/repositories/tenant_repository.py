@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
 from app.core.error_handler import AppDatabaseError
+from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant import Tenant
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.tenant.models.tenant_entity_user import TenantEntityUser
@@ -11,15 +12,18 @@ from app.services.tenant.schemas.tenant_schema import (
     TenantCreate,
     TenantEntityCreate,
     TenantEntityUserCreate,
+    TenantRead,
+    TenantUpdate,
 )
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
 
 
-class TenantRepository:
+class TenantRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
+        super().__init__(db_session, model=Tenant)
         self.db_session = db_session
 
-    async def create_tenant(self, data: TenantCreate) -> Tenant:
+    async def create_tenant(self, data: TenantCreate) -> TenantRead:
         tenant = Tenant(**data.to_dict())
 
         try:
@@ -98,3 +102,18 @@ class TenantRepository:
             raise AppDatabaseError(f"Database error occurred while finding tenant by subdomain: {e!s}") from e
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during tenant lookup: {e!s}") from e
+
+    async def update_tenant(self, dto: TenantUpdate) -> TenantRead:
+        tenant_id = dto.id
+
+        tenant = await self.find_by_id(tenant_id)
+
+        if not tenant:
+            raise Exception(f"tenant with id {tenant_id} not found")
+
+        try:
+            tenant = await self.update(tenant, **dto.to_dict())
+
+            return TenantRead.model_validate(tenant)
+        except Exception as e:
+            raise Exception(f"Error while updating the tenant: {e!s}")

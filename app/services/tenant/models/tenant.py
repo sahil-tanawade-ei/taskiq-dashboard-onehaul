@@ -17,12 +17,39 @@ class Tenant(PrimaryDbBaseModel):
     state = Column(String(50), default=TenantState.ACTIVE.value, nullable=False, index=True)
     oh_tenant_id = Column(Integer, unique=True, nullable=True)
 
+    entity_alias_name = Column(String, nullable=True)
+    branch_alias_name = Column(String, nullable=True)
+    product_unit_alias_name = Column(String, nullable=True)
+
     tenant_users = relationship(
         'TenantUser', back_populates='tenant', cascade='all, delete-orphan'
     )
 
     tenant_entities = relationship(
         'TenantEntity', back_populates='tenant', cascade='all, delete-orphan'
+    )
+    branches = relationship(
+        'TenantEntityBranch', back_populates='tenant', cascade='all, delete-orphan'
+    )
+
+    tenant_preferences = relationship(
+        "TenantPreference", back_populates="tenant", cascade="all, delete-orphan"
+    )
+
+    auth_settings = relationship(
+        "TenantUserAuthSetting", back_populates="tenant", cascade="all, delete-orphan"
+    )
+
+    tenant_user_functional_mappings = relationship('TenantUserFunctionalMapping', back_populates='tenant')
+
+
+    product_seat_mappings = relationship(
+        "TenantProductSeatMapping", back_populates="tenant", cascade="all, delete-orphan"
+    )
+
+
+    product_units = relationship(
+        "TenantProductUnit", back_populates="tenant", cascade="all, delete-orphan"
     )
 
     def __repr__(self):

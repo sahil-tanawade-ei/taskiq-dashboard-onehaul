@@ -159,6 +159,8 @@ packaging==25.0
     # via kombu
 passlib==1.7.4
     # via -r requirements.in
+pillow==11.3.0
+    # via -r requirements.in
 prometheus-client==0.22.1
     # via flower
 prompt-toolkit==3.0.51
@@ -195,6 +197,8 @@ pyjwt[crypto]==2.10.1
     # via
     #   -r requirements.in
     #   msal
+pyotp==2.9.0
+    # via -r requirements.in
 python-dateutil==2.9.0.post0
     # via
     #   botocore
@@ -213,6 +217,8 @@ pyyaml==6.0.2
     #   fastapi
     #   onehaul-back-utility
     #   uvicorn
+qrcode==8.2
+    # via -r requirements.in
 redis==6.2.0
     # via -r requirements.in
 requests==2.32.4
