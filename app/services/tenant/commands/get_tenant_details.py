@@ -64,7 +64,7 @@ class GetTenantDetails(AsyncBaseCommand):
             includes=includes
         )
 
-    def _map_product_unit_to_schema(self, product_unit) -> TenantProductUnitsWithDetails:
+    def _map_product_unit_to_schema(self, product_unit, entity=None, branch=None) -> TenantProductUnitsWithDetails:
         if hasattr(product_unit, '__dict__'):
             pu_data = product_unit.__dict__.copy()
         else:
@@ -79,6 +79,18 @@ class GetTenantDetails(AsyncBaseCommand):
         else:
             pu_data['tenant_product_seat'] = None
 
+        functional_mappings_count = 0
+        if entity and branch:
+            all_functional_mappings = getattr(entity, 'tenant_user_functional_mappings', [])
+            functional_mappings_count = len([
+                mapping for mapping in all_functional_mappings
+                if getattr(mapping, 'state', None) == 'active' and
+                   getattr(mapping, 'tenant_entity_id', None) == getattr(entity, 'id', None) and
+                   getattr(mapping, 'tenant_entity_branch_id', None) == getattr(branch, 'id', None) and
+                   getattr(mapping, 'tenant_product_unit_id', None) == getattr(product_unit, 'id', None)
+            ])
+        pu_data['functional_mappings_count'] = functional_mappings_count
+
         return TenantProductUnitsWithDetails.model_validate(pu_data)
 
     def _get_active_product_units(self, branch) -> list:
@@ -91,7 +103,7 @@ class GetTenantDetails(AsyncBaseCommand):
         if include_product_seats:
             active_product_units = self._get_active_product_units(branch)
             data['product_units'] = [
-                self._map_product_unit_to_schema(pu).model_dump()
+                self._map_product_unit_to_schema(pu, entity, branch).model_dump()
                 for pu in active_product_units
             ]
         else:
