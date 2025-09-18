@@ -31,5 +31,10 @@
         "allowed": true
       }
     }
+  },
+  "search_typesense_shippinglines": {
+    "method": "POST",
+    "description": "Search Operator Shipping Lines using Typesense",
+    "access_type": "public"
   }
 }
