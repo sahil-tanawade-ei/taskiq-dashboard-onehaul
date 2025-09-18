@@ -77,7 +77,10 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         response_dict = {
             "rate_detail_id": rate_detail.id,
-            "csv_url": CSVManager().json_to_csv_url(csv_data)
+            "csv_url": CSVManager().json_to_csv_url(
+                csv_data,
+                f"bulk-sea-fcl-freight-rates-validated-{rate_detail.id}.csv"
+            ),
         }
 
         await self._create_rate_detail_session(rate_detail.id, response_dict['csv_url'])
@@ -94,6 +97,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 "state": RateDetailSessionState.ACTIVE,
             }
         )
+        """
+        https://cdn.onehaul.dev/uploads/2363d36aba293dad1e1373b4876639d0/bulk-sea-fcl-freight-rates-validated-194.csv
+        """
 
         await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
 
