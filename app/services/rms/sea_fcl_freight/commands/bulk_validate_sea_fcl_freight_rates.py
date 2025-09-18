@@ -5,12 +5,23 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
+from utility_app.services.charge_codes.commands.search_typesense_chargecodes import SearchTypesenseChargeCodes
+from utility_app.services.charge_codes.schemas.search_typesense_chargecodes import SearchTypeSenseChargeCodesRequest
+from utility_app.services.commodities.commands.search_typesense_commodities import SearchTypesenseCommodities
+from utility_app.services.commodities.schemas.search_typesense_commodities import SearchTypeSenseCommoditiesRequest
+from utility_app.services.containers.commands.search_typesense_containers import SearchTypesenseContainers
+from utility_app.services.containers.schemas.search_typesense_containers import SearchTypeSenseContainersRequest
+from utility_app.services.currencies.commands.search_typesense_currencies import SearchTypesenseCurrencies
+from utility_app.services.currencies.schemas.search_typesense_currencies import SearchTypeSenseCurrenciesRequest
 from utility_app.services.locations.commands.search_typesense_locations import (
     SearchTypesenseLocations,
 )
 from utility_app.services.locations.schemas.search_typesense_locations import (
     SearchTypeSenseLocationsRequest,
 )
+from utility_app.services.operators.commands.search_typesense_operators import SearchTypesenseOperatorsShippingLine
+from utility_app.services.operators.schemas.search_typesense_operators import \
+    SearchTypeSenseOperatorsShippingLineRequest
 
 from app.constants.enums.rms_enums import (
     RateDetailSessionSessionType,
@@ -280,19 +291,109 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         if not row.get("container"):
             self._add_error(row, "container", "Container is required.")
         else:
-            self._add_error(row, "container", "Typesense is not enabled for container.")
+            container_value = self._get_container_value(row.get("container"))
+
+            main_container = container_value['main_container']
+            suggestions = container_value['suggestions']
+
+            if not main_container:
+                self._add_error(row, "container", "Invalid container.", suggestions)
+            else:
+                row["container"] = json.dumps(main_container)
+
+    @staticmethod
+    def _get_container_value(value: str) -> dict[str, Any]:
+        search_dto = SearchTypeSenseContainersRequest.model_validate(
+            {"filters": {"search_query": value}}
+        )
+
+        search_result = SearchTypesenseContainers(request_dto=search_dto).run()
+
+        for container in search_result.data:
+            container.pop("highlights", None)
+
+        main_container = search_result.data[0] if (
+                search_result.data[0] and search_result.data[0].get("confidence_score", 0) >= 0.3
+        ) else None
+
+        suggestions = [
+            container for container in search_result.data if container.get("confidence_score", 0) >= 0.2
+        ] if main_container is None else []
+
+        return {
+            "main_container": main_container,
+            "suggestions": suggestions
+        }
 
     async def _validate_commodity(self, row: dict[str, Any]) -> None:
         if not row.get("commodity"):
             self._add_error(row, "commodity", "Commodity is required.")
         else:
-            self._add_error(row, "commodity", "Typesense is not enabled for commodity.")
+            commodity_value = self._get_commodity_value(row.get("commodity"))
+
+            main_commodity = commodity_value['main_commodity']
+            suggestions = commodity_value['suggestions']
+
+            if not main_commodity:
+                self._add_error(row, "commodity", "Invalid commodity.", suggestions)
+            else:
+                row["commodity"] = json.dumps(main_commodity)
+
+    @staticmethod
+    def _get_commodity_value(value: str) -> dict[str, Any]:
+        search_dto = SearchTypeSenseCommoditiesRequest.model_validate({"filters": {"search_query": value}})
+        search_result = SearchTypesenseCommodities(request_dto=search_dto).run()
+
+        for commodity in search_result.data:
+            commodity.pop("highlights", None)
+
+        main_commodity = search_result.data[0] if (
+                search_result.data[0] and search_result.data[0].get("confidence_score", 0) >= 0.7
+        ) else None
+
+        suggestions = [
+            commodity for commodity in search_result.data if commodity.get("confidence_score", 0) >= 0.1
+        ] if main_commodity is None else []
+
+        return {
+            "main_commodity": main_commodity,
+            "suggestions": suggestions
+        }
 
     async def _validate_operator(self, row: dict[str, Any]) -> None:
         if not row.get("operator"):
             self._add_error(row, "operator", "Operator is required.")
         else:
-            self._add_error(row, "operator", "Typesense is not enabled for operator.")
+            operator_value = self._get_operator_value(row.get("operator"))
+
+            main_operator = operator_value['main_operator']
+            suggestions = operator_value['suggestions']
+
+            if not main_operator:
+                self._add_error(row, "operator", "Invalid operator.", suggestions)
+            else:
+                row["operator"] = json.dumps(main_operator)
+
+    @staticmethod
+    def _get_operator_value(value: str) -> dict[str, Any]:
+        search_dto = SearchTypeSenseOperatorsShippingLineRequest.model_validate({"filters": {"search_query": value}})
+        search_result = SearchTypesenseOperatorsShippingLine(request_dto=search_dto).run()
+
+        for operator in search_result.data:
+            operator.pop("highlights", None)
+
+        main_operator = search_result.data[0] if (
+                search_result.data[0] and search_result.data[0].get("confidence_score", 0) >= 0.4
+        ) else None
+
+        suggestions = [
+            operator for operator in search_result.data if operator.get("confidence_score", 0) >= 0.1
+        ] if main_operator is None else []
+
+        return {
+            "main_operator": main_operator,
+            "suggestions": suggestions
+        }
 
     def _validate_validities(self, row: dict[str, Any]) -> None:
         start, end = row.get("validity_start_date"), row.get("validity_end_date")
@@ -346,8 +447,13 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 else:
                     currency = self._get_currency_value(line_item_data.get("currency"))
 
-                    if not currency:
-                        line_item_errors["currency"] = {"message": "Invalid currency."}
+                    main_currency = currency.get("main_currency")
+                    suggestions = currency.get("suggestions")
+
+                    if main_currency:
+                        line_item_data["currency"] = main_currency["alphabetic_code"]
+                    else:
+                        line_item_errors["currency"] = {"message": "Invalid currency.", "suggestions": suggestions}
 
                 if line_item_data.get("value") is None:
                     line_item_errors["value"] = {"message": "Value is required."}
@@ -370,5 +476,49 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             row["error"]["services"] = errors
 
     @staticmethod
-    def _get_currency_value(value: str) -> str | None:
-        return None
+    def _get_charge_code_value(value: str, service_type: str) -> dict[str, Any]:
+        request_dto = SearchTypeSenseChargeCodesRequest.model_validate(
+            {
+                "filters": {"search_query": value},
+                "service_type": service_type
+            }
+        )
+
+        search_result = SearchTypesenseChargeCodes(request_dto=request_dto).run()
+
+        for charge_code in search_result.data:
+            charge_code.pop("highlights", None)
+        main_charge_code = search_result.data[0] if (
+                search_result.data[0] and search_result.data[0].get("confidence_score", 0) >= 0.2
+        ) else None
+
+        suggestions = [
+            charge_code for charge_code in search_result.data if
+            not main_charge_code and charge_code.get("confidence_score", 0) >= 0.1
+        ]
+        return {
+            "main_charge_code": main_charge_code,
+            "suggestions": suggestions
+        }
+
+    @staticmethod
+    def _get_currency_value(value: str) -> dict[str, Any]:
+        request_dto = SearchTypeSenseCurrenciesRequest.model_validate({"filters": {"search_query": value}})
+        search_result = SearchTypesenseCurrencies(request_dto=request_dto).run()
+
+        for currency in search_result.data:
+            currency.pop("highlights", None)
+
+        main_currency = search_result.data[0] if (
+                search_result.data[0] and search_result.data[0].get("confidence_score", 0) >= 0.2
+        ) else None
+
+        suggestions = [
+            currency for currency in search_result.data if
+            not main_currency and currency.get("confidence_score", 0) >= 0.1
+        ]
+
+        return {
+            "main_currency": main_currency,
+            "suggestions": suggestions
+        }
