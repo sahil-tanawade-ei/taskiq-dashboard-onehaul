@@ -158,3 +158,8 @@ class UserSessionRepository(BaseRepository):
 
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during TOTP verification: {e!s}") from e
+
+    async def get_user_active_session_counts(self, user_id: int) -> int:
+        records = await self.find_multiples({"user_id": user_id, "state": UserSessionState.ACTIVE.value})
+
+        return len(records)

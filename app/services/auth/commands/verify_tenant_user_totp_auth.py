@@ -2,6 +2,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.constants.enums.tenant_enums import TenantUserAuthSettingTotpState, TenantUserAuthSettingState
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.auth.helper.auth_helper import max_session_limit_reached
 from app.services.auth.schemas.verify_tenant_user_totp_auth_schema import (
     VerifyTenantUserTotpAuthRequest,
     VerifyTenantUserTotpAuthResponse,
@@ -57,4 +58,9 @@ class VerifyTenantUserTotpAuth(AsyncBaseCommand):
 
         await self.user_session_repo.verify_totp_user_session(self.request_dto.session_id)
 
-        return VerifyTenantUserTotpAuthResponse(verified=response)
+        active_session_counts = await self.user_session_repo.get_user_active_session_counts(
+            user_id=self.request_dto.user_id)
+
+        is_max_session_limit_reached = max_session_limit_reached(active_session_counts)
+
+        return VerifyTenantUserTotpAuthResponse(verified=response, active_session_counts= active_session_counts,is_max_session_limit_reached=is_max_session_limit_reached)

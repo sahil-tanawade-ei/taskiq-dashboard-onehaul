@@ -2,6 +2,7 @@ from app.constants.enums.tenant_enums import (
     TenantUserAuthSettingState,
     TenantUserAuthSettingTotpState, TenantPreferenceType
 )
+from app.constants.enums.user_session_enums import MaxAllowedActiveSessions
 from app.services.tenant.models.tenant_user import TenantUser
 
 
@@ -54,3 +55,6 @@ def totp_verification_required(tenant_user: TenantUser, is_totp_setup_required: 
         return True
 
     return False
+
+def max_session_limit_reached(active_session_counts) -> bool:
+    return active_session_counts > MaxAllowedActiveSessions.DEFAULT_LIMIT.value

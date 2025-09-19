@@ -12,3 +12,5 @@ class VerifyMicrosoftResponse(BaseSchema):
     access_token: str
     success: bool | None = True
     tenant_user: dict[str, Any]
+    active_session_counts: int | None = 0
+    is_max_session_limit_reached: bool | None = False

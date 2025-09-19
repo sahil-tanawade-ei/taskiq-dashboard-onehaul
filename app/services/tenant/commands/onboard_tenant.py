@@ -1,7 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.tenant_enums import TenantProductSeatHierarchyType
+from app.constants.enums.tenant_enums import TenantProductSeatHierarchyType, TenantPreferenceType
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.tenant.repositories.tenant_preference_repository import TenantPreferenceRepository
 from app.services.tenant.repositories.tenant_repository import TenantRepository
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
 from app.services.tenant.repositories.tenant_entity_branch_repository import TenantEntityBranchRepository
@@ -11,6 +12,7 @@ from app.services.tenant.schemas.onboard_tenant_schema import (
     OnboardTenantRequest,
     OnboardTenantResponse,
 )
+from app.services.tenant.schemas.tenant_preference_schema import TenantPreferenceUpsert
 from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsCreate
 from app.services.tenant.schemas.tenant_schema import TenantCreate
 from app.services.tenant.schemas.tenant_entity import TenantEntityCreate
@@ -30,10 +32,13 @@ class OnboardTenant(AsyncBaseCommand):
         self.tenant_product_seat_repo = TenantProductSeatRepository(db_session=db_session)
         self.tenant_product_seat_mapping_repo = TenantProductSeatMappingRepository(db_session=db_session)
         self.tenant_product_units_repo = TenantProductUnitsRepository(db_session=db_session)
+        self.tenant_preference_repo = TenantPreferenceRepository(db_session=db_session)
 
     async def execute(self) -> OnboardTenantResponse:
         tenant_create_dto = TenantCreate.model_validate(self.request_dto.tenant)
         created_tenant = await self.tenant_repo.create_tenant(data=tenant_create_dto)
+
+        await self.create_totp_tenant_preference(created_tenant)
 
         created_entity = None
         created_branch = None
@@ -65,7 +70,8 @@ class OnboardTenant(AsyncBaseCommand):
                     state=product_seat_data.state,
                     hierarchy_type=TenantProductSeatHierarchyType.TENANT.value
                 )
-                product_seat_mapping = await self.tenant_product_seat_mapping_repo.create_mapping(create_dto=mapping_create_dto)
+                product_seat_mapping = await self.tenant_product_seat_mapping_repo.create_mapping(
+                    create_dto=mapping_create_dto)
 
                 product_unit_dto = TenantProductUnitsCreate(**mapping_create_dto.to_dict())
 
@@ -74,3 +80,13 @@ class OnboardTenant(AsyncBaseCommand):
 
                 await self.tenant_product_units_repo.create_units(create_dto=product_unit_dto)
         return OnboardTenantResponse.model_validate(created_tenant)
+
+    async def create_totp_tenant_preference(self, created_tenant):
+
+        upsert_dto = TenantPreferenceUpsert(
+            tenant_id=created_tenant.id,
+            preference_type=TenantPreferenceType.TOTP_IMPLEMENTATION,
+            data={"is_totp_implemented": False}
+        )
+
+        await self.tenant_preference_repo.upsert_tenant_preference(upsert_dto=upsert_dto)
