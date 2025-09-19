@@ -30,23 +30,25 @@ async def get_session():
 
 
 def import_all_task_modules(base_dir: Path, base_package: str) -> None:
-    for tasks_path in base_dir.rglob("tasks"):
-        if not tasks_path.is_dir():
-            continue
+    """
+    Recursively import all `tasks.py` modules under base_dir.
+    This ensures that all Celery tasks are registered at startup.
+    """
+    for file in base_dir.rglob("tasks.py"):
+        if file.name.startswith("_"):
+            continue  # skip private files like _tasks.py
 
-        for file in tasks_path.glob("*.py"):
-            if file.name == "__init__.py" or file.name.startswith("_"):
-                continue
+        rel_path = file.with_suffix("").relative_to(base_dir).as_posix()
+        module_name = f"{base_package}.{rel_path.replace('/', '.')}"
 
-            rel_path = file.with_suffix("").relative_to(base_dir).as_posix()
-            module_name = f"{base_package}.{rel_path.replace('/', '.')}"
-
-            try:
-                importlib.import_module(module_name)
-            except Exception as e:
-                print(f"❌ Failed to import task module {module_name}: {e}")
+        try:
+            importlib.import_module(module_name)
+            print(f"✅ Imported task module: {module_name}")
+        except Exception as e:
+            print(f"❌ Failed to import task module {module_name}: {e}")
 
 
+# Example usage:
 services_dir = Path(__file__).parent / "app" / "services"
 import_all_task_modules(services_dir, "app.services")
 
