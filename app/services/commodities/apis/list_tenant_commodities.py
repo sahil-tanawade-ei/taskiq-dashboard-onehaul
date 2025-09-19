@@ -11,7 +11,8 @@ from utility_app.services.commodities.commands.search_typesense_commodities impo
     SearchTypesenseCommodities
 )
 from utility_app.services.commodities.schemas.search_typesense_commodities import (
-    SearchTypeSenseCommoditiesRequest
+    SearchTypeSenseCommoditiesRequest,
+    SearchTypeSenseCommoditiesFilters
 )
 
 router = CommodityApiRouter()
@@ -19,33 +20,41 @@ router = CommodityApiRouter()
 
 @router.post('/list_tenant_commodities', response_model=ListTenantCommoditiesResponseDto)
 async def list_tenant_commodities(request: Request, request_dto: ListTenantCommoditiesRequestDto):
+    
     request_dto_rename = request_dto.model_copy(deep=True)
-    typesense_keys = {'search_query', 'chapter', 'heading', 'sub_heading'}
-    filter_keys = (
-        set(request_dto_rename.filters.model_dump(exclude_unset=True, exclude_none=True).keys())
-        if request_dto_rename.filters
-        else set()
-    )   
-    if request_dto_rename.filters and filter_keys.issubset(typesense_keys)  and (request_dto_rename.filters.chapter or request_dto_rename.filters.heading or request_dto_rename.filters.sub_heading):
+    request_filter_keys = list(request_dto_rename.filters.to_dict(exclude_unset=True).keys()) 
+    typesense_filter_keys = list(SearchTypeSenseCommoditiesFilters.model_fields.keys())
+    if (
+        request_dto_rename.filters
+        and all(key in typesense_filter_keys for key in request_filter_keys)
+    ):
         try:
             payload = request_dto_rename.model_dump(
                 exclude_none=True,
-                include={
-                    "page": ...,
-                    "page_limit": ...,
-                    "filters": typesense_keys,
-                },
+                exclude_unset=True
             )
+            if "filters" in payload:
+                payload["filters"] = {
+                    k: v for k, v in payload["filters"].items()
+                    if k in SearchTypeSenseCommoditiesFilters.model_fields
+                }
+            payload.pop("sort_by", None)
+            payload.pop("sort_order", None)
             ts_req = SearchTypeSenseCommoditiesRequest.model_validate(payload)
             ts_resp = SearchTypesenseCommodities(ts_req).run()
+            
             hits = ts_resp.data or []
             ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
             if ids:
                 request_dto_rename.filters = AllowedFilterFields(
                     utility_commodity_id=ids if len(ids) > 1 else ids[0]
                 )
+                request_dto_rename.sort_by = request_dto.sort_by
+                request_dto_rename.sort_order = request_dto.sort_order
                 request_dto = request_dto_rename
+                print(request_dto)
         except Exception as e:
-            logger.error("Typesense search failed — falling back to DB-only list. Error: %s", e)
-            
+            logger.error("Typesense search failed — falling back to DB-only list. Error:", e)
+
     return await ListTenantCommodities(request_dto=request_dto, db_session=request.state.db_session).run()
+        
