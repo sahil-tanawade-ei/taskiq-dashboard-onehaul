@@ -128,8 +128,7 @@ class TenantUserPreferenceAdminMode(enum.Enum):
 
 
 class TenantUserLogisticsMode(enum.Enum):
-    RMS = "rms"
-    RMS_SEA_FCL = "rate-management/sea-fcl-freight"
+    RMS_SEA_FCL = "rms-sea-fcl-freight"
     GENERAL = "general"
 
 
