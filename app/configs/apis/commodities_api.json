@@ -31,6 +31,11 @@
         "allowed": true
       }
     }
+  },
+  "search_typesense_commodities": {
+    "method": "POST",
+    "description": "Search commodities using Typesense",
+    "access_type": "public"
   }
 }
 
