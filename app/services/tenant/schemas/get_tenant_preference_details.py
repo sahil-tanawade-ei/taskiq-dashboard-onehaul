@@ -11,6 +11,7 @@ class GetTenantPreferenceDetailsResponse(BaseSchema):
     login_methods: list[str] | None = None
     mandatory_totp_tenant_user_ids: list[int] | None = None
     excluded_totp_tenant_user_ids: list[int] | None = None
+    tenant_totp_implementations: dict | None = None
 
 
 class GetTenantPreferenceDetailsRequest(BaseSchema):
