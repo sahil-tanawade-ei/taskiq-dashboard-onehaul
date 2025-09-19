@@ -22,7 +22,11 @@ celery_app.conf.update(
         Queue("default"),
         Queue("emails"),
         Queue("reports"),
-    )
+    ),
+    worker_prefetch_multiplier=1,
+    worker_max_tasks_per_child=50,
+    task_acks_late=True,
+    task_reject_on_worker_lost=True,
 )
 
 # Persistent event loop (one per worker process)
