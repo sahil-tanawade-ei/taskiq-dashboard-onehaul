@@ -119,7 +119,7 @@ class GetTenantUserNavPreference(BaseCommand):
                 tenant_user_id=self.request_dto.tenant_user_id)
 
         config = {"preference_type": TenantUserPreferenceTypeValue.LOGISTICS.value,
-                  "default_value": TenantUserLogisticsMode.RMS.value}
+                  "default_value": TenantUserLogisticsMode.RMS_SEA_FCL.value}
 
         if entity_mapping:
             config["tenant_entity_id"] = entity_mapping.tenant_entity_id
