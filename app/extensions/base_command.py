@@ -1,12 +1,3 @@
-class BaseCommand:
-    async def validate_request(self):
-        pass
-
-    async def execute(self):
-        await self.validate_request()
-
-
-import asyncio
 import inspect
 from abc import ABC, abstractmethod
 
@@ -14,6 +5,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.primary_db.engine import get_primary_db_session
 from app.db.transaction import transaction
+
+
+class BaseCommand:
+    async def validate_request(self):
+        pass
+
+    async def execute(self):
+        await self.validate_request()
 
 
 class AsyncBaseCommand(ABC):
@@ -48,7 +47,8 @@ class AsyncBaseCommand(ABC):
 
     @classmethod
     def as_task(cls, queue: str = "default"):
-        from celery_worker import celery_app
+        from celery_worker import celery_app, run_async
+
         task_name = cls.get_task_name()
 
         @celery_app.task(name=task_name, queue=queue)
@@ -61,7 +61,7 @@ class AsyncBaseCommand(ABC):
                     result = await command.run()
                     return result.to_dict() if hasattr(result, "to_dict") else result
 
-            return asyncio.run(_run())
+            return run_async(_run())
 
         return _task
 
