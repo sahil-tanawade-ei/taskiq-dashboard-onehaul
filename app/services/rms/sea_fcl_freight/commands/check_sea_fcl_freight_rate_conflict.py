@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from starlette.requests import Request
 
-from app.constants.enums.rms_enums import SeaFclFreightRateState
+from app.constants.enums.rms_enums import SeaFclFreightRateState, RateConflictResourceType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.sea_fcl_freight.commands.list_sea_fcl_freight_rates import (
@@ -17,6 +17,7 @@ from app.services.rms.sea_fcl_freight.schemas.list_sea_fcl_freight_rates import 
     ListSeaFclFreightRateRead,
     ListSeaFclFreightRateRequest,
 )
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import BaseSeaFclFreightRate
 
 
 class CheckSeaFclFreightRateConflict(AsyncBaseCommand):
@@ -44,6 +45,10 @@ class CheckSeaFclFreightRateConflict(AsyncBaseCommand):
             raise AppValidationError(details={"error": "Freight rate not found"})
 
         conflicted_rate = await self._get_conflict_rate(fcl_freight_rate)
+
+        if conflicted_rate:
+            await self._create_rate_conflict(fcl_freight_rate, conflicted_rate)
+
         return conflicted_rate
 
     async def _get_conflict_rate(self, fcl_freight_rate) -> ListSeaFclFreightRateRead | None:
@@ -69,10 +74,26 @@ class CheckSeaFclFreightRateConflict(AsyncBaseCommand):
 
         return result.data[0] if result.data else None
 
+    async def _create_rate_conflict(
+            self, fcl_freight_rate: SeaFclFreightRate,
+            conflicted_rate: ListSeaFclFreightRateRead
+    ):
+        data = {
+            "rate_detail_id": fcl_freight_rate.rate_detail_id,
+            "resource_type": RateConflictResourceType.SEA_FCL_FREIGHT,
+            "resource_id": fcl_freight_rate.id,
+            "conflicted_resource_id": conflicted_rate.id,
+            "conflict_type": self.find_conflict_type(fcl_freight_rate, conflicted_rate),
+        }
+
+    def find_conflict_type(self, fcl_freight_rate: SeaFclFreightRate, rate2: BaseSeaFclFreightRate) -> str:
+        pass
+
     @staticmethod
     def _get_conflict_params() -> list[str]:
         return [
             "origin_location_id", "destination_location_id", "origin_leg1_location_id", "origin_main_port_id",
             "destination_main_port_id", "destination_leg1_location_id", "operator_id", "commodity_id",
-            "container_id"
+            "container_id", "trade_type", "movement_type", "movement_via_location_id", "origin_transportation_mode1",
+            "origin_transportation_mode2", "destination_transportation_mode1", "destination_transportation_mode2",
         ]

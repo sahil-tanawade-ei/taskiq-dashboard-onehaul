@@ -1,12 +1,12 @@
 from datetime import datetime
 
 from pydantic import Field, computed_field
-from utility_app.constants.enums.global_enums import ServiceType
+from utility_app.constants.enums.global_enums import ServiceType, TradeType
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateChargeState,
     SeaFclFreightRateState,
-    SeaFclFreightRateTransportationMode,
+    SeaFclFreightRateTransportationMode, SeaFclFreightRateMovementType,
 )
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary
@@ -38,6 +38,19 @@ class DirectFilterFields(BaseSchema):
     destination_leg1_location_id: int | list[int] | None = None
     destination_location_id: int | list[int] | None = None
 
+    origin_transportation_mode1: SeaFclFreightRateTransportationMode | list[
+        SeaFclFreightRateTransportationMode] | None = None
+    origin_transportation_mode2: SeaFclFreightRateTransportationMode | list[
+        SeaFclFreightRateTransportationMode] | None = None
+    destination_transportation_mode1: SeaFclFreightRateTransportationMode | list[
+        SeaFclFreightRateTransportationMode] | None = None
+    destination_transportation_mode2: SeaFclFreightRateTransportationMode | list[
+        SeaFclFreightRateTransportationMode] | None = None
+
+    movement_type: SeaFclFreightRateMovementType | list[SeaFclFreightRateMovementType] | None = None
+    movement_via_location_id: int | list[int] | None = None
+
+    trade_type: TradeType | list[TradeType] | None = None
     operator_id: int | list[int] | None = None
     commodity_id: int | list[int] | None = None
     container_id: int | list[int] | None = None
@@ -146,7 +159,6 @@ class ListSeaFclFreightRateRead(BaseSchema):
             return None
         charges = freight_services[0].sea_fcl_freight_rate_charges
 
-
         total = sum(
             get_converted_amount(c.value, c.currency, main_currency)
             for c in charges
@@ -169,7 +181,6 @@ class ListSeaFclFreightRateRead(BaseSchema):
                 ):
                     converted_amount = get_converted_amount(charge.value, charge.currency, main_currency)
                     total += converted_amount
-
 
         return ListSeaFclFreightRateTotalPriceRead(total_price=total, currency=main_currency)
 

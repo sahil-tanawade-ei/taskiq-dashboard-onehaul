@@ -33,6 +33,7 @@ from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_versio
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
     SeaFclFreightRateServiceUpdate,
 )
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateVersionUpdate
 from app.services.rms.sea_fcl_freight.schemas.update_sea_fcl_freight_rate_attributes import (
     UpdateSeaFclFreightRateAttributesRequest,
     UpdateSeaFclFreightRateAttributesResponse,
@@ -62,29 +63,23 @@ class UpdateSeaFclFreightRateAttributes(AsyncBaseCommand):
         if not current_rate_version:
             raise AppValidationError(details={"error": "invalid current rate version id"})
 
-        new_rate_version_id = await self._create_rate_version(current_rate_version)
+        await self._update_rate_services()
 
-        await self.fcl_freight_rate_repo.update_current_version_id(
-            sea_fcl_freight_rate_id=fcl_freight_rate.id,
-            version_id=new_rate_version_id
-        )
-
-        await self._update_rate_services(new_rate_version_id)
+        await self._update_rate_version(current_rate_version)
 
         return UpdateSeaFclFreightRateAttributesResponse(
             sea_fcl_freight_rate_id=self.request_dto.sea_fcl_freight_rate_id
         )
 
-    async def _create_rate_version(self, current_rate_version) -> int:
+    async def _update_rate_version(self, current_rate_version) -> None:
         version_number = round(current_rate_version.version_number + 0.1, 1)
 
-        create_dto = CreateSeaFclFreightRateVersionRequest.model_validate(
-            {**self.request_dto.to_dict(mode='python'), "version": version_number}
+        update_dto = SeaFclFreightRateVersionUpdate.model_validate(
+            {"id": current_rate_version.id, "version_number": version_number}
         )
 
-        response = await CreateSeaFclFreightRateVersion(request_dto=create_dto, db_session=self.db_session).run()
-
-        return response.id
+        await self.fcl_freight_rate_version_repo.update_fcl_freight_rate_version(update_dto=update_dto)
+        return
 
     async def _create_sea_fcl_freight_rate_services(self, freight_rate, rate_version):
         services = ['origin_sea_fcl_local', 'destination_sea_fcl_local', 'sea_fcl_freight']
@@ -108,10 +103,9 @@ class UpdateSeaFclFreightRateAttributes(AsyncBaseCommand):
 
             await CreateSeaFclFreightRateService(request_dto=service_dto, db_session=self.db_session).run()
 
-    async def _update_rate_services(self, version_id: int):
+    async def _update_rate_services(self):
         for service in self.request_dto.services:
             update_dto = SeaFclFreightRateServiceUpdate.model_validate(service)
-            update_dto.sea_fcl_freight_rate_version_id = version_id
             await self.fcl_freight_rate_service_repo.update_fcl_freight_rate_service(update_dto=update_dto)
             await self._create_or_update_rate_service_charges(service_dto=service)
 
