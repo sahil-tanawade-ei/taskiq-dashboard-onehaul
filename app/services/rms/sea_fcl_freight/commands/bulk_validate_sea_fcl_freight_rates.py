@@ -78,7 +78,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
             all_rows.extend(batch)
 
-        csv_url = CSVManager().json_to_csv_url(
+        csv_url = csv_manager.json_to_csv_url(
             all_rows,
             f"bulk-sea-fcl-freight-rates-validated-{rate_detail.id}.csv"
         )
@@ -127,7 +127,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         )
         self._validate_entity(
             row, "operator", SearchTypesenseOperatorsShippingLine, SearchTypeSenseOperatorsShippingLineRequest,
-            0.4, 0.1
+            0.3, 0.1
         )
 
         self._validate_validities(row)
@@ -191,6 +191,11 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
         movement_type = row.get("movement_type")
+
+        if movement_type.lower() == 'direct':
+            movement_type = SeaFclFreightRateMovementType.DIRECT.value
+        elif movement_type.lower() == 'trans':
+            movement_type = SeaFclFreightRateMovementType.TRANS.value
 
         if movement_type not in SeaFclFreightRateMovementType._value2member_map_:
             self._add_error(
