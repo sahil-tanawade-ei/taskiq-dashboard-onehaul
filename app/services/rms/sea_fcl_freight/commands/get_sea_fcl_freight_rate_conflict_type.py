@@ -43,8 +43,6 @@ class GetSeaFclFreightRateConflictType(AsyncBaseCommand):
             for field in version_fields
         )
 
-        import ipdb; ipdb.set_trace()
-
         def service_key(service: SeaFclFreightRateService):
             return (
                 service.service_type,
