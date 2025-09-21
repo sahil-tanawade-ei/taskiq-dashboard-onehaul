@@ -1,7 +1,9 @@
 from app.constants.enums.tenant_enums import TenantEntityState
 from app.extensions.base_schema import BaseSchema
 from app.services.locations.schemas.tenant_location import TenantLocationRead
-from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchRead, TenantEntityBranchWithProductUnits
+from app.services.tenant.schemas.tenant_entity_branch import (
+    TenantEntityBranchWithProductUnits,
+)
 
 
 class BaseTenantEntity(BaseSchema):

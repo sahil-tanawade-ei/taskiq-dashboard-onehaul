@@ -21,7 +21,6 @@ class RateDetailState(Enum):
     DRAFT = "draft"
     ACTIVE = "active"
     INACTIVE = "inactive"
-    CREATED = "created"
 
 
 class RateDocumentState(Enum):
@@ -51,7 +50,6 @@ class SeaFclFreightRateState(Enum):
     DRAFT = "draft"
     ACTIVE = "active"
     INACTIVE = "inactive"
-    CREATED = "created"
 
 
 class SeaFclFreightRateChargeState(Enum):

@@ -1,6 +1,10 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.constants.enums.tenant_enums import TenantUserAuthSettingTotpState, TenantUserAuthSettingState
+
+from app.constants.enums.tenant_enums import (
+    TenantUserAuthSettingState,
+    TenantUserAuthSettingTotpState,
+)
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.auth.schemas.verify_tenant_user_totp_auth_schema import (
     VerifyTenantUserTotpAuthRequest,
@@ -11,8 +15,9 @@ from app.services.tenant.repositories.tenant_user_auth_setting_repository import
 )
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.tenant.schemas.tenant_user_auth_setting_schema import TenantUserAuthSettingUpdate
-from app.utils.totp_helper import verify_2fa
 from app.services.users.repositories.user_session_repository import UserSessionRepository
+from app.utils.totp_helper import verify_2fa
+
 
 class VerifyTenantUserTotpAuth(AsyncBaseCommand):
     def __init__(self, request_dto: VerifyTenantUserTotpAuthRequest, db_session: AsyncSession):

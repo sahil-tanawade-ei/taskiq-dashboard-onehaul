@@ -4,7 +4,9 @@ from starlette.requests import Request
 
 from app.extensions.base_command import BaseCommand
 from app.services.product_seat.models.tenant_product_seat import TenantProductSeat
-from app.services.product_seat.repositories.tenant_product_seat_repository import TenantProductSeatRepository
+from app.services.product_seat.repositories.tenant_product_seat_repository import (
+    TenantProductSeatRepository,
+)
 from app.services.product_seat.schema.list_tenant_product_seats_schema import (
     AllowedFilterFields,
     DirectFilterFields,

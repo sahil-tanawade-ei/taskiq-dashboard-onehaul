@@ -1,13 +1,17 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.tenant.repositories.tenant_product_unit_repository import TenantProductUnitsRepository
+from app.services.tenant.repositories.tenant_entity_branch_repository import (
+    TenantEntityBranchRepository,
+)
+from app.services.tenant.repositories.tenant_product_unit_repository import (
+    TenantProductUnitsRepository,
+)
 from app.services.tenant.schemas.create_tenant_product_units_schema import (
     CreateTenantProductUnitsRequest,
     CreateTenantProductUnitsResponse,
 )
 from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsCreate
-from app.services.tenant.repositories.tenant_entity_branch_repository import TenantEntityBranchRepository
 
 
 class CreateTenantProductUnits(AsyncBaseCommand):

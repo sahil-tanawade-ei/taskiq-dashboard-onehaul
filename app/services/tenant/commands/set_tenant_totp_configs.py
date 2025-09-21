@@ -1,16 +1,21 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.tenant_enums import TenantUserAuthSettingState
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.tenant.commands.create_tenant_user_auth_setting import CreateTenantUserAuthSetting
 from app.services.tenant.repositories.tenant_preference_repository import TenantPreferenceRepository
+from app.services.tenant.repositories.tenant_user_auth_setting_repository import (
+    TenantUserAuthSettingRepository,
+)
+from app.services.tenant.schemas.create_tenant_user_auth_setting_schema import (
+    CreateTenantUserAuthSettingRequest,
+)
 from app.services.tenant.schemas.set_tenant_totp_configs_schema import (
     SetTenantTotpConfigsRequest,
     SetTenantTotpConfigsResponse,
 )
 from app.services.tenant.schemas.tenant_preference_schema import TenantPreferenceUpsert
-from app.services.tenant.commands.create_tenant_user_auth_setting import CreateTenantUserAuthSetting
-from app.services.tenant.schemas.create_tenant_user_auth_setting_schema import CreateTenantUserAuthSettingRequest
-from app.constants.enums.tenant_enums import TenantUserAuthSettingState
-from app.services.tenant.repositories.tenant_user_auth_setting_repository import TenantUserAuthSettingRepository
+
 
 class SetTenantTotpConfigs(AsyncBaseCommand):
     def __init__(self, request_dto: SetTenantTotpConfigsRequest, db_session: AsyncSession):

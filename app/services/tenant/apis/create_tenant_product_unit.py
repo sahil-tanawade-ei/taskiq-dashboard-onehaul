@@ -1,11 +1,11 @@
 from starlette.requests import Request
 
-from app.services.tenant.tenant_api_router import TenantApiRouter
 from app.services.tenant.commands.create_tenant_product_units import CreateTenantProductUnits
 from app.services.tenant.schemas.create_tenant_product_units_schema import (
     CreateTenantProductUnitsRequest,
     CreateTenantProductUnitsResponse,
 )
+from app.services.tenant.tenant_api_router import TenantApiRouter
 
 router = TenantApiRouter()
 

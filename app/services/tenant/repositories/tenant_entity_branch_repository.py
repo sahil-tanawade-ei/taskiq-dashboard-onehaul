@@ -1,4 +1,4 @@
-from sqlalchemy import select, Select
+from sqlalchemy import Select, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 

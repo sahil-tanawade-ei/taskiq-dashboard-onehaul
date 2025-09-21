@@ -2,7 +2,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.tenant.repositories.tenant_entity_branch_repository import TenantEntityBranchRepository
+from app.services.tenant.repositories.tenant_entity_branch_repository import (
+    TenantEntityBranchRepository,
+)
 from app.services.tenant.repositories.tenant_user_functional_mapping_repository import (
     TenantUserFunctionalMappingRepository,
 )

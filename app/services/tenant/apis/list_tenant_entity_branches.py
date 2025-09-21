@@ -2,9 +2,8 @@ from starlette.requests import Request
 
 from app.services.tenant.commands.list_tenant_entity_branches import ListTenantEntityBranches
 from app.services.tenant.schemas.list_tenant_entity_branches_schema import (
-    ListTenantEntityBranchesResponse,
     ListTenantEntityBranchesRequest,
-    AllowedFilterFields
+    ListTenantEntityBranchesResponse,
 )
 from app.services.tenant.tenant_api_router import TenantApiRouter
 

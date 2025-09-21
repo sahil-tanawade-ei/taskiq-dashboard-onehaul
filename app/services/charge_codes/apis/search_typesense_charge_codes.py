@@ -1,9 +1,9 @@
 from utility_app.services.charge_codes.commands.search_typesense_chargecodes import (
-    SearchTypesenseChargeCodes
+    SearchTypesenseChargeCodes,
 )
 from utility_app.services.charge_codes.schemas.search_typesense_chargecodes import (
     SearchTypeSenseChargeCodesRequest,
-    SearchTypeSenseChargeCodesResponse
+    SearchTypeSenseChargeCodesResponse,
 )
 
 from app.services.charge_codes.charge_code_api_router import ChargeCodeAPIRouter

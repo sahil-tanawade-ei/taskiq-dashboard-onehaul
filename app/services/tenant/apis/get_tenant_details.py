@@ -1,12 +1,12 @@
 from fastapi import Query
 from starlette.requests import Request
 
-from app.services.tenant.tenant_api_router import TenantApiRouter
 from app.services.tenant.commands.get_tenant_details import GetTenantDetails
 from app.services.tenant.schemas.get_tenant_details_schema import (
     GetTenantDetailsRequest,
     GetTenantDetailsResponse,
 )
+from app.services.tenant.tenant_api_router import TenantApiRouter
 
 router = TenantApiRouter()
 
