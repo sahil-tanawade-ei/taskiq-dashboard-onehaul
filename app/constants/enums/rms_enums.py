@@ -122,3 +122,12 @@ class RateDetailSessionState(Enum):
 class RateDetailSessionDataFormat(Enum):
     JSON = "json"
     CSV = "csv"
+
+
+class RateConflictResourceType(Enum):
+    SEA_FCL_FREIGHT = "sea_fcl_freight"
+
+
+class RateConflictConflictType(Enum):
+    SAME_VALIDITY = "same_validity"
+    OVERLAPPING_VALIDITY = "overlapping_validity"
