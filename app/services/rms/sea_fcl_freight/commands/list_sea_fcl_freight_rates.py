@@ -41,8 +41,9 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
         query = (
             select(SeaFclFreightRate)
             .join(
-                SeaFclFreightRate.rate_detail,
+                RateDetail,
                 and_(
+                    RateDetail.id == SeaFclFreightRate.rate_detail_id,
                     RateDetail.procuring_entity_id == int(self.current_entity_id),
                     RateDetail.state == RateDetailState.ACTIVE.value,
                 ),
