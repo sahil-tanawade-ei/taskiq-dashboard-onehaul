@@ -1,6 +1,5 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository

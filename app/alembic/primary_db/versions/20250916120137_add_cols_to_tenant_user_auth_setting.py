@@ -5,17 +5,16 @@ Revises: df1096d4e59e
 Create Date: 2025-09-16 12:01:37.034433
 
 """
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = '28e747fb45c5'
-down_revision: Union[str, None] = 'df1096d4e59e'
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | None = 'df1096d4e59e'
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:

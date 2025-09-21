@@ -7,9 +7,10 @@ from app.services.tenant.repositories.tenant_entity_branch_repository import (
     TenantEntityBranchRepository,
 )
 from app.services.tenant.schemas.list_tenant_entity_branches_schema import (
+    DirectFilterFields,
+    IndirectFilterFields,
     ListTenantEntityBranchesRequest,
     ListTenantEntityBranchesResponse,
-    DirectFilterFields, IndirectFilterFields
 )
 
 

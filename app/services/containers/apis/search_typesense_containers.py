@@ -1,9 +1,9 @@
 from utility_app.services.containers.commands.search_typesense_containers import (
-    SearchTypesenseContainers
+    SearchTypesenseContainers,
 )
 from utility_app.services.containers.schemas.search_typesense_containers import (
     SearchTypeSenseContainersRequest,
-    SearchTypeSenseContainersResponse
+    SearchTypeSenseContainersResponse,
 )
 
 from app.services.containers.container_api_router import ContainerApiRouter

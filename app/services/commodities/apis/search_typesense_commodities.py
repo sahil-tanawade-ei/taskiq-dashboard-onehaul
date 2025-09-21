@@ -1,9 +1,9 @@
 from utility_app.services.commodities.commands.search_typesense_commodities import (
-    SearchTypesenseCommodities
+    SearchTypesenseCommodities,
 )
 from utility_app.services.commodities.schemas.search_typesense_commodities import (
     SearchTypeSenseCommoditiesRequest,
-    SearchTypeSenseCommoditiesResponse
+    SearchTypeSenseCommoditiesResponse,
 )
 
 from app.services.commodities.commodity_api_router import CommodityApiRouter

@@ -1,15 +1,15 @@
-from fastapi import Query, Depends
+from fastapi import Depends, Query
 from starlette.requests import Request
 
 from app.db.transaction import transaction
+from app.services.tenant.commands.get_tenant_user_functional_mapping import (
+    GetTenantUserFunctionalMapping,
+)
 from app.services.tenant.schemas.get_tenant_user_functional_mapping import (
     GetTenantUserFunctionalMappingRequest,
     GetTenantUserFunctionalMappingResponse,
 )
 from app.services.tenant.tenant_api_router import TenantApiRouter
-from app.services.tenant.commands.get_tenant_user_functional_mapping import (
-    GetTenantUserFunctionalMapping,
-)
 
 router = TenantApiRouter()
 

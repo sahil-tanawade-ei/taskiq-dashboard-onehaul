@@ -1,9 +1,9 @@
 from utility_app.services.currencies.commands.search_typesense_currencies import (
-    SearchTypesenseCurrencies
+    SearchTypesenseCurrencies,
 )
 from utility_app.services.currencies.schemas.search_typesense_currencies import (
     SearchTypeSenseCurrenciesRequest,
-    SearchTypeSenseCurrenciesResponse
+    SearchTypeSenseCurrenciesResponse,
 )
 
 from app.services.currencies.currency_api_router import CurrencyApiRouter

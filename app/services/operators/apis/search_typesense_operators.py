@@ -1,9 +1,9 @@
 from utility_app.services.operators.commands.search_typesense_operators import (
-    SearchTypesenseOperatorsShippingLine
+    SearchTypesenseOperatorsShippingLine,
 )
 from utility_app.services.operators.schemas.search_typesense_operators import (
+    SearchTypeSenseOperatorsResponse,
     SearchTypeSenseOperatorsShippingLineRequest,
-    SearchTypeSenseOperatorsResponse
 )
 
 from app.services.currencies.currency_api_router import CurrencyApiRouter

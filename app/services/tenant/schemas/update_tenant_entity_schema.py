@@ -1,4 +1,5 @@
-from app.services.tenant.schemas.tenant_entity import TenantEntityUpdate, TenantEntityRead
+from app.services.tenant.schemas.tenant_entity import TenantEntityRead, TenantEntityUpdate
+
 
 class UpdateTenantEntityRequest(TenantEntityUpdate):
     pass

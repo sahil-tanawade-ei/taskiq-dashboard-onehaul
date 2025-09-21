@@ -3,27 +3,47 @@ from enum import Enum
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
-from utility_app.services.charge_codes.commands.search_typesense_chargecodes import SearchTypesenseChargeCodes
-from utility_app.services.charge_codes.schemas.search_typesense_chargecodes import SearchTypeSenseChargeCodesRequest
-from utility_app.services.commodities.commands.search_typesense_commodities import SearchTypesenseCommodities
-from utility_app.services.commodities.schemas.search_typesense_commodities import SearchTypeSenseCommoditiesRequest
-from utility_app.services.containers.commands.search_typesense_containers import SearchTypesenseContainers
-from utility_app.services.containers.schemas.search_typesense_containers import SearchTypeSenseContainersRequest
-from utility_app.services.currencies.commands.search_typesense_currencies import SearchTypesenseCurrencies
-from utility_app.services.currencies.schemas.search_typesense_currencies import SearchTypeSenseCurrenciesRequest
-from utility_app.services.locations.commands.search_typesense_locations import SearchTypesenseLocations
-from utility_app.services.locations.schemas.search_typesense_locations import SearchTypeSenseLocationsRequest
-from utility_app.services.operators.commands.search_typesense_operators import SearchTypesenseOperatorsShippingLine
-from utility_app.services.operators.schemas.search_typesense_operators import \
-    SearchTypeSenseOperatorsShippingLineRequest
+from utility_app.services.commodities.commands.search_typesense_commodities import (
+    SearchTypesenseCommodities,
+)
+from utility_app.services.commodities.schemas.search_typesense_commodities import (
+    SearchTypeSenseCommoditiesRequest,
+)
+from utility_app.services.containers.commands.search_typesense_containers import (
+    SearchTypesenseContainers,
+)
+from utility_app.services.containers.schemas.search_typesense_containers import (
+    SearchTypeSenseContainersRequest,
+)
+from utility_app.services.currencies.commands.search_typesense_currencies import (
+    SearchTypesenseCurrencies,
+)
+from utility_app.services.currencies.schemas.search_typesense_currencies import (
+    SearchTypeSenseCurrenciesRequest,
+)
+from utility_app.services.locations.commands.search_typesense_locations import (
+    SearchTypesenseLocations,
+)
+from utility_app.services.locations.schemas.search_typesense_locations import (
+    SearchTypeSenseLocationsRequest,
+)
+from utility_app.services.operators.commands.search_typesense_operators import (
+    SearchTypesenseOperatorsShippingLine,
+)
+from utility_app.services.operators.schemas.search_typesense_operators import (
+    SearchTypeSenseOperatorsShippingLineRequest,
+)
 
 from app.constants.enums.rms_enums import (
-    RateDetailSessionSessionType, SeaFclFreightRateFreeDaysType, SeaFclFreightRateMovementType,
-    SeaFclFreightRateServicePaymentTerm, SeaFclFreightRateTransportationMode, SeaFclFreightRateValidityBasis,
+    RateDetailSessionSessionType,
     RateDetailSessionState,
+    SeaFclFreightRateFreeDaysType,
+    SeaFclFreightRateMovementType,
+    SeaFclFreightRateServicePaymentTerm,
+    SeaFclFreightRateTransportationMode,
+    SeaFclFreightRateValidityBasis,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand

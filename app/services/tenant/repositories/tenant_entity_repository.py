@@ -8,9 +8,7 @@ from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
-from app.services.tenant.models.tenant_entity_branch import TenantEntityBranch
 from app.services.tenant.schemas.tenant_entity import TenantEntityCreate, TenantEntityRead
-from app.services.tenant.schemas.update_tenant_entity_branch_schema import UpdateTenantEntityBranchRequest, UpdateTenantEntityBranchResponse
 
 
 class TenantEntityRepository(BaseRepository):

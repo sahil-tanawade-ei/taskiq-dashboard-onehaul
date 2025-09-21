@@ -1,11 +1,13 @@
 from starlette.requests import Request
 
-from app.services.tenant.tenant_api_router import TenantApiRouter
-from app.services.tenant.commands.create_tenant_product_seat_mapping import CreateTenantProductSeatMapping
+from app.services.tenant.commands.create_tenant_product_seat_mapping import (
+    CreateTenantProductSeatMapping,
+)
 from app.services.tenant.schemas.create_tenant_product_seat_mapping_schema import (
     CreateTenantProductSeatMappingRequest,
     CreateTenantProductSeatMappingResponse,
 )
+from app.services.tenant.tenant_api_router import TenantApiRouter
 
 router = TenantApiRouter()
 
