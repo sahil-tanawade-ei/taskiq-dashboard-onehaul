@@ -47,15 +47,19 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     async def execute(self) -> BulkValidateSeaFclFreightRatesResponse:
         rate_detail = await self._get_rate_detail()
 
-        csv_data = CSVManager().csv_url_to_json(self.request_dto.csv_url)
+        csv_manager = CSVManager()
+        all_rows = []
 
-        for idx, row in enumerate(csv_data):
-            row = self._prepare_row(row)
-            self._validate_row(row)
-            csv_data[idx] = row
+        for batch in csv_manager.csv_url_to_json_batches(self.request_dto.csv_url, batch_size=20):
+            for idx, row in enumerate(batch):
+                row = self._prepare_row(row)
+                self._validate_row(row)
+                batch[idx] = row
+
+            all_rows.extend(batch)
 
         csv_url = CSVManager().json_to_csv_url(
-            csv_data,
+            all_rows,
             f"bulk-sea-fcl-freight-rates-validated-{rate_detail.id}.csv"
         )
 
