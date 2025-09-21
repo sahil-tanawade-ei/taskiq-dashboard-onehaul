@@ -8,8 +8,8 @@ class BaseRateConflict(BaseSchema):
     resource_type: RateConflictResourceType
     conflicted_resource_id: int
     conflict_type: RateConflictConflictType
-    resolved: bool
-    accepted_resource_id: int | None
+    resolved: bool = False
+    accepted_resource_id: int | None = None
 
 
 class RateConflictCreate(BaseRateConflict):

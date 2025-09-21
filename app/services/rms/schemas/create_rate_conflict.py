@@ -10,4 +10,4 @@ class CreateRateConflictRequest(RateConflictCreate):
 class CreateRateConflictResponse(BaseSchema):
     id: int
     conflict_type: RateConflictConflictType
-    conflicted_rate_id: int
+    conflicted_resource_id: int
