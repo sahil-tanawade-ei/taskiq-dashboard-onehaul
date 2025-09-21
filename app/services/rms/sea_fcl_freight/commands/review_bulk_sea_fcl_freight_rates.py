@@ -23,6 +23,9 @@ from app.utils.csv_manager import CSVManager
 from app.utils.json_helper import deep_parse_json
 
 
+# sample = https://cdn.onehaul.dev/uploads/fe82971ec615c254a45f38192768cb19/raw_rates-1rate.csv
+# after validation = https://cdn.onehaul.dev/uploads/b9ef301536c1950e5c9a05abea22643f/bulk-sea-fcl-freight-rates-validated-212.csv
+
 class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
     SERVICE_DEFINITIONS = {
         "sea_fcl_freight": {
@@ -58,7 +61,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             for row in batch:
                 row = deep_parse_json(row)
 
-                if str(row.get("is_valid", "")).lower() != "true":
+                if str(row.get("is_valid", "")).lower() == "true":
                     prepared_rows.append(self._remove_empty_fields(row))
 
             if prepared_rows:
@@ -68,7 +71,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             {"rate_detail_id": self.request_dto.rate_detail_id}
         )
 
-    async def _create_sea_fcl_freight_rates(self, rows: list[dict[str, Any]]) -> BulkCreateSeaFclFreightRateRequest:
+    async def _create_sea_fcl_freight_rates(self, rows: list[dict[str, Any]]) -> None:
         rate_dtos: list[BulkSeaFclFreightRateAttributes] = [
             BulkSeaFclFreightRateAttributes.model_validate(self._build_rate_data(row))
             for row in rows
@@ -78,8 +81,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             rate_detail_id=self.request_dto.rate_detail_id,
             sea_fcl_freight_rates=rate_dtos,
         )
-
-        return bulk_request
 
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
         return {
