@@ -1,7 +1,7 @@
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
-from app.constants.enums.rms_enums import RateConflictResourceType, RateConflictConflictType
+from app.constants.enums.rms_enums import RateConflictConflictType, RateConflictResourceType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 

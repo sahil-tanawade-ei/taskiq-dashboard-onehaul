@@ -1,5 +1,5 @@
-from sqlalchemy import ForeignKey, Sequence, String, and_
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
+from sqlalchemy import ForeignKey, Sequence, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import TradeType
 
 from app.constants.enums.rms_enums import (
