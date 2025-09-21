@@ -5,13 +5,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from starlette.requests import Request
 
-from app.constants.enums.rms_enums import SeaFclFreightRateState, RateConflictResourceType, RateConflictConflictType
+from app.constants.enums.rms_enums import (
+    RateConflictConflictType,
+    RateConflictResourceType,
+    SeaFclFreightRateState,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_conflict import CreateRateConflict
 from app.services.rms.schemas.create_rate_conflict import CreateRateConflictRequest
-from app.services.rms.sea_fcl_freight.commands.get_sea_fcl_freight_rate_conflict_type import \
-    GetSeaFclFreightRateConflictType
+from app.services.rms.sea_fcl_freight.commands.get_sea_fcl_freight_rate_conflict_type import (
+    GetSeaFclFreightRateConflictType,
+)
 from app.services.rms.sea_fcl_freight.commands.list_sea_fcl_freight_rates import (
     ListSeaFclFreightRates,
 )

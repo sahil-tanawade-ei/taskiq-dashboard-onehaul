@@ -5,9 +5,15 @@ from sqlalchemy.orm import selectinload
 from app.constants.enums.rms_enums import RateConflictConflictType
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateService,
+)
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
+    SeaFclFreightRateVersion,
+)
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
 
 
 class GetSeaFclFreightRateConflictType(AsyncBaseCommand):

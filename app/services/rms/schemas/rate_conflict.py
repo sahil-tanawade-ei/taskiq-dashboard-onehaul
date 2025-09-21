@@ -1,4 +1,4 @@
-from app.constants.enums.rms_enums import RateConflictResourceType, RateConflictConflictType
+from app.constants.enums.rms_enums import RateConflictConflictType, RateConflictResourceType
 from app.extensions.base_schema import BaseSchema
 
 
