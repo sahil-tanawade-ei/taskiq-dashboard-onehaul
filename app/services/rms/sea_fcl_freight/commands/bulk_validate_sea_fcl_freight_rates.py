@@ -40,7 +40,7 @@ from app.utils.json_helper import deep_parse_json
 
 class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     def __init__(self, db_session: AsyncSession, request_dto: BulkValidateSeaFclFreightRatesRequest):
-        super().__init__(db_session=db_session)
+        super().__init__(db_session=db_session, with_transaction=False)
         self.request_dto = request_dto
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 
