@@ -12,3 +12,4 @@ class BulkValidateSeaFclFreightRatesRequest(BaseBulkValidateSeaFclFreightRates):
 
 class BulkValidateSeaFclFreightRatesResponse(BaseSchema):
     rate_detail_id: int
+    csv_url: str
