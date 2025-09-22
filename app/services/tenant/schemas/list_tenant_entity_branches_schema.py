@@ -1,6 +1,6 @@
-from app.extensions.base_schema import BaseSchema, BaseListResponseDto, BaseListRequestDto
-from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchReadSummary
 from app.constants.enums.tenant_enums import TenantEntityBranchState
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
+from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchReadSummary
 
 
 class DirectFilterFields(BaseSchema):

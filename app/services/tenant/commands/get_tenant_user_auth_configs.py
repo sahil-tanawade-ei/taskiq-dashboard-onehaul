@@ -1,13 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.tenant_enums import TenantUserAuthSettingTotpState, \
-    TenantUserAuthSettingState
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.tenant.repositories.tenant_user_auth_setting_repository import TenantUserAuthSettingRepository
+from app.services.tenant.repositories.tenant_user_auth_setting_repository import (
+    TenantUserAuthSettingRepository,
+)
 from app.services.tenant.schemas.get_tenant_user_auth_configs import (
     GetTenantUserAuthConfigsRequest,
-    GetTenantUserAuthConfigsResponse
+    GetTenantUserAuthConfigsResponse,
 )
+
 
 class GetTenantUserAuthConfigsCommand(AsyncBaseCommand):
     def __init__(self, request_dto: GetTenantUserAuthConfigsRequest, db_session: AsyncSession):
@@ -21,7 +22,9 @@ class GetTenantUserAuthConfigsCommand(AsyncBaseCommand):
 
         is_user_totp_mandatory = False
         if auth_settings:
-            from app.services.tenant.schemas.tenant_user_auth_setting_schema import TenantUserAuthSettingRead
+            from app.services.tenant.schemas.tenant_user_auth_setting_schema import (
+                TenantUserAuthSettingRead,
+            )
             auth_setting_data = TenantUserAuthSettingRead.model_validate(auth_settings)
             is_user_totp_mandatory = auth_setting_data and auth_setting_data.is_totp_mandatory
 

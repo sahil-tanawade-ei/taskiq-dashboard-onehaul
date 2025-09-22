@@ -2,11 +2,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.repositories.tenant_address_repository import TenantAddressRepository
+from app.services.tenant.schemas.tenant_address_schema import TenantAddressUpdate
 from app.services.tenant.schemas.update_tenant_address_schema import (
     UpdateTenantAddressRequest,
     UpdateTenantAddressResponse,
 )
-from app.services.tenant.schemas.tenant_address_schema import TenantAddressUpdate
 
 
 class UpdateTenantAddress(AsyncBaseCommand):

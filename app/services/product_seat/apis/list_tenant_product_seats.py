@@ -1,8 +1,7 @@
-from fastapi import Depends
 from starlette.requests import Request
 
-from app.services.product_seat.product_seat_api_router import ProductSeatApiRouter
 from app.services.product_seat.commands.list_tenant_product_seats import ListTenantProductSeats
+from app.services.product_seat.product_seat_api_router import ProductSeatApiRouter
 from app.services.product_seat.schema.list_tenant_product_seats_schema import (
     ListTenantProductSeatsRequestDto,
     ListTenantProductSeatsResponseDto,

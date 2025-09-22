@@ -2,8 +2,8 @@ from starlette.requests import Request
 
 from app.services.tenant.commands.list_tenant_product_units import ListTenantProductUnits
 from app.services.tenant.schemas.list_tenant_product_units_schema import (
-    ListTenantProductUnitsResponse,
     ListTenantProductUnitsRequest,
+    ListTenantProductUnitsResponse,
 )
 from app.services.tenant.tenant_api_router import TenantApiRouter
 

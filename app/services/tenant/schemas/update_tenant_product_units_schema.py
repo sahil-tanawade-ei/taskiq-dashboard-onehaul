@@ -1,6 +1,6 @@
 from app.services.tenant.schemas.tenant_product_units_schema import (
-    TenantProductUnitsUpdate,
     TenantProductUnitsRead,
+    TenantProductUnitsUpdate,
 )
 
 

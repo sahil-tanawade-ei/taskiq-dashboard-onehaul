@@ -1,12 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.tenant.repositories.tenant_entity_branch_repository import TenantEntityBranchRepository
+from app.services.tenant.repositories.tenant_entity_branch_repository import (
+    TenantEntityBranchRepository,
+)
+from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchUpdate
 from app.services.tenant.schemas.update_tenant_entity_branch_schema import (
     UpdateTenantEntityBranchRequest,
     UpdateTenantEntityBranchResponse,
 )
-from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchUpdate
 
 
 class UpdateTenantEntityBranch(AsyncBaseCommand):

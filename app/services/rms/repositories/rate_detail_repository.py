@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio.session import AsyncSession
 
+from app.constants.enums.rms_enums import RateDetailState
 from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.rate_detail import RateDetail
 from app.services.rms.schemas.rate_detail import RateDetailCreate, RateDetailRead, RateDetailUpdate
@@ -24,6 +25,14 @@ class RateDetailRepository(BaseRepository):
 
             await self.db_session.flush()
 
+            return RateDetailRead.model_validate(rate_detail)
+        except Exception as e:
+            raise e
+
+    async def mark_as_active(self, rate_detail: RateDetail) -> RateDetailRead:
+        try:
+            rate_detail.state = RateDetailState.ACTIVE.value
+            await self.update_and_flush(rate_detail)
             return RateDetailRead.model_validate(rate_detail)
         except Exception as e:
             raise e

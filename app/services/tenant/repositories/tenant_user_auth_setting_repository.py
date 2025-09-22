@@ -3,13 +3,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user_auth_settings import TenantUserAuthSetting
+from app.services.tenant.repositories.tenant_preference_repository import TenantPreferenceRepository
 from app.services.tenant.schemas.tenant_user_auth_setting_schema import (
     TenantUserAuthSettingCreate,
     TenantUserAuthSettingRead,
     TenantUserAuthSettingUpdate,
 )
 from app.utils.totp_helper import generate_totp_secret
-from app.services.tenant.repositories.tenant_preference_repository import TenantPreferenceRepository
 
 
 class TenantUserAuthSettingRepository(BaseRepository):

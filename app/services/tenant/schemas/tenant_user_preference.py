@@ -1,10 +1,7 @@
 from app.constants.enums.tenant_enums import (
-    TenantUserPreferenceState,
     TenantUserPreferenceApplicability,
+    TenantUserPreferenceState,
     TenantUserPreferenceTypeValue,
-    TenantUserPreferenceAdminMode,
-    TenantUserLogisticsMode,
-    TenantUserAnalyticsMode,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.schemas.tenant_entity import TenantEntityRead

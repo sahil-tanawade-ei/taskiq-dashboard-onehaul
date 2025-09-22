@@ -1,12 +1,16 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.tenant.repositories.tenant_product_seat_mapping_repository import TenantProductSeatMappingRepository
+from app.services.tenant.repositories.tenant_product_seat_mapping_repository import (
+    TenantProductSeatMappingRepository,
+)
 from app.services.tenant.schemas.create_tenant_product_seat_mapping_schema import (
     CreateTenantProductSeatMappingRequest,
     CreateTenantProductSeatMappingResponse,
 )
-from app.services.tenant.schemas.tenant_product_seat_mapping_schema import TenantProductSeatMappingCreate
+from app.services.tenant.schemas.tenant_product_seat_mapping_schema import (
+    TenantProductSeatMappingCreate,
+)
 
 
 class CreateTenantProductSeatMapping(AsyncBaseCommand):

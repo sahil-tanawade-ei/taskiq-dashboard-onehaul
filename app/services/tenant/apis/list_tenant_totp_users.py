@@ -1,8 +1,10 @@
 from starlette.requests import Request
 
 from app.services.tenant.commands.list_tenant_totp_users import ListTenantTotpUsers
-from app.services.tenant.schemas.list_tenant_totp_users_schema import ListTenantTotpUsersResponse, \
-    ListTenantTotpUsersRequest
+from app.services.tenant.schemas.list_tenant_totp_users_schema import (
+    ListTenantTotpUsersRequest,
+    ListTenantTotpUsersResponse,
+)
 from app.services.tenant.tenant_api_router import TenantApiRouter
 
 router = TenantApiRouter()
