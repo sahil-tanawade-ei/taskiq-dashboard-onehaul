@@ -43,6 +43,7 @@ class TenantEntityUpdate(BaseSchema):
     legal_name: str | None = None
     short_name: str | None = None
     is_primary: bool | None = None
+    state: TenantEntityState | None = None
     country_of_registration: str | None = None
 
 

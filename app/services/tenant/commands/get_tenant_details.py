@@ -149,6 +149,7 @@ class GetTenantDetails(AsyncBaseCommand):
             data['branches'] = [
                 self._map_branch_to_schema(entity, branch, include_product_seats)
                 for branch in getattr(entity, 'branches', [])
+                if getattr(branch, 'state', None) == 'active'
             ]
         else:
             data['branches'] = []
@@ -194,6 +195,7 @@ class GetTenantDetails(AsyncBaseCommand):
                     self.request_dto.include_product_seats
                 )
                 for entity in getattr(tenant, 'tenant_entities', [])
+                if getattr(entity, 'state', None) == 'active'
             ]
         else:
             data['tenant_entities'] = []
