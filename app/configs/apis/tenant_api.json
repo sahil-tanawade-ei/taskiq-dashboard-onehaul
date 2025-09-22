@@ -282,9 +282,9 @@
       }
     }
   },
-  "update_tenant_product_units": {
+  "update_tenant_product_unit": {
     "method": "PUT",
-    "description": "Update a tenant product seat units",
+    "description": "Update a tenant product seat unit",
     "access_type": "private",
     "platform_modes": {
       "admin_center": {

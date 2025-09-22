@@ -38,8 +38,8 @@ class GetUserSession(BaseCommand):
     async def execute(self) -> dict[str, Any]:
         cached_session = await self._find_cached_session()
 
-        # if cached_session:
-        #     return cached_session
+        if cached_session:
+            return cached_session
 
         session = await self.__find_session_or_raise()
 
@@ -188,7 +188,10 @@ class GetUserSession(BaseCommand):
             "tenant_user": tenant_user_data,
             "user": tenant_user.user.to_dict() if hasattr(tenant_user.user, "to_dict") else tenant_user.user.__dict__,
             "tenant_entities": tenant_entities,
-            "navigation_preferences": navigation_preferences
+            "navigation_preferences": {
+                k: (v.to_dict() if hasattr(v, "to_dict") else v.dict() if hasattr(v, "dict") else v)
+                for k, v in navigation_preferences.items()
+            } if isinstance(navigation_preferences, dict) else navigation_preferences
         }
 
         await redis_cache.set(self._get_cached_key(), json.dumps(response, default=str))
@@ -197,8 +200,10 @@ class GetUserSession(BaseCommand):
 
     async def get_navigation_preferences(self, tenant_user: TenantUser) -> dict[str, Any]:
         request_dto = GetTenantUserNavPreferenceRequest(tenant_user_id=tenant_user.id)
-
         get_tenant_user_service = GetTenantUserNavPreference(request_dto=request_dto, db_session=self.db_session)
-
         response = await get_tenant_user_service.execute()
-        return response.preferences
+
+        return {
+            k: (v.to_dict() if hasattr(v, "to_dict") else v.dict() if hasattr(v, "dict") else v)
+            for k, v in response.preferences.items()
+        }
