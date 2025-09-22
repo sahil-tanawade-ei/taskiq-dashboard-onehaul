@@ -28,10 +28,6 @@ class UpdateTenantEntity(AsyncBaseCommand):
         try:
             updated_entity = await self.tenant_entity_repo.update(self.request_dto)
 
-            if self.request_dto.product_seats:
-                if await self.function_mapping_exists():
-                    raise AppDatabaseError("Invalid product, Function mapping already")
-
             await self._create_product_seat_mappings(updated_entity)
 
             await self.db_session.commit()
@@ -78,6 +74,3 @@ class UpdateTenantEntity(AsyncBaseCommand):
                     update_dto
 
                 )
-
-    async def function_mapping_exists(self):
-        pass
