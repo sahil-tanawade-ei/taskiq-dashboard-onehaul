@@ -41,7 +41,6 @@ async def list_locations(request_dto: ListLocationsRequestDto):
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseLocationsRequest.model_validate(payload)
             ts_resp = SearchTypesenseLocations(ts_req).run()
-            print(ts_resp)
             hits = ts_resp.data or []
             ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
             if ids:
