@@ -19,6 +19,7 @@ class UpdateTenantEntity(AsyncBaseCommand):
     async def execute(self) -> UpdateTenantEntityResponse:
         try:
             updated_entity = await self.tenant_entity_repo.update(self.request_dto)
+            await self.db_session.commit()
             return UpdateTenantEntityResponse.model_validate(updated_entity)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to update tenant entity: {e}") from e

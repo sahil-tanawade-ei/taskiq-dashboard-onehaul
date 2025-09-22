@@ -18,5 +18,7 @@ class UpdateTenantEntityBranch(AsyncBaseCommand):
 
     async def execute(self) -> UpdateTenantEntityBranchResponse:
         update_dto = TenantEntityBranchUpdate.model_validate(self.request_dto)
+
         tenant_entity_branch = await self.tenant_entity_branch_repo.update_branch(update_dto=update_dto)
+        await self.db_session.commit()
         return UpdateTenantEntityBranchResponse.model_validate(tenant_entity_branch)

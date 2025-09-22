@@ -19,4 +19,5 @@ class UpdateTenantProductUnits(AsyncBaseCommand):
     async def execute(self) -> UpdateTenantProductUnitsResponse:
         update_dto = TenantProductUnitsUpdate.model_validate(self.request_dto)
         tenant_product_units = await self.tenant_product_units_repo.update_units(update_dto=update_dto)
+        await self.db_session.commit()
         return UpdateTenantProductUnitsResponse.model_validate(tenant_product_units)
