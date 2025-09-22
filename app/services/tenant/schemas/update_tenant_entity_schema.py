@@ -1,7 +1,10 @@
-from app.services.tenant.schemas.tenant_entity import TenantEntityUpdate, TenantEntityRead
+from app.services.tenant.schemas.tenant_entity import TenantEntityRead, TenantEntityUpdate
+from app.services.tenant.schemas.tenant_product_seat_mapping_schema import OnboardTenantProductSeatMapping
+
 
 class UpdateTenantEntityRequest(TenantEntityUpdate):
-    pass
+    product_seats: list[OnboardTenantProductSeatMapping] | None = None
+
 
 class UpdateTenantEntityResponse(TenantEntityRead):
     pass
