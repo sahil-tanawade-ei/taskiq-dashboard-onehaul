@@ -1,7 +1,16 @@
+from loguru import logger
 from utility_app.services.locations.commands.list_locations import ListLocations
 from utility_app.services.locations.schemas.list_locations import (
     ListLocationsRequestDto,
     ListLocationsResponseDto,
+    AllowedFilterFields
+)
+from utility_app.services.locations.commands.search_typesense_locations import (
+    SearchTypesenseLocations
+)
+from utility_app.services.locations.schemas.search_typesense_locations import (
+    SearchTypeSenseLocationsRequest,
+    SearchTypeSenseLocationsFilters
 )
 
 from app.services.locations.location_api_router import LocationAPIRouter
@@ -11,4 +20,38 @@ router = LocationAPIRouter()
 
 @router.post("/list_locations", response_model=ListLocationsResponseDto)
 async def list_locations(request_dto: ListLocationsRequestDto):
+    request_dto_rename = request_dto.model_copy(deep=True)
+    request_filter_keys = list(request_dto_rename.filters.to_dict(exclude_unset=True).keys()) 
+    typesense_filter_keys = list(SearchTypeSenseLocationsFilters.model_fields.keys())
+    if (
+        request_dto_rename.filters
+        and all(key in typesense_filter_keys for key in request_filter_keys)
+    ):
+        try:
+            payload = request_dto_rename.model_dump(
+                exclude_none=True,
+                exclude_unset=True
+            )
+            if "filters" in payload:
+                payload["filters"] = {
+                    k: v for k, v in payload["filters"].items()
+                    if k in SearchTypeSenseLocationsFilters.model_fields
+                }
+            payload.pop("sort_by", None)
+            payload.pop("sort_order", None)
+            ts_req = SearchTypeSenseLocationsRequest.model_validate(payload)
+            ts_resp = SearchTypesenseLocations(ts_req).run()
+            print(ts_resp)
+            hits = ts_resp.data or []
+            ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
+            if ids:
+                request_dto_rename.filters = AllowedFilterFields(
+                    id=ids if len(ids) > 1 else ids[0]
+                )
+                request_dto_rename.sort_by = request_dto.sort_by
+                request_dto_rename.sort_order = request_dto.sort_order
+                request_dto = request_dto_rename
+        except Exception as e:
+            logger.error(f"Typesense search failed — falling back to DB-only list. Error: {e}")
+   
     return await ListLocations(request_dto).run()

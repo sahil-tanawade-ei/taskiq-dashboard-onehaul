@@ -53,7 +53,7 @@ async def list_tenant_commodities(request: Request, request_dto: ListTenantCommo
                 request_dto_rename.sort_order = request_dto.sort_order
                 request_dto = request_dto_rename
         except Exception as e:
-            logger.error("Typesense search failed — falling back to DB-only list. Error:", e)
-
+            logger.error(f"Typesense search failed — falling back to DB-only list. Error: {e}")
+                      
     return await ListTenantCommodities(request_dto=request_dto, db_session=request.state.db_session).run()
         

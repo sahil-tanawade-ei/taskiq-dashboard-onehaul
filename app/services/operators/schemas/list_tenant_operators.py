@@ -5,7 +5,7 @@ from app.services.operators.schemas.tenant_operator import TenantOperatorRead
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     type: str | None = None
-
+    utility_operator_id: int | list[int] | None = None
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
