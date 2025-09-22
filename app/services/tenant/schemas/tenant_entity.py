@@ -3,6 +3,7 @@ from app.extensions.base_schema import BaseSchema
 from app.services.locations.schemas.tenant_location import TenantLocationRead
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchRead, TenantEntityBranchWithProductUnits
 from app.services.tenant.schemas.tenant_product_seat_mapping_schema import TenantProductSeatMappingRead
+from pydantic import computed_field, Field
 
 
 class BaseTenantEntity(BaseSchema):
@@ -49,6 +50,7 @@ class TenantEntityUpdate(BaseSchema):
 
 
 class TenantEntityWithBranches(TenantEntityRead):
+    legal_name: str = Field(..., alias='name')
     branches: list[TenantEntityBranchWithProductUnits]
     country: TenantLocationRead | None = None
     product_seat_mappings: list[TenantProductSeatMappingRead] | None = None
