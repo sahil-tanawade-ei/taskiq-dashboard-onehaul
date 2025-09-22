@@ -1,5 +1,5 @@
 from starlette.requests import Request
-
+from loguru import logger
 from app.services.charge_codes.charge_code_api_router import ChargeCodeAPIRouter
 from app.services.charge_codes.commands.list_tenant_charge_code_services import (
     ListTenantChargeCodeServices,
@@ -7,6 +7,15 @@ from app.services.charge_codes.commands.list_tenant_charge_code_services import 
 from app.services.charge_codes.schemas.list_tenant_charge_code_services import (
     ListTenantChargeCodeServicesRequest,
     ListTenantChargeCodeServicesResponse,
+    AllowedFilterFields
+)
+
+from utility_app.services.charge_codes.commands.search_typesense_chargecodes import (
+    SearchTypesenseChargeCodes
+)
+from utility_app.services.charge_codes.schemas.search_typesense_chargecodes import (
+    SearchTypeSenseChargeCodesRequest,
+    SearchTypeSenseChargeCodesFilters
 )
 
 router = ChargeCodeAPIRouter()
@@ -14,4 +23,37 @@ router = ChargeCodeAPIRouter()
 
 @router.post('/list_tenant_charge_code_services', response_model=ListTenantChargeCodeServicesResponse)
 async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChargeCodeServicesRequest):
+    request_dto_rename = request_dto.model_copy(deep=True)
+    request_filter_keys = list(request_dto_rename.filters.to_dict(exclude_unset=True).keys()) 
+    typesense_filter_keys = list(SearchTypeSenseChargeCodesFilters.model_fields.keys())
+    if (
+        request_dto_rename.filters
+        and all(key in typesense_filter_keys for key in request_filter_keys)
+    ):
+        try:
+            payload = request_dto_rename.model_dump(
+                exclude_none=True,
+                exclude_unset=True
+            )
+            if "filters" in payload:
+                payload["filters"] = {
+                    k: v for k, v in payload["filters"].items()
+                    if k in SearchTypeSenseChargeCodesFilters.model_fields
+                }
+            payload.pop("sort_by", None)
+            payload.pop("sort_order", None)
+            ts_req = SearchTypeSenseChargeCodesRequest.model_validate(payload)
+            ts_resp = SearchTypesenseChargeCodes(ts_req).run()
+            hits = ts_resp.data or []
+            ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
+            if ids:
+                request_dto_rename.filters = AllowedFilterFields(
+                    utility_charge_code_service_id=ids if len(ids) > 1 else ids[0]
+                )
+                request_dto_rename.sort_by = request_dto.sort_by
+                request_dto_rename.sort_order = request_dto.sort_order
+                request_dto = request_dto_rename
+        except Exception as e:
+            logger.error(f"Typesense search failed — falling back to DB-only list. Error: {e}")
+   
     return await ListTenantChargeCodeServices(request_dto=request_dto, db_session=request.state.db_session).run()

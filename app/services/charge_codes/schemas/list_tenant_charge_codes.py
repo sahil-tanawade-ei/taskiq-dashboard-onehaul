@@ -11,7 +11,7 @@ from app.services.charge_codes.schemas.tenant_charge_code_service import (
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     code: str | None = None
-    utility_charge_code_id: int | None = None
+    utility_charge_code_id: int | list[int] | None = None
     applied_at: ChargeCodeApplicability | None = None
 
 
