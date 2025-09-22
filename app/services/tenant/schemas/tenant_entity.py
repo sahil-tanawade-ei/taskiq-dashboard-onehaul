@@ -2,6 +2,7 @@ from app.constants.enums.tenant_enums import TenantEntityState
 from app.extensions.base_schema import BaseSchema
 from app.services.locations.schemas.tenant_location import TenantLocationRead
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchRead, TenantEntityBranchWithProductUnits
+from app.services.tenant.schemas.tenant_product_seat_mapping_schema import TenantProductSeatMappingRead
 
 
 class BaseTenantEntity(BaseSchema):
@@ -50,5 +51,6 @@ class TenantEntityUpdate(BaseSchema):
 class TenantEntityWithBranches(TenantEntityRead):
     branches: list[TenantEntityBranchWithProductUnits]
     country: TenantLocationRead | None = None
+    product_seat_mappings: list[TenantProductSeatMappingRead] | None = None
     functional_mappings_count: int | None = 0
     product_seat_mappings_count: int = 0

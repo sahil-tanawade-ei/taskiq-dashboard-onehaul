@@ -154,6 +154,11 @@ class GetTenantDetails(AsyncBaseCommand):
         else:
             data['branches'] = []
 
+        product_seat_mappings = getattr(entity, 'product_seat_mappings', None)
+
+        if product_seat_mappings is not None:
+            data['product_seat_mappings'] = [psm for psm in product_seat_mappings if getattr(psm, 'state', None) == 'active' and getattr(psm, 'hierarchy_type', None) == 'tenant_entity']
+
         active_product_seat_mappings_count = self._count_active_entity_product_seat_mappings(entity)
         active_functional_mappings_count = self._count_active_entity_functional_mappings(entity)
 
