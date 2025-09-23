@@ -11,6 +11,7 @@ from app.services.tenant.schemas.create_tenant_entity_branch_schema import (
 )
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchCreate
 from app.services.tenant.schemas.tenant_product_seat_mapping_schema import TenantProductSeatMappingCreate
+
 from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsCreate, TenantProductUnitsUpdate
 
 

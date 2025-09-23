@@ -28,7 +28,8 @@ class UpdateTenantEntity(AsyncBaseCommand):
         try:
             updated_entity = await self.tenant_entity_repo.update(self.request_dto)
 
-            await self._create_product_seat_mappings(updated_entity)
+            if hasattr(self.request_dto, 'product_seats') and self.request_dto.product_seats:
+                await self._create_product_seat_mappings(updated_entity)
 
             await self.db_session.commit()
             return UpdateTenantEntityResponse.model_validate(updated_entity)
