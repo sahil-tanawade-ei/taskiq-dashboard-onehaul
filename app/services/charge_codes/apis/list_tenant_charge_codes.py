@@ -22,11 +22,12 @@ router = ChargeCodeAPIRouter()
 @router.post('/list_tenant_charge_codes', response_model=ListTenantChargeCodesResponseDto)
 async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChargeCodesRequestDto):
     request_dto_rename = request_dto.model_copy(deep=True)
-    request_filter_keys = list(request_dto_rename.filters.to_dict(exclude_unset=True).keys()) 
+    request_filter_keys = list(request_dto_rename.filters.to_dict(exclude_unset=True).keys()) if request_dto_rename.filters else []
     typesense_filter_keys = list(SearchTypeSenseChargeCodesFilters.model_fields.keys())
     if (
-        request_dto_rename.filters
-        and all(key in typesense_filter_keys for key in request_filter_keys)
+        (request_dto_rename.filters
+        and all(key in typesense_filter_keys for key in request_filter_keys))
+        or not request_dto_rename.filters
     ):
         try:
             payload = request_dto_rename.model_dump(

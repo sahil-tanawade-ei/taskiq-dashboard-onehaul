@@ -24,11 +24,12 @@ router = ChargeCodeAPIRouter()
 @router.post('/list_tenant_charge_code_services', response_model=ListTenantChargeCodeServicesResponse)
 async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChargeCodeServicesRequest):
     request_dto_rename = request_dto.model_copy(deep=True)
-    request_filter_keys = list(request_dto_rename.filters.to_dict(exclude_unset=True).keys()) 
+    request_filter_keys = list(request_dto_rename.filters.to_dict(exclude_unset=True).keys()) if request_dto_rename.filters else []
     typesense_filter_keys = list(SearchTypeSenseChargeCodesFilters.model_fields.keys())
     if (
-        request_dto_rename.filters
-        and all(key in typesense_filter_keys for key in request_filter_keys)
+        (request_dto_rename.filters
+        and all(key in typesense_filter_keys for key in request_filter_keys))
+        or not request_dto_rename.filters
     ):
         try:
             payload = request_dto_rename.model_dump(
@@ -44,6 +45,7 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseChargeCodesRequest.model_validate(payload)
             ts_resp = SearchTypesenseChargeCodes(ts_req).run()
+            print(ts_resp)
             hits = ts_resp.data or []
             ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
             if ids:
