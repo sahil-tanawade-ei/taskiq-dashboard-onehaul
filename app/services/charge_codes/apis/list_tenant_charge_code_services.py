@@ -36,6 +36,7 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
                 exclude_none=True,
                 exclude_unset=True
             )
+            user_set_sort = ("sort_by" in payload) or ("sort_order" in payload)
             if "filters" in payload:
                 payload["filters"] = {
                     k: v for k, v in payload["filters"].items()
@@ -45,15 +46,15 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseChargeCodesRequest.model_validate(payload)
             ts_resp = SearchTypesenseChargeCodes(ts_req).run()
-            print(ts_resp)
             hits = ts_resp.data or []
             ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
             if ids:
                 request_dto_rename.filters = AllowedFilterFields(
                     utility_charge_code_service_id=ids if len(ids) > 1 else ids[0]
                 )
-                request_dto_rename.sort_by = request_dto.sort_by
-                request_dto_rename.sort_order = request_dto.sort_order
+                if user_set_sort:                
+                    request_dto_rename.sort_by = request_dto.sort_by
+                    request_dto_rename.sort_order = request_dto.sort_order
                 request_dto = request_dto_rename
         except Exception as e:
             logger.error(f"Typesense search failed — falling back to DB-only list. Error: {e}")

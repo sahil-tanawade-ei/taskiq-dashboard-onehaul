@@ -43,7 +43,6 @@ async def list_tenant_currencies(request: Request, request_dto: ListTenantCurren
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseCurrenciesRequest.model_validate(payload)
             ts_resp = SearchTypesenseCurrencies(ts_req).run()
-            print(ts_resp)
             hits = ts_resp.data or []
             ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
             if ids:
