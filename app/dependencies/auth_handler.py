@@ -43,9 +43,9 @@ class AuthHandler:
             request: Request,
             db_session: AsyncSession = Depends(get_primary_db),
             credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
-            # x_tenant: str | None = Header(alias="x-tenant"),
-            # x_platform_mode: PlatformModes | None = Header(default=None, alias="x-platform-mode"),
-            # x_tenant_entity: str | None = Header(default=None, alias="x-tenant-entity")
+            x_tenant: str | None = Header(alias="x-tenant"),
+            x_platform_mode: PlatformModes | None = Header(default=None, alias="x-platform-mode"),
+            x_tenant_entity: str | None = Header(default=None, alias="x-tenant-entity")
     ):
         request_path = request.url.path
         path_info = self._parse_path(request_path)
@@ -56,18 +56,18 @@ class AuthHandler:
 
         request.state.db_session = db_session
 
-        # request.state.platform_mode = x_platform_mode.value if x_platform_mode else None
+        request.state.platform_mode = x_platform_mode.value if x_platform_mode else None
 
-        # request.state.current_tenant = await self.get_current_tenant(
-        #     db_session=db_session, x_tenant=x_tenant
-        # )
+        request.state.current_tenant = await self.get_current_tenant(
+            db_session=db_session, x_tenant=x_tenant
+        )
 
-        # request.state.current_tenant_entity_id = x_tenant_entity
+        request.state.current_tenant_entity_id = x_tenant_entity
 
-        # await self._handle_auth(
-        #     request=request, db_session=db_session, api_config=api_config, credentials=credentials,
-        #     path_info=path_info, platform_mode=x_platform_mode
-        # )
+        await self._handle_auth(
+            request=request, db_session=db_session, api_config=api_config, credentials=credentials,
+            path_info=path_info, platform_mode=x_platform_mode
+        )
 
         if db_session.in_transaction():
             await db_session.rollback()
