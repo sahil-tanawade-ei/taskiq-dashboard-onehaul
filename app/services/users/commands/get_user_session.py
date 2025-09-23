@@ -55,8 +55,6 @@ class GetUserSession(BaseCommand):
 
         self._validate_platform_mode(allowed_platform_modes)
 
-        # self._validate_session_mapping(session)
-
         tenant_entities = await self.tenant_entity_repo.find_all_entity_by_tenant_user(
             tenant_user=tenant_user
         )
@@ -177,12 +175,10 @@ class GetUserSession(BaseCommand):
             db_session=self.db_session, tenant_user_id=tenant_user.id
         ).run()
 
-
         await self.set_default_tenant_entity(tenant_entities, navigation_preferences)
 
         tenant_user_data = tenant_user.to_dict()
         tenant_user_data["allowed_platform_modes"] = allowed_platform_modes
-
 
         response = {
             "session": session.to_dict() if hasattr(session, "to_dict") else session.__dict__,
@@ -217,7 +213,7 @@ class GetUserSession(BaseCommand):
                     is_default_entity_set = True
                     break
 
-        if not is_default_entity_set:
-              tenant_entities[0]["is_default"] = True
+        if not is_default_entity_set and tenant_entities:
+            tenant_entities[0]["is_default"] = True
 
         return tenant_entities
