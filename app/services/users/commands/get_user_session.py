@@ -168,9 +168,6 @@ class GetUserSession(BaseCommand):
             for entity in tenant_entities
         ]
 
-        if tenant_entities:
-            tenant_entities[0]["is_default"] = True
-
         navigation_preferences = {}
 
         if tenant_user:
@@ -180,18 +177,19 @@ class GetUserSession(BaseCommand):
             db_session=self.db_session, tenant_user_id=tenant_user.id
         ).run()
 
+
+        await self.set_default_tenant_entity(tenant_entities, navigation_preferences)
+
         tenant_user_data = tenant_user.to_dict()
         tenant_user_data["allowed_platform_modes"] = allowed_platform_modes
+
 
         response = {
             "session": session.to_dict() if hasattr(session, "to_dict") else session.__dict__,
             "tenant_user": tenant_user_data,
             "user": tenant_user.user.to_dict() if hasattr(tenant_user.user, "to_dict") else tenant_user.user.__dict__,
             "tenant_entities": tenant_entities,
-            "navigation_preferences": {
-                k: (v.to_dict() if hasattr(v, "to_dict") else v.dict() if hasattr(v, "dict") else v)
-                for k, v in navigation_preferences.items()
-            } if isinstance(navigation_preferences, dict) else navigation_preferences
+            "navigation_preferences": navigation_preferences,
         }
 
         await redis_cache.set(self._get_cached_key(), json.dumps(response, default=str))
@@ -207,3 +205,19 @@ class GetUserSession(BaseCommand):
             k: (v.to_dict() if hasattr(v, "to_dict") else v.dict() if hasattr(v, "dict") else v)
             for k, v in response.preferences.items()
         }
+
+    async def set_default_tenant_entity(self, tenant_entities, navigation_preferences):
+        tenant_entity_id = navigation_preferences.get('logistics', {}).get('tenant_entity_id')
+
+        is_default_entity_set = False
+        if tenant_entity_id:
+            for entity in tenant_entities:
+                if (entity["id"] == tenant_entity_id):
+                    entity["is_default"] = True
+                    is_default_entity_set = True
+                    break
+
+        if not is_default_entity_set:
+              tenant_entities[0]["is_default"] = True
+
+        return tenant_entities
