@@ -16,6 +16,7 @@ class BaseTenantCurrencySchema(BaseSchema):
     entity_flag: str | None = None
     other_entity_code:  list[str] | None = None
     central_bank: str | None = None
+    utility_currency_id: int | list[int] | None = None
 
 
 class TenantCurrencyCreate(BaseTenantCurrencySchema):
@@ -26,8 +27,6 @@ class TenantCurrencyCreate(BaseTenantCurrencySchema):
 class TenantCurrencyRead(BaseTenantCurrencySchema):
     id: int
     state: TenantCurrencyState
-    utility_currency_id: int | None = None
-
 
 class ListTenantCurrencyRead(BaseTenantCurrencySchema):
     id: int
