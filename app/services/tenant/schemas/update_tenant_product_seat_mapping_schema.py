@@ -1,6 +1,6 @@
 from app.services.tenant.schemas.tenant_product_seat_mapping_schema import (
-    TenantProductSeatMappingUpdate,
     TenantProductSeatMappingRead,
+    TenantProductSeatMappingUpdate,
 )
 
 

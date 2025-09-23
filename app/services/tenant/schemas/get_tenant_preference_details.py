@@ -1,5 +1,5 @@
-from app.extensions.base_schema import BaseSchema
 from app.constants.enums.tenant_enums import TenantPreferenceType
+from app.extensions.base_schema import BaseSchema
 from app.services.tenant.schemas.tenant_preference_schema import TenantPreferenceRead
 
 

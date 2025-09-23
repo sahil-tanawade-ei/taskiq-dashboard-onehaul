@@ -57,6 +57,11 @@
         "allowed": true
       }
     }
+  },
+  "search_typesense_chargecodes": {
+    "method": "POST",
+    "description": "Search Charge Codes using Typesense",
+    "access_type": "public"
   }
 }
 

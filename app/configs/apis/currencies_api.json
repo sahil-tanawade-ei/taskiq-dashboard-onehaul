@@ -34,6 +34,11 @@
         "allowed": true
       }
     }
+  },
+  "search_typesense_currencies": {
+    "method": "POST",
+    "description": "Search currencies using Typesense",
+    "access_type": "public"
   }
 }
 

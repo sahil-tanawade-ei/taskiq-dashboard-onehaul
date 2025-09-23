@@ -1,12 +1,13 @@
-from fastapi import Query
 from starlette.requests import Request
 
-from app.services.tenant.tenant_api_router import TenantApiRouter
-from app.services.tenant.commands.get_tenant_user_auth_configs import GetTenantUserAuthConfigsCommand
+from app.services.tenant.commands.get_tenant_user_auth_configs import (
+    GetTenantUserAuthConfigsCommand,
+)
 from app.services.tenant.schemas.get_tenant_user_auth_configs import (
     GetTenantUserAuthConfigsRequest,
     GetTenantUserAuthConfigsResponse,
 )
+from app.services.tenant.tenant_api_router import TenantApiRouter
 
 router = TenantApiRouter()
 

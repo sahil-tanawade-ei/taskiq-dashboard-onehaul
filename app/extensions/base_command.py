@@ -1,3 +1,9 @@
+import inspect
+from abc import ABC, abstractmethod
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.primary_db.engine import get_primary_db_session
 from app.db.transaction import transaction
 
 
@@ -9,15 +15,11 @@ class BaseCommand:
         await self.validate_request()
 
 
-from abc import ABC, abstractmethod
-
-from sqlalchemy.ext.asyncio import AsyncSession
-
-
 class AsyncBaseCommand(ABC):
-    def __init__(self, db_session: AsyncSession, with_transaction: bool = True):
+    def __init__(self, db_session: AsyncSession, with_transaction: bool = True, request_dto=None):
         self.db_session = db_session
         self.with_transaction = with_transaction
+        self.request_dto = request_dto
 
     async def run(self):
         if self.with_transaction:
@@ -28,3 +30,49 @@ class AsyncBaseCommand(ABC):
     @abstractmethod
     async def execute(self):
         ...
+
+    @classmethod
+    def get_task_name(cls) -> str:
+        return f"{cls.__name__}.run_task"
+
+    @classmethod
+    def get_request_dto_type(cls):
+        sig = inspect.signature(cls.__init__)
+        param = sig.parameters.get("request_dto")
+        if not param or param.annotation is inspect._empty:
+            raise AttributeError(
+                f"{cls.__name__}.__init__ must define a type annotation for 'request_dto'"
+            )
+        return param.annotation
+
+    @classmethod
+    def as_task(cls, queue: str = "default"):
+        from celery_worker import celery_app, run_async
+
+        task_name = cls.get_task_name()
+
+        @celery_app.task(name=task_name, queue=queue)
+        def _task(data: dict):
+            async def _run():
+                async with get_primary_db_session() as session:
+                    request_dto_type = cls.get_request_dto_type()
+                    request_dto = request_dto_type.model_validate(data)
+                    command = cls(db_session=session, request_dto=request_dto)
+                    result = await command.run()
+                    return result.to_dict() if hasattr(result, "to_dict") else result
+
+            return run_async(_run())
+
+        return _task
+
+    @classmethod
+    def delay(cls, request_data: dict):
+        from celery_worker import celery_app
+
+        task = celery_app.tasks.get(cls.get_task_name())
+        if not task:
+            raise RuntimeError(
+                f"Task {cls.get_task_name()} is not registered. "
+                f"Did you forget to call {cls.__name__}.as_task() at startup?"
+            )
+        return task.delay(request_data)

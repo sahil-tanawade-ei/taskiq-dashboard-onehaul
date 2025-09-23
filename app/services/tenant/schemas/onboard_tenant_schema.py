@@ -1,7 +1,9 @@
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.schemas.tenant_entity import TenantEntityOnboard
-from app.services.tenant.schemas.tenant_product_seat_mapping_schema import OnboardTenantProductSeatMapping
-from app.services.tenant.schemas.tenant_schema import TenantRead, OnboardTenantSchema
+from app.services.tenant.schemas.tenant_product_seat_mapping_schema import (
+    OnboardTenantProductSeatMapping,
+)
+from app.services.tenant.schemas.tenant_schema import OnboardTenantSchema, TenantRead
 
 
 class OnboardTenantRequest(BaseSchema):

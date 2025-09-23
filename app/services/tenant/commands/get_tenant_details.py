@@ -1,19 +1,23 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppDatabaseError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.models.tenant import Tenant
-
+from app.services.tenant.repositories.tenant_entity_branch_repository import (
+    TenantEntityBranchRepository,
+)
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
-from app.services.tenant.repositories.tenant_entity_branch_repository import TenantEntityBranchRepository
-from app.services.tenant.repositories.tenant_product_unit_repository import TenantProductUnitsRepository
+from app.services.tenant.repositories.tenant_product_unit_repository import (
+    TenantProductUnitsRepository,
+)
+from app.services.tenant.repositories.tenant_repository import TenantRepository
 from app.services.tenant.schemas.get_tenant_details_schema import (
     GetTenantDetailsRequest,
-    GetTenantDetailsResponse, TenantDetailsWithEntities)
+    GetTenantDetailsResponse,
+    TenantDetailsWithEntities,
+)
 from app.services.tenant.schemas.tenant_entity import TenantEntityWithBranches
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchWithProductUnits
-
-from app.core.error_handler import AppDatabaseError
-from app.services.tenant.repositories.tenant_repository import TenantRepository
 from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsWithDetails
 
 

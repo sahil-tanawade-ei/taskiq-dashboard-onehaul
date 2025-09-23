@@ -1,6 +1,7 @@
 from app.constants.enums.tenant_enums import (
+    TenantPreferenceType,
     TenantUserAuthSettingState,
-    TenantUserAuthSettingTotpState, TenantPreferenceType
+    TenantUserAuthSettingTotpState,
 )
 from app.constants.enums.user_session_enums import MaxAllowedActiveSessions
 from app.services.tenant.models.tenant_user import TenantUser

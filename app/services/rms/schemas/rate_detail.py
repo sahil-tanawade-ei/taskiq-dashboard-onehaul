@@ -24,7 +24,7 @@ class BaseRateDetail(BaseSchema):
 
 
 class RateDetailCreate(BaseRateDetail):
-    state: str = RateDetailState.ACTIVE
+    state: str = RateDetailState.DRAFT
 
 
 class RateDetailRead(BaseRateDetail):
@@ -49,6 +49,7 @@ class RateDetailUpdate(BaseSchema):
     procured_by_user_id: int | None = None
     remarks: str | None = None
     primary_service: ServiceType | None = None
+
 
 class RateDetailSummary(BaseSchema):
     source_valid_from: datetime | None = None

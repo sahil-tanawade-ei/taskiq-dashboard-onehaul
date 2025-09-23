@@ -1,12 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.tenant.repositories.tenant_address_mapping_repository import TenantAddressMappingRepository
+from app.services.tenant.repositories.tenant_address_mapping_repository import (
+    TenantAddressMappingRepository,
+)
+from app.services.tenant.schemas.tenant_address_mapping_schema import TenantAddressMappingUpdate
 from app.services.tenant.schemas.update_tenant_address_mapping_schema import (
     UpdateTenantAddressMappingRequest,
     UpdateTenantAddressMappingResponse,
 )
-from app.services.tenant.schemas.tenant_address_mapping_schema import TenantAddressMappingUpdate
 
 
 class UpdateTenantAddressMapping(AsyncBaseCommand):

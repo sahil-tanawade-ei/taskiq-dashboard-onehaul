@@ -10,14 +10,14 @@ from app.services.rms.schemas.get_current_rate_detail_session import (
     GetCurrentRateDetailSessionRequest,
 )
 from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
+from app.services.rms.sea_fcl_freight.commands.bulk_validate_sea_fcl_freight_rates import (
+    BulkValidateSeaFclFreightRates,
+)
 from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
     BulkValidateSeaFclFreightRatesRequest,
     BulkValidateSeaFclFreightRatesResponse,
 )
 from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
-from app.services.rms.sea_fcl_freight.tasks.bulk_validate_sea_fcl_freight_rates import (
-    bulk_validate_sea_fcl_freight_rates_task,
-)
 
 router = SeaFclFreightApiRouter()
 
@@ -43,6 +43,6 @@ async def bulk_validate_sea_fcl_freight_rates(request: Request, request_dto: Bul
 
         await UpdateRateDetailSession(db_session=db_session, request_dto=update_dto).run()
 
-        bulk_validate_sea_fcl_freight_rates_task.delay(request_dto.to_dict())
+        BulkValidateSeaFclFreightRates.delay(request_dto.to_dict())
 
         return BulkValidateSeaFclFreightRatesResponse.model_validate(request_dto)

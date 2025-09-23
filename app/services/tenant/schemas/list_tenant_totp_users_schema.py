@@ -1,4 +1,4 @@
-from app.extensions.base_schema import BaseSchema, BaseListResponseDto, BaseListRequestDto
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.tenant.schemas.tenant_user_schema import TenantUserReadSummaryWithUser
 
 

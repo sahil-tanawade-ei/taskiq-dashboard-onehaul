@@ -1,6 +1,11 @@
-from app.constants.enums.tenant_enums import TenantProductSeatHierarchyType, TenantProductSeatMappingState
-from app.extensions.base_schema import BaseSchema, BaseListResponseDto, BaseListRequestDto
-from app.services.tenant.schemas.tenant_product_seat_mapping_schema import TenantProductSeatMappingWithDetails
+from app.constants.enums.tenant_enums import (
+    TenantProductSeatHierarchyType,
+    TenantProductSeatMappingState,
+)
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
+from app.services.tenant.schemas.tenant_product_seat_mapping_schema import (
+    TenantProductSeatMappingWithDetails,
+)
 
 
 class DirectFilterFields(BaseSchema):

@@ -8,10 +8,10 @@ from app.services.tenant.repositories.tenant_product_seat_mapping_repository imp
     TenantProductSeatMappingRepository,
 )
 from app.services.tenant.schemas.list_tenant_product_mapping_schema import (
-    ListTenantProductMappingRequest,
-    ListTenantProductMappingResponse,
     DirectFilterFields,
     IndirectFilterFields,
+    ListTenantProductMappingRequest,
+    ListTenantProductMappingResponse,
 )
 
 

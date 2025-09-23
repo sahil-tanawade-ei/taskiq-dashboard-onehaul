@@ -2,8 +2,9 @@ from starlette.requests import Request
 
 from app.services.tenant.commands.list_tenant_product_mappings import ListTenantProductMappings
 from app.services.tenant.schemas.list_tenant_product_mapping_schema import (
+    ListTenantProductMappingRequest,
     ListTenantProductMappingResponse,
-    ListTenantProductMappingRequest)
+)
 from app.services.tenant.tenant_api_router import TenantApiRouter
 
 router = TenantApiRouter()

@@ -1,6 +1,4 @@
-from sqlalchemy import func, or_
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.sql import Select
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository

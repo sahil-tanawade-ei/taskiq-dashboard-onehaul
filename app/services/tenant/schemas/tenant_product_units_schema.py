@@ -1,6 +1,6 @@
+from app.constants.enums.tenant_enums import TenantProductUnitState
 from app.extensions.base_schema import BaseSchema
 from app.services.product_seat.schema.tenant_product_seat_schema import TenantProductSeatReadSummary
-from app.constants.enums.tenant_enums import TenantProductUnitState
 
 
 class BaseTenantProductUnits(BaseSchema):

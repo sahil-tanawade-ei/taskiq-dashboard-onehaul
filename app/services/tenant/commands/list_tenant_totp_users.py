@@ -1,18 +1,18 @@
-from sqlalchemy import select, case, or_
+from sqlalchemy import case, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.models.tenant_user_auth_settings import TenantUserAuthSetting
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.tenant.schemas.list_tenant_totp_users_schema import (
-    ListTenantTotpUsersResponse,
+    DirectFilterFields,
     ListTenantTotpUsersRequest,
-    DirectFilterFields
+    ListTenantTotpUsersResponse,
 )
 from app.services.users.models.user import User
-from app.services.tenant.models.tenant_entity import TenantEntity
 
 
 class ListTenantTotpUsers(AsyncBaseCommand):

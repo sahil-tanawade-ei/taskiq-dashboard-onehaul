@@ -1,12 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.tenant.repositories.tenant_product_unit_repository import TenantProductUnitsRepository
+from app.services.tenant.repositories.tenant_product_unit_repository import (
+    TenantProductUnitsRepository,
+)
+from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsUpdate
 from app.services.tenant.schemas.update_tenant_product_units_schema import (
     UpdateTenantProductUnitsRequest,
     UpdateTenantProductUnitsResponse,
 )
-from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsUpdate
 
 
 class UpdateTenantProductUnits(AsyncBaseCommand):

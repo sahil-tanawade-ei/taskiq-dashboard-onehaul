@@ -30,7 +30,7 @@ class CSVManager:
         response = requests.get(url, stream=True)
         response.raise_for_status()
 
-        lines = (line.decode("utf-8") for line in response.iter_lines(decode_unicode=False) if line)
+        lines = (line.decode("utf-8-sig") for line in response.iter_lines(decode_unicode=False) if line)
         csv_reader = csv.DictReader(lines)
 
         batch = []
