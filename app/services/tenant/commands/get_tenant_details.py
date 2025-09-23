@@ -19,7 +19,7 @@ from app.services.tenant.schemas.get_tenant_details_schema import (
 from app.services.tenant.schemas.tenant_entity import TenantEntityWithBranches
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchWithProductUnits
 from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsWithDetails
-
+from app.constants.enums.tenant_enums import TenantEntityBranchState, TenantProductSeatMappingState, TenantEntityState, TenantProductUnitState, TenantState, TenantUserFunctionalMappingState
 
 class GetTenantDetails(AsyncBaseCommand):
     def __init__(self, request_dto: GetTenantDetailsRequest, db_session: AsyncSession):
@@ -88,7 +88,7 @@ class GetTenantDetails(AsyncBaseCommand):
             all_functional_mappings = getattr(entity, 'tenant_user_functional_mappings', [])
             functional_mappings_count = len([
                 mapping for mapping in all_functional_mappings
-                if getattr(mapping, 'state', None) == 'active' and
+                if getattr(mapping, 'state', None) == TenantUserFunctionalMappingState.ACTIVE.value and
                    getattr(mapping, 'tenant_entity_id', None) == getattr(entity, 'id', None) and
                    getattr(mapping, 'tenant_entity_branch_id', None) == getattr(branch, 'id', None) and
                    getattr(mapping, 'tenant_product_unit_id', None) == getattr(product_unit, 'id', None)
@@ -99,7 +99,7 @@ class GetTenantDetails(AsyncBaseCommand):
 
     def _get_active_product_units(self, branch) -> list:
         return [pu for pu in getattr(branch, 'product_units', [])
-                if getattr(pu, 'state', None) == 'active']
+                if getattr(pu, 'state', None) == TenantProductUnitState.ACTIVE.value]
 
     def _map_branch_to_schema(self, entity, branch, include_product_seats: bool) -> TenantEntityBranchWithProductUnits:
         data = branch.__dict__.copy()
@@ -126,7 +126,7 @@ class GetTenantDetails(AsyncBaseCommand):
 
         active_branch_mappings = [
             mapping for mapping in product_seat_mappings
-            if getattr(mapping, 'state', None) == 'active' and
+            if getattr(mapping, 'state', None) == TenantProductSeatMappingState.ACTIVE.value and
                getattr(mapping, 'hierarchy_type', None) == 'tenant_entity_branch' and
                getattr(mapping, 'tenant_entity_branch_id', None) == branch.id
         ]
@@ -138,7 +138,7 @@ class GetTenantDetails(AsyncBaseCommand):
 
         active_functional_mappings = [
             mapping for mapping in functional_mappings
-            if getattr(mapping, 'state', None) == 'active' and
+            if getattr(mapping, 'state', None) == TenantUserFunctionalMappingState.ACTIVE.value and
                getattr(mapping, 'tenant_product_unit_id', None) is not None and
                getattr(mapping, 'tenant_entity_branch_id', None) == branch.id
         ]
@@ -153,7 +153,7 @@ class GetTenantDetails(AsyncBaseCommand):
             data['branches'] = [
                 self._map_branch_to_schema(entity, branch, include_product_seats)
                 for branch in getattr(entity, 'branches', [])
-                if getattr(branch, 'state', None) == 'active'
+                if getattr(branch, 'state', None) == TenantEntityBranchState.ACTIVE.value
             ]
         else:
             data['branches'] = []
@@ -161,7 +161,7 @@ class GetTenantDetails(AsyncBaseCommand):
         product_seat_mappings = getattr(entity, 'product_seat_mappings', None)
 
         if product_seat_mappings is not None:
-            data['product_seat_mappings'] = [psm for psm in product_seat_mappings if getattr(psm, 'state', None) == 'active' and getattr(psm, 'hierarchy_type', None) == 'tenant_entity']
+            data['product_seat_mappings'] = [psm for psm in product_seat_mappings if getattr(psm, 'state', None) == TenantProductSeatMappingState.ACTIVE.value and getattr(psm, 'hierarchy_type', None) == 'tenant_entity']
 
         active_product_seat_mappings_count = self._count_active_entity_product_seat_mappings(entity)
         active_functional_mappings_count = self._count_active_entity_functional_mappings(entity)
@@ -176,7 +176,7 @@ class GetTenantDetails(AsyncBaseCommand):
 
         active_entity_mappings = [
             mapping for mapping in product_seat_mappings
-            if getattr(mapping, 'state', None) == 'active' and
+            if getattr(mapping, 'state', None) == TenantEntityState.ACTIVE.value and
                getattr(mapping, 'hierarchy_type', None) == 'tenant_entity'
         ]
 
@@ -187,7 +187,7 @@ class GetTenantDetails(AsyncBaseCommand):
 
         active_functional_mappings = [
             mapping for mapping in functional_mappings
-            if getattr(mapping, 'state', None) == 'active' and
+            if getattr(mapping, 'state', None) == TenantUserFunctionalMappingState.ACTIVE.value and
                getattr(mapping, 'tenant_product_unit_id', None) is not None
         ]
 
@@ -204,7 +204,7 @@ class GetTenantDetails(AsyncBaseCommand):
                     self.request_dto.include_product_seats
                 )
                 for entity in getattr(tenant, 'tenant_entities', [])
-                if getattr(entity, 'state', None) == 'active'
+                if getattr(entity, 'state', None) == TenantEntityState.ACTIVE.value
             ]
         else:
             data['tenant_entities'] = []

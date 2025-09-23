@@ -17,7 +17,7 @@ from app.services.tenant.schemas.create_tenant_entity import (
     CreateTenantEntityResponse,
 )
 from app.services.tenant.schemas.tenant_entity import TenantEntityCreate
-from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchCreate
+from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchCreate, TenantEntityBranchRead
 from app.services.tenant.schemas.tenant_product_seat_mapping_schema import (
     TenantProductSeatMappingCreate,
 )
@@ -39,6 +39,15 @@ class CreateTenantEntity(AsyncBaseCommand):
 
         created_entity = await self.tenant_entity_repo.create(create_dto=create_dto)
 
+        created_branch = await self.__create_branch(created_entity)
+
+        await self.create_default_product_seats(created_entity, created_branch)
+
+        await self.db_session.commit()
+
+        return CreateTenantEntityResponse.model_validate(created_entity)
+
+    async def __create_branch(self, created_entity) -> TenantEntityBranchRead:
         branch_create_dto = TenantEntityBranchCreate(
             tenant_id=created_entity.tenant_id,
             tenant_entity_id=created_entity.id,
@@ -47,10 +56,12 @@ class CreateTenantEntity(AsyncBaseCommand):
             is_auto_created=True
         )
 
-        created_branch = await self.tenant_entity_branch_repo.create_branch(create_dto=branch_create_dto)
+        return await self.tenant_entity_branch_repo.create_branch(create_dto=branch_create_dto)
 
+    async def create_default_product_seats(self, created_entity, created_branch):
         if self.request_dto.product_seats:
             for product_seat_data in self.request_dto.product_seats:
+
                 mapping_create_dto = TenantProductSeatMappingCreate(
                     tenant_id=created_entity.tenant_id,
                     tenant_entity_id=created_entity.id,
@@ -60,11 +71,16 @@ class CreateTenantEntity(AsyncBaseCommand):
 
                 await self.tenant_product_seat_mapping_repo.create_mapping(create_dto=mapping_create_dto)
 
+                mapping_create_dto.tenant_entity_branch_id = created_branch.id
+
+                mapping_create_dto.hierarchy_type = TenantProductSeatHierarchyType.TENANT_ENTITY_BRANCH.value
+
+                await self.tenant_product_seat_mapping_repo.create_mapping(create_dto=mapping_create_dto)
+
                 product_unit_dto = TenantProductUnitsCreate(**mapping_create_dto.to_dict())
 
                 product_unit_dto.tenant_entity_branch_id = created_branch.id if created_branch else None
 
                 product_unit_dto.name = product_seat_data.product_unit_name
+
                 await self.tenant_product_units_repo.create_units(create_dto=product_unit_dto)
-        await self.db_session.commit()
-        return CreateTenantEntityResponse.model_validate(created_entity)
