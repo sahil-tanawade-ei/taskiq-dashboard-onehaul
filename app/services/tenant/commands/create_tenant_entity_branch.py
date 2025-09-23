@@ -29,12 +29,13 @@ class CreateTenantEntityBranch(AsyncBaseCommand):
 
         created_branch = await self.tenant_entity_branch_repo.create_branch(create_dto=create_dto)
 
-        await self.create_product_unit(created_branch=created_branch)
+        await self.create_product_seats(created_branch=created_branch)
 
         await self.create_product_units(created_branch=created_branch)
+
         return CreateTenantEntityBranchResponse.model_validate(created_branch)
 
-    async def create_product_unit(self, created_branch):
+    async def create_product_seats(self, created_branch):
         for product_seat_data in self.request_dto.product_seats:
             mapping_create_dto = TenantProductSeatMappingCreate(
                 tenant_id=created_branch.tenant_id,
