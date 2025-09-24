@@ -81,6 +81,8 @@ class CreateTenantEntity(AsyncBaseCommand):
 
                 product_unit_dto.tenant_entity_branch_id = created_branch.id if created_branch else None
 
-                product_unit_dto.name = product_seat_data.product_unit_name
+                name = product_seat_data.product_unit_name
+                formatted_name = ' '.join(word.capitalize() for word in name.split('_')) + ' Product Unit'
+                product_unit_dto.name = formatted_name
 
                 await self.tenant_product_units_repo.create_units(create_dto=product_unit_dto)
