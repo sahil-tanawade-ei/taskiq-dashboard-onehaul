@@ -48,8 +48,11 @@ from app.constants.enums.rms_enums import (
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
+from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
-from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest
+from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest, \
+    CreateRateDetailSessionResponse
+from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
 from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
     BulkValidateSeaFclFreightRatesRequest,
     BulkValidateSeaFclFreightRatesResponse,
@@ -67,6 +70,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     async def execute(self) -> BulkValidateSeaFclFreightRatesResponse:
         rate_detail = await self._get_rate_detail()
 
+        rate_detail_session = await self._create_rate_detail_session(rate_detail.id)
+
         csv_manager = CSVManager()
         all_rows = []
 
@@ -83,7 +88,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             f"bulk-sea-fcl-freight-rates-validated-{rate_detail.id}.csv"
         )
 
-        await self._create_rate_detail_session(rate_detail.id, csv_url)
+        await self._update_rate_detail_session(rate_detail_session.id, csv_url)
 
         return BulkValidateSeaFclFreightRatesResponse.model_validate({
             "rate_detail_id": rate_detail.id,
@@ -138,17 +143,17 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             row["error"] = json.dumps(row["error"])
             row["is_valid"] = False
 
-    async def _create_rate_detail_session(self, rate_detail_id: int, csv_url: str) -> None:
+    async def _create_rate_detail_session(self, rate_detail_id: int) -> CreateRateDetailSessionResponse:
         create_dto = CreateRateDetailSessionRequest.model_validate(
             {
                 "rate_detail_id": rate_detail_id,
-                "session_type": RateDetailSessionSessionType.VALIDATION.value,
+                "session_type": RateDetailSessionSessionType.VALIDATION,
                 "data_format": "csv",
-                "content": {"data": {"url": csv_url}},
-                "state": RateDetailSessionState.ACTIVE,
+                "content": {"data": None},
+                "state": RateDetailSessionState.IN_PROGRESS,
             }
         )
-        await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
+        return await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
 
     @staticmethod
     def _add_error(row: dict[str, Any], field: str, message: str, suggestions: list | None = None) -> None:
@@ -398,3 +403,14 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         suggestions = [c for c in result.data if not main and c.get("confidence_score", 0) >= 0.1]
 
         return {"main_currency": main, "suggestions": suggestions}
+
+    async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str) -> None:
+        update_dto = UpdateRateDetailSessionRequest.model_validate(
+            {
+                "id": rate_detail_session_id,
+                "state": RateDetailSessionState.ACTIVE,
+                "content": {"data": {"url": csv_url}},
+            }
+        )
+
+        await UpdateRateDetailSession(db_session=self.db_session, request_dto=update_dto).run()

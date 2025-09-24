@@ -4,7 +4,7 @@ from starlette.requests import Request
 from app.constants.enums.rms_enums import (
     RateAdditionMode,
     RateDetailSessionDataFormat,
-    RateDetailSessionSessionType,
+    RateDetailSessionSessionType, RateDetailSessionState,
 )
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
@@ -64,6 +64,7 @@ class CreateRateDetail(AsyncBaseCommand):
                 "rate_detail_id": rate_detail_id,
                 "session_type": RateDetailSessionSessionType.INITIAL.value,
                 "data_format": RateDetailSessionDataFormat.CSV.value,
+                "state": RateDetailSessionState.IN_PROGRESS.value,
                 "content": {"data": None}
             }
         )

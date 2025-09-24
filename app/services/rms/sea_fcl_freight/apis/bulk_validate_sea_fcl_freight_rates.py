@@ -1,7 +1,7 @@
 from starlette.requests import Request
 
 from app.constants.enums.rms_enums import (
-    RateDetailSessionState,
+    RateDetailSessionState, RateDetailSessionSessionType,
 )
 from app.db.transaction import transaction
 from app.services.rms.commands.get_current_rate_detail_session import GetCurrentRateDetailSession
@@ -28,6 +28,7 @@ async def bulk_validate_sea_fcl_freight_rates(request: Request, request_dto: Bul
 
     async with transaction(session=db_session):
         get_request_dto = GetCurrentRateDetailSessionRequest.model_validate(request_dto)
+        get_request_dto.session_type = RateDetailSessionSessionType.INITIAL
 
         current_rate_detail_session = await GetCurrentRateDetailSession(
             db_session=db_session, request_dto=get_request_dto
@@ -36,7 +37,7 @@ async def bulk_validate_sea_fcl_freight_rates(request: Request, request_dto: Bul
         update_dto = UpdateRateDetailSessionRequest.model_validate(
             {
                 "id": current_rate_detail_session.id,
-                "state": RateDetailSessionState.IN_PROGRESS,
+                "state": RateDetailSessionState.ACTIVE,
                 "content": {"data": {"url": request_dto.csv_url}},
             }
         )
