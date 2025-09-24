@@ -106,6 +106,13 @@ class SeaFclFreightRateRepository(BaseRepository):
                 or_(
                     TenantLocation.display_name.ilike(search_term),
                     TenantLocation.unlo_code.ilike(search_term),
+                    TenantLocation.country.has(
+                    or_(
+                        TenantLocation.display_name.ilike(search_term),
+                        TenantLocation.unlo_code.ilike(search_term),
+                        TenantLocation.country_code.ilike(search_term),
+                    )
+                ),
                 )
             )
             for field in location_fields
