@@ -51,7 +51,7 @@ class CreateTenantEntity(AsyncBaseCommand):
         branch_create_dto = TenantEntityBranchCreate(
             tenant_id=created_entity.tenant_id,
             tenant_entity_id=created_entity.id,
-            name=created_entity.legal_name,
+            name=f"{created_entity.legal_name} (self)",
             short_name=created_entity.short_name,
             is_auto_created=True
         )
