@@ -56,6 +56,7 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
                 *self._load_tenant_location(SeaFclFreightRate.destination_main_port),
                 *self._load_tenant_location(SeaFclFreightRate.destination_leg1_location),
                 *self._load_tenant_location(SeaFclFreightRate.destination_location),
+                *self._load_tenant_location(SeaFclFreightRate.movement_via_location),
                 selectinload(SeaFclFreightRate.operator),
                 selectinload(SeaFclFreightRate.commodity),
                 selectinload(SeaFclFreightRate.container),
