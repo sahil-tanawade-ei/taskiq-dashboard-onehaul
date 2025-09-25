@@ -20,9 +20,11 @@ from app.core.error_handler import (
 from app.core.jwt_auth import JwtAuthToken
 from app.core.redis_cache import redis_cache
 from app.db.primary_db.engine import get_primary_db
+from app.services.auth.helper.auth_helper import max_session_limit_reached
 from app.services.tenant.repositories.tenant_repository import TenantRepository
 from app.services.tenant.schemas.tenant_schema import TenantRead
 from app.services.users.commands.get_user_session import GetUserSession
+from app.services.users.repositories.user_session_repository import UserSessionRepository
 from app.services.users.schemas.get_user_session import GetUserSessionRequest
 
 
@@ -37,6 +39,7 @@ class AuthHandler:
         self.security = HTTPBearer(auto_error=False)
         self._config_cache: dict[str, dict[str, Any]] = {}
         self._config_cache_ttl = 24 * 3600
+
 
     async def __call__(
             self,
@@ -159,6 +162,11 @@ class AuthHandler:
 
         if not user_id or not session_id:
             raise AppAuthenticationError("Invalid token: missing information")
+
+        is_max_session_limit_reached = await self.check_max_session_limit_reached(db_session = db_session, user_id = user_id)
+
+        if is_max_session_limit_reached:
+            raise AppAuthenticationError("Maximum session limit reached. Please logout from other sessions.")
 
         request.state.user_id = user_id
         request.state.session_id = session_id
@@ -310,3 +318,11 @@ class AuthHandler:
             )
 
         return api_config
+
+    async def check_max_session_limit_reached(self, db_session, user_id: int) -> bool:
+        user_session_repo = UserSessionRepository(db_session=db_session)
+        active_session_counts = await user_session_repo.get_user_active_session_counts(
+            user_id=user_id)
+
+        return max_session_limit_reached(active_session_counts)
+
