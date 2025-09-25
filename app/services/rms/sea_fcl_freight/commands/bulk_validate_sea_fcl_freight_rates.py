@@ -178,6 +178,11 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             self._add_error(row, field, f"{field.capitalize()} is required.")
             return
 
+        if value is None:
+            value = ""
+        elif not isinstance(value, str):
+            value = str(value)
+
         search_dto = schema_cls.model_validate({"filters": {"search_query": value}})
 
         result = search_cls(request_dto=search_dto).run()
