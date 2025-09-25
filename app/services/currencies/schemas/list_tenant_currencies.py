@@ -4,7 +4,7 @@ from app.services.currencies.schemas.tenant_currency import ListTenantCurrencyRe
 
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
-
+    utility_currency_id: int | list[int] | None = None
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
@@ -18,7 +18,10 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
 
 class ListTenantCurrenciesRequestDto(BaseListRequestDto):
     filters: AllowedFilterFields | None = None
+    sort_by: str | None = None
+    sort_order: str | None = None
 
 
 class ListTenantCurrenciesResponseDto(BaseListResponseDto):
     data: list[ListTenantCurrencyRead] = []
+    
