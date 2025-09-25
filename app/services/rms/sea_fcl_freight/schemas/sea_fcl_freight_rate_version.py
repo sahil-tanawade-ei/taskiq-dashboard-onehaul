@@ -87,6 +87,7 @@ class SeaFclFreightRateVersionValidities(BaseSchema):
 
 class SeaFclFreightRateVersionUpdate(SeaFclFreightRateVersionValidation):
     id: int
+    version_number: float | None = None
     validity_start_date: datetime | None = None
     validity_end_date: datetime | None = None
     validity_basis: SeaFclFreightRateValidityBasis | None = None
