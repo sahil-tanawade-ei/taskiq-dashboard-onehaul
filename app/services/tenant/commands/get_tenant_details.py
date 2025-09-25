@@ -1,3 +1,5 @@
+from email.encoders import encode_noop
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
@@ -19,7 +21,9 @@ from app.services.tenant.schemas.get_tenant_details_schema import (
 from app.services.tenant.schemas.tenant_entity import TenantEntityWithBranches
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchWithProductUnits
 from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsWithDetails
-from app.constants.enums.tenant_enums import TenantEntityBranchState, TenantProductSeatMappingState, TenantEntityState, TenantProductUnitState, TenantState, TenantUserFunctionalMappingState
+from app.constants.enums.tenant_enums import TenantEntityBranchState, TenantProductSeatMappingState, TenantEntityState, \
+    TenantProductUnitState, TenantState, TenantUserFunctionalMappingState
+
 
 class GetTenantDetails(AsyncBaseCommand):
     def __init__(self, request_dto: GetTenantDetailsRequest, db_session: AsyncSession):
@@ -108,11 +112,12 @@ class GetTenantDetails(AsyncBaseCommand):
         product_seat_mappings = getattr(entity, 'product_seat_mappings', [])
         for mapping in product_seat_mappings:
             if (
-                getattr(mapping, 'state', None) == TenantProductSeatMappingState.ACTIVE.value and
-                getattr(mapping, 'hierarchy_type', None) == 'tenant_entity_branch' and
-                getattr(mapping, 'tenant_entity_branch_id', None) == getattr(branch, 'id', None)
+                    getattr(mapping, 'state', None) == TenantProductSeatMappingState.ACTIVE.value and
+                    getattr(mapping, 'hierarchy_type', None) == 'tenant_entity_branch' and
+                    getattr(mapping, 'tenant_entity_branch_id', None) == getattr(branch, 'id', None)
             ):
                 branch_product_seat_mappings.append(mapping)
+
         data['product_seat_mappings'] = branch_product_seat_mappings
 
         if include_product_seats:
@@ -123,6 +128,13 @@ class GetTenantDetails(AsyncBaseCommand):
             ]
         else:
             data['product_units'] = []
+
+        if data['product_seat_mappings']:
+            tenant_product_seat_ids = [unit['tenant_product_seat_id'] for unit in data['product_units']]
+
+            for seat in data['product_seat_mappings']:
+                if seat.tenant_product_seat_id in tenant_product_seat_ids:
+                    seat.is_item_in_used = True
 
         active_product_seat_mappings_count = self._count_active_branch_product_seat_mappings(entity, branch)
         active_functional_mappings_count = self._count_active_branch_functional_mappings(entity, branch)
@@ -169,10 +181,28 @@ class GetTenantDetails(AsyncBaseCommand):
         else:
             data['branches'] = []
 
+        product_seat_mappings_ids = []
+
+        if data['branches']:
+            for branch in data['branches']:
+                if branch.product_seat_mappings:
+                    for seat in branch.product_seat_mappings:
+                        product_seat_mappings_ids.append(seat.id)
+
         product_seat_mappings = getattr(entity, 'product_seat_mappings', None)
 
-        if product_seat_mappings is not None:
-            data['product_seat_mappings'] = [psm for psm in product_seat_mappings if getattr(psm, 'state', None) == TenantProductSeatMappingState.ACTIVE.value and getattr(psm, 'hierarchy_type', None) == 'tenant_entity']
+        if product_seat_mappings:
+            filtered_product_seat_mappings = []
+            for psm in product_seat_mappings:
+                if (
+                        getattr(psm, 'state', None) == TenantProductSeatMappingState.ACTIVE.value and
+                        getattr(psm, 'hierarchy_type', None) == 'tenant_entity'
+                ):
+                    if psm.id in product_seat_mappings_ids:
+                        psm.is_item_in_used = True
+                    filtered_product_seat_mappings.append(psm)
+
+            data['product_seat_mappings'] = filtered_product_seat_mappings
 
         active_product_seat_mappings_count = self._count_active_entity_product_seat_mappings(entity)
         active_functional_mappings_count = self._count_active_entity_functional_mappings(entity)
