@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.tenant_enums import TenantUserAuthSettingTotpState
+from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.auth.schemas.setup_totp_auth_configuration import (
     SetupTotpAuthConfigurationRequest,
@@ -36,7 +37,14 @@ class SetupTotpAuthConfiguration(AsyncBaseCommand):
         if tenant_user.auth_settings:
             auth_setting = tenant_user.auth_settings[0]
 
-        if not auth_setting:
+        if auth_setting:
+            if auth_setting.totp_state == TenantUserAuthSettingTotpState.COMPLETED.value:
+                raise AppValidationError(f"TOTP is already set for the user")
+
+            update_dto = TenantUserAuthSettingUpdate(
+                id=auth_setting.id, totp_state=TenantUserAuthSettingTotpState.INITIALIZED)
+            auth_setting = await self.auth_setting_repo.update_auth_setting(update_dto)
+        else:
             create_dto = TenantUserAuthSettingCreate(tenant_user_id=tenant_user.id,
                                                      tenant_id=tenant_user.tenant_id,
                                                      totp_state=TenantUserAuthSettingTotpState.INITIALIZED,
@@ -44,10 +52,6 @@ class SetupTotpAuthConfiguration(AsyncBaseCommand):
             auth_setting = await self.auth_setting_repo.create_auth_setting(
                 create_dto=create_dto
             )
-        else:
-            update_dto = TenantUserAuthSettingUpdate(
-                id=auth_setting.id, totp_state=TenantUserAuthSettingTotpState.INITIALIZED)
-            auth_setting = await self.auth_setting_repo.update_auth_setting(update_dto)
 
         totp_secret = await self.auth_setting_repo.get_totp_secret(auth_setting)
 
