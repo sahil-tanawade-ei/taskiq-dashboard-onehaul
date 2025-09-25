@@ -2,6 +2,8 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Date, Select, String, and_, cast, or_
+from sqlalchemy.future import select
+from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.rms_enums import SeaFclFreightRateState, SeaFclFreightRateServiceRateSourceType
@@ -78,6 +80,36 @@ class SeaFclFreightRateRepository(BaseRepository):
         updated_sea_fcl_freight_rate = await self.update_columns(sea_fcl_freight_rate)
 
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
+
+    async def upgrade_current_version(self, sea_fcl_freight_rate_id: int) -> SeaFclFreightRateRead:
+        query = (
+            select(SeaFclFreightRate)
+            .options(selectinload(SeaFclFreightRate.current_rate_version))
+            .where(SeaFclFreightRate.id == sea_fcl_freight_rate_id)
+        )
+        results = await self.execute_query(query)
+        sea_fcl_freight_rate = results[0] if results else None
+
+        if not sea_fcl_freight_rate:
+            raise AppValidationError(
+                details={
+                    "sea_fcl_freight_rate_id": f"Sea FCL Freight Rate with id {sea_fcl_freight_rate_id} does not exist."
+                }
+            )
+
+        version = sea_fcl_freight_rate.current_rate_version
+
+        if not version:
+            raise AppValidationError(
+                details={"current_rate_version": "No current version found for this Sea FCL Freight Rate."}
+            )
+
+        version.version_number = (version.version_number or 0) + 0.1
+
+        await self.update_and_flush(version)
+        await self.update_and_flush(sea_fcl_freight_rate)
+
+        return SeaFclFreightRateRead.model_validate(sea_fcl_freight_rate)
 
     @staticmethod
     def apply_source_validity_overlap_filter(query: Select, source_validation_overlap: dict[str, Any]) -> Select:

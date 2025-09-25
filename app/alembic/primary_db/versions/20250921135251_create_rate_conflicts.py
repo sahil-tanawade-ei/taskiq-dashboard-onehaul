@@ -24,7 +24,7 @@ def upgrade() -> None:
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('rate_detail_id', sa.Integer(), nullable=False),
     sa.Column('resource_id', sa.Integer(), nullable=False),
-    sa.Column('resource_type', sa.Integer(), nullable=False),
+    sa.Column('resource_type', sa.String(), nullable=False),
     sa.Column('conflicted_resource_id', sa.Integer(), nullable=False),
     sa.Column('conflict_type', sa.String(), nullable=False),
     sa.Column('resolved', sa.Boolean(), nullable=False),
