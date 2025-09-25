@@ -104,6 +104,17 @@ class GetTenantDetails(AsyncBaseCommand):
     def _map_branch_to_schema(self, entity, branch, include_product_seats: bool) -> TenantEntityBranchWithProductUnits:
         data = branch.__dict__.copy()
 
+        branch_product_seat_mappings = []
+        product_seat_mappings = getattr(entity, 'product_seat_mappings', [])
+        for mapping in product_seat_mappings:
+            if (
+                getattr(mapping, 'state', None) == TenantProductSeatMappingState.ACTIVE.value and
+                getattr(mapping, 'hierarchy_type', None) == 'tenant_entity_branch' and
+                getattr(mapping, 'tenant_entity_branch_id', None) == getattr(branch, 'id', None)
+            ):
+                branch_product_seat_mappings.append(mapping)
+        data['product_seat_mappings'] = branch_product_seat_mappings
+
         if include_product_seats:
             active_product_units = self._get_active_product_units(branch)
             data['product_units'] = [
