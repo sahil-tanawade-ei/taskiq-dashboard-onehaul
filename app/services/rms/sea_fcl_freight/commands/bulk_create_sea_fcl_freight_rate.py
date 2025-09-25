@@ -36,10 +36,9 @@ from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_servic
 
 class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
     def __init__(
-            self, request: Request, request_dto: BulkCreateSeaFclFreightRateRequest, db_session: AsyncSession
+            self, db_session: AsyncSession, request_dto: BulkCreateSeaFclFreightRateRequest, db_session: AsyncSession
     ) -> None:
         super().__init__(db_session=db_session)
-        self.request = request
         self.request_dto = request_dto
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 

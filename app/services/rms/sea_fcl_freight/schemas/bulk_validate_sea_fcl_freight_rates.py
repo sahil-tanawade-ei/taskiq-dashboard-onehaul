@@ -7,7 +7,7 @@ class BaseBulkValidateSeaFclFreightRates(BaseSchema):
 
 
 class BulkValidateSeaFclFreightRatesRequest(BaseBulkValidateSeaFclFreightRates):
-    pass
+    rate_detail_session_id: int | None = None
 
 
 class BulkValidateSeaFclFreightRatesResponse(BaseSchema):
