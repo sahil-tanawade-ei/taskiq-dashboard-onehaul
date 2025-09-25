@@ -13,7 +13,7 @@ class RateConflictRepository(BaseRepository):
 
     async def create(self, create_dto: RateConflictCreate) -> RateConflictRead:
         try:
-            rate_conflict = self.find_or_initialized_by({
+            rate_conflict = await self.find_or_initialized_by({
                 "resource_type": create_dto.resource_type,
                 "resource_id": create_dto.resource_id,
                 "rate_detail_id": create_dto.rate_detail_id,
@@ -23,7 +23,7 @@ class RateConflictRepository(BaseRepository):
             rate_conflict.conflicted_resource_id = create_dto.conflicted_resource_id
             rate_conflict.resolved = create_dto.resolved
 
-            rate_conflict = self.add_and_flush(rate_conflict)
+            rate_conflict = await self.add_and_flush(rate_conflict)
 
             return RateConflictRead.model_validate(rate_conflict)
         except SQLAlchemyError as e:
