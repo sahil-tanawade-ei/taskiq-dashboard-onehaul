@@ -39,15 +39,27 @@ class ListTenantOperators(AsyncBaseCommand):
         total_count = await self.tenant_operator_repo.find_total_count_by_query(query)
 
         query = query.offset((page - 1) * page_limit).limit(page_limit)
-
-        query = self.tenant_operator_repo.apply_sorting(query, sort_by, sort_order)
+        if sort_by or sort_order:
+            query = self.tenant_operator_repo.apply_sorting(query, sort_by, sort_order)
 
         tenant_operators = await self.tenant_operator_repo.execute_query(query=query)
 
+        data=[TenantOperatorRead.model_validate(operator) for operator in tenant_operators]
+
+        if self.request_dto.filters.utility_operator_id and not (self.request_dto.sort_by or self.request_dto.sort_order):
+            data=self._reorder_by_typesense(data=data, utility_id=self.request_dto.filters.utility_operator_id)
+
         return ListTenantOperatorsResponseDto(
-            data=[TenantOperatorRead.model_validate(operator) for operator in tenant_operators],
+            data=data,
             total_count=total_count,
             page=page,
             page_limit=page_limit,
             total_pages=(total_count + page_limit - 1) // page_limit,
         )
+    @staticmethod
+    def _reorder_by_typesense(data: list, utility_id: list) -> list:
+        if not data or not utility_id:
+            return data
+        id_index_map = {str(id_): index for index, id_ in enumerate(utility_id)}
+        return sorted(data, key=lambda x: id_index_map.get(str(x.utility_operator_id), float('inf')))   
+

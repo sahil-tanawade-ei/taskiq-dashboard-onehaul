@@ -11,7 +11,7 @@ class BaseTenantChargeCodeService(BaseSchema):
     utility_charge_code_service_id: int | None = None
     is_mandatory: bool | None = None
     is_default_service_charge: bool | None = None
-
+    utility_charge_code_id: int | None = None
 
 class TenantChargeCodeServiceCreate(BaseTenantChargeCodeService):
     state: TenantChargeCodeServiceState = TenantChargeCodeServiceState.ACTIVE

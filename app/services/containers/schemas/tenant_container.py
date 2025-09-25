@@ -22,6 +22,7 @@ class BaseTenantContainer(BaseSchema):
     applicable_services: list[ServiceType] | None = None
     image_url: str | None = None
     default_short_code: str | None = None
+    utility_container_id: int | list[int] | None = None
 
 
 class TenantContainerCreate(BaseTenantContainer):

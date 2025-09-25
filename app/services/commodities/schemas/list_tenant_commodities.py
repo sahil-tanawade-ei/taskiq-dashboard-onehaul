@@ -7,6 +7,7 @@ class DirectFilterFields(BaseSchema):
     chapter: str | None = None
     heading: str | None = None
     sub_heading: str | None = None
+    utility_commodity_id: int | list[int] | None = None
 
 
 class IndirectFilterFields(BaseSchema):
@@ -25,7 +26,8 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
 
 class ListTenantCommoditiesRequestDto(BaseListRequestDto):
     filters: AllowedFilterFields | None = None
-
+    sort_by: str | None = None
+    sort_order: str | None = None
 
 class ListTenantCommoditiesResponseDto(BaseListResponseDto):
     data: list[TenantCommodityRead] = []
