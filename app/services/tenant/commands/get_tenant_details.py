@@ -187,7 +187,7 @@ class GetTenantDetails(AsyncBaseCommand):
             for branch in data['branches']:
                 if branch.product_seat_mappings:
                     for seat in branch.product_seat_mappings:
-                        product_seat_mappings_ids.append(seat.id)
+                        product_seat_mappings_ids.append(seat.tenant_product_seat_id)
 
         product_seat_mappings = getattr(entity, 'product_seat_mappings', None)
 
@@ -198,7 +198,7 @@ class GetTenantDetails(AsyncBaseCommand):
                         getattr(psm, 'state', None) == TenantProductSeatMappingState.ACTIVE.value and
                         getattr(psm, 'hierarchy_type', None) == 'tenant_entity'
                 ):
-                    if psm.id in product_seat_mappings_ids:
+                    if psm.tenant_product_seat_id in product_seat_mappings_ids:
                         psm.is_item_in_used = True
                     filtered_product_seat_mappings.append(psm)
 
