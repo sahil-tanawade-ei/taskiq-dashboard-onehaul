@@ -3,7 +3,8 @@ from utility_app.services.locations.commands.list_locations import ListLocations
 from utility_app.services.locations.schemas.list_locations import (
     ListLocationsRequestDto,
     ListLocationsResponseDto,
-    AllowedFilterFields
+    AllowedFilterFields,
+    TypesensePagination
 )
 from utility_app.services.locations.commands.search_typesense_locations import (
     SearchTypesenseLocations
@@ -43,6 +44,17 @@ async def list_locations(request_dto: ListLocationsRequestDto):
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseLocationsRequest.model_validate(payload)
             ts_resp = SearchTypesenseLocations(ts_req).run()
+                        
+            typesense_pagination = TypesensePagination(
+                total_count=ts_resp.total_count,
+                page=ts_resp.page,
+                page_limit=ts_resp.page_limit,
+                total_pages=ts_resp.total_pages,
+            )
+            
+            request_dto_rename.typesense_pagination = typesense_pagination
+            request_dto_rename.page = 1
+
             hits = ts_resp.data or []
             ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
             if ids:

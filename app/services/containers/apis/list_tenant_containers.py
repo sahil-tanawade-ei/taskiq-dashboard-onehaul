@@ -5,7 +5,8 @@ from app.services.containers.container_api_router import ContainerApiRouter
 from app.services.containers.schemas.list_tenant_containers import (
     ListTenantContainersRequestDto,
     ListTenantContainersResponseDto,
-    AllowedFilterFields
+    AllowedFilterFields,
+    TypesensePagination
 )
 from utility_app.services.containers.commands.search_typesense_containers import (
     SearchTypesenseContainers
@@ -45,6 +46,17 @@ async def list_tenant_containers(request: Request, request_dto: ListTenantContai
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseContainersRequest.model_validate(payload)
             ts_resp = SearchTypesenseContainers(ts_req).run()
+            
+            typesense_pagination = TypesensePagination(
+                total_count=ts_resp.total_count,
+                page=ts_resp.page,
+                page_limit=ts_resp.page_limit,
+                total_pages=ts_resp.total_pages,
+            )
+            
+            request_dto_rename.typesense_pagination = typesense_pagination
+            request_dto_rename.page = 1
+            
             hits = ts_resp.data or []
             ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
             if ids:
@@ -55,6 +67,7 @@ async def list_tenant_containers(request: Request, request_dto: ListTenantContai
                     request_dto_rename.sort_by = request_dto.sort_by
                     request_dto_rename.sort_order = request_dto.sort_order
                 request_dto = request_dto_rename
+
         except Exception as e:
             logger.error(f"Typesense search failed — falling back to DB-only list. Error: {e}")
    

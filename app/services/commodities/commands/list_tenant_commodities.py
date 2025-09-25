@@ -50,13 +50,21 @@ class ListTenantCommodities(AsyncBaseCommand):
         
         if self.request_dto.filters.utility_commodity_id and not (self.request_dto.sort_by or self.request_dto.sort_order):
             data=self._reorder_by_typesense(data=data, utility_id=self.request_dto.filters.utility_commodity_id)
+        typesense_pages = self.request_dto.typesense_pagination or []
         
+        total_pages = 0
+        if typesense_pages:
+            total_count = typesense_pages.total_count
+            page = typesense_pages.page
+            page_limit = typesense_pages.page_limit
+            total_pages = typesense_pages.total_pages
+            
         return ListTenantCommoditiesResponseDto(
             data=data,
             total_count=total_count,
             page=page,
             page_limit=page_limit,
-            total_pages=(total_count + page_limit - 1) // page_limit,
+            total_pages=total_pages or (total_count + page_limit - 1) // page_limit,
         )
     @staticmethod
     def _reorder_by_typesense(data: list, utility_id: list) -> list:
