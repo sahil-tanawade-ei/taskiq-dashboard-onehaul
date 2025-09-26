@@ -34,18 +34,4 @@ async def get_tenant_user_navigation_preferences(request: Request,
 
         response = await get_tenant_user_service.execute()
 
-        type_to_enum = {
-            TenantUserPreferenceTypeValue.ADMIN_CENTER.value: TenantUserPreferenceAdminMode,
-            TenantUserPreferenceTypeValue.LOGISTICS.value: TenantUserLogisticsMode,
-            TenantUserPreferenceTypeValue.ANALYTICS.value: TenantUserAnalyticsMode,
-            TenantUserPreferenceTypeValue.NAVIGATION_MODE.value: PlatformModes,
-        }
-
-        preference_keys = {
-            key: [e.value for e in enum_cls]
-            for key, enum_cls in type_to_enum.items()
-        }
-
-        response.preference_keys = preference_keys
-
         return response

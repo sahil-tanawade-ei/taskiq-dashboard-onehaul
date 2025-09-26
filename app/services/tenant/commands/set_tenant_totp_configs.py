@@ -23,8 +23,8 @@ class SetTenantTotpConfigs(AsyncBaseCommand):
         self.request_dto = request_dto
         self.db_session = db_session
         self.tenant_preference_repo = TenantPreferenceRepository(db_session=db_session)
-        self.tenant_ = TenantUserAuthSettingRepository()
         self.tenant_user_auth_setting_repo = TenantUserAuthSettingRepository(db_session=db_session)
+
     async def execute(self) -> SetTenantTotpConfigsResponse:
         tenant_preference = self.request_dto.tenant_preference
 

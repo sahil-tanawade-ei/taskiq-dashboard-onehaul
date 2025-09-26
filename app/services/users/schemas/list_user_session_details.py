@@ -40,3 +40,4 @@ class ListUserSessionDetailsSummary(BaseSchema):
 
 class ListUserSessionDetailsResponse(BaseListResponseDto):
     data: list[ListUserSessionDetailsSummary]
+    is_max_session_limit_reached: bool = False

@@ -5,12 +5,13 @@ from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, 
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     short_name: str | None = None
+    tenant_id: int | None = None
 
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
-    tenant_entity_user_id: int | None = None
-
+    tenant_user_id: int | None = None
+    platform_mode: str | None = None
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
     pass

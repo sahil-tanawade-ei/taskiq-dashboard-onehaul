@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, ForeignKey, String
+from sqlalchemy import Boolean, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.tenant_enums import TenantState
@@ -8,6 +8,9 @@ from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 class TenantEntity(PrimaryDbBaseModel):
     __tablename__ = "tenant_entities"
+    __table_args__ = (
+        UniqueConstraint('tenant_id', 'legal_name', name='uq_tenant_id_legal_name'),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id"), nullable=False)

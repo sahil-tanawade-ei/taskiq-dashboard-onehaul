@@ -27,7 +27,8 @@ class GetTenantUserNavPreference(BaseCommand):
     def __init__(self, request_dto: GetTenantUserNavPreferenceRequest, db_session: AsyncSession):
         self.request_dto = request_dto
         self.db_session = db_session
-        self.platform_mode_repo = GetTenantUserPlatformModes(tenant_user_id=self.request_dto.tenant_user_id, db_session=self.db_session)
+        self.platform_mode_repo = GetTenantUserPlatformModes(tenant_user_id=self.request_dto.tenant_user_id,
+                                                             db_session=self.db_session)
 
     async def execute(self) -> GetTenantUserNavPreferenceResponse:
         query = Select(TenantUserPreference).where(
@@ -41,6 +42,7 @@ class GetTenantUserNavPreference(BaseCommand):
             query = query.options(joinedload(TenantUserPreference.tenant_entity))
 
         tenant_user_preferences = await self.platform_mode_repo.execute()
+        allowed_platform_modes = tenant_user_preferences.copy()
         tenant_user_preferences.append(TenantUserPreferenceTypeValue.NAVIGATION_MODE.value)
 
         results = (await self.db_session.execute(query)).scalars().all()
@@ -88,7 +90,20 @@ class GetTenantUserNavPreference(BaseCommand):
                         logistics=responses.get(TenantUserPreferenceTypeValue.LOGISTICS.value,
                                                 TenantUserPreferenceRead()))
 
-        return GetTenantUserNavPreferenceResponse.model_validate({"preferences": responses})
+        type_to_enum = {
+            TenantUserPreferenceTypeValue.ADMIN_CENTER.value: TenantUserPreferenceAdminMode,
+            TenantUserPreferenceTypeValue.LOGISTICS.value: TenantUserLogisticsMode,
+            TenantUserPreferenceTypeValue.ANALYTICS.value: TenantUserAnalyticsMode,
+        }
+
+        preference_keys = {
+            key: [e.value for e in enum_cls]
+            for key, enum_cls in type_to_enum.items()
+        }
+
+        preference_keys[TenantUserPreferenceTypeValue.NAVIGATION_MODE.value] = allowed_platform_modes
+
+        return GetTenantUserNavPreferenceResponse.model_validate({"preferences": responses, "preference_keys": preference_keys})
 
     async def get_navigation_mode_default_config(self) -> TenantUserPreferenceRead:
         tenant_user_repo = TenantUserRepository(self.db_session)
@@ -119,7 +134,7 @@ class GetTenantUserNavPreference(BaseCommand):
                 tenant_user_id=self.request_dto.tenant_user_id)
 
         config = {"preference_type": TenantUserPreferenceTypeValue.LOGISTICS.value,
-                  "default_value": TenantUserLogisticsMode.RMS.value}
+                  "default_value": TenantUserLogisticsMode.RMS_SEA_FCL.value}
 
         if entity_mapping:
             config["tenant_entity_id"] = entity_mapping.tenant_entity_id

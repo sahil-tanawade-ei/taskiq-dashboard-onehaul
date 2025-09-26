@@ -32,6 +32,27 @@ class TenantEntityRepository(BaseRepository):
             )
         return query
 
+    @staticmethod
+
+    def apply_tenant_user_id_filter(query, tenant_user_id: int):
+        if tenant_user_id:
+            return query.join(TenantEntity.tenant_user_functional_mappings).where(
+                TenantUserFunctionalMapping.tenant_user_id == tenant_user_id,
+                TenantUserFunctionalMapping.state == TenantUserFunctionalMappingState.ACTIVE.value
+            )
+        return query
+
+    @staticmethod
+
+    def apply_platform_mode_filter(query, platform_mode: str):
+
+        if platform_mode:
+            return query.join(TenantEntity.tenant_user_functional_mappings).where(
+                TenantUserFunctionalMapping.platform_mode == platform_mode,
+                TenantUserFunctionalMapping.state == TenantUserFunctionalMappingState.ACTIVE.value
+            )
+        return query
+
     async def find_all_entity_by_tenant_user(self, tenant_user: TenantUser):
         result = await self.db_session.execute(
             select(TenantEntity).join(TenantEntity.tenant_user_functional_mappings).where(
@@ -56,3 +77,5 @@ class TenantEntityRepository(BaseRepository):
             return TenantEntityRead.model_validate(entity)
         except SQLAlchemyError as e:
             raise AppDatabaseError("Failed to update tenant entity") from e
+
+
