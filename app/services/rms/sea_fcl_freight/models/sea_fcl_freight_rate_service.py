@@ -28,6 +28,7 @@ class SeaFclFreightRateService(PrimaryDbBaseModel):
     payment_term: Mapped[str] = mapped_column(nullable=True)
     rate_source_type: Mapped[str] = mapped_column(nullable=True)
     rate_source_id: Mapped[int] = mapped_column(nullable=True)
+    transportation_leg: Mapped[int] = mapped_column(nullable=True)
     state: Mapped[str] = mapped_column(nullable=False, index=True)
     reference_id: Mapped[uuid.UUID] = mapped_column(Uuid, default=uuid.uuid4, nullable=False, index=True)
 
