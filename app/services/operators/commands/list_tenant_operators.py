@@ -68,6 +68,8 @@ class ListTenantOperators(AsyncBaseCommand):
     def _reorder_by_typesense(data: list, utility_id: list) -> list:
         if not data or not utility_id:
             return data
+        if not isinstance(utility_id, list):
+            utility_id = [utility_id]
         id_index_map = {str(id_): index for index, id_ in enumerate(utility_id)}
         return sorted(data, key=lambda x: id_index_map.get(str(x.utility_operator_id), float('inf')))   
 
