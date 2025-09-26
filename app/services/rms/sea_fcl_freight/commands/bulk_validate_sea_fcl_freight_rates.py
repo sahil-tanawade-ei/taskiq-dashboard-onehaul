@@ -184,9 +184,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
         movement_type = row.get("movement_type")
 
-        if movement_type.lower() == 'direct':
+        if movement_type.lower() == SeaFclFreightRateMovementType.DIRECT:
             movement_type = SeaFclFreightRateMovementType.DIRECT.value
-        elif movement_type.lower() == 'trans':
+        elif movement_type.lower() == SeaFclFreightRateMovementType.TRANS:
             movement_type = SeaFclFreightRateMovementType.TRANS.value
 
         if movement_type not in SeaFclFreightRateMovementType._value2member_map_:

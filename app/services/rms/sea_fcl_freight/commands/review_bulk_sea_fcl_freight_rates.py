@@ -55,9 +55,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
     async def execute(self) -> ReviewBulkSeaFclFreightRatesResponse:
         rate_detail = await self.rate_detail_repo.find_by_id(self.request_dto.rate_detail_id)
-        return ReviewBulkSeaFclFreightRatesResponse.model_validate(
-            {"rate_detail_id": self.request_dto.rate_detail_id}
-        )
+
         if not rate_detail:
             raise AppValidationError(details={"rate_detail_id": "Rate detail not found."})
 
@@ -78,6 +76,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         if self.request_dto.rate_detail_session_id:
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, csv_url)
 
+
         return ReviewBulkSeaFclFreightRatesResponse.model_validate(
             {"rate_detail_id": self.request_dto.rate_detail_id}
         )
@@ -93,6 +92,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             sea_fcl_freight_rates=rate_dtos,
         )
 
+        bulk_request = BulkCreateSeaFclFreightRate(db_session=self.db_session, request_dto=bulk_request).run()
 
 
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
