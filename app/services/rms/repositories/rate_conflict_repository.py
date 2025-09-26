@@ -1,6 +1,6 @@
 from typing import cast
 
-from jedi.inference.value.iterable import Sequence
+#from jedi.inference.value.iterable import Sequence
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
