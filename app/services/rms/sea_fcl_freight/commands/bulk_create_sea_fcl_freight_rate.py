@@ -36,7 +36,7 @@ from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_servic
 
 class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
     def __init__(
-            self, db_session: AsyncSession, request_dto: BulkCreateSeaFclFreightRateRequest, db_session: AsyncSession
+            self, db_session: AsyncSession, request_dto: BulkCreateSeaFclFreightRateRequest
     ) -> None:
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
@@ -47,12 +47,7 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
         if not rate_detail:
             raise AppValidationError(details={"rate_detail_id": "Rate detail not found."})
 
-        # await asyncio.gather(
-        #     *(
-        #         self._create_sea_fcl_freight_rate(rate_detail, dto)
-        #         for dto in self.request_dto.sea_fcl_freight_rates
-        #     )
-        # )
+
 
         for bulk_rate_dto in self.request_dto.sea_fcl_freight_rates:
             await self._create_sea_fcl_freight_rate(rate_detail, bulk_rate_dto)

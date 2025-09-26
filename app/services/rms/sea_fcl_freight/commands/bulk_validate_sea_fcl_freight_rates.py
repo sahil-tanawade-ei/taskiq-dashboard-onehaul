@@ -55,7 +55,7 @@ from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rate
     BulkValidateSeaFclFreightRatesResponse,
 )
 from app.utils.csv_manager import CSVManager
-from app.utils.json_helper import deep_parse_json
+from app.utils.json_helper import deep_parse_json, stringify_row_values
 
 
 class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
@@ -130,14 +130,12 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             row, "operator", SearchTypesenseOperatorsShippingLine, SearchTypeSenseOperatorsShippingLineRequest,
             0.3, 0.1
         )
-
         self._validate_validities(row)
         self._validate_enum(row, "validity_basis", SeaFclFreightRateValidityBasis)
         self._validate_services(row)
 
         if row["error"]:
             row["error"] = json.dumps(row["error"])
-            row["is_valid"] = False
 
     @staticmethod
     def _add_error(row: dict[str, Any], field: str, message: str, suggestions: list | None = None) -> None:
@@ -228,6 +226,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         valid_services = ServiceType._value2member_map_
 
         invalid_services = [s for s in added_services if s.lower() not in valid_services]
+
+        row["added_services"] = json.dumps(added_services)
 
         if invalid_services:
             self._add_error(
@@ -375,8 +375,10 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                     "message": f"Invalid payment term '{payment_term}'",
                     "suggestions": valid_terms
                 }
+
+        row['services'] = json.dumps(row['services'])
         if errors:
-            row["error"]["services"] = json.dumps(errors)
+            row["error"]["services"] = errors
 
     @staticmethod
     def _get_currency_value(value: str) -> dict[str, Any]:

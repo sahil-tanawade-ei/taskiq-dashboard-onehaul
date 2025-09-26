@@ -22,3 +22,19 @@ def deep_parse_json(row: dict) -> dict:
         return obj
 
     return {k: try_parse(v) for k, v in row.items()}
+
+
+
+def stringify_row_values(row: dict) -> dict:
+    result = {}
+    for k, v in row.items():
+        if v is None:
+            result[k] = None
+        elif isinstance(v, str):
+            result[k] = v
+        else:
+            try:
+                result[k] = json.dumps(v)
+            except Exception:
+                result[k] = str(v)
+    return result

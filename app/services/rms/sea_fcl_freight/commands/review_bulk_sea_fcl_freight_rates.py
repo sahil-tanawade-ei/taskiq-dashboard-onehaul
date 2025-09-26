@@ -91,7 +91,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             sea_fcl_freight_rates=rate_dtos,
         )
 
-        BulkCreateSeaFclFreightRate(request: )
 
 
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
