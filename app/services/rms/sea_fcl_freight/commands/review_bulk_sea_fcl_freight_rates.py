@@ -3,10 +3,17 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt
+from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, RateDetailSessionSessionType, \
+    RateDetailSessionState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
+from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
+from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest, \
+    CreateRateDetailSessionResponse
+from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
+from app.services.rms.sea_fcl_freight.commands.bulk_create_sea_fcl_freight_rate import BulkCreateSeaFclFreightRate
 from app.services.rms.sea_fcl_freight.schemas.bulk_create_sea_fcl_freight_rate import (
     BulkCreateSeaFclFreightRateRequest,
     BulkSeaFclFreightRateAttributes,
@@ -48,7 +55,9 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
     async def execute(self) -> ReviewBulkSeaFclFreightRatesResponse:
         rate_detail = await self.rate_detail_repo.find_by_id(self.request_dto.rate_detail_id)
-
+        return ReviewBulkSeaFclFreightRatesResponse.model_validate(
+            {"rate_detail_id": self.request_dto.rate_detail_id}
+        )
         if not rate_detail:
             raise AppValidationError(details={"rate_detail_id": "Rate detail not found."})
 
@@ -66,6 +75,9 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             if prepared_rows:
                 await self._create_sea_fcl_freight_rates(prepared_rows)
 
+        if self.request_dto.rate_detail_session_id:
+            await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, csv_url)
+
         return ReviewBulkSeaFclFreightRatesResponse.model_validate(
             {"rate_detail_id": self.request_dto.rate_detail_id}
         )
@@ -80,6 +92,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             rate_detail_id=self.request_dto.rate_detail_id,
             sea_fcl_freight_rates=rate_dtos,
         )
+
+
 
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
         return {
@@ -139,6 +153,30 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             )
 
         return services
+
+    async def _create_rate_detail_session(self, rate_detail_id: int) -> CreateRateDetailSessionResponse:
+        create_dto = CreateRateDetailSessionRequest.model_validate(
+            {
+                "rate_detail_id": rate_detail_id,
+                "session_type": RateDetailSessionSessionType.REVIEW,
+                "data_format": "csv",
+                "content": {"data": None},
+                "state": RateDetailSessionState.IN_PROGRESS,
+            }
+        )
+        return await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
+
+
+    async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str) -> None:
+        update_dto = UpdateRateDetailSessionRequest.model_validate(
+            {
+                "id": rate_detail_session_id,
+                "state": RateDetailSessionState.ACTIVE,
+                "content": {"data": {"url": csv_url}},
+            }
+        )
+
+        await UpdateRateDetailSession(db_session=self.db_session, request_dto=update_dto).run()
 
     @staticmethod
     def _get_id(obj: dict[str, Any] | None) -> int | None:
