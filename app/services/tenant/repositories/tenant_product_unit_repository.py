@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
+from app.constants.enums.tenant_enums import TenantProductUnitState
 from app.services.tenant.models.tenant_product_unit import TenantProductUnit
 from app.services.tenant.schemas.tenant_product_units_schema import (
     TenantProductUnitsCreate,
@@ -30,7 +31,7 @@ class TenantProductUnitsRepository(BaseRepository):
         try:
             units = await self.find_by_id(update_dto.id)
             if not units:
-                raise AppDatabaseError(f"Tenant product  units with id {update_dto.id} not found")
+                raise AppDatabaseError(f"Tenant product units with id {update_dto.id} not found")
 
             update_data = update_dto.to_dict(exclude_unset=True, exclude={'id'})
             for field, value in update_data.items():
@@ -41,3 +42,37 @@ class TenantProductUnitsRepository(BaseRepository):
             return TenantProductUnitsRead.model_validate(units)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to update tenant product  units: {e!s}") from e
+
+    async def get_by_branch_id(self, branch_id: int) -> list[TenantProductUnit]:
+        try:
+            filters = {"tenant_entity_branch_id": branch_id, "state": TenantProductUnitState.ACTIVE.value}
+            return await self.find_multiples(filters)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Failed to get product units by branch id: {e!s}") from e
+
+    async def is_functional_mapping_exists(self, tenant_id, tenant_entity_id, tenant_product_seat_ids: list[int]) -> bool:
+        try:
+            from sqlalchemy import select
+            from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
+            from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
+            stmt = (
+                select(TenantUserFunctionalMapping.id)
+                .join(
+                    TenantProductUnit,
+                    TenantProductUnit.id == TenantUserFunctionalMapping.tenant_product_unit_id
+                )
+                .where(
+                    TenantProductUnit.tenant_id == tenant_id,
+                    TenantProductUnit.tenant_entity_id == tenant_entity_id,
+                    TenantProductUnit.tenant_product_seat_id.in_(tenant_product_seat_ids),
+                    TenantProductUnit.state == TenantProductUnitState.ACTIVE.value,
+                    TenantUserFunctionalMapping.tenant_id == tenant_id,
+                    TenantUserFunctionalMapping.tenant_entity_id == tenant_entity_id,
+                    TenantUserFunctionalMapping.state == TenantUserFunctionalMappingState.ACTIVE.value,
+                )
+                .limit(1)
+            )
+            result = await self.db_session.execute(stmt)
+            return bool(result.scalar())
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Failed to check functional mapping existence: {e!s}") from e

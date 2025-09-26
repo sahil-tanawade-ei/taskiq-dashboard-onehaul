@@ -15,3 +15,5 @@ class VerifyLoginOtpResponse(BaseSchema):
     access_token: str
     user_id: int
     tenant_user: dict[str, Any]
+    active_session_counts: int
+    is_max_session_limit_reached: bool

@@ -1,3 +1,5 @@
+from sqlalchemy import Boolean
+
 from app.constants.enums.tenant_enums import (
     TenantProductSeatHierarchyType,
     TenantProductSeatMappingState,
@@ -22,6 +24,7 @@ class TenantProductSeatMappingCreate(BaseTenantProductSeatMapping):
 
 class TenantProductSeatMappingRead(BaseTenantProductSeatMapping):
     id: int
+    is_item_in_used: bool | None = None
 
 
 class TenantProductSeatMappingUpdate(BaseSchema):

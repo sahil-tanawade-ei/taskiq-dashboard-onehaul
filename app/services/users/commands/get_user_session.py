@@ -38,8 +38,8 @@ class GetUserSession(BaseCommand):
     async def execute(self) -> dict[str, Any]:
         cached_session = await self._find_cached_session()
 
-        # if cached_session:
-        #     return cached_session
+        if cached_session:
+            return cached_session
 
         session = await self.__find_session_or_raise()
 
@@ -54,8 +54,6 @@ class GetUserSession(BaseCommand):
         ) if self.platform_mode is None else self.platform_mode
 
         self._validate_platform_mode(allowed_platform_modes)
-
-        # self._validate_session_mapping(session)
 
         tenant_entities = await self.tenant_entity_repo.find_all_entity_by_tenant_user(
             tenant_user=tenant_user
@@ -168,9 +166,6 @@ class GetUserSession(BaseCommand):
             for entity in tenant_entities
         ]
 
-        if tenant_entities:
-            tenant_entities[0]["is_default"] = True
-
         navigation_preferences = {}
 
         if tenant_user:
@@ -180,6 +175,8 @@ class GetUserSession(BaseCommand):
             db_session=self.db_session, tenant_user_id=tenant_user.id
         ).run()
 
+        await self.set_default_tenant_entity(tenant_entities, navigation_preferences)
+
         tenant_user_data = tenant_user.to_dict()
         tenant_user_data["allowed_platform_modes"] = allowed_platform_modes
 
@@ -188,7 +185,7 @@ class GetUserSession(BaseCommand):
             "tenant_user": tenant_user_data,
             "user": tenant_user.user.to_dict() if hasattr(tenant_user.user, "to_dict") else tenant_user.user.__dict__,
             "tenant_entities": tenant_entities,
-            "navigation_preferences": navigation_preferences
+            "navigation_preferences": navigation_preferences,
         }
 
         await redis_cache.set(self._get_cached_key(), json.dumps(response, default=str))
@@ -197,8 +194,26 @@ class GetUserSession(BaseCommand):
 
     async def get_navigation_preferences(self, tenant_user: TenantUser) -> dict[str, Any]:
         request_dto = GetTenantUserNavPreferenceRequest(tenant_user_id=tenant_user.id)
-
         get_tenant_user_service = GetTenantUserNavPreference(request_dto=request_dto, db_session=self.db_session)
-
         response = await get_tenant_user_service.execute()
-        return response.preferences
+
+        return {
+            k: (v.to_dict() if hasattr(v, "to_dict") else v.dict() if hasattr(v, "dict") else v)
+            for k, v in response.preferences.items()
+        }
+
+    async def set_default_tenant_entity(self, tenant_entities, navigation_preferences):
+        tenant_entity_id = navigation_preferences.get('logistics', {}).get('tenant_entity_id')
+
+        is_default_entity_set = False
+        if tenant_entity_id:
+            for entity in tenant_entities:
+                if (entity["id"] == tenant_entity_id):
+                    entity["is_default"] = True
+                    is_default_entity_set = True
+                    break
+
+        if not is_default_entity_set and tenant_entities:
+            tenant_entities[0]["is_default"] = True
+
+        return tenant_entities

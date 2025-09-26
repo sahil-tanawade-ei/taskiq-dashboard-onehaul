@@ -26,6 +26,11 @@ async def update_tenant_user_navigation_preferences(
         for pref in request_dto.preferences:
             request_dto.preferences[pref].tenant_user_id = request.state.current_tenant_user['id']
 
+        request_dto.invalidate_user_session_cache = True
+
+        request_dto.session_id = request.state.session_id
+        request_dto.user_id = request.state.user_id
+
         update_tenant_user_service = UpdateTenantUserPreference(request_dto=request_dto, db_session=db_session)
 
         response = await update_tenant_user_service.run()
