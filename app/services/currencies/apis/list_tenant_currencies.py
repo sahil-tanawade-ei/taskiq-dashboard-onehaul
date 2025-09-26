@@ -5,7 +5,8 @@ from app.services.currencies.currency_api_router import CurrencyApiRouter
 from app.services.currencies.schemas.list_tenant_currencies import (
     ListTenantCurrenciesRequestDto,
     ListTenantCurrenciesResponseDto,
-    AllowedFilterFields
+    AllowedFilterFields,
+    TypesensePagination
 )
 from utility_app.services.currencies.commands.search_typesense_currencies import (
     SearchTypesenseCurrencies
@@ -43,6 +44,17 @@ async def list_tenant_currencies(request: Request, request_dto: ListTenantCurren
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseCurrenciesRequest.model_validate(payload)
             ts_resp = SearchTypesenseCurrencies(ts_req).run()
+                        
+            typesense_pagination = TypesensePagination(
+                total_count=ts_resp.total_count,
+                page=ts_resp.page,
+                page_limit=ts_resp.page_limit,
+                total_pages=ts_resp.total_pages,
+            )
+            
+            request_dto_rename.typesense_pagination = typesense_pagination
+            request_dto_rename.page = 1
+
             hits = ts_resp.data or []
             ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
             if ids:

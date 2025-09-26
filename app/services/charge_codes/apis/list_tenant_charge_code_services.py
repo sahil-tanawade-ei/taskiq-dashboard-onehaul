@@ -7,7 +7,8 @@ from app.services.charge_codes.commands.list_tenant_charge_code_services import 
 from app.services.charge_codes.schemas.list_tenant_charge_code_services import (
     ListTenantChargeCodeServicesRequest,
     ListTenantChargeCodeServicesResponse,
-    AllowedFilterFields
+    AllowedFilterFields,
+    TypesensePagination
 )
 
 from utility_app.services.charge_codes.commands.search_typesense_chargecodes import (
@@ -46,6 +47,17 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseChargeCodesRequest.model_validate(payload)
             ts_resp = SearchTypesenseChargeCodes(ts_req).run()
+                        
+            typesense_pagination = TypesensePagination(
+                total_count=ts_resp.total_count,
+                page=ts_resp.page,
+                page_limit=ts_resp.page_limit,
+                total_pages=ts_resp.total_pages,
+            )
+            
+            request_dto_rename.typesense_pagination = typesense_pagination
+            request_dto_rename.page = 1
+
             hits = ts_resp.data or []
             ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
             if ids:

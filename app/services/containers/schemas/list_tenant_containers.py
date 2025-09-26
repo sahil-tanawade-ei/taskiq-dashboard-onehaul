@@ -16,11 +16,17 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
 
 
 # ========= DTOs =========
+class TypesensePagination(BaseSchema):
+    total_count: int
+    page: int
+    page_limit: int
+    total_pages: int
 
 class ListTenantContainersRequestDto(BaseListRequestDto):
     filters: AllowedFilterFields | None = None
     sort_by: str | None = None
     sort_order: str | None = None
+    typesense_pagination: list[TypesensePagination] | None = None
 
 class ListTenantContainersResponseDto(BaseListResponseDto):
     data: list[TenantContainerRead] = []
