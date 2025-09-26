@@ -55,7 +55,9 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
     async def execute(self) -> ReviewBulkSeaFclFreightRatesResponse:
         rate_detail = await self.rate_detail_repo.find_by_id(self.request_dto.rate_detail_id)
-
+        return ReviewBulkSeaFclFreightRatesResponse.model_validate(
+            {"rate_detail_id": self.request_dto.rate_detail_id}
+        )
         if not rate_detail:
             raise AppValidationError(details={"rate_detail_id": "Rate detail not found."})
 
