@@ -8,6 +8,9 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateState,
     SeaFclFreightRateTransportationMode,
+    RateAdditionMode,
+    SeaFclFreightRateMovementType,
+    SeaFclFreightRateServiceApplicableAt
 )
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary
@@ -30,7 +33,15 @@ class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     serial_id: int | list[int] | None = None
     rate_detail_id: int | list[int] | None = None
+    
+    added_by_user_id: int | list[int] | None = None
+    rate_addition_mode: RateAdditionMode | None = None
+    movement_type: SeaFclFreightRateMovementType | None = None
+    movement_via_location_id: int | None = None
 
+    procuring_entity_id: int | None = None
+    procured_by_user_id: int | None = None
+    
     origin_location_id: int | list[int] | None = None
     origin_leg1_location_id: int | list[int] | None = None
     origin_main_port_id: int | list[int] | None = None
@@ -56,6 +67,7 @@ class DirectFilterFields(BaseSchema):
     commodity_id: int | list[int] | None = None
     container_id: int | list[int] | None = None
     organization_id: int | list[int] | None = None
+    organization_user_id: int | None = None
     state: SeaFclFreightRateState | list[SeaFclFreightRateState] | None = None
 
 
@@ -63,12 +75,26 @@ class RequestValidityOverlap(BaseSchema):
     validity_start_date: datetime
     validity_end_date: datetime
 
+class AdditionOverlap(BaseSchema):
+    addition_start_date: datetime
+    addition_end_date: datetime
 
+class SourceValidationOverlap(BaseSchema):
+    source_validity_start_date: datetime
+    source_validity_end_date: datetime
+
+class ServiceFilter(BaseSchema):
+    service_type: ServiceType
+    applicable_at: SeaFclFreightRateServiceApplicableAt
+    
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
     except_ids: list[int] | None = None
     validity_overlap: RequestValidityOverlap | None = None
-
+    addition_overlap: AdditionOverlap | None = None
+    source_validation_overlap: SourceValidationOverlap | None = None
+    services: list[ServiceFilter] | None = None
+    
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):
     pass
@@ -108,7 +134,8 @@ class ListSeaFclFreightRateRead(BaseSchema):
     operator: TenantOperatorReadSummary
     commodity: TenantCommodityReadSummary
     container: TenantContainerReadSummary
-
+    movement_type: str | None = None
+    movement_via_location: ListTenantLocationRead | None = None
     current_rate_services: list[SeaFclFreightRateServiceReadSummaryWithCharges] = Field(
         default_factory=list, alias="services"
     )

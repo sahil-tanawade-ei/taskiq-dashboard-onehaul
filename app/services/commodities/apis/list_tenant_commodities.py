@@ -5,7 +5,8 @@ from app.services.commodities.commodity_api_router import CommodityApiRouter
 from app.services.commodities.schemas.list_tenant_commodities import (
     ListTenantCommoditiesRequestDto,
     ListTenantCommoditiesResponseDto,
-    AllowedFilterFields
+    AllowedFilterFields,
+    TypesensePagination
 )
 from utility_app.services.commodities.commands.search_typesense_commodities import (
     SearchTypesenseCommodities
@@ -44,6 +45,16 @@ async def list_tenant_commodities(request: Request, request_dto: ListTenantCommo
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseCommoditiesRequest.model_validate(payload)
             ts_resp = SearchTypesenseCommodities(ts_req).run()
+                        
+            typesense_pagination = TypesensePagination(
+                total_count=ts_resp.total_count,
+                page=ts_resp.page,
+                page_limit=ts_resp.page_limit,
+                total_pages=ts_resp.total_pages,
+            )
+            
+            request_dto_rename.typesense_pagination = typesense_pagination
+            request_dto_rename.page = 1
             
             hits = ts_resp.data or []
             ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]

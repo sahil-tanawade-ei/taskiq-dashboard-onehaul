@@ -5,7 +5,8 @@ from app.services.operators.operator_api_router import OperatorApiRouter
 from app.services.operators.schemas.list_tenant_operators import (
     ListTenantOperatorsRequestDto,
     ListTenantOperatorsResponseDto,
-    AllowedFilterFields
+    AllowedFilterFields,
+    TypesensePagination
 )
 from utility_app.services.operators.commands.search_typesense_operators import (
     SearchTypesenseOperatorsShippingLine
@@ -44,6 +45,17 @@ async def list_tenant_operators(request: Request, request_dto: ListTenantOperato
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseOperatorsShippingLineRequest.model_validate(payload)
             ts_resp = SearchTypesenseOperatorsShippingLine(ts_req).run()
+                        
+            typesense_pagination = TypesensePagination(
+                total_count=ts_resp.total_count,
+                page=ts_resp.page,
+                page_limit=ts_resp.page_limit,
+                total_pages=ts_resp.total_pages,
+            )
+            
+            request_dto_rename.typesense_pagination = typesense_pagination
+            request_dto_rename.page = 1
+
             hits = ts_resp.data or []
             ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
             if ids:
