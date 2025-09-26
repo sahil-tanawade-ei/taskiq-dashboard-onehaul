@@ -12,4 +12,7 @@ class UpdateTenantUserNavigationPreferenceResponse(BaseSchema):
 class UpdateTenantUserNavigationPreferenceRequest(BaseSchema):
     tenant_user_id: int | None = None
     preferences: dict[str, TenantUserNavPreferenceCreate]
+    session_id: str | None = None
+    user_id: int | None = None
+    invalidate_user_session_cache: bool = False
 

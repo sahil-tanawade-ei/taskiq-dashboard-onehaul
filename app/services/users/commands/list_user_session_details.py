@@ -2,6 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.auth.helper.auth_helper import max_session_limit_reached
 from app.services.users.models.user_session import UserSession
 from app.services.users.repositories.user_session_repository import UserSessionRepository
 from app.services.users.schemas.list_user_session_details import (
@@ -47,12 +48,15 @@ class ListUserSessionDetails(AsyncBaseCommand):
 
         sessions_response = await self.get_sessions_response(sessions)
 
+        is_max_session_limit_reached = max_session_limit_reached(total_count)
+
         return ListUserSessionDetailsResponse(
             total_count=total_count,
             page=page,
             page_limit=page_limit,
             data=sessions_response,
-            total_pages=(total_count + page_limit - 1) // page_limit
+            total_pages=(total_count + page_limit - 1) // page_limit,
+            is_max_session_limit_reached=is_max_session_limit_reached
         )
 
     async def get_sessions_response(self, sessions):

@@ -157,3 +157,16 @@ class UserSessionRepository(BaseRepository):
 
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during TOTP verification: {e!s}") from e
+
+    async def get_user_active_session_counts(self, user_id: int) -> int:
+        records = await self.find_multiples({"user_id": user_id, "state": UserSessionState.ACTIVE.value})
+
+        return len(records)
+
+    async def invalidate_user_session_cache_with_ids(self, user_id: int, session_id: int) -> None:
+        try:
+            cached_key_prefix = f"user:{user_id}:user_session:{session_id}:"
+            await redis_cache.flush_by_prefix(cached_key_prefix)
+
+        except Exception as e:
+            raise AppDatabaseError(f"Unexpected error during user session cache invalidation: {e!s}") from e

@@ -1,5 +1,6 @@
 from typing import Any
 
+from app.constants.enums.user_session_enums import MaxAllowedActiveSessions
 from app.extensions.base_schema import BaseSchema
 
 
@@ -15,3 +16,5 @@ class LoginResponse(BaseSchema):
     tenant_user: dict[str, Any]
     is_totp_setup_required: bool | None = False
     is_totp_verification_required: bool | None = False
+    active_session_counts: int = MaxAllowedActiveSessions.DEFAULT_LIMIT.value
+    is_max_session_limit_reached: bool = False

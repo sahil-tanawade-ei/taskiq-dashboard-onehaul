@@ -10,6 +10,7 @@ from app.services.auth.commands.generate_auth_token import (
     GenerateAuthToken,
     GenerateAuthTokenRequest,
 )
+from app.services.auth.helper.auth_helper import max_session_limit_reached
 from app.services.auth.helper.get_user_device_login_info import add_user_session_info
 from app.services.auth.schemas.verify_login_otp import VerifyLoginOtpRequest
 from app.services.otp.models.otp import Otp
@@ -22,6 +23,7 @@ from app.services.users.commands.create_user_session import (
 )
 from app.services.users.models.user import User
 from app.services.users.repositories.user_repository import UserRepository
+from app.services.users.repositories.user_session_repository import UserSessionRepository
 
 
 class VerifyLoginOtp(BaseCommand):
@@ -35,6 +37,7 @@ class VerifyLoginOtp(BaseCommand):
         self.otp_repo = OtpRepositories(db_session=db_session)
         self.user_repo = UserRepository(db_session=db_session)
         self.tenant_user_repo = TenantUserRepository(db_session=db_session)
+        self.user_session_repo = UserSessionRepository(db_session=db_session)
 
     async def execute(self) -> dict[str, Any]:
         otp = await self.otp_repo.find_by("reference_id", self.request_dto.reference_id)
@@ -63,13 +66,20 @@ class VerifyLoginOtp(BaseCommand):
         session_data = await self.__create_user_session(otp, user, tenant_user)
         token_data = await self.__generate_token(session_data, user, otp)
 
+        active_session_counts = await self.user_session_repo.get_user_active_session_counts(
+            user_id=user.id)
+
+        is_max_session_limit_reached = max_session_limit_reached(active_session_counts)
+
         return {
             "success": True,
             "access_token": token_data["token"],
             "user_id": user.id,
             "tenant_user": {
                 "id": tenant_user.id
-            }
+            },
+            "active_session_counts": active_session_counts,
+            "is_max_session_limit_reached": is_max_session_limit_reached
         }
 
     def __validate_otp(self, otp: Otp) -> None:

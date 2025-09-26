@@ -13,4 +13,11 @@ router = TenantApiRouter()
 @router.post("/list_tenant_entities", response_model=ListTenantEntitiesResponseDto)
 async def list_tenant_entities(request: Request, request_dto: ListTenantEntitiesRequestDto):
     db_session = request.state.db_session
+
+    filters = request_dto.filters
+
+    filters.tenant_id = request.state.current_tenant.id
+
+    request_dto.filters = filters
+
     return await ListTenantEntities(request_dto, db_session).execute()
