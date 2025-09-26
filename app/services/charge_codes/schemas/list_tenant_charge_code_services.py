@@ -26,7 +26,8 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
 
 class ListTenantChargeCodeServicesRequest(BaseListRequestDto):
     filters: AllowedFilterFields | None = None
-
+    sort_by: str | None = None
+    sort_order: str | None = None
 
 class ListTenantChargeCodeServicesResponse(BaseListResponseDto):
     data: list[TenantChargeCodeServiceWithChargeRead] | None = None

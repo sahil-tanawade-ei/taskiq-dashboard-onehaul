@@ -21,17 +21,19 @@ router = LocationAPIRouter()
 @router.post("/list_locations", response_model=ListLocationsResponseDto)
 async def list_locations(request_dto: ListLocationsRequestDto):
     request_dto_rename = request_dto.model_copy(deep=True)
-    request_filter_keys = list(request_dto_rename.filters.to_dict(exclude_unset=True).keys()) 
+    request_filter_keys = list(request_dto_rename.filters.to_dict(exclude_unset=True).keys()) if request_dto_rename.filters else []
     typesense_filter_keys = list(SearchTypeSenseLocationsFilters.model_fields.keys())
     if (
-        request_dto_rename.filters
-        and all(key in typesense_filter_keys for key in request_filter_keys)
+        (request_dto_rename.filters
+        and all(key in typesense_filter_keys for key in request_filter_keys))
+        or not request_dto_rename.filters
     ):
         try:
             payload = request_dto_rename.model_dump(
                 exclude_none=True,
                 exclude_unset=True
             )
+            user_set_sort = ("sort_by" in payload) or ("sort_order" in payload)
             if "filters" in payload:
                 payload["filters"] = {
                     k: v for k, v in payload["filters"].items()
@@ -47,8 +49,9 @@ async def list_locations(request_dto: ListLocationsRequestDto):
                 request_dto_rename.filters = AllowedFilterFields(
                     id=ids if len(ids) > 1 else ids[0]
                 )
-                request_dto_rename.sort_by = request_dto.sort_by
-                request_dto_rename.sort_order = request_dto.sort_order
+                if user_set_sort:                
+                    request_dto_rename.sort_by = request_dto.sort_by
+                    request_dto_rename.sort_order = request_dto.sort_order
                 request_dto = request_dto_rename
         except Exception as e:
             logger.error(f"Typesense search failed — falling back to DB-only list. Error: {e}")

@@ -4,7 +4,7 @@ from app.constants.enums.operator_enums import OperatorType, TenantOperatorState
 
 
 class BaseTenantOperator(BaseOperatorSchema):
-    pass
+    utility_operator_id: int | list[int] | None = None
 
 
 class TenantOperatorCreate(BaseTenantOperator):
@@ -15,7 +15,6 @@ class TenantOperatorCreate(BaseTenantOperator):
 class TenantOperatorRead(BaseTenantOperator):
     id: int
     state: TenantOperatorState
-
 
 class TenantOperatorReadSummary(BaseTenantOperator):
     id: int

@@ -19,6 +19,8 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
 
 class ListTenantOperatorsRequestDto(BaseListRequestDto):
     filters: AllowedFilterFields | None = None
+    sort_by: str | None = None
+    sort_order: str | None = None
 
 
 class ListTenantOperatorsResponseDto(BaseListResponseDto):

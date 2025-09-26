@@ -12,7 +12,7 @@ class RateConflict(PrimaryDbBaseModel):
     id: Mapped[int] = mapped_column(primary_key=True)
     rate_detail_id: Mapped[int] = mapped_column(ForeignKey("rate_details.id"), nullable=False, index=True)
     resource_id: Mapped[int] = mapped_column(index=True, nullable=False)
-    resource_type: Mapped[int] = mapped_column(index=True, nullable=False)
+    resource_type: Mapped[str] = mapped_column(index=True, nullable=False)
     conflicted_resource_id: Mapped[int] = mapped_column(index=True, nullable=False)
     conflict_type: Mapped[str] = mapped_column(index=True, nullable=False)
     resolved: Mapped[bool] = mapped_column(nullable=False, default=False, index=True)

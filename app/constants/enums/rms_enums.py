@@ -129,5 +129,5 @@ class RateConflictResourceType(Enum):
 
 
 class RateConflictConflictType(Enum):
-    SAME_VALIDITY = "same_validity"
     OVERLAPPING_VALIDITY = "overlapping_validity"
+    AS_VERSION = "as_version"

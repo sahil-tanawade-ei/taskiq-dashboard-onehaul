@@ -26,7 +26,8 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
 
 class ListTenantCommoditiesRequestDto(BaseListRequestDto):
     filters: AllowedFilterFields | None = None
-
+    sort_by: str | None = None
+    sort_order: str | None = None
 
 class ListTenantCommoditiesResponseDto(BaseListResponseDto):
     data: list[TenantCommodityRead] = []
