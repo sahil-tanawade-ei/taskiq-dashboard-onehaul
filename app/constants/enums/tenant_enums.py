@@ -123,10 +123,12 @@ class TenantUserPreferenceTypeValue(enum.Enum):
 
 class TenantUserPreferenceAdminMode(enum.Enum):
     GENERAL = "general"
+    USER_MANAGEMENT = "user-management"
+    ORG_MANAGEMENT = "org-management"
 
 
 class TenantUserLogisticsMode(enum.Enum):
-    RMS = "rms"
+    RMS_SEA_FCL = "rms-sea-fcl-freight"
     GENERAL = "general"
 
 

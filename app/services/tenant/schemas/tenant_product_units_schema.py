@@ -53,3 +53,4 @@ class OnboardTenantProductUnits(BaseSchema):
 
 class TenantProductUnitsWithDetails(TenantProductUnitsRead):
     tenant_product_seat: TenantProductSeatReadSummary | None = None
+    functional_mappings_count: int | None = 0

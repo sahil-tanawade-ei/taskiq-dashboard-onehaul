@@ -18,32 +18,10 @@ class TenantEntityBranchRepository(BaseRepository):
 
     async def create_branch(self, create_dto: TenantEntityBranchCreate) -> TenantEntityBranchRead:
         try:
-            existing_auto_branch = await self.find_or_initialized_by({
-                "tenant_entity_id": create_dto.tenant_entity_id,
-                "is_auto_created": True
-            })
-
-            if existing_auto_branch.id:
-                update_data = create_dto.to_dict()
-                update_data['is_auto_created'] = False
-
-                for field, value in update_data.items():
-                    if hasattr(existing_auto_branch, field):
-                        setattr(existing_auto_branch, field, value)
-
-                await self.db_session.flush()
-
-                return TenantEntityBranchRead.model_validate(existing_auto_branch)
-            else:
-                branch_data = create_dto.to_dict()
-                for field, value in branch_data.items():
-                    if hasattr(existing_auto_branch, field):
-                        setattr(existing_auto_branch, field, value)
-
-                self.db_session.add(existing_auto_branch)
-                await self.db_session.flush()
-
-                return TenantEntityBranchRead.model_validate(existing_auto_branch)
+            branch = TenantEntityBranch(**create_dto.to_dict())
+            self.db_session.add(branch)
+            await self.db_session.flush()
+            return TenantEntityBranchRead.model_validate(branch)
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Failed to create tenant entity branch: {e!s}") from e
 

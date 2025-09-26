@@ -89,3 +89,24 @@ class TenantHelper:
                 "updated_at": tenant_user.updated_at.isoformat()
             }
         }
+
+    @staticmethod
+    def serialize_totp_user_settings(preference, mandatory_totp_tenant_user_ids, excluded_totp_tenant_user_ids):
+        tenant_totp_non_mandatory = False
+
+        if not preference.data.get('is_mandatory') and len(excluded_totp_tenant_user_ids) == 0:
+            tenant_totp_non_mandatory = True
+
+        tenant_totp_for_selected_users = False
+
+        if not preference.data.get('is_mandatory') and len(mandatory_totp_tenant_user_ids) > 0:
+            tenant_totp_for_selected_users = True
+
+        tenant_totp_mandatory = False
+
+        if preference.data.get('is_mandatory') and excluded_totp_tenant_user_ids == 0:
+            tenant_totp_mandatory = True
+
+        return {"tenant_totp_non_mandatory": tenant_totp_non_mandatory,
+                "tenant_totp_for_selected_users": tenant_totp_for_selected_users,
+                "tenant_totp_mandatory": tenant_totp_mandatory}

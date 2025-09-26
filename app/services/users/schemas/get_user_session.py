@@ -38,6 +38,7 @@ class UserResponse(BaseSchema):
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
     reference_id: UUID4
+    profile_image_url: str | None = None
 
 
 class TenantEntityResponse(BaseSchema):

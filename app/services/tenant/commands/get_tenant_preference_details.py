@@ -1,16 +1,15 @@
-from sqlalchemy import or_, select
+from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.tenant_enums import TenantPreferenceState, TenantPreferenceType
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.tenant.repositories.tenant_preference_repository import TenantPreferenceRepository
+from app.constants.enums.tenant_enums import TenantPreferenceState, TenantPreferenceType, TenantLoginMethods
 from app.services.tenant.models.tenant_preference import TenantPreference
 from app.services.tenant.models.tenant_user_auth_settings import TenantUserAuthSetting
-from app.services.tenant.repositories.tenant_preference_repository import TenantPreferenceRepository
-from app.services.tenant.schemas.get_tenant_preference_details import (
-    GetTenantPreferenceDetailsRequest,
-    GetTenantPreferenceDetailsResponse,
-)
+from app.services.tenant.schemas.get_tenant_preference_details import GetTenantPreferenceDetailsRequest, \
+    GetTenantPreferenceDetailsResponse
 from app.services.tenant.schemas.tenant_preference_schema import TenantPreferenceRead
+from app.services.tenant.helpers.tenant_helper import TenantHelper
 
 
 class GetTenantPreferenceDetails(AsyncBaseCommand):
@@ -82,13 +81,21 @@ class GetTenantPreferenceDetails(AsyncBaseCommand):
             elif preference.preference_type == TenantPreferenceType.TOTP_IMPLEMENTATION.value:
                 totp_implementation = preference_read
 
+        tenant_totp_implementations = TenantHelper().serialize_totp_user_settings(totp_implementation,
+                                                                                  mandatory_totp_tenant_user_ids,
+                                                                                  excluded_totp_tenant_user_ids)
+
         response = GetTenantPreferenceDetailsResponse(
             default_login_methods=default_login_methods,
             allowed_login_methods=allowed_login_methods,
             totp_implementation=totp_implementation,
             mandatory_totp_tenant_user_ids=mandatory_totp_tenant_user_ids,
-            excluded_totp_tenant_user_ids=excluded_totp_tenant_user_ids
+            excluded_totp_tenant_user_ids=excluded_totp_tenant_user_ids,
+            tenant_totp_implementations=tenant_totp_implementations
         )
+
         response.preference_types = [e.value for e in TenantPreferenceType]
+
         response.login_methods = [e.value for e in TenantLoginMethods]
+
         return response
