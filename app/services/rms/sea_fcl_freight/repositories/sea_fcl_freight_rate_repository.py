@@ -4,18 +4,24 @@ from typing import Any
 from sqlalchemy import Date, Select, String, and_, cast, or_
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
+from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateState
+from app.constants.enums.rms_enums import SeaFclFreightRateState, SeaFclFreightRateServiceRateSourceType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
 from app.services.commodities.models.tenant_commodity import TenantCommodity
 from app.services.containers.models.tenant_container import TenantContainer
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.operators.models.tenant_operator import TenantOperator
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import SeaFclFreightRateCharge
 from app.services.rms.sea_fcl_freight.hooks.sea_fcl_freight_rate_hook import SeaFclFreightRateHook
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
+from app.services.rms.models.rate_detail import RateDetail
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
     SeaFclFreightRateVersion,
+)
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateService,
 )
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import (
     SeaFclFreightRateCreate,
@@ -106,6 +112,39 @@ class SeaFclFreightRateRepository(BaseRepository):
         return SeaFclFreightRateRead.model_validate(sea_fcl_freight_rate)
 
     @staticmethod
+    def apply_source_validity_overlap_filter(query: Select, source_validation_overlap: dict[str, Any]) -> Select:
+        start_date = source_validation_overlap["source_validity_start_date"]
+        end_date = source_validation_overlap["source_validity_end_date"]
+
+        if isinstance(start_date, str):
+            start_date = datetime.fromisoformat(start_date)
+        if isinstance(end_date, str):
+            end_date = datetime.fromisoformat(end_date)
+
+        overlap_condition = and_(
+            cast(RateDetail.source_valid_from, Date) <= end_date.date(),
+            cast(RateDetail.source_valid_to, Date) >= start_date.date()
+        )
+
+        return query.join(SeaFclFreightRate.current_rate_version).where(overlap_condition)
+
+    @staticmethod
+    def apply_addition_overlap_filter(query: Select, addition_overlap: dict[str, Any]) -> Select:
+        start_date = addition_overlap["addition_start_date"]
+        end_date = addition_overlap["addition_end_date"]
+
+        if isinstance(start_date, str):
+            start_date = datetime.fromisoformat(start_date)
+        if isinstance(end_date, str):
+            end_date = datetime.fromisoformat(end_date)
+
+        overlap_condition = and_(
+            cast(RateDetail.updated_at, Date) <= end_date.date(),
+            cast(RateDetail.updated_at, Date) >= start_date.date()
+        )
+        return query.where(overlap_condition)
+
+    @staticmethod
     def apply_validity_overlap_filter(query: Select, validity_overlap: dict[str, Any]) -> Select:
         start_date = validity_overlap["validity_start_date"]
         end_date = validity_overlap["validity_end_date"]
@@ -138,6 +177,13 @@ class SeaFclFreightRateRepository(BaseRepository):
                 or_(
                     TenantLocation.display_name.ilike(search_term),
                     TenantLocation.unlo_code.ilike(search_term),
+                    TenantLocation.country.has(
+                    or_(
+                        TenantLocation.display_name.ilike(search_term),
+                        TenantLocation.unlo_code.ilike(search_term),
+                        TenantLocation.country_code.ilike(search_term),
+                    )
+                ),
                 )
             )
             for field in location_fields
@@ -148,9 +194,43 @@ class SeaFclFreightRateRepository(BaseRepository):
                 cast(SeaFclFreightRate.serial_id, String).ilike(search_term),
                 *location_conditions,
                 SeaFclFreightRate.commodity.has(TenantCommodity.code.ilike(search_term)),
-                SeaFclFreightRate.operator.has(TenantOperator.name.ilike(search_term)),
-                SeaFclFreightRate.container.has(TenantContainer.name.ilike(search_term)),
+                SeaFclFreightRate.operator.has(
+                    or_(
+                        TenantOperator.name.ilike(search_term),
+                        TenantOperator.abbreviation.ilike(search_term),
+                        )
+                    ),
+                SeaFclFreightRate.container.has(
+                    or_(
+                        TenantContainer.name.ilike(search_term),
+                        TenantContainer.default_short_code.ilike(search_term),
+                        )
+                    ),
             )
         )
 
         return query
+
+    @staticmethod
+    def apply_services_filter(query: Select, services: dict[str, Any]) -> Select:
+        
+        conditions = []
+        
+        for service in services:
+            service_type = service["service_type"]
+            applicable_at = service["applicable_at"]
+            conditions.append(
+                SeaFclFreightRate.current_rate_services.any(
+                    and_(
+                        SeaFclFreightRateService.service_type == service_type,
+                        SeaFclFreightRateService.applicable_at == applicable_at,
+                        or_(
+                        SeaFclFreightRateCharge.sea_fcl_freight_rate_service_id == SeaFclFreightRateService.id,
+                        SeaFclFreightRateService.rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value,
+                        )
+                    ),
+                )
+            )
+
+
+        return query.where(or_(*conditions))
