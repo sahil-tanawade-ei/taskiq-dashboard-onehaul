@@ -36,7 +36,7 @@ class SeaFclFreightRateService(PrimaryDbBaseModel):
     __table_args__ = (
         UniqueConstraint(
             "sea_fcl_freight_rate_id", "sea_fcl_freight_rate_version_id",
-            "service_type", "applicable_at", name="uq_sea_fcl_freight_rate_service"
+            "service_type", "applicable_at", "transportation_leg", name="uq_sea_fcl_freight_rate_service"
         ),
     )
 

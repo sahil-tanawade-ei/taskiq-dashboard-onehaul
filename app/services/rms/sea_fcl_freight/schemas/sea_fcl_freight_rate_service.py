@@ -25,6 +25,7 @@ class BaseSeaFclFreightRateService(BaseSchema):
     applicable_at: SeaFclFreightRateServiceApplicableAt | None = None
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_id: int | None = None
+    transportation_leg: int | None = None
 
 
 class SeaFclFreightRateServiceCreate(BaseSeaFclFreightRateService):

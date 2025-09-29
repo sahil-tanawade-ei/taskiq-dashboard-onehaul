@@ -74,6 +74,22 @@ class CreateSeaFreightRateRequest(BaseSchema):
 
         return self.destination_location_id3
 
+    @computed_field
+    def is_origin_haulage_leg_1(self) -> bool:
+        return self.origin_location_id2 is not None
+
+    @computed_field
+    def is_origin_haulage_leg_2(self) -> bool:
+        return self.origin_location_id3 is not None
+
+    @computed_field
+    def is_destination_haulage_leg_1(self) -> bool:
+        return self.destination_location_id2 is not None
+
+    @computed_field
+    def is_destination_haulage_leg_2(self) -> bool:
+        return self.destination_location_id3 is not None
+
 
 class CreateSeaFreightRateResponse(BaseSchema):
     id: int
