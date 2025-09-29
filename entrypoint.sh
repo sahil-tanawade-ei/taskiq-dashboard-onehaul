@@ -11,10 +11,10 @@ if [ -f "$ENV_FILE" ]; then
 fi
 
 # Run migrations (optional, only in API container)
-if [[ "${1:-}" == "api" ]]; then
-    echo "📜 Running Alembic migrations..."
-    alembic -c app/alembic/primary.ini upgrade head
-fi
+# if [[ "${1:-}" == "api" ]]; then
+#     echo "📜 Running Alembic migrations..."
+#     alembic -c app/alembic/primary.ini upgrade head
+# fi
 
 case "${1:-}" in
   api)
