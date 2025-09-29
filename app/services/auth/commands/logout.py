@@ -41,3 +41,6 @@ class LogoutCommand(BaseCommand):
     async def _invalidate_user_session(self):
         await self.user_session_repo.invalidate_user_session(self.user_session)
         await self.user_session_repo.invalidate_user_session_cache(self.user_session)
+
+        if self.request_dto.current_session_id:
+            await self.user_session_repo.invalidate_user_session_cache_with_ids(user_id=self.user.id, session_id=self.request_dto.current_session_id)

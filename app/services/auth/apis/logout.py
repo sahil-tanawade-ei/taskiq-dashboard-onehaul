@@ -20,6 +20,7 @@ async def logout(request: Request, request_dto: ForceLogoutSession | None = Body
 
         if request_dto and request_dto.user_session_id:
             dto_payload['user_session_id'] = request_dto.user_session_id
+            dto_payload['current_session_id'] = request_dto.current_session_id
         else:
             dto_payload["user_session_id"] = request.state.session_id
 
