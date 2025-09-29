@@ -10,7 +10,7 @@ if [ -f "$ENV_FILE" ]; then
 fi
 
 # Run migrations (optional)
-alembic -c app/alembic/primary.ini upgrade head
+# alembic -c app/alembic/primary.ini upgrade head
 
 # Start FastAPI
 nohup uvicorn app.main:app --host 0.0.0.0 --port 8005 > logs/uvicorn.log 2>&1 &
