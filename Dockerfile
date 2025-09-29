@@ -14,6 +14,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy main requirements files (production only)
 COPY requirements.in requirements.in
 COPY requirements.txt requirements.txt
+COPY requirements-dev.in requirements-dev.in
+
+# Copy application code
+COPY . .
 
 # Build argument and environment variable
 ARG ENVIRONMENT=development
@@ -21,12 +25,6 @@ ENV ENVIRONMENT=${ENVIRONMENT}
 
 # Upgrade pip and install pip-tools
 RUN pip install --upgrade pip pip-tools
-
-# Install production dependencies only at build time
-RUN pip-compile requirements.in && pip-sync requirements.txt
-
-# Copy application code
-COPY . .
 
 # Expose ports
 EXPOSE 8005 5555

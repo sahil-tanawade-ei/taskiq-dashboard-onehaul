@@ -14,6 +14,10 @@ if [ "$ENVIRONMENT" = "development" ]; then
     echo "📦 Generating and installing development dependencies..."
     pip-compile requirements-dev.in
     pip install -r requirements-dev.txt
+else
+    echo "📦 Generating and installing production dependencies..."
+    pip-compile requirements.in
+    pip install -r requirements.txt
 fi
 
 # Run migrations (optional)
