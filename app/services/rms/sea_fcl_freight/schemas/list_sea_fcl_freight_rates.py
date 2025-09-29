@@ -38,7 +38,6 @@ class DirectFilterFields(BaseSchema):
     
     rate_addition_mode: RateAdditionMode | None = None
     movement_type: SeaFclFreightRateMovementType | None = None
-    movement_via_location_id: int | None = None
 
     
     origin_location_id: int | list[int] | None = None
