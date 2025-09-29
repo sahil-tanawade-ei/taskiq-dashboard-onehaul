@@ -22,8 +22,10 @@ RUN pip install pip-tools
 
 # Install dependencies based on environment
 RUN if [ "$ENVIRONMENT" = "development" ]; then \
+        pip-compile requirements-dev.in && \
         pip-sync requirements-dev.txt; \
     else \
+        pip-compile requirements.in && \
         pip-sync requirements.txt; \
     fi
 
