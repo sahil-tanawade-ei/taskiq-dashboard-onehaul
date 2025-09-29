@@ -1,7 +1,7 @@
 # Base image
 FROM python:3.13-slim
 
-# Set workdir
+# Set working directory
 WORKDIR /app
 
 # Install system dependencies
@@ -11,14 +11,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy dependency files
-COPY requirements.txt requirements.txt
-COPY requirements-dev.txt requirements-dev.txt
+# Copy dependency specification files
+COPY requirements.in requirements.in
+COPY requirements-dev.in requirements-dev.in
 
-# Install dependencies
+# Build argument and environment variable
 ARG ENVIRONMENT=development
-RUN pip install --upgrade pip
-RUN pip install pip-tools
+ENV ENVIRONMENT=${ENVIRONMENT}
+
+# Upgrade pip and install pip-tools
+RUN pip install --upgrade pip pip-tools
 
 # Install dependencies based on environment
 RUN if [ "$ENVIRONMENT" = "development" ]; then \
@@ -29,11 +31,8 @@ RUN if [ "$ENVIRONMENT" = "development" ]; then \
         pip-sync requirements.txt; \
     fi
 
-# Copy app code
+# Copy application code
 COPY . .
-
-# Default environment variable
-ENV ENVIRONMENT=${ENVIRONMENT}
 
 # Expose ports
 EXPOSE 8005 5555
