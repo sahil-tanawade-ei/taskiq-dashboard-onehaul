@@ -13,17 +13,16 @@ fi
 # alembic -c app/alembic/primary.ini upgrade head
 
 # Start FastAPI
-exec uvicorn app.main:app --host 0.0.0.0 --port 8005 > logs/uvicorn.log 2>&1 &
+exec uvicorn app.main:app --host 0.0.0.0 --port 8005
 
 # Start Celery worker
-exec celery -A celery_worker worker --loglevel=info > logs/celery.log 2>&1 &
+exec celery -A celery_worker worker --loglevel=info
 
 # Start Celery Flower
 exec celery -A celery_worker flower \
     --port=5555 \
     --url_prefix=/celery \
-    --basic_auth="${CELERY_FLOWER_USERNAME}:${CELERY_FLOWER_PASSWORD}" \
-    > logs/flower.log 2>&1 &
+    --basic_auth="${CELERY_FLOWER_USERNAME}:${CELERY_FLOWER_PASSWORD}"
 
 echo "✅ Application started for $ENVIRONMENT."
 exec "$@"
