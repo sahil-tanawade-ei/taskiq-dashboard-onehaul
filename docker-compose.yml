@@ -2,7 +2,6 @@ services:
     api:
         build:
             context: .
-            dockerfile: Dockerfile
             args:
                 ENVIRONMENT: development
         env_file:
@@ -12,11 +11,11 @@ services:
             - ./logs:/app/logs
         ports:
             - "8005:8005"
+        command: ["api"]
 
     celery_worker:
         build:
             context: .
-            dockerfile: Dockerfile
             args:
                 ENVIRONMENT: development
         env_file:
@@ -24,11 +23,11 @@ services:
         volumes:
             - .:/app
             - ./logs:/app/logs
+        command: ["worker"]
 
     celery_flower:
         build:
             context: .
-            dockerfile: Dockerfile
             args:
                 ENVIRONMENT: development
         env_file:
@@ -37,3 +36,4 @@ services:
             - "5555:5555"
         volumes:
             - ./logs:/app/logs
+        command: ["flower"]

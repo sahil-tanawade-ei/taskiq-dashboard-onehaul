@@ -11,9 +11,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements files
-COPY requirements.in requirements.in
+# Copy requirements first (for caching)
 COPY requirements.txt requirements.txt
+
+# Install dependencies (FastAPI, uvicorn, celery, alembic etc. must be in requirements.txt)
+RUN pip install --upgrade pip && pip install -r requirements.txt
 
 # Copy application code
 COPY . .
@@ -29,4 +31,4 @@ EXPOSE 8005 5555
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-CMD ["/entrypoint.sh"]
+ENTRYPOINT ["/entrypoint.sh"]

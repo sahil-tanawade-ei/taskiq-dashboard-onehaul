@@ -5,25 +5,36 @@ set -euo pipefail
 ENV_FILE=".env.${ENVIRONMENT}"
 if [ -f "$ENV_FILE" ]; then
     set -a
+    # Strip comments and blank lines
     source <(grep -v '^\s*#' "$ENV_FILE" | sed 's/[[:space:]]*#.*//')
     set +a
 fi
 
-# Run migrations (optional)
-# alembic -c app/alembic/primary.ini upgrade head
+# Run migrations (optional, only in API container)
+if [[ "${1:-}" == "api" ]]; then
+    echo "📜 Running Alembic migrations..."
+    alembic -c app/alembic/primary.ini upgrade head
+fi
 
-# Start FastAPI
-nohup uvicorn app.main:app --host 0.0.0.0 --port 8005 > logs/uvicorn.log 2>&1 &
-
-# Start Celery worker
-nohup celery -A celery_worker worker --loglevel=info > logs/celery.log 2>&1 &
-
-# Start Celery Flower
-nohup celery -A celery_worker flower \
-    --port=5555 \
-    --url_prefix=/celery \
-    --basic_auth="${CELERY_FLOWER_USERNAME}:${CELERY_FLOWER_PASSWORD}" \
-    > logs/flower.log 2>&1 &
-
-echo "✅ Application started for $ENVIRONMENT."
-exec "$@"
+case "${1:-}" in
+  api)
+    echo "🚀 Starting FastAPI on port 8005..."
+    exec uvicorn app.main:app --host 0.0.0.0 --port 8005 --reload
+    ;;
+  worker)
+    echo "⚙️ Starting Celery worker..."
+    exec celery -A celery_worker worker --loglevel=info
+    ;;
+  flower)
+    echo "🌸 Starting Celery Flower on port 5555..."
+    exec celery -A celery_worker flower \
+      --port=5555 \
+      --url_prefix=/celery \
+      --basic_auth="${CELERY_FLOWER_USERNAME}:${CELERY_FLOWER_PASSWORD}"
+    ;;
+  *)
+    echo "❌ Unknown service: ${1:-}"
+    echo "Usage: entrypoint.sh [api|worker|flower]"
+    exit 1
+    ;;
+esac
