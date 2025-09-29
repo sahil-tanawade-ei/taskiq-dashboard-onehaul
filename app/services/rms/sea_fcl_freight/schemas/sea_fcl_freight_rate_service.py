@@ -49,6 +49,8 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_type: SeaFclFreightRateServiceRateSourceType
     rate_source_id: int | None = None
+    transportation_leg: int | None = None
+    transportation_mode: SeaFclFreightRateTransportationMode | None = None
 
     @computed_field
     def service_name(self) -> str | None:
