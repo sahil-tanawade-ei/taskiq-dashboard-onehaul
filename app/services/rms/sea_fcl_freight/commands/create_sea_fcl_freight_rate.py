@@ -121,8 +121,14 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         haulage_legs = ['origin_haulage_leg_1', 'origin_haulage_leg_2', 'destination_haulage_leg_1', 'destination_haulage_leg_2']
 
         for leg in haulage_legs:
+
             applicable_at = str(leg).split('_', maxsplit=1)[0]
             transportation_leg = int(str(leg).split('leg_', maxsplit=1)[1])
+
+            is_leg_exists = getattr(self.request_dto, f"is_{leg}", None)
+
+            if not is_leg_exists:
+                continue
 
             mode_key = f"{applicable_at}_transportation_mode{transportation_leg}"
             transportation_mode = getattr(self.request_dto, mode_key, None)
