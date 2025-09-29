@@ -11,6 +11,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
+# Build argument and environment variable
+ARG ENVIRONMENT=development
+ARG GITHUB_TOKEN
+ENV ENVIRONMENT=${ENVIRONMENT}
+ENV GITHUB_TOKEN=${GITHUB_TOKEN}
+
 # Copy requirements first (for caching)
 COPY requirements.txt requirements.txt
 
@@ -19,10 +25,6 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 
 # Copy application code
 COPY . .
-
-# Build argument and environment variable
-ARG ENVIRONMENT=development
-ENV ENVIRONMENT=${ENVIRONMENT}
 
 # Expose ports
 EXPOSE 8005 5555
