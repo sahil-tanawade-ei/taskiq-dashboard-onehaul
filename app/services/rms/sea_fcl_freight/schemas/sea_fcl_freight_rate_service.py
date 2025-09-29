@@ -16,6 +16,7 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_charge import
     SeaFclFreightRateChargeReadWithCharge,
 )
 
+
 # =============================== Base & Create Schemas =================================
 
 class BaseSeaFclFreightRateService(BaseSchema):
@@ -69,6 +70,9 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
         if self.service_type == ServiceType.SEA_FCL_FREIGHT.value:
             return True
 
+        if self.service_type == ServiceType.HAULAGE_FREIGHT.value:
+            return True
+
         trade_type = self._ctx.get('trade_type')
 
         if trade_type is None:
@@ -96,6 +100,7 @@ class SeaFclFreightRateServiceReadSummaryWithCharges(SeaFclFreightRateServiceRea
 class SeaFclFreightRateServiceReadSummaryWithChargesSummary(SeaFclFreightRateServiceReadSummary):
     sea_fcl_freight_rate_charges: list[SeaFclFreightRateChargeReadWithCharge] | None = Field(..., alias='charges')
     mandatory_charges: list[TenantChargeCodeSummaryRead] | None = None
+
 
 # =============================== Update Schemas =================================
 
