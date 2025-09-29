@@ -271,21 +271,19 @@ class SeaFclFreightRateRepository(BaseRepository):
             return query
 
         if isinstance(origin_id, int):
-            conds = [
+            conditions = [
                 SeaFclFreightRate.origin_location_id == origin_id,
                 SeaFclFreightRate.origin_leg1_location_id == origin_id,
                 SeaFclFreightRate.origin_main_port_id == origin_id,
             ]
         else:
-            if not origin_id:
-                return query
-            conds = [
+            conditions = [
                 SeaFclFreightRate.origin_location_id.in_(origin_id),
                 SeaFclFreightRate.origin_leg1_location_id.in_(origin_id),
                 SeaFclFreightRate.origin_main_port_id.in_(origin_id),
             ]
 
-        return query.where(or_(*conds))
+        return query.where(or_(*conditions))
 
 
     @staticmethod
@@ -295,18 +293,16 @@ class SeaFclFreightRateRepository(BaseRepository):
             return query
 
         if isinstance(destination_id, int):
-            conds = [
+            conditions = [
                 SeaFclFreightRate.destination_location_id == destination_id,
                 SeaFclFreightRate.destination_leg1_location_id == destination_id,
                 SeaFclFreightRate.destination_main_port_id == destination_id,
             ]
         else:
-            if not destination_id:
-                return query
-            conds = [
+            conditions = [
                 SeaFclFreightRate.destination_location_id.in_(destination_id),
                 SeaFclFreightRate.destination_leg1_location_id.in_(destination_id),
                 SeaFclFreightRate.destination_main_port_id.in_(destination_id),
             ]
 
-        return query.where(or_(*conds))
+        return query.where(or_(*conditions))
