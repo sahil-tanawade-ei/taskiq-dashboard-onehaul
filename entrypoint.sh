@@ -4,19 +4,33 @@ set -euo pipefail
 # Load environment variables
 ENV_FILE=".env.${ENVIRONMENT}"
 if [ -f "$ENV_FILE" ]; then
-    echo "📂 Loading environment variables from $ENV_FILE..."
     set -a
     source <(grep -v '^\s*#' "$ENV_FILE" | sed 's/[[:space:]]*#.*//')
     set +a
-else
-    echo "❌ Environment file $ENV_FILE not found!"
-    exit 1
 fi
 
-# Run database migrations only if FastAPI service
-if [ "$1" = "backend" ]; then
-    echo "📂 Running database migrations..."
-    alembic -c app/alembic/primary.ini upgrade head
+# Generate and install dev dependencies at runtime
+if [ "$ENVIRONMENT" = "development" ]; then
+    echo "📦 Generating and installing development dependencies..."
+    pip-compile requirements-dev.in
+    pip install -r requirements-dev.txt
 fi
 
+# Run migrations (optional)
+alembic -c app/alembic/primary.ini upgrade head
+
+# Start FastAPI
+nohup uvicorn app.main:app --host 0.0.0.0 --port 8005 > logs/uvicorn.log 2>&1 &
+
+# Start Celery worker
+nohup celery -A celery_worker worker --loglevel=info > logs/celery.log 2>&1 &
+
+# Start Celery Flower
+nohup celery -A celery_worker flower \
+    --port=5555 \
+    --url_prefix=/celery \
+    --basic_auth="${CELERY_FLOWER_USERNAME}:${CELERY_FLOWER_PASSWORD}" \
+    > logs/flower.log 2>&1 &
+
+echo "✅ Application started for $ENVIRONMENT."
 exec "$@"

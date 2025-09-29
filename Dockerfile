@@ -11,9 +11,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy dependency specification files
+# Copy main requirements files (production only)
 COPY requirements.in requirements.in
-COPY requirements-dev.in requirements-dev.in
+COPY requirements.txt requirements.txt
 
 # Build argument and environment variable
 ARG ENVIRONMENT=development
@@ -22,14 +22,8 @@ ENV ENVIRONMENT=${ENVIRONMENT}
 # Upgrade pip and install pip-tools
 RUN pip install --upgrade pip pip-tools
 
-# Install dependencies based on environment
-RUN if [ "$ENVIRONMENT" = "development" ]; then \
-        pip-compile requirements-dev.in && \
-        pip-sync requirements-dev.txt; \
-    else \
-        pip-compile requirements.in && \
-        pip-sync requirements.txt; \
-    fi
+# Install production dependencies only at build time
+RUN pip-compile requirements.in && pip-sync requirements.txt
 
 # Copy application code
 COPY . .
