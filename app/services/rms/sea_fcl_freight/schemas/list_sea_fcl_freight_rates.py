@@ -60,7 +60,7 @@ class DirectFilterFields(BaseSchema):
         SeaFclFreightRateTransportationMode] | None = None
 
     movement_type: SeaFclFreightRateMovementType | list[SeaFclFreightRateMovementType] | None = None
-    movement_via_location_id: int | list[int] | None = None
+    movement_via_location_ids: int | list[int] | None = None
 
     trade_type: TradeType | list[TradeType] | None = None
     operator_id: int | list[int] | None = None
