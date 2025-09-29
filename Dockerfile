@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy main requirements files (production only)
+# Copy requirements files
 COPY requirements.in requirements.in
 COPY requirements.txt requirements.txt
 COPY requirements-dev.in requirements-dev.in
@@ -22,9 +22,6 @@ COPY . .
 # Build argument and environment variable
 ARG ENVIRONMENT=development
 ENV ENVIRONMENT=${ENVIRONMENT}
-
-# Upgrade pip and install pip-tools
-RUN pip install --upgrade pip pip-tools
 
 # Expose ports
 EXPOSE 8005 5555

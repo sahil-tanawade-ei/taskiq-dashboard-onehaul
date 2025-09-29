@@ -1,6 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 
+# Ensure logs directory exists
+mkdir -p logs
+
 # Load environment variables
 ENV_FILE=".env.${ENVIRONMENT}"
 if [ -f "$ENV_FILE" ]; then
@@ -9,32 +12,34 @@ if [ -f "$ENV_FILE" ]; then
     set +a
 fi
 
-# Generate and install dev dependencies at runtime
+# Install dependencies at runtime
 if [ "$ENVIRONMENT" = "development" ]; then
-    echo "📦 Generating and installing development dependencies..."
+    echo "📦 Installing development dependencies..."
+    pip install --upgrade pip pip-tools
     pip-compile requirements-dev.in
     pip install -r requirements-dev.txt
 else
-    echo "📦 Generating and installing production dependencies..."
+    echo "📦 Installing production dependencies..."
+    pip install --upgrade pip pip-tools
     pip-compile requirements.in
     pip install -r requirements.txt
 fi
 
-# Run migrations (optional)
+# Run migrations
 alembic -c app/alembic/primary.ini upgrade head
 
-# Start FastAPI
-nohup uvicorn app.main:app --host 0.0.0.0 --port 8005 > logs/uvicorn.log 2>&1 &
+# Start all services in foreground
+echo "🚀 Starting FastAPI..."
+uvicorn app.main:app --host 0.0.0.0 --port 8005 &
 
-# Start Celery worker
-nohup celery -A celery_worker worker --loglevel=info > logs/celery.log 2>&1 &
+echo "🚀 Starting Celery worker..."
+celery -A celery_worker worker --loglevel=info &
 
-# Start Celery Flower
-nohup celery -A celery_worker flower \
+echo "🚀 Starting Celery Flower..."
+celery -A celery_worker flower \
     --port=5555 \
     --url_prefix=/celery \
-    --basic_auth="${CELERY_FLOWER_USERNAME}:${CELERY_FLOWER_PASSWORD}" \
-    > logs/flower.log 2>&1 &
+    --basic_auth="${CELERY_FLOWER_USERNAME}:${CELERY_FLOWER_PASSWORD}" &
 
-echo "✅ Application started for $ENVIRONMENT."
-exec "$@"
+# Wait for all background processes to exit
+wait
