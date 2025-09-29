@@ -14,7 +14,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy requirements files
 COPY requirements.in requirements.in
 COPY requirements.txt requirements.txt
-COPY requirements-dev.in requirements-dev.in
 
 # Copy application code
 COPY . .
