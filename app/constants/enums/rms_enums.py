@@ -66,6 +66,7 @@ class SeaFclFreightRateTransportationMode(Enum):
     ROAD = "road"
     RAIL = "rail"
     BARGE = "barge"
+    TRAILER = "trailer"
 
 
 class SeaFclFreightRateVersionState(Enum):

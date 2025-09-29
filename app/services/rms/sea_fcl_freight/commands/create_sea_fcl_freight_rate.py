@@ -59,6 +59,8 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         if self.request_dto.with_services:
             await self._create_sea_fcl_freight_rate_services(sea_fcl_freight_rate, rate_version)
 
+        await self.db_session.commit()
+
         return CreateSeaFreightRateResponse.model_validate(sea_fcl_freight_rate)
 
     async def _get_create_dto(self) -> SeaFclFreightRateCreate:
@@ -121,14 +123,19 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         for leg in haulage_legs:
             applicable_at = str(leg).split('_', maxsplit=1)[0]
             transportation_leg = int(str(leg).split('leg_', maxsplit=1)[1])
+
+            mode_key = f"{applicable_at}_transportation_mode{transportation_leg}"
+            transportation_mode = getattr(self.request_dto, mode_key, None)
+
             service_dto = CreateSeaFclFreightRateServiceRequest.model_validate({
                 'sea_fcl_freight_rate_id': freight_rate.id,
                 'sea_fcl_freight_rate_version_id': rate_version.id,
                 'service_type': ServiceType.HAULAGE_FREIGHT,
                 'applicable_at': applicable_at,
-                'transportation_leg': transportation_leg
-            })
+                'transportation_leg': transportation_leg,
+                'transportation_mode': transportation_mode
 
+            })
             await CreateSeaFclFreightRateService(request_dto=service_dto, db_session=self.db_session).run()
 
 

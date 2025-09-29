@@ -5,7 +5,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateServiceRateSourceType,
-    SeaFclFreightRateServiceState,
+    SeaFclFreightRateServiceState, SeaFclFreightRateTransportationMode,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.charge_codes.schemas.tenant_charge_code import (
@@ -26,6 +26,7 @@ class BaseSeaFclFreightRateService(BaseSchema):
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_id: int | None = None
     transportation_leg: int | None = None
+    transportation_mode: SeaFclFreightRateTransportationMode | None = None
 
 
 class SeaFclFreightRateServiceCreate(BaseSeaFclFreightRateService):
