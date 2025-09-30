@@ -20,7 +20,7 @@ celery_app.conf.update(
     broker_use_ssl={
         "ssl_cert_reqs": ssl.CERT_NONE
     },
-    result_backend_transport_options={
+    redis_backend_use_ssl={
         "ssl_cert_reqs": ssl.CERT_NONE
     },
     task_track_started=True,
