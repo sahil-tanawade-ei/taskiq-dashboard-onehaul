@@ -8,6 +8,7 @@ class ForceLogoutSession(BaseSchema):
 class LogoutRequest(BaseSchema):
     user_id: int
     user_session_id: int
+    current_session_id: int | None = None
 
 
 class LogoutResponse(BaseSchema):

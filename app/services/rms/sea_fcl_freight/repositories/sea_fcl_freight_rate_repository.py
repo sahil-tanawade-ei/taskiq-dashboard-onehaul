@@ -145,6 +145,31 @@ class SeaFclFreightRateRepository(BaseRepository):
         return query.where(overlap_condition)
 
     @staticmethod
+    def apply_rate_source_filter(query: Select, rate_source: str) -> Select:
+        if rate_source:
+            return query.where(RateDetail.rate_source == rate_source)
+        
+    @staticmethod
+    def apply_validity_basis_filter(query: Select, validity_basis: str) -> Select:
+        if validity_basis:
+            return query.join(SeaFclFreightRate.current_rate_version).where(SeaFclFreightRateVersion.validity_basis == validity_basis)
+    
+    @staticmethod
+    def apply_added_by_user_id_filter(query: Select, added_by_user_id: str) -> Select:
+        if added_by_user_id:
+            return query.join(RateDetail.added_by_user).where(RateDetail.added_by_user_id == added_by_user_id)
+    
+    @staticmethod
+    def apply_procuring_entity_id_filter(query: Select, procuring_entity_id: str) -> Select:
+        if procuring_entity_id:
+            return query.join(RateDetail.added_by_user).where(RateDetail.procuring_entity_id == procuring_entity_id)
+    
+    @staticmethod
+    def apply_procured_by_user_id_filter(query: Select, procured_by_user_id: str) -> Select:
+        if procured_by_user_id:
+            return query.join(RateDetail.added_by_user).where(RateDetail.procured_by_user_id == procured_by_user_id)
+        
+    @staticmethod
     def apply_validity_overlap_filter(query: Select, validity_overlap: dict[str, Any]) -> Select:
         start_date = validity_overlap["validity_start_date"]
         end_date = validity_overlap["validity_end_date"]
@@ -188,11 +213,14 @@ class SeaFclFreightRateRepository(BaseRepository):
             )
             for field in location_fields
         ]
+        
+        rate_source_condition = RateDetail.rate_source_id.ilike(search_term)
 
         query = query.where(
             or_(
                 cast(SeaFclFreightRate.serial_id, String).ilike(search_term),
                 *location_conditions,
+                rate_source_condition,
                 SeaFclFreightRate.commodity.has(TenantCommodity.code.ilike(search_term)),
                 SeaFclFreightRate.operator.has(
                     or_(
@@ -232,5 +260,49 @@ class SeaFclFreightRateRepository(BaseRepository):
                 )
             )
 
+
+        return query.where(or_(*conditions))
+    
+
+    @staticmethod
+    def apply_origin_id_filter(query: Select, origin_id: int | list[int] | None) -> Select:
+
+        if not origin_id:
+            return query
+
+        if isinstance(origin_id, int):
+            conditions = [
+                SeaFclFreightRate.origin_location_id == origin_id,
+                SeaFclFreightRate.origin_leg1_location_id == origin_id,
+                SeaFclFreightRate.origin_main_port_id == origin_id,
+            ]
+        else:
+            conditions = [
+                SeaFclFreightRate.origin_location_id.in_(origin_id),
+                SeaFclFreightRate.origin_leg1_location_id.in_(origin_id),
+                SeaFclFreightRate.origin_main_port_id.in_(origin_id),
+            ]
+
+        return query.where(or_(*conditions))
+
+
+    @staticmethod
+    def apply_destination_id_filter(query: Select, destination_id: int | list[int] | None) -> Select:
+        
+        if not destination_id:
+            return query
+
+        if isinstance(destination_id, int):
+            conditions = [
+                SeaFclFreightRate.destination_location_id == destination_id,
+                SeaFclFreightRate.destination_leg1_location_id == destination_id,
+                SeaFclFreightRate.destination_main_port_id == destination_id,
+            ]
+        else:
+            conditions = [
+                SeaFclFreightRate.destination_location_id.in_(destination_id),
+                SeaFclFreightRate.destination_leg1_location_id.in_(destination_id),
+                SeaFclFreightRate.destination_main_port_id.in_(destination_id),
+            ]
 
         return query.where(or_(*conditions))

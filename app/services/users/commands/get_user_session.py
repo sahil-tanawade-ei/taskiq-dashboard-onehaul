@@ -9,6 +9,7 @@ from app.constants.enums.user_session_enums import UserSessionMappingState, User
 from app.core.error_handler import AppValidationError
 from app.core.redis_cache import redis_cache
 from app.extensions.base_command import BaseCommand
+from app.services.auth.helper.auth_helper import max_session_limit_reached
 from app.services.tenant.commands.get_tenant_user_navigation_preferences import (
     GetTenantUserNavPreference,
 )
@@ -177,6 +178,10 @@ class GetUserSession(BaseCommand):
 
         await self.set_default_tenant_entity(tenant_entities, navigation_preferences)
 
+        active_session_counts = await self.user_session_repo.get_user_active_session_counts(
+            user_id= tenant_user.user_id)
+        is_max_session_limit_reached = max_session_limit_reached(active_session_counts)
+
         tenant_user_data = tenant_user.to_dict()
         tenant_user_data["allowed_platform_modes"] = allowed_platform_modes
 
@@ -186,6 +191,8 @@ class GetUserSession(BaseCommand):
             "user": tenant_user.user.to_dict() if hasattr(tenant_user.user, "to_dict") else tenant_user.user.__dict__,
             "tenant_entities": tenant_entities,
             "navigation_preferences": navigation_preferences,
+            "active_session_counts": active_session_counts,
+            "is_max_session_limit_reached": is_max_session_limit_reached
         }
 
         await redis_cache.set(self._get_cached_key(), json.dumps(response, default=str))
