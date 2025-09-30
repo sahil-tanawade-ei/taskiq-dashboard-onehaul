@@ -447,7 +447,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             matched = None
 
             for item in res.data:
-                if getattr(item, 'utility_commodity_id', None) == main['id']:
+                if getattr(item, 'utility_commodity_id', None) == int(main['id']):
                     matched = item
                     break
             main['utility_commodity_id'] = main['id']
@@ -460,11 +460,14 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             filters = AllowedFilterFields(utility_operator_id=main['id'])
             dto = ListTenantOperatorsRequestDto(filters=filters)
             res = await ListTenantOperators(request_dto=dto, db_session = self.db_session).execute()
-            main['utility_operator_id'] = main['id']
             matched = None
             for item in res.data:
-                if getattr(item, 'utility_operator_id', None) == main['id']:
+                if getattr(item, 'utility_operator_id', None) == int(main['id']):
                     matched = item
                     break
+
+            main['utility_operator_id'] = main['id']
+
             main['id'] = matched.id if matched else None
+
             return main
