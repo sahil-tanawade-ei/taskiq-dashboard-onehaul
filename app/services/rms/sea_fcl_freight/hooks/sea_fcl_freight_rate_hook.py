@@ -54,7 +54,7 @@ class SeaFclFreightRateHook(BaseHooks):
         if origin_location.type != LocationType.FACILITY.value:
             raise AppValidationError(details={"error": "Origin location must be a facility."})
 
-        if origin_location.facility_type not in [LocationFacilityType.SEAPORT.value, LocationFacilityType.ICD.value]:
+        if origin_location.facility_type not in [LocationFacilityType.SEAPORT.value, LocationFacilityType.DEPOT.value, LocationFacilityType.ICD.value]:
             raise AppValidationError(details={"error": "Origin location must be a seaport or ICD."})
 
         locations = [
@@ -123,7 +123,7 @@ class SeaFclFreightRateHook(BaseHooks):
             raise AppValidationError(details={"error": "Destination location must be a facility."})
 
         if destination_location.facility_type not in [LocationFacilityType.SEAPORT.value,
-                                                      LocationFacilityType.ICD.value]:
+                                                      LocationFacilityType.ICD.value, LocationFacilityType.DEPOT.value]:
             raise AppValidationError(
                 details={"error": "Destination location must be a seaport or ICD."})
 

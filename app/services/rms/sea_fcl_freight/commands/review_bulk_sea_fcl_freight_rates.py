@@ -88,6 +88,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         for row in rows:
             rate_data = self._build_rate_data(row)
+
             validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
             rate_dtos.append(validated_rate)
 
@@ -128,6 +129,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "services": self._build_services(row.get("services", {})),
         }
 
+
     def _build_services(self, services_data: dict[str, Any]) -> list[BulkSeaFclFreightRateService]:
         services: list[BulkSeaFclFreightRateService] = []
 
@@ -140,7 +142,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             charges = []
             for code, charge in service_data.get("line_items", {}).items():
                 charge_code_id = int(code.split("_")[-1])
-                currency = charge.get("currency")
+
+                currency = charge.get("currency", {}).get("alphabetic_code")
                 unit = charge.get("unit")
                 value = float(charge["value"]) if charge.get("value") else None
 

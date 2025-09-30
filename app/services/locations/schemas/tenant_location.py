@@ -358,7 +358,7 @@ class TenantLocationWithCountryRead(BaseSchema):
     id: int
     name: str
     display_name: str
-    country_id: int
+    country_id: int | None = None
     type: LocationType
     facility_type: LocationFacilityType | None = None
     country: TenantLocationReadSummary | None = None
