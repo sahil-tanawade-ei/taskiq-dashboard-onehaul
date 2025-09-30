@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt
+from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, RateAdditionMode
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.find_or_create_tenant_location import (
@@ -42,7 +42,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
     async def execute(self) -> CreateSeaFreightRateResponse:
         rate_detail = await self.rate_detail_repo.find_by('id', self.request_dto.rate_detail_id)
-
+        breakpoint()
         if rate_detail is None:
             raise AppValidationError(f"Rate detail with id {self.request_dto.rate_detail_id} does not exist.")
 
@@ -57,7 +57,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         )
 
         if self.request_dto.with_services:
-            await self._create_sea_fcl_freight_rate_services(sea_fcl_freight_rate, rate_version)
+            await self._create_sea_fcl_freight_rate_services(sea_fcl_freight_rate, rate_version, rate_detail)
 
         await self.db_session.commit()
 
@@ -96,7 +96,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
         return SeaFclFreightRateCreate.model_validate(updated_data)
 
-    async def _create_sea_fcl_freight_rate_services(self, freight_rate, rate_version):
+    async def _create_sea_fcl_freight_rate_services(self, freight_rate, rate_version, rate_detail):
         services = ['origin_sea_fcl_local', 'destination_sea_fcl_local', 'sea_fcl_freight']
 
         #services = ['origin_document_and_admin', 'origin_port_and_terminal', 'destination_document_and_admin','destination_port_and_terminal', 'sea_fcl_freight']
@@ -117,8 +117,11 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
                 'applicable_at': applicable_at,
             })
 
-            await CreateSeaFclFreightRateService(request_dto=service_dto, db_session=self.db_session).run()
+            await CreateSeaFclFreightRateService(s=service_dto, db_session=self.db_session).run()
 
+        if rate_detail.rate_addition_mode != RateAdditionMode.QUICK_ADD.value:
+
+            return
         haulage_legs = ['origin_haulage_leg_1', 'origin_haulage_leg_2', 'destination_haulage_leg_1', 'destination_haulage_leg_2']
 
         for leg in haulage_legs:
