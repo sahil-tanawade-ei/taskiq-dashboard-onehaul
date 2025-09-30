@@ -46,6 +46,12 @@ from app.constants.enums.rms_enums import (
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.commodities.commands.list_tenant_commodities import ListTenantCommodities
+from app.services.commodities.schemas.list_tenant_commodities import ListTenantCommoditiesRequestDto
+from app.services.containers.commands.list_tenant_containers import ListTenantContainers
+from app.services.containers.schemas.list_tenant_containers import ListTenantContainersRequestDto
+from app.services.operators.commands.list_tenant_operators import ListTenantOperators
+from app.services.operators.schemas.list_tenant_operators import ListTenantOperatorsRequestDto
 from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 
@@ -73,7 +79,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         for batch in csv_manager.csv_url_to_json_batches(self.request_dto.csv_url, batch_size=20):
             for idx, row in enumerate(batch):
                 row = self._prepare_row(row)
-                self._validate_row(row)
+                row = await self._validate_row(row)
                 batch[idx] = row
 
             all_rows.extend(batch)
@@ -108,52 +114,37 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         return deep_parse_json(row)
 
-    def _validate_row(self, row: dict[str, Any]) -> None:
+    async def _validate_row(self, row: dict[str, Any]) -> dict[str, Any]:
         self._validate_movement_type(row)
-        self._validate_free_days(row, "origin_free_days")
-        self._validate_free_days(row, "destination_free_days")
-        self._validate_added_services(row)
+        await self._validate_free_days(row, "origin_free_days")
+        await self._validate_free_days(row, "destination_free_days")
+        await self._validate_added_services(row)
 
-        self._validate_location_group(row, prefix="origin")
-        self._validate_location_group(row, prefix="destination")
-        self._validate_movement_via_location(row)
+        await self._validate_location_group(row, prefix="origin")
+        await self._validate_location_group(row, prefix="destination")
+        await self._validate_movement_via_location(row)
 
-        self._validate_entity(
+        await self._validate_entity(
             row, "container", SearchTypesenseContainers, SearchTypeSenseContainersRequest,
             0.3, 0.2
         )
-        self._validate_entity(
+        await self._validate_entity(
             row, "commodity", SearchTypesenseCommodities, SearchTypeSenseCommoditiesRequest,
             0.7, 0.3
         )
-        self._validate_entity(
+        await self._validate_entity(
             row, "operator", SearchTypesenseOperatorsShippingLine, SearchTypeSenseOperatorsShippingLineRequest,
             0.3, 0.1
         )
-        self._validate_validities(row)
-        self._validate_enum(row, "validity_basis", SeaFclFreightRateValidityBasis)
-        self._validate_services(row)
+        await self._validate_validities(row)
+        await self._validate_enum(row, "validity_basis", SeaFclFreightRateValidityBasis)
+        await self._validate_services(row)
 
         if row["error"]:
             row["error"] = json.dumps(row["error"])
+        return row
 
-    @staticmethod
-    def _add_error(row: dict[str, Any], field: str, message: str, suggestions: list | None = None) -> None:
-        row["error"].setdefault(field, {})
-        row["error"][field]["message"] = message
-        if suggestions:
-            row["error"][field]["suggestions"] = suggestions
-        row["is_valid"] = False
-
-    def _validate_enum(self, row: dict[str, Any], field: str, enum_cls: type[Enum]) -> None:
-        value = row.get(field)
-
-        possible_values = [str(e.value) for e in enum_cls]
-
-        if not value or value not in possible_values:
-            self._add_error(row, field, f"Invalid {field}", possible_values)
-
-    def _validate_entity(self, row, field, search_cls, schema_cls, min_conf: float, suggest_conf: float):
+    async def _validate_entity(self, row, field, search_cls, schema_cls, min_conf: float, suggest_conf: float):
         value = row.get(field)
 
         if not value:
@@ -174,11 +165,13 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         main = result.data[0] if (result.data and result.data[0].get("confidence_score", 0) >= min_conf) else None
 
+
         suggestions = [i for i in result.data if i.get("confidence_score", 0) >= suggest_conf] if not main else []
 
         if not main:
             self._add_error(row, field, f"Invalid {field}.", suggestions)
         else:
+            main = await self.set_tenant_entity_id(field, main)
             row[field] = json.dumps(main)
 
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
@@ -195,7 +188,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 list(SeaFclFreightRateMovementType._value2member_map_)
             )
 
-    def _validate_free_days(self, row: dict[str, Any], key: str) -> None:
+    async def _validate_free_days(self, row: dict[str, Any], key: str) -> None:
         free_days = row[key]
 
         if not free_days:
@@ -216,7 +209,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         row[key] = json.dumps(free_days)
 
-    def _validate_added_services(self, row: dict[str, Any]) -> None:
+    async def _validate_added_services(self, row: dict[str, Any]) -> None:
         added_services = row.get("added_services")
 
         if added_services is None:
@@ -235,7 +228,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 f"Invalid service(s): {', '.join(invalid_services)}", list(valid_services)
             )
 
-    def _validate_location_group(self, row: dict[str, Any], prefix: str) -> None:
+    async def _validate_location_group(self, row: dict[str, Any], prefix: str) -> None:
         for idx, facility_types in {
             1: [LocationFacilityType.SEAPORT.value, LocationFacilityType.DEPOT.value, LocationFacilityType.ICD.value],
             2: [LocationFacilityType.SEAPORT.value, LocationFacilityType.ICD.value],
@@ -277,7 +270,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         if mode not in possible_modes:
             self._add_error(row, key, f"Invalid transportation mode: {mode}", possible_modes)
 
-    def _validate_movement_via_location(self, row: dict[str, Any]) -> None:
+    async def _validate_movement_via_location(self, row: dict[str, Any]) -> None:
         key = "movement_via_location"
 
         if not row.get(key):
@@ -314,7 +307,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         return {"main_location": main_location, "suggestions": suggestions}
 
-    def _validate_validities(self, row: dict[str, Any]) -> None:
+    async def _validate_validities(self, row: dict[str, Any]) -> None:
         start, end = row.get("validity_start_date"), row.get("validity_end_date")
 
         if not start:
@@ -324,7 +317,24 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         if start and end and start >= end:
             self._add_error(row, "validity_start_date", "Start date must be before end date.")
 
-    def _validate_services(self, row: dict[str, Any]) -> None:
+    async def _validate_enum(self, row: dict[str, Any], field: str, enum_cls: type[Enum]) -> None:
+        value = row.get(field)
+
+        if value is None:
+            return
+
+        if not isinstance(value, str):
+            value = str(value)
+
+        if value.lower() in [e.value for e in enum_cls]:
+            row[field] = value
+            return
+
+        suggestions = [e.value for e in enum_cls if e.value.startswith(value.lower())]
+
+        self._add_error(row, field, f"Invalid {field}.", suggestions)
+
+    async def _validate_services(self, row: dict[str, Any]) -> None:
         services = row.get("services")
 
         if not services:
@@ -405,3 +415,56 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         )
 
         await UpdateRateDetailSession(db_session=self.db_session, request_dto=update_dto).run()
+
+    def _add_error(self, row: dict[str, Any], field: str, message: str, suggestions: list | None = None) -> None:
+        row["error"].setdefault(field, {})
+        row["error"][field]["message"] = message
+        if suggestions:
+            row["error"][field]["suggestions"] = suggestions
+        row["is_valid"] = False
+
+    async def set_tenant_entity_id(self, field: str, main) -> None:
+        if field == 'container':
+            from app.services.containers.schemas.list_tenant_containers import AllowedFilterFields
+            filters = AllowedFilterFields(utility_container_id=main['id'])
+            dto = ListTenantContainersRequestDto(filters=filters)
+            res = await ListTenantContainers(request_dto=dto, db_session = self.db_session).execute()
+            matched = None
+            for item in res.data:
+                if getattr(item, 'utility_container_id', None) == int(main['id']):
+                    matched = item
+                    break
+            main['utility_container_id'] = main['id']
+
+            main['id'] = matched.id if matched else None
+            return main
+
+        if field == 'commodity':
+            from app.services.commodities.schemas.list_tenant_commodities import AllowedFilterFields
+            filters = AllowedFilterFields(utility_commodity_id=main['id'])
+            dto = ListTenantCommoditiesRequestDto(filters=filters)
+            res = await ListTenantCommodities(request_dto=dto, db_session = self.db_session).execute()
+            matched = None
+
+            for item in res.data:
+                if getattr(item, 'utility_commodity_id', None) == main['id']:
+                    matched = item
+                    break
+            main['utility_commodity_id'] = main['id']
+
+            main['id'] = matched.id if matched else None
+            return main
+
+        if field == 'operator':
+            from app.services.operators.schemas.list_tenant_operators import AllowedFilterFields
+            filters = AllowedFilterFields(utility_operator_id=main['id'])
+            dto = ListTenantOperatorsRequestDto(filters=filters)
+            res = await ListTenantOperators(request_dto=dto, db_session = self.db_session).execute()
+            main['utility_operator_id'] = main['id']
+            matched = None
+            for item in res.data:
+                if getattr(item, 'utility_operator_id', None) == main['id']:
+                    matched = item
+                    break
+            main['id'] = matched.id if matched else None
+            return main

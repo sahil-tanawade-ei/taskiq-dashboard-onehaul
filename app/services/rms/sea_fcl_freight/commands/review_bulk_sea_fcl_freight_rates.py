@@ -1,7 +1,8 @@
 from typing import Any
 
+from requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
-from utility_app.constants.enums.global_enums import ServiceType
+from utility_app.constants.enums.global_enums import ServiceType, TradeType
 
 from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, RateDetailSessionSessionType, \
     RateDetailSessionState
@@ -48,9 +49,10 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         },
     }
 
-    def __init__(self, request_dto: ReviewBulkSeaFclFreightRatesRequest, db_session: AsyncSession):
+    def __init__(self, request_dto: ReviewBulkSeaFclFreightRatesRequest, db_session: AsyncSession, request: Request):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
+        self.request =request
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 
     async def execute(self) -> ReviewBulkSeaFclFreightRatesResponse:
@@ -74,7 +76,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 await self._create_sea_fcl_freight_rates(prepared_rows)
 
         if self.request_dto.rate_detail_session_id:
-            await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, csv_url)
+            await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, self.request_dto.csv_url)
 
 
         return ReviewBulkSeaFclFreightRatesResponse.model_validate(
@@ -82,17 +84,19 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         )
 
     async def _create_sea_fcl_freight_rates(self, rows: list[dict[str, Any]]) -> None:
-        rate_dtos: list[BulkSeaFclFreightRateAttributes] = [
-            BulkSeaFclFreightRateAttributes.model_validate(self._build_rate_data(row))
-            for row in rows
-        ]
+        rate_dtos: list[BulkSeaFclFreightRateAttributes] = []
+
+        for row in rows:
+            rate_data = self._build_rate_data(row)
+            validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
+            rate_dtos.append(validated_rate)
 
         bulk_request = BulkCreateSeaFclFreightRateRequest(
             rate_detail_id=self.request_dto.rate_detail_id,
             sea_fcl_freight_rates=rate_dtos,
         )
 
-        bulk_request = BulkCreateSeaFclFreightRate(db_session=self.db_session, request_dto=bulk_request).run()
+        await BulkCreateSeaFclFreightRate(db_session=self.db_session, request_dto=bulk_request, request=self.request).run()
 
 
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
@@ -114,7 +118,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "operator_id": self._get_id(row.get("operator")),
             "commodity_id": self._get_id(row.get("commodity")),
             "container_id": self._get_id(row.get("container")),
-            "trade_type": row.get("trade_type"),
+            "trade_type": row.get("trade_type", TradeType.BOTH.value) ,
             "validity_start_date": row.get("validity_start_date"),
             "validity_end_date": row.get("validity_end_date"),
             "validity_basis": row.get("validity_basis"),
@@ -129,18 +133,25 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         for service_name, service_data in services_data.items():
             definition = self.SERVICE_DEFINITIONS.get(service_name.lower())
+
             if not definition:
                 raise AppValidationError(details={"service_name": service_name})
 
-            charges = [
-                RequestSeaFclFreightRateServiceCharge(
-                    charge_code_id=int(code.split("_")[-1]),
-                    currency=charge["currency"]["alphabetic_code"],
-                    unit=charge.get("unit"),
-                    value=float(charge["value"]) if charge.get("value") else None,
+            charges = []
+            for code, charge in service_data.get("line_items", {}).items():
+                charge_code_id = int(code.split("_")[-1])
+                currency = charge.get("currency")
+                unit = charge.get("unit")
+                value = float(charge["value"]) if charge.get("value") else None
+
+                charges.append(
+                    RequestSeaFclFreightRateServiceCharge(
+                        charge_code_id=charge_code_id,
+                        currency=currency,
+                        unit=unit,
+                        value=value,
+                    )
                 )
-                for code, charge in service_data.get("line_items", {}).items()
-            ]
 
             services.append(
                 BulkSeaFclFreightRateService(
@@ -151,6 +162,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     charges=charges,
                 )
             )
+
 
         return services
 

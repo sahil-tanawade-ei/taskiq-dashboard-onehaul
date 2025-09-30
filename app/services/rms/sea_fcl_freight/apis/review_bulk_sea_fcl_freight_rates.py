@@ -5,8 +5,6 @@ from app.db.transaction import transaction
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
 from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionResponse, \
     CreateRateDetailSessionRequest
-from app.services.rms.sea_fcl_freight.schemas.resolve_sea_fcl_freight_rate_conflict import \
-    ResolveSeaFclFreightRateConflictRequest
 
 from app.services.rms.sea_fcl_freight.schemas.review_bulk_sea_fcl_freight_rates import \
     ReviewBulkSeaFclFreightRatesResponse, ReviewBulkSeaFclFreightRatesRequest
@@ -26,7 +24,7 @@ async def review_bulk_sea_fcl_freight_rates(request: Request, request_dto: Revie
         rate_detail_session = await _create_rate_detail_session(db_session=db_session, rate_detail_id=request_dto.rate_detail_id)
         request_dto.rate_detail_session_id = rate_detail_session.id
 
-        command = ReviewBulkSeaFclFreightRates(request_dto=request_dto, db_session=db_session)
+        command = ReviewBulkSeaFclFreightRates(request_dto=request_dto, db_session=db_session,request =request)
 
         return await command.run()
 

@@ -14,21 +14,21 @@ class CreateSeaFreightRateRequest(BaseSchema):
     movement_via_location_id: int | None = None
     origin_location_id1: int = Field(..., exclude=True)
     origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
-    origin_location_id2: int = Field(default=None, exclude=True)
+    origin_location_id2: int | None = Field(default=None, exclude=True)
     origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
-    origin_location_id3: int = Field(default=None, exclude=True)
+    origin_location_id3: int | None = Field(default=None, exclude=True)
 
     destination_location_id1: int = Field(..., exclude=True)
     destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
-    destination_location_id2: int = Field(default=None, exclude=True)
+    destination_location_id2: int | None = Field(default=None, exclude=True)
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
-    destination_location_id3: int = Field(default=None, exclude=True)
+    destination_location_id3: int | None = Field(default=None, exclude=True)
     rate_source_id: str | None = None
 
     operator_id: int
     commodity_id: int
     container_id: int
-    trade_type: TradeType
+    trade_type: TradeType | None = None
     with_services: bool = True
 
     @computed_field

@@ -48,7 +48,8 @@ class GetUserSession(BaseCommand):
         self._validate_tenant_user_login(tenant_user)
 
         allowed_platform_modes = tenant_user.allowed_platform_modes or []
-        breakpoint()
+
+
         self.platform_mode = self._get_platform_mode(
             allowed_platform_modes
         ) if self.platform_mode is None else self.platform_mode

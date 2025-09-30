@@ -36,14 +36,16 @@ from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_servic
 
 class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
     def __init__(
-            self, db_session: AsyncSession, request_dto: BulkCreateSeaFclFreightRateRequest
+            self, db_session: AsyncSession, request_dto: BulkCreateSeaFclFreightRateRequest, request: Request
     ) -> None:
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
+        self.request = request
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 
     async def execute(self) -> BulkCreateSeaFclFreightRateResponse:
         rate_detail = await self.rate_detail_repo.find_by_id(self.request_dto.rate_detail_id)
+
         if not rate_detail:
             raise AppValidationError(details={"rate_detail_id": "Rate detail not found."})
 
@@ -51,7 +53,6 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
 
         for bulk_rate_dto in self.request_dto.sea_fcl_freight_rates:
             await self._create_sea_fcl_freight_rate(rate_detail, bulk_rate_dto)
-
         return BulkCreateSeaFclFreightRateResponse.model_validate(
             {"rate_detail_id": self.request_dto.rate_detail_id}
         )
