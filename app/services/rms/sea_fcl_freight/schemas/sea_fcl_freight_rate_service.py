@@ -55,15 +55,16 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
 
     @computed_field
     def service_name(self) -> str | None:
+        key = f"{self.service_type}"
+
         if self.service_type == ServiceType.SEA_FCL_FREIGHT.value:
-            return 'ocean_freight'
-        elif (self.service_type == ServiceType.SEA_FCL_LOCAL.value and
-              self.applicable_at == SeaFclFreightRateServiceApplicableAt.ORIGIN.value):
-            return 'origin_locals'
-        elif (self.service_type == ServiceType.SEA_FCL_LOCAL.value and
-              self.applicable_at == SeaFclFreightRateServiceApplicableAt.DESTINATION.value):
-            return 'destination_locals'
-        return None
+            return key
+        elif self.service_type == ServiceType.SEA_FCL_LOCAL.value:
+            return f"{self.applicable_at}-{key}"
+        elif self.service_type == ServiceType.HAULAGE_FREIGHT.value:
+            return f"{self.applicable_at}-{key}-{self.transportation_leg}-{self.transportation_mode}"
+        else:
+            return None
 
     @computed_field
     def is_mandatory(self) -> bool:
