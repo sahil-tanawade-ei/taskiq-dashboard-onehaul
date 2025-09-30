@@ -15,6 +15,12 @@ celery_app = Celery("OneHaulBack-App")
 celery_app.conf.update(
     broker_url=settings.redis.url,
     result_backend=settings.redis.url,
+    broker_use_ssl={
+        "ssl_cert_reqs": "CERT_NONE"
+    },
+    result_backend_transport_options={
+        "ssl_cert_reqs": "CERT_NONE"
+    },
     task_track_started=True,
     task_time_limit=30 * 60,
     task_default_queue="default",
