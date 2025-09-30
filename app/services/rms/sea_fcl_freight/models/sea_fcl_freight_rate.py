@@ -1,7 +1,7 @@
 from sqlalchemy import ForeignKey, Sequence, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import TradeType
-
+from sqlalchemy.dialects.postgresql import ARRAY, INTEGER
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateState,
@@ -23,6 +23,9 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     movement_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
     movement_via_location_id: Mapped[int | None] = mapped_column(
         ForeignKey("tenant_locations.id"), nullable=True, index=True
+    )
+    movement_via_location_ids: Mapped[list[int] | None] = mapped_column(
+        ARRAY(INTEGER), nullable=True
     )
 
     # ========== origin locations ==========
