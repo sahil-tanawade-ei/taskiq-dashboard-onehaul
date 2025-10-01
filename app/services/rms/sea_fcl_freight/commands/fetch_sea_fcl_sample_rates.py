@@ -1,4 +1,4 @@
-from celery.utils.debug import sample
+import pandas as pd
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.extensions.utils.read_file import ReadFile
@@ -6,7 +6,6 @@ from utility_app.extensions.utils.read_file import ReadFile
 from app.constants.enums.rms_enums import SeaFclFreightRateState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.rms.apis.get_current_rate_detail_session import get_current_rate_detail_session
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.sea_fcl_freight.schemas.fetch_sea_fcl_sample_rates_schema import FetchSeaFclSampleRatesRequest, \
@@ -35,13 +34,12 @@ class FetchSeaFclSampleRates(AsyncBaseCommand):
 
         rate_detail_session = await self.rate_detail_session_repo.get_current_by_rate_detail_id(
             rate_detail_id=rate_detail_id)
-        breakpoint()
 
 
         if not rate_detail_session or not rate_detail_session.content.data or not rate_detail_session.content.data.get(
-                'url'):
+                'df_csv_url'):
             raise AppDatabaseError(details={"error": "No active rate detail session found"})
-        csv_url = rate_detail_session.content.data.get('url')
+        csv_url = rate_detail_session.content.data.get('df_csv_url')
 
         csv_data = ReadFile(file_path=csv_url).read_csv()
 
@@ -49,8 +47,15 @@ class FetchSeaFclSampleRates(AsyncBaseCommand):
 
         sample_size = self.get_sample_size(total_counts)
 
-        data = await self.fetch_random_sample_rates(sample_size)
-
+        rate_ids = await self.fetch_random_sample_rates(sample_size)
+        # Safely convert to numeric, coerce errors to NaN
+        sea_fcl_ids = pd.to_numeric(csv_data['sea_fcl_freight_rate_id'], errors='coerce')
+        # Only cast non-NaN values to int and filter using .loc for clarity and safety
+        notna_mask = sea_fcl_ids.notna()
+        isin_mask = sea_fcl_ids[notna_mask].astype(int).isin(rate_ids)
+        filtered_df = csv_data.loc[notna_mask].loc[isin_mask]
+        # Convert filtered_df to list of dicts for response
+        data = filtered_df.to_dict(orient='records')
         x = FetchSeaFclSampleRatesResponse(data=data, total_count=total_counts, page=page, page_limit=page_limit,
                                            total_pages=1)
 

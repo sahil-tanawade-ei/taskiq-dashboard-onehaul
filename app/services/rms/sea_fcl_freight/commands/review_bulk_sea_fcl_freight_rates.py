@@ -82,14 +82,13 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
             if prepared_rows:
                 response = await self._create_sea_fcl_freight_rates(prepared_rows)
-                breakpoint()
                 if hasattr(response, 'csv_row_rate_id_mappings') and response.csv_row_rate_id_mappings:
                     all_csv_row_rate_id_mappings.update(response.csv_row_rate_id_mappings)
 
         df_csv_url = None
 
         if not df.empty and all_csv_row_rate_id_mappings:
-            df['sea_fcl_freight_rate_id'] = df['csv_row_uniq_id'].map(all_csv_row_rate_id_mappings)
+            df['sea_fcl_freight_rate_id'] = df['row_uniq_id'].map(all_csv_row_rate_id_mappings)
             df['sea_fcl_freight_rate_id'] = df['sea_fcl_freight_rate_id'].astype('Int64')
 
             df_csv_url = csv_manager.df_to_csv_url(
@@ -99,7 +98,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             )
 
         response_data = {"rate_detail_id": self.request_dto.rate_detail_id}
-        breakpoint()
         if self.request_dto.rate_detail_session_id:
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, self.request_dto.csv_url, df_csv_url)
 
@@ -110,6 +108,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         for row in rows:
             rate_data = self._build_rate_data(row)
+            rate_data['row_uniq_id'] = row.get('row_uniq_id')
 
             validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
             rate_dtos.append(validated_rate)
@@ -149,8 +148,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "origin_free_days": row.get("origin_free_days"),
             "destination_free_days": row.get("destination_free_days"),
             "remarks": row.get("remarks"),
-            "services": self._build_services(row.get("services", {})),
-            "csv_row_uniq_id": row.get("csv_row_uniq_id"),
+            "services": self._build_services(row.get("services", {}))
         }
 
 
