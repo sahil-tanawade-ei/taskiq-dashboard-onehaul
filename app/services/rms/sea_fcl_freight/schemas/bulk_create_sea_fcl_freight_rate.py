@@ -39,7 +39,7 @@ class BulkSeaFclFreightRateAttributes(CreateSeaFreightRateRequest):
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
     remarks: str | None = None
-    csv_row_uniq_id: str | None = None
+    row_uniq_id: str | None = None
 
 
 class BulkCreateSeaFclFreightRateRequest(BaseSchema):
@@ -49,4 +49,4 @@ class BulkCreateSeaFclFreightRateRequest(BaseSchema):
 
 class BulkCreateSeaFclFreightRateResponse(BaseSchema):
     rate_detail_id: int
-    rate_csv_uniq_id_mappings: dict[str, int]
+    csv_row_rate_id_mappings: dict[str, int | None] | None = None

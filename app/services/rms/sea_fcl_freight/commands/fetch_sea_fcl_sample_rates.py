@@ -27,7 +27,6 @@ class FetchSeaFclSampleRates(AsyncBaseCommand):
         page_limit = self.request_dto.page_limit
         sort_by = self.request_dto.sort_by
         sort_order = self.request_dto.sort_order
-        data = []
 
         rate_detail_id = filters.rate_detail_id
 
@@ -36,11 +35,12 @@ class FetchSeaFclSampleRates(AsyncBaseCommand):
 
         rate_detail_session = await self.rate_detail_session_repo.get_current_by_rate_detail_id(
             rate_detail_id=rate_detail_id)
+        breakpoint()
+
 
         if not rate_detail_session or not rate_detail_session.content.data or not rate_detail_session.content.data.get(
                 'url'):
             raise AppDatabaseError(details={"error": "No active rate detail session found"})
-
         csv_url = rate_detail_session.content.data.get('url')
 
         csv_data = ReadFile(file_path=csv_url).read_csv()
