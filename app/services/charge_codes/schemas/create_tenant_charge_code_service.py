@@ -8,6 +8,9 @@ class CreateTenantChargeCodeServiceRequest(BaseSchema):
     service_charge_type: str
     service_charge_tag: str | None = None
     utility_charge_code_service_id: int | None = None
+    default_currency: str | None = None
+    transportation_mode: str | None = None
+    applicable_at: str | None = None
     state: TenantChargeCodeServiceState = TenantChargeCodeServiceState.ACTIVE
 
 

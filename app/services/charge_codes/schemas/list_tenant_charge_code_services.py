@@ -11,6 +11,7 @@ class DirectFilterFields(BaseSchema):
     service_type: ServiceType | None = None
     is_mandatory: bool | None = None
     utility_charge_code_service_id: int | list[int] | None = None
+    transportation_mode: str | None = None
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
