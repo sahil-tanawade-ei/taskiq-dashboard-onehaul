@@ -35,7 +35,7 @@ class RateDetailRead(BaseRateDetail):
 class RateDetailReadSummary(BaseSchema):
     id: int
     added_by_user: UserReadSummary | None = None
-
+    rate_addition_mode: RateAdditionMode | None = None
 
 class RateDetailUpdate(BaseSchema):
     rate_addition_mode: RateAdditionMode | None = None
