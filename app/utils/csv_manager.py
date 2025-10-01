@@ -79,3 +79,36 @@ class CSVManager:
                 os.remove(filepath)
             if os.path.exists(tmp_dir):
                 os.rmdir(tmp_dir)
+
+    def df_to_csv_url(self, df, filename: str | None = None, tenant: dict | None = None) -> str:
+        import pandas as pd
+        import tempfile
+        import os
+        import uuid
+        if not isinstance(df, pd.DataFrame) or df.empty:
+            raise AppValidationError("Empty DataFrame cannot be converted to CSV")
+
+        tmp_dir = tempfile.mkdtemp(dir=self.storage_dir)
+        filename = filename or f"{uuid.uuid4().hex}.csv"
+        filepath = os.path.join(tmp_dir, filename)
+
+        try:
+            df.to_csv(filepath, index=False, encoding="utf-8")
+
+            client = get_r2_client()
+            object_key = generate_object_key(filename)
+            bucket_name = get_bucket_name(tenant)
+
+            with open(filepath, "rb") as f:
+                client.upload_fileobj(
+                    f, bucket_name, object_key,
+                    ExtraArgs={"ACL": "public-read", "ContentType": "text/csv"}
+                )
+
+            public_url = get_public_url(object_key, tenant)
+            return public_url
+        finally:
+            if os.path.exists(filepath):
+                os.remove(filepath)
+            if os.path.exists(tmp_dir):
+                os.rmdir(tmp_dir)

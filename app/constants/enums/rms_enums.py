@@ -47,6 +47,7 @@ class SeaFclFreightRateState(Enum):
     DRAFT = "draft"
     ACTIVE = "active"
     INACTIVE = "inactive"
+    REVIEWED = "reviewed"
 
 
 class SeaFclFreightRateChargeState(Enum):

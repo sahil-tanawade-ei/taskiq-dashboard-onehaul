@@ -171,5 +171,15 @@
         "allowed": true
       }
     }
+  },
+  "fetch_sea_fcl_sample_rates": {
+    "method": "POST",
+    "description": "Fetch Sea Fcl Sample Rates",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

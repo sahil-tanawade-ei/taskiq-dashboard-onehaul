@@ -78,6 +78,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         for batch in csv_manager.csv_url_to_json_batches(self.request_dto.csv_url, batch_size=20):
             for idx, row in enumerate(batch):
+                row['csv_row_uniq_id'] = self._generate_random_uuid()
                 row = self._prepare_row(row)
                 row = await self._validate_row(row)
                 batch[idx] = row
@@ -471,3 +472,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             main['id'] = matched.id if matched else None
 
             return main
+
+    @staticmethod
+    def _generate_random_uuid() -> str:
+            import uuid
+            return str(uuid.uuid4())

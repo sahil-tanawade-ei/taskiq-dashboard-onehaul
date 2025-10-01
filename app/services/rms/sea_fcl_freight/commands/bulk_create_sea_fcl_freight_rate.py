@@ -49,17 +49,21 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
         if not rate_detail:
             raise AppValidationError(details={"rate_detail_id": "Rate detail not found."})
 
+        rate_csv_uniq_id_mappings = {
 
-
+        }
         for bulk_rate_dto in self.request_dto.sea_fcl_freight_rates:
-            await self._create_sea_fcl_freight_rate(rate_detail, bulk_rate_dto)
+            response = await self._create_sea_fcl_freight_rate(rate_detail, bulk_rate_dto)
+            rate_csv_uniq_id_mappings[bulk_rate_dto.csv_row_uniq_id] = response['sea_fcl_freight_rate_id']
+
+
         return BulkCreateSeaFclFreightRateResponse.model_validate(
-            {"rate_detail_id": self.request_dto.rate_detail_id}
+            {"rate_detail_id": self.request_dto.rate_detail_id,"rate_csv_uniq_id_mappings": rate_csv_uniq_id_mappings}
         )
 
     async def _create_sea_fcl_freight_rate(
             self, rate_detail: Any, bulk_rate_dto: BulkSeaFclFreightRateAttributes,
-    ) -> None:
+    ) -> dict:
 
         bulk_rate_dto.rate_detail_id = rate_detail.id
         bulk_rate_dto.with_services = False
@@ -77,6 +81,8 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
         )
 
         await self._create_sea_fcl_freight_rate_attributes(bulk_rate_dto, sea_fcl_freight_rate.id, services)
+
+        return {'sea_fcl_freight_rate_id': sea_fcl_freight_rate.id}
 
     async def _create_sea_fcl_freight_rate_services(
             self, services: list[BulkSeaFclFreightRateService], rate_id: int, version_id: int

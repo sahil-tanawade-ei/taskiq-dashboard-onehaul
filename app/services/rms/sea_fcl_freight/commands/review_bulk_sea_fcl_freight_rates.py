@@ -3,7 +3,7 @@ from typing import Any
 from requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType, TradeType
-
+import pandas as pd
 from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, RateDetailSessionSessionType, \
     RateDetailSessionState
 from app.core.error_handler import AppValidationError
@@ -63,25 +63,48 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         csv_manager = CSVManager()
 
+        df = pd.DataFrame()
+        all_rate_csv_uniq_id_mappings = {}
+
         for batch in csv_manager.csv_url_to_json_batches(self.request_dto.csv_url, batch_size=20):
             prepared_rows = []
-
+            batch_rows = []
             for row in batch:
                 row = deep_parse_json(row)
+                row['csv_row_uniq_id'] = self._generate_random_uuid()
+                batch_rows.append(row)
 
                 if str(row.get("is_valid", "")).lower() == "true":
                     prepared_rows.append(self._remove_empty_fields(row))
 
+            if batch_rows:
+                df = pd.concat([df, pd.DataFrame(batch_rows)], ignore_index=True)
             if prepared_rows:
-                await self._create_sea_fcl_freight_rates(prepared_rows)
+                response = await self._create_sea_fcl_freight_rates(prepared_rows)
+                if hasattr(response, 'rate_csv_uniq_id_mappings') and response.rate_csv_uniq_id_mappings:
+                    all_rate_csv_uniq_id_mappings.update(response.rate_csv_uniq_id_mappings)
+
+        csv_url = None
+        if not df.empty and all_rate_csv_uniq_id_mappings:
+            df['sea_fcl_freight_rate_id'] = df['csv_row_uniq_id'].map(all_rate_csv_uniq_id_mappings)
+            df['sea_fcl_freight_rate_id'] = df['sea_fcl_freight_rate_id'].astype('Int64')
+
+            csv_url = csv_manager.df_to_csv_url(
+                df,
+                filename="reviewed_sea_fcl_freight_rates.csv",
+                tenant=getattr(self.request_dto, 'tenant', None)
+            )
+
+
+        response_data = {"rate_detail_id": self.request_dto.rate_detail_id}
+
+
 
         if self.request_dto.rate_detail_session_id:
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, self.request_dto.csv_url)
 
 
-        return ReviewBulkSeaFclFreightRatesResponse.model_validate(
-            {"rate_detail_id": self.request_dto.rate_detail_id}
-        )
+        return ReviewBulkSeaFclFreightRatesResponse.model_validate(response_data)
 
     async def _create_sea_fcl_freight_rates(self, rows: list[dict[str, Any]]) -> None:
         rate_dtos: list[BulkSeaFclFreightRateAttributes] = []
@@ -97,7 +120,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             sea_fcl_freight_rates=rate_dtos,
         )
 
-        await BulkCreateSeaFclFreightRate(db_session=self.db_session, request_dto=bulk_request, request=self.request).run()
+        response = await BulkCreateSeaFclFreightRate(db_session=self.db_session, request_dto=bulk_request, request=self.request).run()
+        return response
 
 
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
@@ -127,6 +151,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "destination_free_days": row.get("destination_free_days"),
             "remarks": row.get("remarks"),
             "services": self._build_services(row.get("services", {})),
+            "csv_row_uniq_id": row.get("csv_row_uniq_id"),
         }
 
 
@@ -204,3 +229,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             if isinstance(v, str) and v.strip() in empty_values:
                 row[k] = None
         return row
+
+    @staticmethod
+    def _generate_random_uuid() -> str:
+        import uuid
+        return str(uuid.uuid4())
