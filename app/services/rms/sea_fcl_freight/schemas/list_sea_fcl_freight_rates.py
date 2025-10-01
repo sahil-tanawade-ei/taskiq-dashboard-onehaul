@@ -118,7 +118,6 @@ class ListSeaFclFreightRateRead(BaseSchema):
     serial_id: int
     rate_detail_id: int
     state: SeaFclFreightRateState
-
     # Origin (internal vs computed)
     origin_location_raw: ListTenantLocationRead = Field(..., alias="origin_location", exclude=True)
     origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
@@ -217,6 +216,10 @@ class ListSeaFclFreightRateRead(BaseSchema):
     @computed_field
     def added_by_user(self) -> UserReadSummary:
         return self.rate_detail.added_by_user
+    
+    @computed_field
+    def rate_addition_mode(self) -> str:
+        return self.rate_detail.rate_addition_mode
 
 
 class ListSeaFclFreightRateResponse(BaseListResponseDto):
