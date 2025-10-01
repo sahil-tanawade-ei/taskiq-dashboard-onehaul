@@ -42,7 +42,6 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
     async def execute(self) -> CreateSeaFreightRateResponse:
         rate_detail = await self.rate_detail_repo.find_by('id', self.request_dto.rate_detail_id)
-        breakpoint()
         if rate_detail is None:
             raise AppValidationError(f"Rate detail with id {self.request_dto.rate_detail_id} does not exist.")
 
@@ -117,7 +116,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
                 'applicable_at': applicable_at,
             })
 
-            await CreateSeaFclFreightRateService(s=service_dto, db_session=self.db_session).run()
+            await CreateSeaFclFreightRateService(request_dto=service_dto, db_session=self.db_session).run()
 
         if rate_detail.rate_addition_mode != RateAdditionMode.QUICK_ADD.value:
 

@@ -13,6 +13,7 @@ from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.create_rate_detail import RateDetailRateProof
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
     SeaFclFreightRateFreeDays,
+    SeaFclFreightStorageRateFreeDays
 )
 
 
@@ -41,6 +42,8 @@ class CreateSeaFclFreightRateAttributesRequest(BaseSchema):
     services: list[RequestSeaFclFreightRateService] | None = None
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
+    origin_storage_free_days: SeaFclFreightStorageRateFreeDays | None = None
+    destination_storage_free_days: SeaFclFreightStorageRateFreeDays | None = None
     remarks: str | None = None
     rate_proofs: list[RateDetailRateProof] | None = None
     rate_source_id: str | None = None

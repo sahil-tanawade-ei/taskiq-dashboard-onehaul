@@ -25,6 +25,8 @@ class SeaFclFreightRateVersion(PrimaryDbBaseModel):
     validity_basis: Mapped[str] = mapped_column(String, nullable=True)
     origin_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     destination_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    origin_storage_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    destination_storage_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
     remarks: Mapped[str | None] = mapped_column(String, nullable=True)
 

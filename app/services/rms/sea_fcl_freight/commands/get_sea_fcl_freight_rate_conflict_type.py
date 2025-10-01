@@ -42,7 +42,7 @@ class GetSeaFclFreightRateConflictType(AsyncBaseCommand):
         new_version = new_rate.current_rate_version
         conflicted_version = conflicted_rate.current_rate_version
 
-        version_fields = ["origin_free_days", "destination_free_days", "validity_basis"]
+        version_fields = ["origin_free_days", "destination_free_days", "validity_basis", "origin_storage_free_days", "destination_storage_free_days"]
 
         version_same = all(
             getattr(new_version, field) == getattr(conflicted_version, field)
