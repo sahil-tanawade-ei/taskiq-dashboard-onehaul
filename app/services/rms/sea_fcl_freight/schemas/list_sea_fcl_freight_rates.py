@@ -10,7 +10,9 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateTransportationMode,
     RateAdditionMode,
     SeaFclFreightRateMovementType,
-    SeaFclFreightRateServiceApplicableAt
+    SeaFclFreightRateServiceApplicableAt,
+    RateSource,
+    SeaFclFreightRateValidityBasis
 )
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary
@@ -34,13 +36,9 @@ class DirectFilterFields(BaseSchema):
     serial_id: int | list[int] | None = None
     rate_detail_id: int | list[int] | None = None
     
-    added_by_user_id: int | list[int] | None = None
     rate_addition_mode: RateAdditionMode | None = None
     movement_type: SeaFclFreightRateMovementType | None = None
-    movement_via_location_id: int | None = None
 
-    procuring_entity_id: int | None = None
-    procured_by_user_id: int | None = None
     
     origin_location_id: int | list[int] | None = None
     origin_leg1_location_id: int | list[int] | None = None
@@ -58,10 +56,13 @@ class DirectFilterFields(BaseSchema):
         SeaFclFreightRateTransportationMode] | None = None
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | list[
         SeaFclFreightRateTransportationMode] | None = None
-
     movement_type: SeaFclFreightRateMovementType | list[SeaFclFreightRateMovementType] | None = None
+<<<<<<< HEAD
     movement_via_location_ids: int | list[int] | None = None
 
+=======
+    movement_via_location_id: int | list[int] | None = None
+>>>>>>> 4d10dc3fab6f4f17f5234d7c5e41122fc32778de
     trade_type: TradeType | list[TradeType] | None = None
     operator_id: int | list[int] | None = None
     commodity_id: int | list[int] | None = None
@@ -94,7 +95,13 @@ class IndirectFilterFields(BaseSchema):
     addition_overlap: AdditionOverlap | None = None
     source_validation_overlap: SourceValidationOverlap | None = None
     services: list[ServiceFilter] | None = None
-    
+    rate_source: RateSource | None = None
+    validity_basis: SeaFclFreightRateValidityBasis | None = None
+    added_by_user_id: int | None = None
+    procuring_entity_id: int | None = None
+    procured_by_user_id: int | None = None
+    origin_id: int | list[int] | None = None
+    destination_id: int | list[int] | None = None
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):
     pass
