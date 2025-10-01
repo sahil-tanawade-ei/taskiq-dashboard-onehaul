@@ -64,6 +64,7 @@ class SeaFclFreightRateTransportationMode(Enum):
     ROAD = "road"
     RAIL = "rail"
     BARGE = "barge"
+    TRAILER = "trailer"
 
 
 class SeaFclFreightRateVersionState(Enum):
@@ -129,3 +130,7 @@ class RateConflictResourceType(Enum):
 class RateConflictConflictType(Enum):
     OVERLAPPING_VALIDITY = "overlapping_validity"
     AS_VERSION = "as_version"
+    
+class TripType(Enum):
+    ONE_WAY = "one_way"
+    ROUND_TRIP = "round_trip"

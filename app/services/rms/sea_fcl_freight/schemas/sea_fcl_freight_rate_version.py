@@ -40,6 +40,24 @@ class SeaFclFreightRateFreeDays(BaseSchema):
         return self
 
 
+class SeaFclFreightStorageRateFreeDays(BaseSchema):
+    type: SeaFclFreightRateFreeDaysType
+    total_free_days: int | None = None
+
+    @classmethod
+    @field_validator("total_free_days", mode="before")
+    def validate_free_days(cls, value: int | None) -> int | None:
+        if value is not None and value < 0:
+            raise AppValidationError("Free days cannot be negative")
+        return value
+
+    @model_validator(mode="after")
+    def validate_consistency(self) -> "SeaFclFreightStorageRateFreeDays":
+        if self.type == SeaFclFreightRateFreeDaysType.COMBINED and self.total_free_days is None:
+                raise AppValidationError("Total free days must be provided for combined type")
+        return self
+
+
 class SeaFclFreightRateVersionValidation(BaseSchema):
     @model_validator(mode="after")
     def validate_dates(self):
@@ -59,6 +77,8 @@ class SeaFclFreightRateVersionCreate(SeaFclFreightRateVersionValidation):
     validity_basis: SeaFclFreightRateValidityBasis | None = None
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
+    origin_storage_free_days: SeaFclFreightStorageRateFreeDays | None = None
+    destination_storage_free_days: SeaFclFreightStorageRateFreeDays | None = None
     state: SeaFclFreightRateVersionState = SeaFclFreightRateVersionState.ACTIVE
     remarks: str | None = None
 
@@ -74,6 +94,8 @@ class SeaFclFreightRateVersionRead(BaseSchema):
     validity_basis: SeaFclFreightRateValidityBasis | None = None
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
+    origin_storage_free_days: SeaFclFreightStorageRateFreeDays | None = None
+    destination_storage_free_days: SeaFclFreightStorageRateFreeDays | None = None
     state: SeaFclFreightRateVersionState
 
 
@@ -93,4 +115,6 @@ class SeaFclFreightRateVersionUpdate(SeaFclFreightRateVersionValidation):
     validity_basis: SeaFclFreightRateValidityBasis | None = None
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
+    origin_storage_free_days: SeaFclFreightStorageRateFreeDays | None = None
+    destination_storage_free_days: SeaFclFreightStorageRateFreeDays | None = None
     remarks: str | None = None

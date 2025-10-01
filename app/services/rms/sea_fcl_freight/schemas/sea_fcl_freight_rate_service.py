@@ -5,7 +5,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateServiceRateSourceType,
-    SeaFclFreightRateServiceState,
+    SeaFclFreightRateServiceState, SeaFclFreightRateTransportationMode,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.charge_codes.schemas.tenant_charge_code import (
@@ -16,6 +16,7 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_charge import
     SeaFclFreightRateChargeReadWithCharge,
 )
 
+
 # =============================== Base & Create Schemas =================================
 
 class BaseSeaFclFreightRateService(BaseSchema):
@@ -25,6 +26,8 @@ class BaseSeaFclFreightRateService(BaseSchema):
     applicable_at: SeaFclFreightRateServiceApplicableAt | None = None
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_id: int | None = None
+    transportation_leg: int | None = None
+    transportation_mode: SeaFclFreightRateTransportationMode | None = None
 
 
 class SeaFclFreightRateServiceCreate(BaseSeaFclFreightRateService):
@@ -47,22 +50,28 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_type: SeaFclFreightRateServiceRateSourceType
     rate_source_id: int | None = None
+    transportation_leg: int | None = None
+    transportation_mode: SeaFclFreightRateTransportationMode | None = None
 
     @computed_field
     def service_name(self) -> str | None:
+        key = f"{self.service_type}"
+
         if self.service_type == ServiceType.SEA_FCL_FREIGHT.value:
-            return 'ocean_freight'
-        elif (self.service_type == ServiceType.SEA_FCL_LOCAL.value and
-              self.applicable_at == SeaFclFreightRateServiceApplicableAt.ORIGIN.value):
-            return 'origin_locals'
-        elif (self.service_type == ServiceType.SEA_FCL_LOCAL.value and
-              self.applicable_at == SeaFclFreightRateServiceApplicableAt.DESTINATION.value):
-            return 'destination_locals'
-        return None
+            return key
+        elif self.service_type == ServiceType.SEA_FCL_LOCAL.value:
+            return f"{self.applicable_at}-{key}"
+        elif self.service_type == ServiceType.HAULAGE_FREIGHT.value:
+            return f"{self.applicable_at}-{key}-l{self.transportation_leg}-{self.transportation_mode}"
+        else:
+            return None
 
     @computed_field
     def is_mandatory(self) -> bool:
         if self.service_type == ServiceType.SEA_FCL_FREIGHT.value:
+            return True
+
+        if self.service_type == ServiceType.HAULAGE_FREIGHT.value:
             return True
 
         trade_type = self._ctx.get('trade_type')
@@ -92,6 +101,7 @@ class SeaFclFreightRateServiceReadSummaryWithCharges(SeaFclFreightRateServiceRea
 class SeaFclFreightRateServiceReadSummaryWithChargesSummary(SeaFclFreightRateServiceReadSummary):
     sea_fcl_freight_rate_charges: list[SeaFclFreightRateChargeReadWithCharge] | None = Field(..., alias='charges')
     mandatory_charges: list[TenantChargeCodeSummaryRead] | None = None
+
 
 # =============================== Update Schemas =================================
 

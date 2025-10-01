@@ -19,7 +19,9 @@ class TenantChargeCodeService(PrimaryDbBaseModel):
     is_mandatory: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
     utility_charge_code_service_id: Mapped[int] = mapped_column(Integer, nullable=True, index=True)
-
+    default_currency: Mapped[str] = mapped_column(String, nullable=True)
+    transportation_mode: Mapped[str] = mapped_column(String, nullable=True)
+    applicable_at: Mapped[str] = mapped_column(String, nullable=True)
     tenant_charge_code: Mapped["TenantChargeCode"] = relationship("TenantChargeCode", back_populates="services")
 
     def __repr__(self) -> str:

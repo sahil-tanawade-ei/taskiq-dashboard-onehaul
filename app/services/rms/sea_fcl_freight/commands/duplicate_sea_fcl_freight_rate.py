@@ -82,7 +82,9 @@ class DuplicateSeaFclFreightRate(AsyncBaseCommand):
             "validity_basis": version.validity_basis,
             "services": self._map_services(version.services),
             "origin_free_days": version.origin_free_days,
-            "destination_free_days": version.destination_free_days
+            "destination_free_days": version.destination_free_days,
+            "origin_storage_free_days": version.origin_storage_free_days,
+            "destination_storage_free_days": version.destination_storage_free_days,
         })
 
         command = CreateSeaFclFreightRateAttributes(request_dto=create_attrs_dto, db_session=self.db_session)

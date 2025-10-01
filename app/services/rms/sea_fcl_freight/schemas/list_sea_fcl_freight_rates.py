@@ -10,7 +10,9 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateTransportationMode,
     RateAdditionMode,
     SeaFclFreightRateMovementType,
-    SeaFclFreightRateServiceApplicableAt
+    SeaFclFreightRateServiceApplicableAt,
+    RateSource,
+    SeaFclFreightRateValidityBasis
 )
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary
@@ -34,13 +36,9 @@ class DirectFilterFields(BaseSchema):
     serial_id: int | list[int] | None = None
     rate_detail_id: int | list[int] | None = None
     
-    added_by_user_id: int | list[int] | None = None
     rate_addition_mode: RateAdditionMode | None = None
     movement_type: SeaFclFreightRateMovementType | None = None
-    movement_via_location_id: int | None = None
 
-    procuring_entity_id: int | None = None
-    procured_by_user_id: int | None = None
     
     origin_location_id: int | list[int] | None = None
     origin_leg1_location_id: int | list[int] | None = None
@@ -58,10 +56,8 @@ class DirectFilterFields(BaseSchema):
         SeaFclFreightRateTransportationMode] | None = None
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | list[
         SeaFclFreightRateTransportationMode] | None = None
-
     movement_type: SeaFclFreightRateMovementType | list[SeaFclFreightRateMovementType] | None = None
     movement_via_location_id: int | list[int] | None = None
-
     trade_type: TradeType | list[TradeType] | None = None
     operator_id: int | list[int] | None = None
     commodity_id: int | list[int] | None = None
@@ -94,7 +90,13 @@ class IndirectFilterFields(BaseSchema):
     addition_overlap: AdditionOverlap | None = None
     source_validation_overlap: SourceValidationOverlap | None = None
     services: list[ServiceFilter] | None = None
-    
+    rate_source: RateSource | None = None
+    validity_basis: SeaFclFreightRateValidityBasis | None = None
+    added_by_user_id: int | None = None
+    procuring_entity_id: int | None = None
+    procured_by_user_id: int | None = None
+    origin_id: int | list[int] | None = None
+    destination_id: int | list[int] | None = None
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):
     pass
@@ -116,7 +118,6 @@ class ListSeaFclFreightRateRead(BaseSchema):
     serial_id: int
     rate_detail_id: int
     state: SeaFclFreightRateState
-
     # Origin (internal vs computed)
     origin_location_raw: ListTenantLocationRead = Field(..., alias="origin_location", exclude=True)
     origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
@@ -215,6 +216,10 @@ class ListSeaFclFreightRateRead(BaseSchema):
     @computed_field
     def added_by_user(self) -> UserReadSummary:
         return self.rate_detail.added_by_user
+    
+    @computed_field
+    def rate_addition_mode(self) -> str:
+        return self.rate_detail.rate_addition_mode
 
 
 class ListSeaFclFreightRateResponse(BaseListResponseDto):
