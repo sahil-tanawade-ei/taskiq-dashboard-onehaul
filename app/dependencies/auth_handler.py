@@ -165,8 +165,8 @@ class AuthHandler:
 
         is_max_session_limit_reached = await self.check_max_session_limit_reached(db_session = db_session, user_id = user_id)
 
-        # if is_max_session_limit_reached:
-        #     raise AppAuthenticationError("Maximum session limit reached. Please logout from other sessions.")
+        if is_max_session_limit_reached:
+            raise AppAuthenticationError("Maximum session limit reached. Please logout from other sessions.")
 
         request.state.user_id = user_id
         request.state.session_id = session_id
