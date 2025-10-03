@@ -12,6 +12,9 @@ class BaseTenantChargeCodeService(BaseSchema):
     is_mandatory: bool | None = None
     is_default_service_charge: bool | None = None
     utility_charge_code_id: int | None = None
+    default_currency: str | None = None
+    transportation_mode: str | None = None
+    applicable_at: str | None = None
 
 class TenantChargeCodeServiceCreate(BaseTenantChargeCodeService):
     state: TenantChargeCodeServiceState = TenantChargeCodeServiceState.ACTIVE

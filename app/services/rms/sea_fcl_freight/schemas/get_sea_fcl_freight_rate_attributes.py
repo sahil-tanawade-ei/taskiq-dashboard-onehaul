@@ -8,6 +8,7 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service impor
 )
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
     SeaFclFreightRateFreeDays,
+    SeaFclFreightStorageRateFreeDays
 )
 
 
@@ -23,6 +24,8 @@ class GetSeaFclFreightRateAttributesResponse(BaseSchema):
     services: list[SeaFclFreightRateServiceReadSummaryWithChargesSummary]
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
+    origin_storage_free_days: SeaFclFreightStorageRateFreeDays | None = None
+    destination_storage_free_days: SeaFclFreightStorageRateFreeDays | None = None
     remarks: str | None = None
     state: SeaFclFreightRateState | None = None
     rate_detail: RateDetailSummary | None = None
