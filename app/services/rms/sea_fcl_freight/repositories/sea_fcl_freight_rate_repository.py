@@ -14,9 +14,11 @@ from app.services.containers.models.tenant_container import TenantContainer
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.operators.models.tenant_operator import TenantOperator
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import SeaFclFreightRateCharge
+from app.services.rms.models.rate_one_assist_detail import RateOneAssistDetail
 from app.services.rms.sea_fcl_freight.hooks.sea_fcl_freight_rate_hook import SeaFclFreightRateHook
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.models.rate_detail import RateDetail
+from app.services.users.models.user import User
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
     SeaFclFreightRateVersion,
 )
@@ -200,6 +202,8 @@ class SeaFclFreightRateRepository(BaseRepository):
             SeaFclFreightRate.destination_location,
             SeaFclFreightRate.origin_main_port,
             SeaFclFreightRate.destination_main_port,
+            SeaFclFreightRate.origin_leg1_location,
+            SeaFclFreightRate.destination_leg1_location
         ]
 
         location_conditions = [
@@ -220,13 +224,27 @@ class SeaFclFreightRateRepository(BaseRepository):
         ]
         
         rate_source_condition = RateDetail.rate_source_id.ilike(search_term)
-
+        rate_validities_condition = RateOneAssistDetail.validity_basis.ilike(search_term)
+        movement_type_condition = SeaFclFreightRate.movement_type.ilike(search_term)
+        added_by_user_condition = RateDetail.added_by_user.has(
+            or_(
+                User.name.ilike(search_term)
+            )
+        )
         query = query.where(
             or_(
                 cast(SeaFclFreightRate.serial_id, String).ilike(search_term),
                 *location_conditions,
                 rate_source_condition,
-                SeaFclFreightRate.commodity.has(TenantCommodity.code.ilike(search_term)),
+                rate_validities_condition,
+                movement_type_condition,
+                added_by_user_condition,
+                SeaFclFreightRate.commodity.has(
+                    or_(
+                        TenantCommodity.code.ilike(search_term),
+                        TenantCommodity.description.ilike(search_term),
+                        )
+                    ),
                 SeaFclFreightRate.operator.has(
                     or_(
                         TenantOperator.name.ilike(search_term),
@@ -237,6 +255,7 @@ class SeaFclFreightRateRepository(BaseRepository):
                     or_(
                         TenantContainer.name.ilike(search_term),
                         TenantContainer.default_short_code.ilike(search_term),
+                        TenantContainer.container_type.ilike(search_term)
                         )
                     ),
             )
