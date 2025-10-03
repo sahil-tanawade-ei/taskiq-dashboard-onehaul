@@ -119,7 +119,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         self._validate_movement_type(row)
         await self._validate_free_days(row, "origin_free_days")
         await self._validate_free_days(row, "destination_free_days")
-        #await self._validate_added_services(row)
+        await self._validate_added_services(row)
 
         await self._validate_location_group(row, prefix="origin")
         await self._validate_location_group(row, prefix="destination")
@@ -216,7 +216,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         if added_services is None:
             self._add_error(row, "added_services", "Added services is required.")
             return
-        valid_services = ServiceType._value2member_map_
+
+        valid_services = {k: v for k, v in ServiceType._value2member_map_.items() if k != "HAULAGE_FREIGHT"}
 
         invalid_services = [s for s in added_services if s.lower() not in valid_services]
 
@@ -239,7 +240,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             if row.get(key) is None and idx == 1:
                 self._add_error(row, key, f"{prefix.capitalize()} location{idx} is required.")
                 continue
-
             if row.get(key):
                 filters = {
                     "search_query": row[key],
