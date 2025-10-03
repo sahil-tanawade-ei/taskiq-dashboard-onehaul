@@ -1,3 +1,5 @@
+import ast
+
 import pandas as pd
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,8 +26,6 @@ class FetchSeaFclSampleRates(AsyncBaseCommand):
         filters = self.request_dto.filters or {}
         page = max(self.request_dto.page, 1)
         page_limit = self.request_dto.page_limit
-        sort_by = self.request_dto.sort_by
-        sort_order = self.request_dto.sort_order
 
         rate_detail_id = filters.rate_detail_id
 
@@ -35,31 +35,32 @@ class FetchSeaFclSampleRates(AsyncBaseCommand):
         rate_detail_session = await self.rate_detail_session_repo.get_current_by_rate_detail_id(
             rate_detail_id=rate_detail_id)
 
-
         if not rate_detail_session or not rate_detail_session.content.data or not rate_detail_session.content.data.get(
                 'df_csv_url'):
             raise AppDatabaseError(details={"error": "No active rate detail session found"})
+
         csv_url = rate_detail_session.content.data.get('df_csv_url')
 
         csv_data = ReadFile(file_path=csv_url).read_csv()
+
+        csv_data = self.get_jsonify_data(csv_data)
 
         total_counts = await self.get_total_counts()
 
         sample_size = self.get_sample_size(total_counts)
 
         rate_ids = await self.fetch_random_sample_rates(sample_size)
-        # Safely convert to numeric, coerce errors to NaN
-        sea_fcl_ids = pd.to_numeric(csv_data['sea_fcl_freight_rate_id'], errors='coerce')
-        # Only cast non-NaN values to int and filter using .loc for clarity and safety
-        notna_mask = sea_fcl_ids.notna()
-        isin_mask = sea_fcl_ids[notna_mask].astype(int).isin(rate_ids)
-        filtered_df = csv_data.loc[notna_mask].loc[isin_mask]
-        # Convert filtered_df to list of dicts for response
-        data = filtered_df.to_dict(orient='records')
-        x = FetchSeaFclSampleRatesResponse(data=data, total_count=total_counts, page=page, page_limit=page_limit,
-                                           total_pages=1)
 
-        return x
+        sea_fcl_ids = pd.to_numeric(csv_data['sea_fcl_freight_rate_id'], errors='coerce')
+
+        notna_mask = sea_fcl_ids.notna()
+        isin_mask = sea_fcl_id
+        s[notna_mask].astype(int).isin(rate_ids)
+        filtered_df = csv_data.loc[notna_mask].loc[isin_mask]
+
+        data = filtered_df.to_dict(orient='records')
+        return FetchSeaFclSampleRatesResponse(data=data, total_count=total_counts, page=page, page_limit=page_limit,
+                                              total_pages=1)
 
     async def get_total_counts(self):
         query = select(func.count()).select_from(SeaFclFreightRate)
@@ -95,3 +96,14 @@ class FetchSeaFclSampleRates(AsyncBaseCommand):
             if sample_size > total_counts:
                 sample_size = total_counts
         return sample_size
+
+    @staticmethod
+    def get_jsonify_data(df):
+        df.columns = df.columns.str.strip().str.lower().str.replace(" ", "_")
+        for col in df.columns:
+            if df[col].apply(lambda x: isinstance(x, str) and (x.startswith('{') or x.startswith('['))).any():
+                df[col] = df[col].apply(
+                    lambda x: ast.literal_eval(x) if isinstance(x, str) and (
+                            x.startswith('{') or x.startswith('[')) else x
+                )
+        return df
