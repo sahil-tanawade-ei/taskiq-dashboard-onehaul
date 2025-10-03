@@ -25,7 +25,10 @@ class BaseSeaFclFreightRate(BaseSchema):
     destination_leg1_location_id: int | None = None
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     destination_location_id: int
-
+    origin_trip_type_mode1: TripType | None = None
+    origin_trip_type_mode2: TripType | None = None
+    destination_trip_type_mode1: TripType | None = None
+    destination_trip_type_mode2: TripType | None = None
     operator_id: int
     commodity_id: int
     container_id: int
