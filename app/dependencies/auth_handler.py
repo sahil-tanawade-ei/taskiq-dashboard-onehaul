@@ -163,7 +163,10 @@ class AuthHandler:
         if not user_id or not session_id:
             raise AppAuthenticationError("Invalid token: missing information")
 
-        is_max_session_limit_reached = await self.check_max_session_limit_reached(db_session = db_session, user_id = user_id)
+        is_max_session_limit_reached = False
+
+        if not api_config['skip_max_session_check']:
+            is_max_session_limit_reached = await self.check_max_session_limit_reached(db_session = db_session, user_id = user_id)
 
         if is_max_session_limit_reached:
             raise AppAuthenticationError("Maximum session limit reached. Please logout from other sessions.")
