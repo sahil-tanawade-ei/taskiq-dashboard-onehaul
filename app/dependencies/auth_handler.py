@@ -165,7 +165,7 @@ class AuthHandler:
 
         is_max_session_limit_reached = False
 
-        if not api_config['skip_max_session_check']:
+        if not api_config.get('skip_max_session_check', False):
             is_max_session_limit_reached = await self.check_max_session_limit_reached(db_session = db_session, user_id = user_id)
 
         if is_max_session_limit_reached:
@@ -328,4 +328,3 @@ class AuthHandler:
             user_id=user_id)
 
         return max_session_limit_reached(active_session_counts)
-
