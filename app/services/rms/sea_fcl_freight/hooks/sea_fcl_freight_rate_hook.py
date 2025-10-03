@@ -113,9 +113,7 @@ class SeaFclFreightRateHook(BaseHooks):
     def _validate_destination_location(instance: SeaFclFreightRate, location_dict: dict[int, TenantLocationRead]):
         if instance.destination_location_id is None:
             raise AppValidationError(details={"error": "Destination location is required."})
-
         destination_location = location_dict.get(instance.destination_location_id)
-
         if destination_location is None:
             raise AppValidationError(details={"error": "Destination location not found."})
 
@@ -195,9 +193,9 @@ class SeaFclFreightRateHook(BaseHooks):
             return self._locations
 
         location_ids = [
-            instance.origin_location_id, instance.origin_leg1_location,
+            instance.origin_location_id, instance.origin_leg1_location_id,
             instance.origin_main_port_id, instance.destination_main_port_id,
-            instance.destination_leg1_location, instance.destination_location_id,
+            instance.destination_leg1_location_id, instance.destination_location_id,
             instance.movement_via_location_id
         ]
 
