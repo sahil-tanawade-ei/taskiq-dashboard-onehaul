@@ -54,8 +54,7 @@ class FetchSeaFclSampleRates(AsyncBaseCommand):
         sea_fcl_ids = pd.to_numeric(csv_data['sea_fcl_freight_rate_id'], errors='coerce')
 
         notna_mask = sea_fcl_ids.notna()
-        isin_mask = sea_fcl_id
-        s[notna_mask].astype(int).isin(rate_ids)
+        isin_mask = sea_fcl_ids[notna_mask].astype(int).isin(rate_ids)
         filtered_df = csv_data.loc[notna_mask].loc[isin_mask]
 
         data = filtered_df.to_dict(orient='records')
