@@ -113,3 +113,8 @@ class SeaFclFreightRateUpdate(BaseSchema):
     commodity_id: int | None = None
     container_id: int | None = None
     trade_type: TradeType | None = None
+
+
+class SeaFclFreightRateUpdateState(BaseSchema):
+    state: SeaFclFreightRateState
+    id: int | None = None
