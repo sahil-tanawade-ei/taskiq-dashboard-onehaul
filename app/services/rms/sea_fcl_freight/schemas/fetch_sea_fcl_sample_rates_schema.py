@@ -7,7 +7,7 @@ from app.constants.enums.rms_enums import SeaFclFreightRateState
 
 class DirectFilterFields(BaseSchema):
     state: SeaFclFreightRateState = SeaFclFreightRateState.DRAFT
-    rate_detail_id: int
+    rate_detail_id: str
 
 
 class IndirectFilterFields(BaseSchema):

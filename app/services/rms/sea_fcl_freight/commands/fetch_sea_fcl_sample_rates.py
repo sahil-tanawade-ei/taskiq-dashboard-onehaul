@@ -27,7 +27,7 @@ class FetchSeaFclSampleRates(AsyncBaseCommand):
         page = max(self.request_dto.page, 1)
         page_limit = self.request_dto.page_limit
 
-        rate_detail_id = filters.rate_detail_id
+        rate_detail_id = int(filters.rate_detail_id)
 
         if not rate_detail_id:
             raise AppDatabaseError(details={"error": "rate_detail_id is required"})
@@ -63,14 +63,14 @@ class FetchSeaFclSampleRates(AsyncBaseCommand):
 
     async def get_total_counts(self):
         query = select(func.count()).select_from(SeaFclFreightRate)
-        query = query.where(SeaFclFreightRate.rate_detail_id == self.request_dto.filters.rate_detail_id)
+        query = query.where(SeaFclFreightRate.rate_detail_id == int(self.request_dto.filters.rate_detail_id))
         result = await self.db_session.execute(query)
         return result.scalar() or 0
 
     async def fetch_random_sample_rates(self, sample_size: int):
 
         query = select(SeaFclFreightRate.id).where(
-            SeaFclFreightRate.rate_detail_id == self.request_dto.filters.rate_detail_id,
+            SeaFclFreightRate.rate_detail_id == int(self.request_dto.filters.rate_detail_id),
             SeaFclFreightRate.state == SeaFclFreightRateState.DRAFT.value
         ).order_by(func.random()).limit(sample_size)
 
