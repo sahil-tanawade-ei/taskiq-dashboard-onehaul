@@ -125,6 +125,28 @@ class SeaFclFreightRateRepository(BaseRepository):
 
         return SeaFclFreightRateRead.model_validate(sea_fcl_freight_rate)
 
+    async def import_rates(self, rate_detail_id: int):
+        if not rate_detail_id:
+            raise AppValidationError(
+                details={"rate_detail_id": "rate detail is required to import Sea FCL Freight Rates."}
+            )
+
+        query = (
+            select(SeaFclFreightRate)
+            .where(
+                SeaFclFreightRate.rate_detail_id == rate_detail_id,
+                SeaFclFreightRate.state.in_([
+                    SeaFclFreightRateState.DRAFT.value,
+                    SeaFclFreightRateState.REVIEWED.value
+                ])
+            )
+        )
+        rates = await self.execute_query(query)
+        for rate in rates:
+            rate.state = SeaFclFreightRateState.ACTIVE.value
+            await self.update_and_flush(rate)
+        return [SeaFclFreightRateRead.model_validate(r) for r in rates]
+
     @staticmethod
     def apply_source_validity_overlap_filter(query: Select, source_validation_overlap: dict[str, Any]) -> Select:
         start_date = source_validation_overlap["source_validity_start_date"]
