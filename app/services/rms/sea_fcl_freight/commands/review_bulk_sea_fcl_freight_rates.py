@@ -29,6 +29,8 @@ from app.services.rms.sea_fcl_freight.schemas.review_bulk_sea_fcl_freight_rates 
 )
 from app.utils.csv_manager import CSVManager
 from app.utils.json_helper import deep_parse_json
+from utility_app.extensions.utils.read_file import ReadFile
+
 
 # sample = https://cdn.onehaul.dev/uploads/fe82971ec615c254a45f38192768cb19/raw_rates-1rate.csv
 # after validation = https://cdn.onehaul.dev/uploads/b9ef301536c1950e5c9a05abea22643f/bulk-sea-fcl-freight-rates-validated-212.csv
@@ -52,7 +54,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
     def __init__(self, request_dto: ReviewBulkSeaFclFreightRatesRequest, db_session: AsyncSession, request: Request):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
-        self.request =request
+        self.request = request
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 
     async def execute(self) -> ReviewBulkSeaFclFreightRatesResponse:
@@ -62,18 +64,21 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             raise AppValidationError(details={"rate_detail_id": "Rate detail not found."})
 
         csv_manager = CSVManager()
+        read_file = ReadFile(self.request_dto.csv_url)
 
         df = pd.DataFrame()
         all_csv_row_rate_id_mappings = {}
 
-        for batch in csv_manager.csv_url_to_json_batches(self.request_dto.csv_url, batch_size=20):
+        file_data = read_file.read_csv_in_batches(chunksize=5)
+
+        for chunk in file_data:
             prepared_rows = []
             batch_rows = []
-            for row in batch:
+            for row in chunk.to_dict('records'):
 
                 row = deep_parse_json(row)
-                batch_rows.append(row)
 
+                batch_rows.append(row)
                 if str(row.get("is_valid", "")).lower() == "true":
                     prepared_rows.append(self._remove_empty_fields(row))
 
@@ -81,7 +86,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 df = pd.concat([df, pd.DataFrame(batch_rows)], ignore_index=True)
 
             if prepared_rows:
-
                 response = await self._create_sea_fcl_freight_rates(prepared_rows)
                 if hasattr(response, 'csv_row_rate_id_mappings') and response.csv_row_rate_id_mappings:
                     all_csv_row_rate_id_mappings.update(response.csv_row_rate_id_mappings)
@@ -100,7 +104,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         response_data = {"rate_detail_id": self.request_dto.rate_detail_id}
         if self.request_dto.rate_detail_session_id:
-            await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, self.request_dto.csv_url, df_csv_url)
+            await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, self.request_dto.csv_url,
+                                                   df_csv_url)
 
         return ReviewBulkSeaFclFreightRatesResponse.model_validate(response_data)
 
@@ -111,17 +116,19 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             rate_data = self._build_rate_data(row)
             rate_data['row_uniq_id'] = row.get('row_uniq_id')
 
-            validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
-            rate_dtos.append(validated_rate)
-
+            try:
+                validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
+                rate_dtos.append(validated_rate)
+            except Exception as e:
+                pass
         bulk_request = BulkCreateSeaFclFreightRateRequest(
             rate_detail_id=self.request_dto.rate_detail_id,
             sea_fcl_freight_rates=rate_dtos,
         )
 
-        response = await BulkCreateSeaFclFreightRate(db_session=self.db_session, request_dto=bulk_request, request=self.request).run()
+        response = await BulkCreateSeaFclFreightRate(db_session=self.db_session, request_dto=bulk_request,
+                                                     request=self.request).run()
         return response
-
 
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
         return {
@@ -142,7 +149,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "operator_id": self._get_id(row.get("operator")),
             "commodity_id": self._get_id(row.get("commodity")),
             "container_id": self._get_id(row.get("container")),
-            "trade_type": row.get("trade_type", TradeType.BOTH.value) ,
+            "trade_type": row.get("trade_type", TradeType.BOTH.value),
             "validity_start_date": row.get("validity_start_date"),
             "validity_end_date": row.get("validity_end_date"),
             "validity_basis": row.get("validity_basis"),
@@ -151,7 +158,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "remarks": row.get("remarks"),
             "services": self._build_services(row.get("services", {}))
         }
-
 
     def _build_services(self, services_data: dict[str, Any]) -> list[BulkSeaFclFreightRateService]:
         services: list[BulkSeaFclFreightRateService] = []
@@ -192,7 +198,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 )
             )
 
-
         return services
 
     async def _create_rate_detail_session(self, rate_detail_id: int) -> CreateRateDetailSessionResponse:
@@ -206,7 +211,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             }
         )
         return await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
-
 
     async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str, df_csv_url: str) -> None:
         update_dto = UpdateRateDetailSessionRequest.model_validate(

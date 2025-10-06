@@ -53,10 +53,13 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
 
         }
         for bulk_rate_dto in self.request_dto.sea_fcl_freight_rates:
-            response = await self._create_sea_fcl_freight_rate(rate_detail, bulk_rate_dto)
+            try:
 
-            csv_row_rate_id_mappings[bulk_rate_dto.row_uniq_id] = response['sea_fcl_freight_rate_id']
+                response = await self._create_sea_fcl_freight_rate(rate_detail, bulk_rate_dto)
 
+                csv_row_rate_id_mappings[bulk_rate_dto.row_uniq_id] = response['sea_fcl_freight_rate_id']
+            except Exception as e:
+                continue
 
         return BulkCreateSeaFclFreightRateResponse.model_validate(
             {"rate_detail_id": self.request_dto.rate_detail_id, "csv_row_rate_id_mappings": csv_row_rate_id_mappings}
@@ -72,7 +75,7 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
         create_rate_dto = CreateSeaFreightRateRequest.model_validate(bulk_rate_dto)
 
         rate_command = CreateSeaFclFreightRate(
-            request_dto=create_rate_dto, db_session=self.db_session, request=self.request,commit_transaction=False
+            request_dto=create_rate_dto, db_session=self.db_session, request=self.request, commit_transaction=False
         )
 
         sea_fcl_freight_rate = await rate_command.run()
