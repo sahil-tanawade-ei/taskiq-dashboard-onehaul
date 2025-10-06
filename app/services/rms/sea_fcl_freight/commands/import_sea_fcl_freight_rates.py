@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
 from app.services.rms.sea_fcl_freight.schemas.import_sea_fcl_freight_rates_schema import \
@@ -16,15 +17,19 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
         self.request_dto = request_dto
         self.rate_detail_session_repo = RateDetailSessionRepository(db_session=db_session)
         self.rate_repo = SeaFclFreightRateRepository(db_session=db_session)
+        self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 
     async def execute(self) -> ImportSeaFclFreightRatesResponse:
         rate_detail_id = int(self.request_dto.rate_detail_id)
-
 
         await self.rate_repo.import_rates(rate_detail_id=rate_detail_id)
 
         if self.request_dto.save_as_draft:
             await self.save_draft_rates(rate_detail_id=rate_detail_id)
+
+        rate_detail = await self.rate_detail_repo.find_by_id(rate_detail_id)
+
+        await self.rate_detail_repo.mark_as_active(rate_detail=rate_detail)
 
         return ImportSeaFclFreightRatesResponse()
 
@@ -37,7 +42,9 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
             csv_url = rate_detail_session.content.data.get('df_csv_url')
             csv_data = ReadFile(file_path=csv_url).read_csv()
 
-            filtered = csv_data[(csv_data['sea_fcl_freight_rate_id'].isnull() | (csv_data['sea_fcl_freight_rate_id'] == '')) & (csv_data['is_valid'].astype(str).str.lower() == 'false')]
+            filtered = csv_data[
+                (csv_data['sea_fcl_freight_rate_id'].isnull() | (csv_data['sea_fcl_freight_rate_id'] == '')) & (
+                            csv_data['is_valid'].astype(str).str.lower() == 'false')]
             filtered = filtered.reset_index(drop=True)
 
             csv_manager = CSVManager()
@@ -47,5 +54,3 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
                 filename="draft_sea_fcl_freight_rates.csv",
                 tenant=getattr(self.request_dto, 'tenant', None)
             )
-
-
