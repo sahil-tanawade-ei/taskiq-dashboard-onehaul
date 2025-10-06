@@ -97,6 +97,7 @@ class IndirectFilterFields(BaseSchema):
     origin_id: int | list[int] | None = None
     destination_id: int | list[int] | None = None
     rate_addition_mode: RateAdditionMode | None = None
+    rate_source_id : str | None = None
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):
     pass

@@ -152,6 +152,11 @@ class SeaFclFreightRateRepository(BaseRepository):
             return query.where(RateDetail.rate_source == rate_source)
 
     @staticmethod
+    def apply_rate_source_id_filter(query: Select, rate_source_id: str) -> Select:
+        if rate_source_id:
+            return query.where(RateDetail.rate_source_id == rate_source_id)
+
+    @staticmethod
     def apply_rate_addition_mode_filter(query: Select, rate_addition_mode: str) -> Select:
         if rate_addition_mode:
             return query.where(RateDetail.rate_addition_mode == rate_addition_mode)
