@@ -13,21 +13,21 @@ class CreateSeaFreightRateRequest(BaseSchema):
     rate_detail_id: int
     movement_type: SeaFclFreightRateMovementType
     movement_via_location_id: int | None = None
-    origin_location_id1: int = Field(..., exclude=True)
+    origin_location_id1: int | None = Field(..., exclude=True)
     origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     origin_trip_type_mode1: TripType | None = None
-    origin_location_id2: int = Field(default=None, exclude=True)
+    origin_location_id2: int | None = Field(default=None, exclude=True)
     origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     origin_trip_type_mode2: TripType | None = None
-    origin_location_id3: int = Field(default=None, exclude=True)
+    origin_location_id3: int | None = Field(default=None, exclude=True)
 
-    destination_location_id1: int = Field(..., exclude=True)
+    destination_location_id1: int | None = Field(..., exclude=True)
     destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     destination_trip_type_mode1: TripType | None = None
-    destination_location_id2: int = Field(default=None, exclude=True)
+    destination_location_id2: int | None = Field(default=None, exclude=True)
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     destination_trip_type_mode2: TripType | None = None
-    destination_location_id3: int = Field(default=None, exclude=True)
+    destination_location_id3: int | None = Field(default=None, exclude=True)
     rate_source_id: str | None = None
 
     operator_id: int

@@ -165,7 +165,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             for code, charge in service_data.get("line_items", {}).items():
                 charge_code_id = int(code.split("_")[-1])
 
-                currency = charge.get("currency", {}).get("alphabetic_code")
+                currency = charge.get("currency", None)
                 unit = charge.get("unit")
                 value = float(charge["value"]) if charge.get("value") else None
 

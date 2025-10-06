@@ -72,7 +72,7 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
         create_rate_dto = CreateSeaFreightRateRequest.model_validate(bulk_rate_dto)
 
         rate_command = CreateSeaFclFreightRate(
-            request_dto=create_rate_dto, db_session=self.db_session, request=self.request
+            request_dto=create_rate_dto, db_session=self.db_session, request=self.request,commit_transaction=False
         )
 
         sea_fcl_freight_rate = await rate_command.run()
