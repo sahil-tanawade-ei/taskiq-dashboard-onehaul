@@ -28,6 +28,8 @@ class SeaFclFreightRateService(PrimaryDbBaseModel):
     payment_term: Mapped[str] = mapped_column(nullable=True)
     rate_source_type: Mapped[str] = mapped_column(nullable=True)
     rate_source_id: Mapped[int] = mapped_column(nullable=True)
+    transportation_leg: Mapped[int] = mapped_column(nullable=True)
+    transportation_mode: Mapped[str] = mapped_column(nullable=True)
     state: Mapped[str] = mapped_column(nullable=False, index=True)
     reference_id: Mapped[uuid.UUID] = mapped_column(Uuid, default=uuid.uuid4, nullable=False, index=True)
 
@@ -35,7 +37,7 @@ class SeaFclFreightRateService(PrimaryDbBaseModel):
     __table_args__ = (
         UniqueConstraint(
             "sea_fcl_freight_rate_id", "sea_fcl_freight_rate_version_id",
-            "service_type", "applicable_at", name="uq_sea_fcl_freight_rate_service"
+            "service_type", "applicable_at", "transportation_leg", name="uq_sea_fcl_freight_rate_service"
         ),
     )
 

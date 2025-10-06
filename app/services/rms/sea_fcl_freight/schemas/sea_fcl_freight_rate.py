@@ -4,6 +4,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateState,
     SeaFclFreightRateTransportationMode,
+    TripType
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
@@ -24,7 +25,10 @@ class BaseSeaFclFreightRate(BaseSchema):
     destination_leg1_location_id: int | None = None
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     destination_location_id: int
-
+    origin_trip_type_mode1: TripType | None = None
+    origin_trip_type_mode2: TripType | None = None
+    destination_trip_type_mode1: TripType | None = None
+    destination_trip_type_mode2: TripType | None = None
     operator_id: int
     commodity_id: int
     container_id: int
@@ -94,8 +98,12 @@ class SeaFclFreightRateUpdate(BaseSchema):
     origin_leg1_location_id: int | None = None
     origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     origin_main_port_id: int | None = None
+    origin_trip_type_mode1: TripType | None = None
+    origin_trip_type_mode2: TripType | None = None
     # destination locations
     destination_main_port_id: int | None = None
+    destination_trip_type_mode1: TripType | None = None
+    destination_trip_type_mode2: TripType | None = None
     destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     destination_leg1_location_id: int | None = None
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None

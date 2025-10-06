@@ -79,8 +79,9 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         data["rate_detail"] = RateDetailSummary.model_validate(sea_fcl_freight_rate.rate_detail)
         data['rate_source_id'] = sea_fcl_freight_rate.rate_source_id
 
-        data["services"] = await self.prepare_services_with_active_charges(version.services)
+        services = await self.prepare_services_with_active_charges(version.services)
 
+        data["services"] = self._sort_services(services)
 
         response = GetSeaFclFreightRateAttributesResponse.model_validate(data, context={
             "trade_type": sea_fcl_freight_rate.trade_type})
@@ -148,6 +149,38 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
             service.sea_fcl_freight_rate_charges = active_charges
 
             validated_service = SeaFclFreightRateServiceReadSummaryWithChargesSummary.model_validate(service)
+            validated_service.service_sort_key = self._service_name_sort_key(service)
+
             prepared_services.append(validated_service)
 
         return prepared_services
+
+    def _service_name_sort_key(self, service) -> str | None:
+        key = f"{service.service_type}"
+
+        if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
+            service_name = key
+        elif service.service_type == ServiceType.SEA_FCL_LOCAL.value:
+            service_name = f"{service.applicable_at}-{key}"
+        elif service.service_type == ServiceType.HAULAGE_FREIGHT.value:
+            service_name = f"{service.applicable_at}-{key}-l{service.transportation_leg}"
+        else:
+            service_name = None
+        return service_name
+
+    def _sort_services(self, services):
+        keys = [
+            "sea_fcl_freight",
+            "origin-haulage_freight-l1",
+            "origin-haulage_freight-l2",
+            "origin-sea_fcl_local",
+            "destination-sea_fcl_local",
+            "destination-haulage_freight-l2",
+            "destination-haulage_freight-l1",
+        ]
+        key_order = {key: i for i, key in enumerate(keys)}
+
+        def service_sorter(service):
+            return key_order.get(service.service_sort_key, len(keys))
+
+        return sorted(services, key=service_sorter)
