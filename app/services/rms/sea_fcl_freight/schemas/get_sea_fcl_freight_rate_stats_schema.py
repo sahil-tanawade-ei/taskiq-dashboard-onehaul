@@ -6,5 +6,6 @@ class GetSeaFclFreightRateStatsRequest(BaseSchema):
 
 class GetSeaFclFreightRateStatsResponse(BaseSchema):
     total_counts: int
-    valid_rates: int
+    active_rates: int
     invalid_rates: int
+    valid_rates:  int

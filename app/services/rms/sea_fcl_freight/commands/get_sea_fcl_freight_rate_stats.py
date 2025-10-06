@@ -22,22 +22,35 @@ class GetSeaFclFreightRateStats(AsyncBaseCommand):
         rate_detail_session = await self.rate_detail_session_repo.get_current_by_rate_detail_id(
             rate_detail_id=rate_detail_id)
 
-        if not rate_detail_session or not rate_detail_session.content.data or not rate_detail_session.content.data.get(
-                'df_csv_url'):
-            raise AppDatabaseError(details={"error": "No active rate detail session found"})
+        rate_exists = False
+        csv_url = None
 
-        csv_url = rate_detail_session.content.data.get('df_csv_url')
+        if rate_detail_session and rate_detail_session.content.data and rate_detail_session.content.data.get(
+                'df_csv_url'):
+            csv_url = rate_detail_session.content.data.get('df_csv_url')
+            rate_exists = True
+
+        if not csv_url:
+            csv_url = rate_detail_session.content.data.get('url')
 
         csv_data = ReadFile(file_path=csv_url).read_csv()
 
-        rates_count = \
-        csv_data[csv_data['sea_fcl_freight_rate_id'].apply(lambda x: pd.notnull(x) and str(x).isdigit())].shape[0]
+        rates_count = 0
+
+        if rate_exists:
+            rates_count = \
+                csv_data[csv_data['sea_fcl_freight_rate_id'].apply(lambda x: pd.notnull(x) and str(x).isdigit())].shape[
+                    0]
 
         total_counts = len(csv_data)
-        valid_rates = rates_count
+
+        active_rates = rates_count
+
+        valid_rates = csv_data['is_valid'].apply(lambda x: str(x).strip().upper() == 'TRUE').sum()
+
         invalid_rates = total_counts - valid_rates
 
-        response = GetSeaFclFreightRateStatsResponse(total_counts=total_counts, valid_rates=valid_rates,
-                                                     invalid_rates=invalid_rates)
+        response = GetSeaFclFreightRateStatsResponse(total_counts=total_counts, active_rates=active_rates,
+                                                     invalid_rates=invalid_rates, valid_rates=valid_rates)
 
         return response
