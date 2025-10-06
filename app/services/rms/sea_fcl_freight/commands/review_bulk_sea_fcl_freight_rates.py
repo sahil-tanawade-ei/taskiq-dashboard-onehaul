@@ -81,6 +81,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 df = pd.concat([df, pd.DataFrame(batch_rows)], ignore_index=True)
 
             if prepared_rows:
+
                 response = await self._create_sea_fcl_freight_rates(prepared_rows)
                 if hasattr(response, 'csv_row_rate_id_mappings') and response.csv_row_rate_id_mappings:
                     all_csv_row_rate_id_mappings.update(response.csv_row_rate_id_mappings)
@@ -164,8 +165,11 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             charges = []
             for code, charge in service_data.get("line_items", {}).items():
                 charge_code_id = int(code.split("_")[-1])
-
-                currency = charge.get("currency", None)
+                currency_val = charge.get("currency")
+                if isinstance(currency_val, str):
+                    currency = currency_val
+                else:
+                    currency = charge.get("currency", {}).get('alphabetic_code')
                 unit = charge.get("unit")
                 value = float(charge["value"]) if charge.get("value") else None
 
