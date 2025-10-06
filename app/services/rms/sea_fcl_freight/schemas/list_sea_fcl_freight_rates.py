@@ -36,7 +36,6 @@ class DirectFilterFields(BaseSchema):
     serial_id: int | list[int] | None = None
     rate_detail_id: int | list[int] | None = None
     
-    rate_addition_mode: RateAdditionMode | None = None
     movement_type: SeaFclFreightRateMovementType | None = None
 
     
@@ -97,6 +96,8 @@ class IndirectFilterFields(BaseSchema):
     procured_by_user_id: int | None = None
     origin_id: int | list[int] | None = None
     destination_id: int | list[int] | None = None
+    rate_addition_mode: RateAdditionMode | None = None
+    rate_source_id : str | None = None
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):
     pass
