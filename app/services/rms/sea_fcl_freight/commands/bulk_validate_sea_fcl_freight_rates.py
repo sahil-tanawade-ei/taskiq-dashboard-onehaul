@@ -117,6 +117,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     async def _validate_row(self, row: dict[str, Any]) -> dict[str, Any]:
         self._validate_movement_type(row)
+        self._validate_validity_basis(row)
         await self._validate_free_days(row, "origin_free_days")
         await self._validate_free_days(row, "destination_free_days")
         await self._validate_added_services(row)
@@ -187,6 +188,20 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             self._add_error(
                 row, "movement_type", f"Invalid movement type: {movement_type}",
                 list(SeaFclFreightRateMovementType._value2member_map_)
+            )
+    def _validate_validity_basis(self, row):
+        validity_basis = row.get("validity_basis")
+
+        if validity_basis is None:
+            self._add_error(row, 'validity_basis', "Validity basis is required.")
+            return
+
+        validity_basis = validity_basis.lower()
+
+        if validity_basis not in SeaFclFreightRateValidityBasis._value2member_map_:
+            self._add_error(
+                row, "validity_basis", f"Invalid validity basis: {validity_basis}",
+                list(SeaFclFreightRateValidityBasis._value2member_map_)
             )
 
     async def _validate_free_days(self, row: dict[str, Any], key: str) -> None:
