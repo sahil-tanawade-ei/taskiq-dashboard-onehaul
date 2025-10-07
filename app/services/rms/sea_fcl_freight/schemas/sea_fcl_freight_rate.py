@@ -14,6 +14,7 @@ class BaseSeaFclFreightRate(BaseSchema):
     rate_detail_id: int
     movement_type: SeaFclFreightRateMovementType
     movement_via_location_id: int | None = None
+    movement_via_location_ids: list[int] | None = None
     origin_location_id: int
     origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     origin_leg1_location_id: int | None = None
@@ -92,6 +93,7 @@ class SeaFclFreightRateReadSummary(BaseSchema):
 class SeaFclFreightRateUpdate(BaseSchema):
     movement_type: SeaFclFreightRateMovementType | None = None
     movement_via_location_id: int | None = None
+    movement_via_location_ids: list[int] | None = None
     # origin locations
     origin_location_id: int | None = None
     origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
