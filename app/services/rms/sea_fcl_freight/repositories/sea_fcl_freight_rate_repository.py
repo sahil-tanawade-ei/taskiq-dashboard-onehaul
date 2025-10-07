@@ -368,7 +368,6 @@ class SeaFclFreightRateRepository(BaseRepository):
         
         req = ListLocationsRequestDto(filters={"id": list(all_ids)})
         locations = await ListTenantLocations(request_dto =req, db_session=self.db_session).run()
-        breakpoint()
         loc_map = {loc.id: loc for loc in locations}
 
         for r in rates:
