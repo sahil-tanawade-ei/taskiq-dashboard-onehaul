@@ -69,7 +69,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         df = pd.DataFrame()
         all_csv_row_rate_id_mappings = {}
 
-        file_data = read_file.read_csv_in_batches(chunksize=500)
+        file_data = read_file.read_csv_in_batches(chunksize=5)
 
         for chunk in file_data:
             prepared_rows = []

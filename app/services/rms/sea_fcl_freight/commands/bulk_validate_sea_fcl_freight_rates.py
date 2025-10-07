@@ -1,10 +1,11 @@
 import json
 from enum import Enum
 from typing import Any
-
+import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
+from utility_app.extensions.utils.read_file import ReadFile
 from utility_app.services.commodities.commands.search_typesense_commodities import (
     SearchTypesenseCommodities,
 )
@@ -77,17 +78,21 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         csv_manager = CSVManager()
         all_rows = []
-        for batch in csv_manager.csv_url_to_json_batches(self.request_dto.csv_url, batch_size=20):
-            for idx, row in enumerate(batch):
-                row['row_uniq_id'] = self._generate_random_uuid()
-                row = self._prepare_row(row)
+        read_file = ReadFile(self.request_dto.csv_url)
+
+        new_df = pd.DataFrame()
+
+        file_data = read_file.read_csv_in_batches(chunksize=5)
+
+        for chunk in file_data:
+            batch = self._prepare_batch(chunk)
+            for idx, row in batch.iterrows():
+                row = deep_parse_json(row.to_dict())
                 row = await self._validate_row(row)
-                batch[idx] = row
+                new_df = pd.concat([new_df, pd.DataFrame([row])], ignore_index=True)
 
-            all_rows.extend(batch)
-
-        csv_url = csv_manager.json_to_csv_url(
-            all_rows,
+        csv_url = csv_manager.df_to_csv_url(
+            new_df,
             f"bulk-sea-fcl-freight-rates-validated-{rate_detail.id}.csv"
         )
 
@@ -107,14 +112,19 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     @staticmethod
     def _prepare_row(row: dict[str, Any]) -> dict:
-        row["error"] = {}
-        row["is_valid"] = True
-
         for k, v in row.items():
             if v in ["", "null", "[]", "{}"]:
                 row[k] = None
 
         return deep_parse_json(row)
+
+    @staticmethod
+    def _prepare_batch(batch):
+        batch["error"] = pd.Series([{}] * len(batch), index=batch.index)
+        batch["is_valid"] = pd.Series([True] * len(batch), index=batch.index)
+        batch['row_uniq_id'] = batch.apply(lambda _: str(BulkValidateSeaFclFreightRates._generate_random_uuid()),
+                                           axis=1)
+        return batch
 
     async def _validate_row(self, row: dict[str, Any]) -> dict[str, Any]:
         self._validate_movement_type(row)
