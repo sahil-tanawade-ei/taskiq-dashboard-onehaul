@@ -5,7 +5,7 @@ from sqlalchemy import Date, Select, String, and_, cast, or_, Sequence
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.global_enums import ServiceType
-
+from utility_app.services.locations.schemas.list_locations import ListLocationsRequestDto
 from app.constants.enums.rms_enums import SeaFclFreightRateState, SeaFclFreightRateServiceRateSourceType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
@@ -30,6 +30,7 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import (
     SeaFclFreightRateRead,
     SeaFclFreightRateUpdate,
 )
+from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 
 
 class SeaFclFreightRateRepository(BaseRepository):
@@ -364,17 +365,10 @@ class SeaFclFreightRateRepository(BaseRepository):
             for r in rates:
                 r.movement_via_locations = []
             return
-
-        q = (
-            select(TenantLocation)
-            .where(TenantLocation.id.in_(list(all_ids)))
-            .options(
-                selectinload(TenantLocation.region),
-                selectinload(TenantLocation.sub_region),
-                selectinload(TenantLocation.country),
-            )
-        )
-        locations = await self.execute_query(q)
+        
+        req = ListLocationsRequestDto(filters={"id": list(all_ids)})
+        locations = await ListTenantLocations(request_dto =req, db_session=self.db_session).run()
+        breakpoint()
         loc_map = {loc.id: loc for loc in locations}
 
         for r in rates:
