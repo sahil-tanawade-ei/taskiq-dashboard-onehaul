@@ -14,7 +14,6 @@ class FuzzyMatcher:
 
     @staticmethod
     def get_valid_date(query, fuzzy=True):
-        date = None
         try:
             date = parser.parse(query, fuzzy=fuzzy).date()
             dt_utc = datetime.datetime.combine(date, datetime.time(0, 0)).replace(tzinfo=datetime.timezone.utc)
