@@ -23,7 +23,8 @@
     "method": "POST",
     "description": "Logs out the user",
     "access_type": "private",
-    "allowed_all_platform_modes": true
+    "allowed_all_platform_modes": true,
+    "skip_max_session_check": true
   },
   "login_with_microsoft": {
     "method": "POST",

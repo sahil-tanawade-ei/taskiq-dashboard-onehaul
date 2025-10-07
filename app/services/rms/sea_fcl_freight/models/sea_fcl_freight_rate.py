@@ -34,7 +34,9 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     origin_leg1_location_id: Mapped[int | None] = mapped_column(
         ForeignKey("tenant_locations.id"), nullable=True, index=True
     )
+    origin_trip_type_mode1: Mapped[int] = mapped_column(String, nullable=True, index=True)
     origin_transportation_mode2: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    origin_trip_type_mode2: Mapped[int] = mapped_column(String, nullable=True, index=True)
     origin_main_port_id: Mapped[int | None] = mapped_column(
         ForeignKey("tenant_locations.id"), nullable=False, index=True
     )
@@ -46,7 +48,9 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     destination_leg1_location_id: Mapped[int | None] = mapped_column(
         ForeignKey("tenant_locations.id"), nullable=True, index=True
     )
+    destination_trip_type_mode1: Mapped[int] = mapped_column(String, nullable=True, index=True)
     destination_transportation_mode2: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    destination_trip_type_mode2: Mapped[int] = mapped_column(String, nullable=True, index=True)
     destination_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
 
     # ========== other fields ==========
