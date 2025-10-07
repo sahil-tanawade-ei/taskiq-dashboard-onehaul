@@ -86,7 +86,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         file_data = read_file.read_csv_in_batches(chunksize=5)
 
         for chunk in file_data:
+            breakpoint()
             batch = self._prepare_batch(chunk)
+
             for idx, row in batch.iterrows():
                 row = deep_parse_json(row.to_dict())
                 row = await self._validate_row(row)
@@ -121,6 +123,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     @staticmethod
     def _prepare_batch(batch):
+        chunk = batch.replace('', None)
         batch["error"] = pd.Series([{}] * len(batch), index=batch.index)
         batch["is_valid"] = pd.Series([True] * len(batch), index=batch.index)
         batch['row_uniq_id'] = batch.apply(lambda _: str(BulkValidateSeaFclFreightRates._generate_random_uuid()),
@@ -134,8 +137,10 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         await self._validate_free_days(row, "destination_free_days")
         await self._validate_added_services(row)
         await self._validate_origin_location(row)
-        await self._validate_location_group(row, prefix="origin")
-        await self._validate_location_group(row, prefix="destination")
+        await self._validate_destination_location(row)
+
+        # await self._validate_location_group(row, prefix="origin")
+        # await self._validate_location_group(row, prefix="destination")
         await self._validate_movement_via_location(row)
 
         await self._validate_entity(
@@ -264,28 +269,84 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             "origin_location1": LocationFacilityType.DEPOT.value,
             "origin_location2": LocationFacilityType.ICD.value,
             "origin_location3": LocationFacilityType.SEAPORT.value,
-
         }
 
         origin_location1 = row.get("origin_location1")
         origin_location2 = row.get("origin_location2")
         origin_location3 = row.get("origin_location3")
-
         if not origin_location3:
-            self._add_error(row, 'origin_location3', "Invalid location.")
-            return
+            self._add_error(row, 'origin_location3', f"Seaport name is required")
 
         if origin_location1 and not origin_location2:
             self._add_error(row, 'origin_location2', "Origin location2 is required when location1 is provided.")
+
+        for key, facility_type in key_mappings.items():
+            val = locals()[key]
+
+
+            if not val:
+                continue
+
+            filters = {
+                "search_query": val,
+                "type": LocationType.FACILITY.value,
+                "facility_type": facility_type
+            }
+
+            loc = self._search_location(row, key, filters)
+
+            row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else None
+
+            if not loc["main_location"]:
+                self._add_error(row, key, f"location {val} is not found", loc["suggestions"])
+
+        if origin_location1:
+            self._validate_transportation_mode(
+                row, f"origin_transportation_mode1",
+            )
+        else:
+            row['origin_transportation_mode1'] = None
+
+        if origin_location2 and not origin_location1:
+            self._validate_transportation_mode(
+                row, f"origin_transportation_mode2",
+            )
+
+        if origin_location3 and not origin_location2:
+            row['origin_transportation_mode1'] = None
+            row['origin_transportation_mode2'] = None
+
+    async def _validate_destination_location(self, row) -> None:
+        key_mappings = {
+            "destination_location3": LocationFacilityType.DEPOT.value,
+            "destination_location2": LocationFacilityType.ICD.value,
+            "destination_location1": LocationFacilityType.SEAPORT.value,
+        }
+
+        destination_location1 = row.get("destination_location1")
+        destination_location2 = row.get("destination_location2")
+        destination_location3 = row.get("destination_location3")
+
+        if not destination_location1:
+            self._add_error(row, 'destination_location1', "Invalid location.")
             return
 
-        for location_query in [origin_location1, origin_location2, origin_location3]:
+        if destination_location3 and not destination_location2:
+            self._add_error(row, 'destination_location2',
+                            "Destination location2 is required when destination_location3 is provided.")
+            return
+
+        for key, facility_type in key_mappings.items():
+            val = locals()[key]
+            if not val:
+                continue
+
             filters = {
-                "search_query": location_query,
+                "search_query": val,
                 "type": LocationType.FACILITY.value,
-                "facility_type": key_mappings.get(f"{origin_location1}")
+                "facility_type": facility_type
             }
-            breakpoint()
+
             loc = self._search_location(row, key, filters)
 
             row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else None
@@ -311,7 +372,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                     "type": LocationType.FACILITY.value,
                     "facility_type": facility_types
                 }
-                breakpoint()
+
                 loc = self._search_location(row, key, filters)
 
                 row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else None
