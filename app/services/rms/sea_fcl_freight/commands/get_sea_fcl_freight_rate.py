@@ -62,7 +62,7 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
 
         sorted_services = self._sort_services(unsorted_services)
         sea_fcl_freight_rate.services = sorted_services
-
+        await self.sea_fcl_freight_rate_repo.set_movement_via_locations([sea_fcl_freight_rate])
         return GetSeaFclFreightRateResponse.model_validate(sea_fcl_freight_rate).model_dump(
             exclude={"services": {"__all__": {"service_sort_key"}}}
         )
@@ -109,3 +109,35 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
             return key_order.get(service.service_sort_key, len(keys))
 
         return sorted(services, key=service_sorter)
+    
+    async def set_movement_via_locations(self, rates: list[SeaFclFreightRate]) -> None:
+        all_ids: set[int] = set()
+        for r in rates:
+            ids = r.movement_via_location_ids or []
+            for i in ids:
+                try:
+                    all_ids.add(int(i))
+                except (TypeError, ValueError):
+                    continue
+
+        if not all_ids:
+            for r in rates:
+                r.movement_via_locations = []
+            return
+
+        q = (
+            select(TenantLocation)
+            .where(TenantLocation.id.in_(list(all_ids)))
+            .options(
+                selectinload(TenantLocation.region),
+                selectinload(TenantLocation.sub_region),
+                selectinload(TenantLocation.country),
+            )
+        )
+        locations = await self.repo.execute_query(q)
+        loc_map = {loc.id: loc for loc in locations}
+
+        for r in rates:
+            ids = r.movement_via_location_ids or []
+            attached = [loc_map[int(i)] for i in ids if int(i) in loc_map]
+            r.movement_via_locations = attached
