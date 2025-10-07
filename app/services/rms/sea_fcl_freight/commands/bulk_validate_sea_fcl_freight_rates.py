@@ -61,6 +61,7 @@ from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rate
     BulkValidateSeaFclFreightRatesResponse,
 )
 from app.utils.csv_manager import CSVManager
+from app.utils.fuzzy_matcher import FuzzyMatcher
 from app.utils.json_helper import deep_parse_json, stringify_row_values
 
 
@@ -71,11 +72,11 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 
     async def execute(self) -> BulkValidateSeaFclFreightRatesResponse:
+
         rate_detail = await self._get_rate_detail()
 
         csv_manager = CSVManager()
         all_rows = []
-
         for batch in csv_manager.csv_url_to_json_batches(self.request_dto.csv_url, batch_size=20):
             for idx, row in enumerate(batch):
                 row['row_uniq_id'] = self._generate_random_uuid()
@@ -167,7 +168,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         main = result.data[0] if (result.data and result.data[0].get("confidence_score", 0) >= min_conf) else None
 
-
         suggestions = [i for i in result.data if i.get("confidence_score", 0) >= suggest_conf] if not main else []
 
         if not main:
@@ -177,28 +177,29 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             row[field] = json.dumps(main)
 
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
-        movement_type = row.get("movement_type")
+        movement_type = str(row.get("movement_type") or "").lower()
+        values = list(SeaFclFreightRateMovementType._value2member_map_)
 
-        if movement_type.lower() == SeaFclFreightRateMovementType.DIRECT:
-            movement_type = SeaFclFreightRateMovementType.DIRECT.value
-        elif movement_type.lower() == SeaFclFreightRateMovementType.TRANS:
-            movement_type = SeaFclFreightRateMovementType.TRANS.value
-
-        if movement_type not in SeaFclFreightRateMovementType._value2member_map_:
+        if movement_type not in values:
+            movement_type = FuzzyMatcher(values).get_best_match(movement_type)
+        if movement_type in values:
+            row["movement_type"] = movement_type
+        else:
             self._add_error(
                 row, "movement_type", f"Invalid movement type: {movement_type}",
                 list(SeaFclFreightRateMovementType._value2member_map_)
             )
+
     def _validate_validity_basis(self, row):
-        validity_basis = row.get("validity_basis")
+        validity_basis = str(row.get("validity_basis") or "").lower()
+        values = list(SeaFclFreightRateValidityBasis._value2member_map_)
 
-        if validity_basis is None:
-            self._add_error(row, 'validity_basis', "Validity basis is required.")
-            return
+        if validity_basis not in values:
+            validity_basis = FuzzyMatcher(values).get_best_match(validity_basis)
 
-        validity_basis = validity_basis.lower()
-
-        if validity_basis not in SeaFclFreightRateValidityBasis._value2member_map_:
+        if validity_basis in values:
+            row["validity_basis"] = validity_basis
+        else:
             self._add_error(
                 row, "validity_basis", f"Invalid validity basis: {validity_basis}",
                 list(SeaFclFreightRateValidityBasis._value2member_map_)
@@ -212,6 +213,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         free_day_type = free_days.get("type")
         possible_types = SeaFclFreightRateFreeDaysType._value2member_map_
+
+        if free_day_type not in possible_types:
+            free_day_type = FuzzyMatcher(possible_types).get_best_match(free_day_type)
 
         if free_day_type not in possible_types:
             self._add_error(row, key, "Invalid free days type", list(possible_types))
@@ -283,7 +287,12 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         possible_modes = [e.value for e in SeaFclFreightRateTransportationMode]
 
         if mode not in possible_modes:
-            self._add_error(row, key, f"Invalid transportation mode: {mode}", possible_modes)
+            mode = FuzzyMatcher(possible_modes).get_best_match(mode)
+
+        if mode not in possible_modes:
+            self._add_error(row, key, "Transportation mode is required.")
+        else:
+            row[key] = mode
 
     async def _validate_movement_via_location(self, row: dict[str, Any]) -> None:
         key = "movement_via_location"
@@ -323,13 +332,25 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         return {"main_location": main_location, "suggestions": suggestions}
 
     async def _validate_validities(self, row: dict[str, Any]) -> None:
-        start, end = row.get("validity_start_date"), row.get("validity_end_date")
+        start_date, end_date = row.get("validity_start_date"), row.get("validity_end_date")
 
-        if not start:
+        if start_date:
+            start_date = FuzzyMatcher().get_valid_date(start_date)
+
+        if start_date:
+            row['validity_start_date'] = start_date
+        else:
             self._add_error(row, "validity_start_date", "Validity start date is required.")
-        if not end:
+
+        if end_date:
+            end_date = FuzzyMatcher().get_valid_date(end_date)
+
+        if end_date:
+            row['validity_end_date'] = end_date
+        else:
             self._add_error(row, "validity_end_date", "Validity end date is required.")
-        if start and end and start >= end:
+
+        if start_date and end_date and start_date >= end_date:
             self._add_error(row, "validity_start_date", "Start date must be before end date.")
 
     async def _validate_enum(self, row: dict[str, Any], field: str, enum_cls: type[Enum]) -> None:
@@ -443,7 +464,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             from app.services.containers.schemas.list_tenant_containers import AllowedFilterFields
             filters = AllowedFilterFields(utility_container_id=main['id'])
             dto = ListTenantContainersRequestDto(filters=filters)
-            res = await ListTenantContainers(request_dto=dto, db_session = self.db_session).execute()
+            res = await ListTenantContainers(request_dto=dto, db_session=self.db_session).execute()
             matched = None
             for item in res.data:
                 if getattr(item, 'utility_container_id', None) == int(main['id']):
@@ -458,7 +479,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             from app.services.commodities.schemas.list_tenant_commodities import AllowedFilterFields
             filters = AllowedFilterFields(utility_commodity_id=main['id'])
             dto = ListTenantCommoditiesRequestDto(filters=filters)
-            res = await ListTenantCommodities(request_dto=dto, db_session = self.db_session).execute()
+            res = await ListTenantCommodities(request_dto=dto, db_session=self.db_session).execute()
             matched = None
 
             for item in res.data:
@@ -474,7 +495,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             from app.services.operators.schemas.list_tenant_operators import AllowedFilterFields
             filters = AllowedFilterFields(utility_operator_id=main['id'])
             dto = ListTenantOperatorsRequestDto(filters=filters)
-            res = await ListTenantOperators(request_dto=dto, db_session = self.db_session).execute()
+            res = await ListTenantOperators(request_dto=dto, db_session=self.db_session).execute()
             matched = None
             for item in res.data:
                 if getattr(item, 'utility_operator_id', None) == int(main['id']):
@@ -489,5 +510,5 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     @staticmethod
     def _generate_random_uuid() -> str:
-            import uuid
-            return str(uuid.uuid4())
+        import uuid
+        return str(uuid.uuid4())
