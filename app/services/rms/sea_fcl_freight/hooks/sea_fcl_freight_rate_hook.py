@@ -134,7 +134,6 @@ class SeaFclFreightRateHook(BaseHooks):
 
         if instance.destination_location_id in filtered_locations:
             raise AppValidationError(details={"error": "Destination location must be unique."})
-
     @staticmethod
     def _validate_movement_via_location(instance: SeaFclFreightRate, location_dict: dict[int, TenantLocationRead]):
         if instance.movement_type == SeaFclFreightRateMovementType.DIRECT.value:
@@ -144,11 +143,16 @@ class SeaFclFreightRateHook(BaseHooks):
                         "movement_via_location_id": "Movement via location must be empty for direct movement type."})
             return
         else:
-            movement_via_location = location_dict.get(instance.movement_via_location_id)
+            
+            if not instance.movement_via_location_ids:
+                raise AppValidationError(details={"movement_via_location_ids": "Movement via location not found."})
+            
+            movement_via_location = []
 
-            if movement_via_location is None:
-                raise AppValidationError(details={"movement_via_location_id": "Movement via location not found."})
-
+            for location in instance.movement_via_location_ids:
+                if location in location_dict:
+                    movement_via_location.append(location_dict.get(location))
+            
             locations = [
                 instance.origin_location_id, instance.origin_leg1_location_id,
                 instance.origin_main_port_id, instance.destination_main_port_id,
@@ -163,12 +167,12 @@ class SeaFclFreightRateHook(BaseHooks):
             for loc_id in locations:
                 if loc_id is not None and loc_id in location_dict:
                     existing_location_countries.add(location_dict[loc_id].country_id)
-
-            if movement_via_location.country_id in existing_location_countries:
-                raise AppValidationError(
-                    details={
-                        "movement_via_location_id": "Movement via location country must be different from other locations."}
-                )
+            for location in movement_via_location:
+                if location.country_id in existing_location_countries:
+                    raise AppValidationError(
+                        details={
+                            "movement_via_location_id": "Movement via location country must be different from other locations."}
+                    )
 
     @staticmethod
     def _validate_location_countries(instance: SeaFclFreightRate, location_dict: dict[int, TenantLocationRead]):
@@ -195,18 +199,19 @@ class SeaFclFreightRateHook(BaseHooks):
         location_ids = [
             instance.origin_location_id, instance.origin_leg1_location_id,
             instance.origin_main_port_id, instance.destination_main_port_id,
-            instance.destination_leg1_location_id, instance.destination_location_id,
-            instance.movement_via_location_id
+            instance.destination_leg1_location_id, instance.destination_location_id
         ]
-
+        
         location_ids = list(set([loc_id for loc_id in location_ids if loc_id is not None]))
-
+        
+        if instance.movement_via_location_ids:
+            location_ids = location_ids + instance.movement_via_location_ids
+            
         location_query = (
             select(TenantLocation)
             .options(selectinload(TenantLocation.country))
             .where(TenantLocation.id.in_(location_ids))
         )
-
         locations = await self.tenant_location_repo.execute_query(location_query)
         self._locations = [TenantLocationWithCountryRead.model_validate(location) for location in locations]
         return self._locations

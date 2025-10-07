@@ -35,10 +35,8 @@ class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     serial_id: int | list[int] | None = None
     rate_detail_id: int | list[int] | None = None
-    
-    movement_type: SeaFclFreightRateMovementType | None = None
+    rate_addition_mode: RateAdditionMode | None = None
 
-    
     origin_location_id: int | list[int] | None = None
     origin_leg1_location_id: int | list[int] | None = None
     origin_main_port_id: int | list[int] | None = None
@@ -56,6 +54,7 @@ class DirectFilterFields(BaseSchema):
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | list[
         SeaFclFreightRateTransportationMode] | None = None
     movement_type: SeaFclFreightRateMovementType | list[SeaFclFreightRateMovementType] | None = None
+    movement_via_location_ids: int | list[int] | None = None
     movement_via_location_id: int | list[int] | None = None
     trade_type: TradeType | list[TradeType] | None = None
     operator_id: int | list[int] | None = None
@@ -70,18 +69,22 @@ class RequestValidityOverlap(BaseSchema):
     validity_start_date: datetime
     validity_end_date: datetime
 
+
 class AdditionOverlap(BaseSchema):
     addition_start_date: datetime
     addition_end_date: datetime
+
 
 class SourceValidationOverlap(BaseSchema):
     source_validity_start_date: datetime
     source_validity_end_date: datetime
 
+
 class ServiceFilter(BaseSchema):
     service_type: ServiceType
     applicable_at: SeaFclFreightRateServiceApplicableAt
-    
+
+
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
     except_ids: list[int] | None = None
@@ -98,6 +101,7 @@ class IndirectFilterFields(BaseSchema):
     destination_id: int | list[int] | None = None
     rate_addition_mode: RateAdditionMode | None = None
     rate_source_id : str | None = None
+
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):
     pass

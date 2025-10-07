@@ -118,6 +118,6 @@ class CheckSeaFclFreightRateConflict(AsyncBaseCommand):
         return [
             "origin_location_id", "destination_location_id", "origin_leg1_location_id", "origin_main_port_id",
             "destination_main_port_id", "destination_leg1_location_id", "operator_id", "commodity_id",
-            "container_id", "trade_type", "movement_type", "movement_via_location_id", "origin_transportation_mode1",
+            "container_id", "trade_type", "movement_type", "movement_via_location_ids", "origin_transportation_mode1",
             "origin_transportation_mode2", "destination_transportation_mode1", "destination_transportation_mode2",
         ]
