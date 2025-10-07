@@ -1,4 +1,4 @@
-from sqlalchemy import Float, ForeignKey, String
+from sqlalchemy import Float, ForeignKey, String, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 
@@ -45,6 +45,7 @@ class TenantLocation(PrimaryDbBaseModel):
     data_source_id: Mapped[str | None] = mapped_column(String, nullable=True)
     location_code: Mapped[str | None] = mapped_column(String, nullable=True)
     ascii_name: Mapped[str | None] = mapped_column(String, nullable=True)
+    is_cluster: Mapped[bool] = mapped_column(Boolean, default=False)
 
     # =========================== Relationships =========================
 
