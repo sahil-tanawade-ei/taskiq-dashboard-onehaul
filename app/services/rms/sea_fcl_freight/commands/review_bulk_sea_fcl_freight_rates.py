@@ -132,7 +132,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         return response
 
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
-        response =  {
+        response = {
             "rate_detail_id": self.request_dto.rate_detail_id,
             "movement_type": row.get("movement_type"),
             "movement_via_location_id": row.get("movement_via_location"),
@@ -162,8 +162,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         response.update(destination_transportation_modes)
 
         return response
-
-
 
     def _build_services(self, services_data: dict[str, Any]) -> list[BulkSeaFclFreightRateService]:
         services: list[BulkSeaFclFreightRateService] = []
@@ -241,7 +239,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 row[k] = None
         return row
 
-
     def _get_origin_location_ids(self, row: dict[str, Any]) -> dict[str, int]:
         origin_location_id1 = self._get_id(row.get("origin_location1"))
         origin_location_id2 = self._get_id(row.get("origin_location3"))
@@ -249,9 +246,10 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         if not origin_location_id1 or not origin_location_id2:
             origin_location_id1 = origin_location_id1 or origin_location_id2
-            return {"origin_location_id1": origin_location_id1,'origin_location_id2': origin_location_id3}
+            return {"origin_location_id1": origin_location_id1, 'origin_location_id2': origin_location_id3}
 
-        return {"origin_location_id1": origin_location_id1, 'origin_location_id2': origin_location_id2, 'origin_location_id3': origin_location_id3}
+        return {"origin_location_id1": origin_location_id1, 'origin_location_id2': origin_location_id2,
+                'origin_location_id3': origin_location_id3}
 
     def _get_destination_location_ids(self, row: dict[str, Any]) -> dict[str, int]:
         destination_location_id1 = self._get_id(row.get("destination_location1"))
@@ -260,16 +258,18 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         if not destination_location_id2 or not destination_location_id1:
             destination_location_id = destination_location_id1 or destination_location_id2
-            return {"destination_location_id": destination_location_id,'destination_location_id3': destination_location_id3}
+            return {"destination_location_id1": destination_location_id,
+                    'destination_location_id2': destination_location_id3}
 
-        return {"destination_location_id1": destination_location_id1, 'destination_location_id2': destination_location_id2, 'destination_location_id3': destination_location_id3}
-
+        return {"destination_location_id1": destination_location_id1,
+                'destination_location_id2': destination_location_id2,
+                'destination_location_id3': destination_location_id3}
 
     def _get_origin_transportation_modes(self, row: dict[str, Any], origin_location_ids: dict) -> dict[str, str]:
         origin_location_id2 = origin_location_ids.get("origin_location_id2")
         origin_location_id3 = origin_location_ids.get("origin_location_id3")
 
-        origin_transportation_mode1 =  row.get("origin_transportation_mode1")
+        origin_transportation_mode1 = row.get("origin_transportation_mode1")
         origin_transportation_mode2 = row.get("origin_transportation_mode2")
 
         if not origin_location_id3:
@@ -280,9 +280,11 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         if not origin_location_id2:
             return {}
 
-        return {"origin_transportation_mode1": origin_transportation_mode1, "origin_transportation_mode2": origin_transportation_mode2}
+        return {"origin_transportation_mode1": origin_transportation_mode1,
+                "origin_transportation_mode2": origin_transportation_mode2}
 
-    def _get_destination_transportation_modes(self, row: dict[str, Any], destination_location_ids: dict) -> dict[str, str]:
+    def _get_destination_transportation_modes(self, row: dict[str, Any], destination_location_ids: dict) -> dict[
+        str, str]:
         destination_location_id1 = destination_location_ids.get("destination_location_id1")
         destination_location_id2 = destination_location_ids.get("destination_location_id2")
         destination_location_id3 = destination_location_ids.get("destination_location_id3")
