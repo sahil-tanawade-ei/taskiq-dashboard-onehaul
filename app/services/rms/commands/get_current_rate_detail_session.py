@@ -67,7 +67,6 @@ class GetCurrentRateDetailSession(AsyncBaseCommand):
                 filters = AllowedFilterFields(id=value)
                 request_dto = ListTenantChargeCodesRequestDto(filters=filters,page_limit = MaxPageLimit.MAX.value)
                 result = await ListTenantChargeCodes(request_dto=request_dto, db_session=self.db_session).run()
-                breakpoint()
                 responses[key] = result.data
             return responses
 
