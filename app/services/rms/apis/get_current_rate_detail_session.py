@@ -12,11 +12,11 @@ router = RmsApiRouter()
 
 
 @router.get("/get_current_rate_detail_session", response_model=GetCurrentRateDetailSessionResponse)
-async def get_current_rate_detail_session(request: Request, rate_detail_id: int = Query(...)):
+async def get_current_rate_detail_session(request: Request, rate_detail_id: int = Query(...), charge_codes_required: bool = Query(False)):
     db_session = request.state.db_session
 
     request_dto = GetCurrentRateDetailSessionRequest.model_validate(
-        {"rate_detail_id": rate_detail_id}
+        {"rate_detail_id": rate_detail_id, "charge_codes_required": charge_codes_required}
     )
 
     command = GetCurrentRateDetailSession(db_session=db_session, request_dto=request_dto)

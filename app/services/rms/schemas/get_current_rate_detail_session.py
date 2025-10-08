@@ -6,8 +6,8 @@ from app.services.rms.schemas.rate_detail_session import RateDetailSessionRead
 class GetCurrentRateDetailSessionRequest(BaseSchema):
     rate_detail_id: int
     session_type: RateDetailSessionSessionType | None = None
-
+    charge_codes_required: bool = False
 
 
 class GetCurrentRateDetailSessionResponse(RateDetailSessionRead):
-    pass
+    charge_codes: dict | None = None
