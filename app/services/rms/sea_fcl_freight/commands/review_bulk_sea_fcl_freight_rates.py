@@ -131,15 +131,14 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         return response
 
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
-        return {
+        breakpoint()
+
+        response =  {
             "rate_detail_id": self.request_dto.rate_detail_id,
             "movement_type": row.get("movement_type"),
             "movement_via_location_id": row.get("movement_via_location"),
-            "origin_location_id1": self._get_id(row.get("origin_location1")),
             "origin_transportation_mode1": row.get("origin_transportation_mode1"),
-            "origin_location_id2": self._get_id(row.get("origin_location2")),
             "origin_transportation_mode2": row.get("origin_transportation_mode2"),
-            "origin_location_id3": self._get_id(row.get("origin_location3")),
             "destination_location_id1": self._get_id(row.get("destination_location1")),
             "destination_transportation_mode1": row.get("destination_transportation_mode1"),
             "destination_location_id2": self._get_id(row.get("destination_location2")),
@@ -158,6 +157,15 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "remarks": row.get("remarks"),
             "services": self._build_services(row.get("services", {}))
         }
+        origin_location_ids = self._get_origin_location_ids(row)
+        response.update(origin_location_ids)
+
+        origin_transportation_modes = self._get_transportation_modes(row)
+        response.update(origin_transportation_modes)
+
+        destination_location_ids = self._get_destination_location_ids(row)
+
+
 
     def _build_services(self, services_data: dict[str, Any]) -> list[BulkSeaFclFreightRateService]:
         services: list[BulkSeaFclFreightRateService] = []
@@ -234,3 +242,38 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             if isinstance(v, str) and v.strip() in empty_values:
                 row[k] = None
         return row
+
+
+    def _get_origin_location_ids(self, row: dict[str, Any]) -> dict[str, int]:
+        origin_location_id1 = self._get_id(row.get("origin_location1"))
+        origin_location_id2 = self._get_id(row.get("origin_location3"))
+        origin_location_id3 = self._get_id(row.get("origin_location3"))
+
+        if not origin_location_id1 or not origin_location_id2:
+            origin_location_id1 = origin_location_id1 or origin_location_id2
+            return {"origin_location_id1": origin_location_id1,'origin_location_id2': origin_location_id3}
+
+        return {"origin_location_id1": origin_location_id1, 'origin_location_id2': origin_location_id2, 'origin_location_id3': origin_location_id3}
+
+    def _get_destination_location_ids(self, row: dict[str, Any]) -> dict[str, int]:
+        destination_location_id1 = self._get_id(row.get("destination_location_id1"))
+        destination_location_id2 = self._get_id(row.get("destination_location_id2"))
+        destination_location_id3 = self._get_id(row.get("destination_location_id3"))
+
+        # if not destination_location_id2 or not destination_location_id1:
+        #     origin_location_id1 = origin_location_id1 or origin_location_id2
+        #     return {"origin_location_id1": origin_location_id1,'origin_location_id2': origin_location_id3}
+        #
+        # return {"origin_location_id1": origin_location_id1, 'origin_location_id2': origin_location_id2, 'origin_location_id3': origin_location_id3}
+
+
+    def _get_transportation_modes(self, row: dict[str, Any]) -> dict[str, int]:
+        origin_transportation_mode1 =  row.get("origin_transportation_mode1")
+        origin_transportation_mode2 = row.get("origin_transportation_mode2")
+
+        if not origin_transportation_mode1 or not origin_transportation_mode2:
+            origin_transportation_mode1 = origin_transportation_mode1 or origin_transportation_mode2
+
+            return {"origin_transportation_mode1": origin_transportation_mode1}
+
+        return {"origin_transportation_mode1": origin_transportation_mode1, "origin_transportation_mode2": origin_transportation_mode2}
