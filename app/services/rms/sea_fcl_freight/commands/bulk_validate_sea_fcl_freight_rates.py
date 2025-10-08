@@ -138,8 +138,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         await self._validate_added_services(row)
         await self._validate_origin_location(row)
 
-        #await self._validate_destination_location(row)
-
+        await self._validate_destination_location(row)
         # await self._validate_location_group(row, prefix="origin")
         # await self._validate_location_group(row, prefix="destination")
         await self._validate_movement_via_location(row)
@@ -406,27 +405,19 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     async def _validate_destination_location(self, row) -> None:
         key_mappings = {
-            "destination_location3": LocationFacilityType.DEPOT.value,
-            "destination_location2": LocationFacilityType.ICD.value,
-            "destination_location1": LocationFacilityType.SEAPORT.value,
+            "destination_location1": [LocationFacilityType.DEPOT.value],
+            "destination_location2": [LocationFacilityType.ICD.value],
+            "destination_location3": [LocationFacilityType.SEAPORT.value],
         }
-
         destination_location1 = row.get("destination_location1")
         destination_location2 = row.get("destination_location2")
         destination_location3 = row.get("destination_location3")
 
-        if not destination_location1:
-            self._add_error(row, 'destination_location1', "Invalid location.")
-            return
-
-        if destination_location3 and not destination_location2:
-            self._add_error(row, 'destination_location2',
-                            "Destination location2 is required when destination_location3 is provided.")
-            return
-
         for key, facility_type in key_mappings.items():
-            val = locals()[key]
+            val = row[key]
+
             if not val:
+                row[key] = None
                 continue
 
             filters = {
@@ -440,7 +431,116 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else None
 
             if not loc["main_location"]:
-                self._add_error(row, key, "Invalid location.", loc["suggestions"])
+                self._add_error(row, key, f"location {val} is not found", loc["suggestions"])
+
+        if not destination_location3:
+            self._add_error(row, 'destination_location3', f"Seaport name is required")
+
+        # validate transportation modes
+        destination_transportation_mode1 = row.get("destination_transportation_mode1")
+        destination_transportation_mode2 = row.get("destination_transportation_mode2")
+        # 1
+        if destination_location1 and destination_location2 and destination_location3:
+            self._validate_transportation_mode(
+                row, "destination_transportation_mode1",
+            )
+
+            self._validate_transportation_mode(
+                row, "destination_transportation_mode2",
+            )
+            return
+
+        # 2
+        if not destination_location1 and destination_location2 and destination_location3:
+            if destination_transportation_mode1:
+                self._validate_transportation_mode(
+                    row, f"destination_transportation_mode1",
+                )
+                row['destination_transportation_mode2'] = None
+
+            elif destination_transportation_mode2:
+                self._validate_transportation_mode(
+                    row, f"destination_transportation_mode2",
+                )
+                row['destination_transportation_mode1'] = None
+            elif (not destination_transportation_mode1 and not destination_transportation_mode2):
+                self._add_error(row, 'destination_transportation_mode2', "Transportation mode is required.")
+            return
+
+        # 3
+        if destination_location1 and not destination_location2 and destination_location3:
+            if destination_transportation_mode1:
+                self._validate_transportation_mode(
+                    row, f"destination_transportation_mode1",
+                )
+                row['destination_transportation_mode2'] = None
+
+            elif destination_transportation_mode2:
+                self._validate_transportation_mode(
+                    row, f"destination_transportation_mode2",
+                )
+                row['destination_transportation_mode1'] = None
+
+            elif (not destination_transportation_mode1 and not destination_transportation_mode2):
+                self._add_error(row, 'destination_transportation_mode1', "Transportation mode is required.")
+            return
+
+        if not destination_location1 and not destination_location2 and destination_location3:
+            row['destination_transportation_mode1'] = None
+            row['destination_transportation_mode2'] = None
+            return
+
+        # 4
+
+        # 5
+        if destination_location1 and not destination_location2 and destination_location3:
+            if destination_transportation_mode1:
+                self._validate_transportation_mode(
+                    row, f"destination_transportation_mode1",
+                )
+                row['destination_transportation_mode2'] = None
+
+            elif destination_transportation_mode2:
+                self._validate_transportation_mode(
+                    row, f"destination_transportation_mode2",
+                )
+                row['destination_transportation_mode1'] = None
+
+            elif (not destination_transportation_mode1 and not destination_transportation_mode2):
+                self._add_error(row, 'destination_transportation_mode1', "Transportation mode is required.")
+            return
+
+        # 6
+        if destination_location1 and not destination_location2 and not destination_location3:
+            if destination_transportation_mode1:
+                self._validate_transportation_mode(
+                    row, f"destination_transportation_mode1",
+                )
+                row['destination_transportation_mode2'] = None
+
+            elif destination_transportation_mode2:
+                self._validate_transportation_mode(
+                    row, f"destination_transportation_mode2",
+                )
+                row['destination_transportation_mode1'] = None
+            elif (not destination_transportation_mode2 and not destination_transportation_mode1):
+                self._add_error(row, 'destination_transportation_mode1', "Transportation mode is required.")
+            return
+        # 7
+        if not destination_location1 and destination_location2 and not destination_location3:
+            if destination_transportation_mode1:
+                self._validate_transportation_mode(
+                    row, f"destination_transportation_mode1",
+                )
+                row['destination_transportation_mode2'] = None
+            elif destination_transportation_mode2:
+                self._validate_transportation_mode(
+                    row, f"destination_transportation_mode2",
+                )
+                row['destination_transportation_mode1'] = None
+            elif not destination_transportation_mode2 and not destination_transportation_mode1:
+                self._add_error(row, 'destination_transportation_mode2', "Transportation mode is required.")
+            return
 
     async def \
             _validate_location_group(self, row: dict[str, Any], prefix: str) -> None:
