@@ -1,6 +1,6 @@
 import json
 from enum import Enum
-from sys import prefix
+import copy
 from typing import Any
 import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -90,8 +90,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
             for idx, row in batch.iterrows():
                 row = self._prepare_row(row)
-                row = await self._validate_row(row)
-                new_df = pd.concat([new_df, pd.DataFrame([row])], ignore_index=True)
+                row_copy = copy.deepcopy(row)
+                row_copy = await self._validate_row(row_copy)
+                new_df = pd.concat([new_df, pd.DataFrame([row_copy])], ignore_index=True)
 
         csv_url = csv_manager.df_to_csv_url(
             new_df,
@@ -136,6 +137,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         await self._validate_free_days(row, "destination_free_days")
         await self._validate_added_services(row)
         await self._validate_origin_location(row)
+
         #await self._validate_destination_location(row)
 
         # await self._validate_location_group(row, prefix="origin")
@@ -269,15 +271,15 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             "origin_location2": [LocationFacilityType.ICD.value],
             "origin_location3": [LocationFacilityType.SEAPORT.value],
         }
-
         origin_location1 = row.get("origin_location1")
         origin_location2 = row.get("origin_location2")
         origin_location3 = row.get("origin_location3")
 
         for key, facility_type in key_mappings.items():
-            val = locals()[key]
+            val = row[key]
 
             if not val:
+                row[key] = None
                 continue
 
             filters = {
@@ -328,13 +330,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             return
 
         #3
-        if not origin_location1 and not origin_location2 and origin_location3:
-            row['origin_transportation_mode1'] = None
-            row['origin_transportation_mode2'] = None
-            return
-
-        #4
-        if  origin_location1 and not origin_location2 and origin_location3:
+        if origin_location1 and not origin_location2 and origin_location3:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
                     row, f"origin_transportation_mode1",
@@ -350,8 +346,16 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             elif (not origin_transportation_mode1 and not origin_transportation_mode2):
                 self._add_error(row, 'origin_transportation_mode1', "Transportation mode is required.")
             return
+
+        if not origin_location1 and not origin_location2 and origin_location3:
+            row['origin_transportation_mode1'] = None
+            row['origin_transportation_mode2'] = None
+            return
+
+        #4
+
         #5
-        if origin_location1 and origin_location3 and not origin_location2:
+        if origin_location1 and not origin_location2 and origin_location3:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
                     row, f"origin_transportation_mode1",
@@ -471,9 +475,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     def _validate_transportation_mode(self, row: dict[str, Any], key: str) -> None:
         mode = row.get(key)
 
-        origin_location1 = row.get("origin_location1")
-        origin_location2 = row.get("origin_location2")
-        origin_location3 = row.get("origin_location3")
         if not mode:
             self._add_error(row, key, "Transportation mode is required.")
             return
@@ -487,7 +488,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             self._add_error(row, key, f"Invalid transportation mode {row.get(key)}.")
         else:
             row[key] = mode
-
+        return row
 
     async def _validate_movement_via_location(self, row: dict[str, Any]) -> None:
         key = "movement_via_location"
