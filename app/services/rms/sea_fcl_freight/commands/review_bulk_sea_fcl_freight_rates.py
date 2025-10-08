@@ -117,11 +117,9 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
             rate_data['row_uniq_id'] = row.get('row_uniq_id')
 
-            try:
-                validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
-                rate_dtos.append(validated_rate)
-            except Exception as e:
-                pass
+            validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
+            rate_dtos.append(validated_rate)
+
         bulk_request = BulkCreateSeaFclFreightRateRequest(
             rate_detail_id=self.request_dto.rate_detail_id,
             sea_fcl_freight_rates=rate_dtos,
@@ -176,6 +174,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             for code, charge in service_data.get("line_items", {}).items():
                 charge_code_id = int(code.split("_")[-1])
                 currency_val = charge.get("currency")
+
                 if isinstance(currency_val, str):
                     currency = currency_val
                 else:
@@ -244,6 +243,9 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         origin_location_id2 = self._get_id(row.get("origin_location3"))
         origin_location_id3 = self._get_id(row.get("origin_location3"))
 
+        if not origin_location_id1 and not origin_location_id2:
+            return {"origin_location_id1": origin_location_id3}
+
         if not origin_location_id1 or not origin_location_id2:
             origin_location_id1 = origin_location_id1 or origin_location_id2
             return {"origin_location_id1": origin_location_id1, 'origin_location_id2': origin_location_id3}
@@ -255,6 +257,9 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         destination_location_id1 = self._get_id(row.get("destination_location1"))
         destination_location_id2 = self._get_id(row.get("destination_location2"))
         destination_location_id3 = self._get_id(row.get("destination_location3"))
+
+        if not destination_location_id1 and not destination_location_id2:
+            return {"destination_location_id1": destination_location_id3}
 
         if not destination_location_id2 or not destination_location_id1:
             destination_location_id = destination_location_id1 or destination_location_id2
