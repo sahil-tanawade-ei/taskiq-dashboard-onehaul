@@ -5,7 +5,8 @@ import uuid
 from collections.abc import Generator
 from io import StringIO
 from typing import Any
-
+import pandas as pd
+import numpy as np
 import requests
 
 from app.core.error_handler import AppValidationError
@@ -112,3 +113,4 @@ class CSVManager:
                 os.remove(filepath)
             if os.path.exists(tmp_dir):
                 os.rmdir(tmp_dir)
+

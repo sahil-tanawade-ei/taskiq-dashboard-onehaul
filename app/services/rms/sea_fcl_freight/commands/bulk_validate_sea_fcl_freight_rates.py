@@ -78,7 +78,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         rate_detail = await self._get_rate_detail()
 
         csv_manager = CSVManager()
-        all_rows = []
+
         read_file = ReadFile(self.request_dto.csv_url)
 
         new_df = pd.DataFrame()
@@ -86,11 +86,10 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         file_data = read_file.read_csv_in_batches(chunksize=5)
 
         for chunk in file_data:
-            breakpoint()
             batch = self._prepare_batch(chunk)
 
             for idx, row in batch.iterrows():
-                row = deep_parse_json(row.to_dict())
+                row = self._prepare_row(row)
                 row = await self._validate_row(row)
                 new_df = pd.concat([new_df, pd.DataFrame([row])], ignore_index=True)
 
@@ -114,7 +113,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         return rate_detail
 
     @staticmethod
-    def _prepare_row(row: dict[str, Any]) -> dict:
+    def _prepare_row(row) -> dict:
+        row = row.to_dict()
         for k, v in row.items():
             if v in ["", "null", "[]", "{}"]:
                 row[k] = None
@@ -123,7 +123,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     @staticmethod
     def _prepare_batch(batch):
-        chunk = batch.replace('', None)
         batch["error"] = pd.Series([{}] * len(batch), index=batch.index)
         batch["is_valid"] = pd.Series([True] * len(batch), index=batch.index)
         batch['row_uniq_id'] = batch.apply(lambda _: str(BulkValidateSeaFclFreightRates._generate_random_uuid()),
@@ -137,7 +136,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         await self._validate_free_days(row, "destination_free_days")
         await self._validate_added_services(row)
         await self._validate_origin_location(row)
-        await self._validate_destination_location(row)
+        #await self._validate_destination_location(row)
 
         # await self._validate_location_group(row, prefix="origin")
         # await self._validate_location_group(row, prefix="destination")
@@ -266,23 +265,17 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     async def _validate_origin_location(self, row) -> None:
         key_mappings = {
-            "origin_location1": LocationFacilityType.DEPOT.value,
-            "origin_location2": LocationFacilityType.ICD.value,
-            "origin_location3": LocationFacilityType.SEAPORT.value,
+            "origin_location1": [ LocationFacilityType.DEPOT.value],
+            "origin_location2": [LocationFacilityType.ICD.value],
+            "origin_location3": [LocationFacilityType.SEAPORT.value],
         }
 
         origin_location1 = row.get("origin_location1")
         origin_location2 = row.get("origin_location2")
         origin_location3 = row.get("origin_location3")
-        if not origin_location3:
-            self._add_error(row, 'origin_location3', f"Seaport name is required")
-
-        if origin_location1 and not origin_location2:
-            self._add_error(row, 'origin_location2', "Origin location2 is required when location1 is provided.")
 
         for key, facility_type in key_mappings.items():
             val = locals()[key]
-
 
             if not val:
                 continue
@@ -300,21 +293,112 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             if not loc["main_location"]:
                 self._add_error(row, key, f"location {val} is not found", loc["suggestions"])
 
-        if origin_location1:
-            self._validate_transportation_mode(
-                row, f"origin_transportation_mode1",
-            )
-        else:
-            row['origin_transportation_mode1'] = None
+        if not origin_location3:
+            self._add_error(row, 'origin_location3', f"Seaport name is required")
 
-        if origin_location2 and not origin_location1:
+        # validate transportation modes
+        origin_transportation_mode1 = row.get("origin_transportation_mode1")
+        origin_transportation_mode2 = row.get("origin_transportation_mode2")
+        # 1
+        if origin_location1 and origin_location2 and origin_location3:
             self._validate_transportation_mode(
-                row, f"origin_transportation_mode2",
+                row, "origin_transportation_mode1",
             )
 
-        if origin_location3 and not origin_location2:
+            self._validate_transportation_mode(
+                row, "origin_transportation_mode2",
+            )
+            return
+
+        # 2
+        if not origin_location1 and origin_location2 and origin_location3:
+            if origin_transportation_mode1:
+                self._validate_transportation_mode(
+                    row, f"origin_transportation_mode1",
+                )
+                row['origin_transportation_mode2'] = None
+
+            elif origin_transportation_mode2:
+                self._validate_transportation_mode(
+                    row, f"origin_transportation_mode2",
+                )
+                row['origin_transportation_mode1'] = None
+            elif (not origin_transportation_mode1 and not origin_transportation_mode2):
+                self._add_error(row, 'origin_transportation_mode2', "Transportation mode is required.")
+            return
+
+        #3
+        if not origin_location1 and not origin_location2 and origin_location3:
             row['origin_transportation_mode1'] = None
             row['origin_transportation_mode2'] = None
+            return
+
+        #4
+        if  origin_location1 and not origin_location2 and origin_location3:
+            if origin_transportation_mode1:
+                self._validate_transportation_mode(
+                    row, f"origin_transportation_mode1",
+                )
+                row['origin_transportation_mode2'] = None
+
+            elif origin_transportation_mode2:
+                self._validate_transportation_mode(
+                    row, f"origin_transportation_mode2",
+                )
+                row['origin_transportation_mode1'] = None
+
+            elif (not origin_transportation_mode1 and not origin_transportation_mode2):
+                self._add_error(row, 'origin_transportation_mode1', "Transportation mode is required.")
+            return
+        #5
+        if origin_location1 and origin_location3 and not origin_location2:
+            if origin_transportation_mode1:
+                self._validate_transportation_mode(
+                    row, f"origin_transportation_mode1",
+                )
+                row['origin_transportation_mode2'] = None
+
+            elif origin_transportation_mode2:
+                self._validate_transportation_mode(
+                    row, f"origin_transportation_mode2",
+                )
+                row['origin_transportation_mode1'] = None
+
+            elif (not origin_transportation_mode1 and not origin_transportation_mode2):
+                self._add_error(row, 'origin_transportation_mode1', "Transportation mode is required.")
+            return
+
+        #6
+        if origin_location1 and not origin_location2 and not origin_location3:
+            if origin_transportation_mode1:
+                self._validate_transportation_mode(
+                    row, f"origin_transportation_mode1",
+                )
+                row['origin_transportation_mode2'] = None
+
+            elif origin_transportation_mode2:
+                self._validate_transportation_mode(
+                    row, f"origin_transportation_mode2",
+                )
+                row['origin_transportation_mode1'] = None
+            elif (not origin_transportation_mode2 and not origin_transportation_mode1):
+                self._add_error(row, 'origin_transportation_mode1', "Transportation mode is required.")
+            return
+        #7
+        if not origin_location1 and origin_location2 and not origin_location3:
+            if origin_transportation_mode1:
+                self._validate_transportation_mode(
+                    row, f"origin_transportation_mode1",
+                )
+                row['origin_transportation_mode2'] = None
+            elif origin_transportation_mode2:
+                self._validate_transportation_mode(
+                    row, f"origin_transportation_mode2",
+                )
+                row['origin_transportation_mode1'] = None
+            elif not origin_transportation_mode2 and not origin_transportation_mode1:
+                self._add_error(row, 'origin_transportation_mode2', "Transportation mode is required.")
+            return
 
     async def _validate_destination_location(self, row) -> None:
         key_mappings = {
@@ -387,6 +471,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     def _validate_transportation_mode(self, row: dict[str, Any], key: str) -> None:
         mode = row.get(key)
 
+        origin_location1 = row.get("origin_location1")
+        origin_location2 = row.get("origin_location2")
+        origin_location3 = row.get("origin_location3")
         if not mode:
             self._add_error(row, key, "Transportation mode is required.")
             return
@@ -397,9 +484,10 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             mode = FuzzyMatcher(possible_modes).get_best_match(mode)
 
         if mode not in possible_modes:
-            self._add_error(row, key, "Transportation mode is required.")
+            self._add_error(row, key, f"Invalid transportation mode {row.get(key)}.")
         else:
             row[key] = mode
+
 
     async def _validate_movement_via_location(self, row: dict[str, Any]) -> None:
         key = "movement_via_location"
@@ -407,7 +495,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         if not row.get(key):
             row[key] = None
             return
-
         movement_via_location = row[key]
 
         filters = {
