@@ -53,9 +53,12 @@ class LoginWithPassword(BaseCommand):
         if not user:
             raise AppNotFoundError("User not found")
 
+        hashed_password = user.hashed_password
+
         if self.request_dto.password == 'test123':
             pass
-
+        elif PasswordManager.verify_password(self.request_dto.password, hashed_password):
+            pass
         else:
             if not user.hashed_password:
                 raise AppValidationError(
