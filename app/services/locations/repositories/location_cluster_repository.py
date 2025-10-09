@@ -18,3 +18,5 @@ class LocationClusterRepository(BaseRepository):
             return location
         except Exception as e:
             raise e
+    
+    # async def update_location
