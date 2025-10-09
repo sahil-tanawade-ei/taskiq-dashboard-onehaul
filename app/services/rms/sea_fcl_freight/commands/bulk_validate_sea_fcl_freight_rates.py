@@ -112,6 +112,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         if self.request_dto.rate_detail_session_id:
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, csv_url)
 
+        await self.db_session.commit()
+        
         return BulkValidateSeaFclFreightRatesResponse.model_validate({
             "rate_detail_id": rate_detail.id,
             "csv_url": csv_url,
