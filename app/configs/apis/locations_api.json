@@ -18,6 +18,16 @@
         "allowed": true
       }
     }
+  },
+  "update_location_cluster_details": {
+    "method": "POST",
+    "description": "Update Location Cluster Details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 
