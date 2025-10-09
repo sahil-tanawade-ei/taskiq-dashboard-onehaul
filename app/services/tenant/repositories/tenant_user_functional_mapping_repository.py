@@ -14,7 +14,7 @@ from app.services.tenant.schemas.tenant_user_functional_mapping import (
     TenantUserFunctionalMappingCreate,
     TenantUserFunctionalMappingRead,
     TenantUserFunctionalMappingUpdate,
-    TenantUserFunctionalMappingWithEntityRead,
+    TenantUserFunctionalMappingWithEntityRead, TenantUserFunctionalMappingWithEntity,
 )
 
 
@@ -80,7 +80,7 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
                 f"Unexpected error during tenant user functional mappings lookup: {e!s}"
             ) from e
 
-    async def fetch_oldest_active_entity(self, tenant_user_id: int) -> TenantUserFunctionalMappingWithEntityRead:
+    async def fetch_oldest_active_entity(self, tenant_user_id: int) -> TenantUserFunctionalMappingWithEntity:
         try:
             stmt = (
                 select(TenantUserFunctionalMapping)
@@ -94,7 +94,7 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
             mapping = result.scalars().first()
 
             if mapping:
-                return TenantUserFunctionalMappingWithEntityRead.model_validate(mapping)
+                return TenantUserFunctionalMappingWithEntity.model_validate(mapping)
             return None
         except SQLAlchemyError as e:
             raise AppDatabaseError(
