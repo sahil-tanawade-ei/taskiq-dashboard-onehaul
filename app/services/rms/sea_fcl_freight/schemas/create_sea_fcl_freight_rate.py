@@ -30,12 +30,12 @@ class CreateSeaFreightRateRequest(BaseSchema):
     destination_trip_type_mode2: TripType | None = None
     destination_location_id3: int | None = Field(default=None, exclude=True)
     rate_source_id: str | None = None
-
     operator_id: int
     commodity_id: int
     container_id: int
     trade_type: TradeType
     with_services: bool = True
+    remarks: str | None = None
 
     @computed_field
     def origin_location_id(self) -> int:

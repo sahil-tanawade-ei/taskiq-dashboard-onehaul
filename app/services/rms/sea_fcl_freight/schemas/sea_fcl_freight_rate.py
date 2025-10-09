@@ -35,6 +35,7 @@ class BaseSeaFclFreightRate(BaseSchema):
     container_id: int
     trade_type: TradeType
     rate_source_id: str | None = None
+    remarks: str | None = None
 
     def validate_transportation_modes(self):
         if self.origin_location_id != self.origin_main_port_id:
