@@ -708,7 +708,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
             for code, item in data.get("line_items", {}).items():
                 line_error = {}
-
                 if not item.get("unit"):
                     line_error["unit"] = {"message": "Unit is required."}
                 if not item.get("currency"):
@@ -717,7 +716,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                     currency = self._get_currency_value(item["currency"])
 
                     if currency["main_currency"]:
-                        item["currency"] = currency["main_currency"]["alphabetic_code"]
+                        item["currency"] = currency["main_currency"]
                     else:
                         line_error["currency"] = {
                             "message": "Invalid currency.", "suggestions": currency["suggestions"]
