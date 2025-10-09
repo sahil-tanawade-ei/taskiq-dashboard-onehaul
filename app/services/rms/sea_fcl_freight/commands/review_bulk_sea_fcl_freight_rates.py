@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType, TradeType
 import pandas as pd
 from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, RateDetailSessionSessionType, \
-    RateDetailSessionState
+    RateDetailSessionState, SeaFclFreightRateMovementType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
@@ -132,8 +132,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
         response = {
             "rate_detail_id": self.request_dto.rate_detail_id,
-            "movement_type": row.get("movement_type"),
-            "movement_via_location_id": row.get("movement_via_location"),
             "rate_source_id": row.get("rate_source_id"),
             "operator_id": self._get_id(row.get("operator")),
             "commodity_id": self._get_id(row.get("commodity")),
@@ -156,8 +154,11 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         response.update(destination_location_ids)
 
         destination_transportation_modes = self._get_destination_transportation_modes(row, destination_location_ids)
-
         response.update(destination_transportation_modes)
+
+        movement_via_locations = self._get_movement_via_locations_data(row)
+
+        response.update(movement_via_locations)
 
         return response
 
@@ -229,6 +230,23 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
     @staticmethod
     def _get_id(obj: dict[str, Any] | None) -> int | None:
         return obj.get("id") if obj else None
+
+    @staticmethod
+    def _get_movement_via_locations_data(row: dict) -> dict[str, Any]:
+        movement_via_location = row.get('movement_via_location')
+
+        movement_via_location_id = movement_via_location.get('id') if movement_via_location else None
+
+        movement_type = row.get("movement_type")
+
+        if movement_type == SeaFclFreightRateMovementType.DIRECT.value or not movement_via_location_id:
+            return {"movement_via_location_ids": None, "movement_type": movement_type}
+
+        if movement_via_location_id or movement_type == SeaFclFreightRateMovementType.TRANS.value:
+            return {"movement_via_location_ids": [movement_via_location_id],
+                    "movement_type": movement_type}
+
+        return {"movement_via_location_ids": None, "movement_type": SeaFclFreightRateMovementType.DIRECT.value}
 
     @staticmethod
     def _remove_empty_fields(row: dict[str, Any]) -> dict[str, Any]:
