@@ -85,11 +85,23 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         new_df = pd.DataFrame()
 
         file_data = read_file.read_csv_in_batches(chunksize=5)
-
+        count = 0
         for chunk in file_data:
             batch = self._prepare_batch(chunk)
 
             for idx, row in batch.iterrows():
+                count += 1
+
+                print(f"Processing row {count}")
+                print(f"Processing row {count}")
+
+                print(f"Processing row {count}")
+                print(f"Processing row {count}")
+                print(f"Processing row {count}")
+                print(f"Processing row {count}")
+
+
+
                 row = self._prepare_row(row)
                 row_copy = copy.deepcopy(row)
                 row_copy = await self._validate_row(row_copy)
@@ -140,8 +152,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         await self._validate_origin_location(row)
 
         await self._validate_destination_location(row)
-        # await self._validate_location_group(row, prefix="origin")
-        # await self._validate_location_group(row, prefix="destination")
         await self._validate_movement_via_location(row)
 
         await self._validate_entity(
