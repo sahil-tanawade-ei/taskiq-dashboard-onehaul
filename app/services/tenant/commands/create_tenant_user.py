@@ -67,7 +67,7 @@ class CreateTenantUser(BaseCommand):
         login_details = self.request_dto.login_details
 
         email_login_detail = next(
-            (x for x in login_details if x.method_name == "email" and x.password is not None),
+            (x for x in login_details if x.method_name == "password" and x.password is not None),
             None
         )
 

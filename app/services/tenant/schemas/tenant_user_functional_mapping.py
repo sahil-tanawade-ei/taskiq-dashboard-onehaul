@@ -26,6 +26,12 @@ class TenantUserFunctionalMappingRead(BaseTenantUserFunctionalMapping):
     id: int
     state: TenantUserFunctionalMappingState
 
+class TenantUserFunctionalMappingWithEntity(BaseTenantUserFunctionalMapping):
+    id: int
+    state: TenantUserFunctionalMappingState
+    tenant_entity: TenantEntityRead
+
+
 
 class TenantUserFunctionalMappingWithEntityRead(BaseTenantUserFunctionalMapping):
     id: int
