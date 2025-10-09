@@ -77,7 +77,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             for row in chunk.to_dict('records'):
 
                 row = deep_parse_json(row)
-
                 batch_rows.append(row)
                 if str(row.get("is_valid", "")).lower() == "true":
                     prepared_rows.append(self._remove_empty_fields(row))
@@ -258,7 +257,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
     def _get_origin_location_ids(self, row: dict[str, Any]) -> dict[str, int]:
         origin_location_id1 = self._get_id(row.get("origin_location1"))
-        origin_location_id2 = self._get_id(row.get("origin_location3"))
+        origin_location_id2 = self._get_id(row.get("origin_location2"))
         origin_location_id3 = self._get_id(row.get("origin_location3"))
 
         if not origin_location_id1 and not origin_location_id2:
