@@ -4,6 +4,7 @@ import copy
 from typing import Any
 import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession
+from tornado.gen import moment
 from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 from utility_app.extensions.utils.read_file import ReadFile
@@ -290,10 +291,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
             loc = self._search_location(row, key, filters)
 
-            row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else None
+            row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else val
 
             if not loc["main_location"]:
-                row[key] = val
                 self._add_error(row, key, f"location {val} is not found", loc["suggestions"])
 
         if not origin_location3:
@@ -430,7 +430,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
             loc = self._search_location(row, key, filters)
 
-            row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else None
+            row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else val
 
             if not loc["main_location"]:
                 row[key] = val
@@ -585,7 +585,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         possible_modes = [e.value for e in SeaFclFreightRateTransportationMode]
 
         if mode not in possible_modes:
-            row[key] = mode
             mode = FuzzyMatcher(possible_modes).get_best_match(mode)
         if mode not in possible_modes:
             self._add_error(row, key, f"Invalid transportation mode {row.get(key)}.")
@@ -595,21 +594,28 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     async def _validate_movement_via_location(self, row: dict[str, Any]) -> None:
         key = "movement_via_location"
+        val = row.get(key)
+        movement_type = row.get("movement_type")
 
-        if not row.get(key):
-            row[key] = None
+        if not val:
+            if movement_type == SeaFclFreightRateMovementType.TRANS.value:
+                self._add_error(row, key, "Movement via ports is required in case of trans shipment.")
             return
-        movement_via_location = row[key]
+
+        if movement_type == SeaFclFreightRateMovementType.DIRECT.value and val:
+            self._add_error(row, key, "Movement via ports should be empty in case of direct shipment.")
+            return
+
 
         filters = {
-            "search_query": movement_via_location,
+            "search_query": val,
             "type": LocationType.FACILITY.value,
             "facility_type": [LocationFacilityType.SEAPORT.value]
         }
 
         loc = self._search_location(row, key, filters)
 
-        row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else None
+        row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else row[key]
 
         if not loc["main_location"]:
             self._add_error(row, key, "Invalid location.", loc["suggestions"])
