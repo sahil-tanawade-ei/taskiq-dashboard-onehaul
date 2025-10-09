@@ -265,8 +265,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             return {"origin_location_id1": origin_location_id3}
 
         if not origin_location_id1 or not origin_location_id2:
-            origin_location_id1 = origin_location_id1 or origin_location_id2
-            return {"origin_location_id1": origin_location_id1, 'origin_location_id2': origin_location_id3}
+            origin_location_id = origin_location_id1 or origin_location_id2
+            return {"origin_location_id1": origin_location_id, 'origin_location_id2': origin_location_id3}
 
         return {"origin_location_id1": origin_location_id1, 'origin_location_id2': origin_location_id2,
                 'origin_location_id3': origin_location_id3}
