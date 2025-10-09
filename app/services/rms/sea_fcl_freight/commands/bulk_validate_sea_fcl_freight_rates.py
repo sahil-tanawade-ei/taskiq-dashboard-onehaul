@@ -250,19 +250,20 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         if added_services is None:
             self._add_error(row, "added_services", "Added services is required.")
-            return
-
-        valid_services = {k: v for k, v in ServiceType._value2member_map_.items() if k != "HAULAGE_FREIGHT"}
-
-        invalid_services = [s for s in added_services if s.lower() not in valid_services]
 
         row["added_services"] = json.dumps(added_services)
 
-        if invalid_services:
-            self._add_error(
-                row, "added_services",
-                f"Invalid service(s): {', '.join(invalid_services)}", list(valid_services)
-            )
+        return
+        #valid_services = {k: v for k, v in ServiceType._value2member_map_.items() if k != "HAULAGE_FREIGHT"}
+
+        #invalid_services = [s for s in added_services if s.lower() not in valid_services]
+
+
+        # if invalid_services:
+        #     self._add_error(
+        #         row, "added_services",
+        #         f"Invalid service(s): {', '.join(invalid_services)}", list(valid_services)
+        #     )
 
     async def _validate_origin_location(self, row) -> None:
         key_mappings = {
@@ -292,6 +293,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else None
 
             if not loc["main_location"]:
+                row[key] = val
                 self._add_error(row, key, f"location {val} is not found", loc["suggestions"])
 
         if not origin_location3:
@@ -582,8 +584,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         possible_modes = [e.value for e in SeaFclFreightRateTransportationMode]
 
         if mode not in possible_modes:
+            row[key] = mode
             mode = FuzzyMatcher(possible_modes).get_best_match(mode)
-
         if mode not in possible_modes:
             self._add_error(row, key, f"Invalid transportation mode {row.get(key)}.")
         else:
