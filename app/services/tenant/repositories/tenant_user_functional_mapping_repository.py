@@ -67,8 +67,7 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
             stmt = stmt.where(TenantUserFunctionalMapping.tenant_user_id == dto.tenant_user_id)
 
             stmt = stmt.where(
-                (TenantUserFunctionalMapping.tenant_entity_branch_id.is_(None)) |
-                (TenantUserFunctionalMapping.tenant_entity_branch.has(is_auto_created=False))
+                (TenantUserFunctionalMapping.tenant_entity_branch_id.is_(None))
             )
 
             result = await self.db_session.execute(stmt)
