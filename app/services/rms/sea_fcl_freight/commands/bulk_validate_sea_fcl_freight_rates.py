@@ -4,7 +4,6 @@ import copy
 from typing import Any
 import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession
-from tornado.gen import moment
 from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 from utility_app.extensions.utils.read_file import ReadFile
@@ -100,8 +99,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 print(f"Processing row {count}")
                 print(f"Processing row {count}")
 
-
-
                 row = self._prepare_row(row)
                 row_copy = copy.deepcopy(row)
                 row_copy = await self._validate_row(row_copy)
@@ -150,7 +147,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         await self._validate_free_days(row, "destination_free_days")
         await self._validate_added_services(row)
         await self._validate_origin_location(row)
-
         await self._validate_destination_location(row)
         await self._validate_movement_via_location(row)
 
@@ -199,8 +195,10 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         if not main:
             self._add_error(row, field, f"Invalid {field}.", suggestions)
+            row[field] = value
         else:
             main = await self.set_tenant_entity_id(field, main)
+            main['is_auto_detected'] = True
             row[field] = json.dumps(main)
 
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
@@ -301,13 +299,16 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
             loc = self._search_location(row, key, filters)
 
-            row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else val
+            if loc["main_location"]:
+                loc["main_location"]['is_auto_detected'] = True
+                row[key] = json.dumps(loc["main_location"])
 
             if not loc["main_location"]:
                 self._add_error(row, key, f"location {val} is not found", loc["suggestions"])
 
         if not origin_location3:
             self._add_error(row, 'origin_location3', f"Seaport name is required")
+
 
         # validate transportation modes
         origin_transportation_mode1 = row.get("origin_transportation_mode1")
@@ -440,7 +441,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
             loc = self._search_location(row, key, filters)
 
-            row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else val
+            if loc["main_location"]:
+                loc["main_location"]['is_auto_detected'] = True
+                row[key] = json.dumps(loc["main_location"])
 
             if not loc["main_location"]:
                 row[key] = val
