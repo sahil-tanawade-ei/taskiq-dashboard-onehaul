@@ -433,6 +433,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else None
 
             if not loc["main_location"]:
+                row[key] = val
                 self._add_error(row, key, f"location {val} is not found", loc["suggestions"])
 
         if not destination_location3:
@@ -574,7 +575,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                     row, f"{prefix}_transportation_mode{idx - 1}",
                 )
 
-    def _validate_transportation_mode(self, row: dict[str, Any], key: str) -> None:
+    def _validate_transportation_mode(self, row: dict[str, Any], key: str):
         mode = row.get(key)
 
         if not mode:
