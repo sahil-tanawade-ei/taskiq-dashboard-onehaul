@@ -35,7 +35,7 @@ class CreateSeaFreightRateRequest(BaseSchema):
     container_id: int
     trade_type: TradeType
     with_services: bool = True
-    remarks: str | None = None
+    remarks: str | None = Field(default=None, exclude=True)
 
     @computed_field
     def origin_location_id(self) -> int:
