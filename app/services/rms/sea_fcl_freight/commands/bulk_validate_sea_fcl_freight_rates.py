@@ -44,7 +44,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateTransportationMode,
-    SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateValidityBasis, SeaFclFreightRateServiceRateSourceType,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -263,10 +263,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         row["added_services"] = json.dumps(added_services)
 
         return
-        #valid_services = {k: v for k, v in ServiceType._value2member_map_.items() if k != "HAULAGE_FREIGHT"}
+        # valid_services = {k: v for k, v in ServiceType._value2member_map_.items() if k != "HAULAGE_FREIGHT"}
 
-        #invalid_services = [s for s in added_services if s.lower() not in valid_services]
-
+        # invalid_services = [s for s in added_services if s.lower() not in valid_services]
 
         # if invalid_services:
         #     self._add_error(
@@ -274,9 +273,18 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         #         f"Invalid service(s): {', '.join(invalid_services)}", list(valid_services)
         #     )
 
+    @staticmethod
+    def _set_rate_source_type(data):
+        if data.get("line_items"):
+            rate_source_type = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value
+        else:
+            rate_source_type = SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
+        return rate_source_type
+
+
     async def _validate_origin_location(self, row) -> None:
         key_mappings = {
-            "origin_location1": [ LocationFacilityType.DEPOT.value],
+            "origin_location1": [LocationFacilityType.DEPOT.value],
             "origin_location2": [LocationFacilityType.ICD.value],
             "origin_location3": [LocationFacilityType.SEAPORT.value],
         }
@@ -309,7 +317,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         if not origin_location3:
             self._add_error(row, 'origin_location3', f"Seaport name is required")
 
-
         # validate transportation modes
         origin_transportation_mode1 = row.get("origin_transportation_mode1")
         origin_transportation_mode2 = row.get("origin_transportation_mode2")
@@ -341,7 +348,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 self._add_error(row, 'origin_transportation_mode2', "Transportation mode is required.")
             return
 
-        #3
+        # 3
         if origin_location1 and not origin_location2 and origin_location3:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
@@ -364,9 +371,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             row['origin_transportation_mode2'] = None
             return
 
-        #4
+        # 4
 
-        #5
+        # 5
         if origin_location1 and not origin_location2 and origin_location3:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
@@ -384,7 +391,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 self._add_error(row, 'origin_transportation_mode1', "Transportation mode is required.")
             return
 
-        #6
+        # 6
         if origin_location1 and not origin_location2 and not origin_location3:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
@@ -400,7 +407,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             elif (not origin_transportation_mode2 and not origin_transportation_mode1):
                 self._add_error(row, 'origin_transportation_mode1', "Transportation mode is required.")
             return
-        #7
+        # 7
         if not origin_location1 and origin_location2 and not origin_location3:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
@@ -619,7 +626,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             self._add_error(row, key, "Movement via ports should be empty in case of direct shipment.")
             return
 
-
         filters = {
             "search_query": val,
             "type": LocationType.FACILITY.value,
@@ -710,6 +716,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 line_error = {}
                 if not item.get("unit"):
                     line_error["unit"] = {"message": "Unit is required."}
+
                 if not item.get("currency"):
                     line_error["currency"] = {"message": "Currency is required."}
                 else:
@@ -737,6 +744,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                     "message": f"Invalid payment term '{payment_term}'",
                     "suggestions": valid_terms
                 }
+            if service != ServiceType.SEA_FCL_FREIGHT.value:
+                rate_source_type = self._set_rate_source_type(data)
+                data['rate_source_type'] = rate_source_type
 
         row['services'] = json.dumps(row['services'])
         if errors:

@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType, TradeType
 import pandas as pd
 from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, RateDetailSessionSessionType, \
-    RateDetailSessionState, SeaFclFreightRateMovementType
+    RateDetailSessionState, SeaFclFreightRateMovementType, SeaFclFreightRateServiceRateSourceType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
@@ -115,10 +115,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             rate_data = self._build_rate_data(row)
 
             rate_data['row_uniq_id'] = row.get('row_uniq_id')
-
             validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
             rate_dtos.append(validated_rate)
-
         bulk_request = BulkCreateSeaFclFreightRateRequest(
             rate_detail_id=self.request_dto.rate_detail_id,
             sea_fcl_freight_rates=rate_dtos,
@@ -196,7 +194,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     service_type=definition["service_type"],
                     applicable_at=SeaFclFreightRateServiceApplicableAt(definition["applicable_at"]),
                     payment_term=service_data.get("payment_term"),
-                    rate_source_type=service_data.get("source", {}).get("rate_source_type"),
+                    rate_source_type = self._validate_rate_source_type(service_name, service_data),
                     charges=charges,
                 )
             )
@@ -225,6 +223,14 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         )
 
         await UpdateRateDetailSession(db_session=self.db_session, request_dto=update_dto).run()
+
+    @staticmethod
+    def _validate_rate_source_type(service_name, data)-> SeaFclFreightRateServiceRateSourceType:
+        if data.get("line_items"):
+            rate_source_type = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT
+        else:
+            rate_source_type = SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT
+        return rate_source_type
 
     @staticmethod
     def _get_id(obj: dict[str, Any] | None) -> int | None:
