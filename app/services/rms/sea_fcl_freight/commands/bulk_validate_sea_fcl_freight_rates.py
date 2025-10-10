@@ -277,8 +277,12 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     @staticmethod
     def _set_rate_source_type(data):
-        query = data.get('source', {}).get('rate_source_type')
+        source = data.get("source")
 
+        if not source:
+            data['source'] = {}
+
+        query = data.get('source').get('rate_source_type')
         values = list(SeaFclFreightRateServiceRateSourceType._value2member_map_)
 
         if query not in values:
@@ -300,6 +304,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 rate_source_type = SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
 
         data["source"]['rate_source_type'] = rate_source_type
+
         return rate_source_type
 
     async def _validate_origin_location(self, row) -> None:
@@ -757,7 +762,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             rate_source_type = None
             if service != ServiceType.SEA_FCL_FREIGHT.value:
                 rate_source_type = self._set_rate_source_type(data)
-
             if service_name not in valid_services:
                 errors[service] = {"message": f"Invalid service '{service_name}'", "suggestions": valid_services}
                 continue
