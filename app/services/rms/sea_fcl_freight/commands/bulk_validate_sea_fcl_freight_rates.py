@@ -277,11 +277,31 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     @staticmethod
     def _set_rate_source_type(data):
-        if data.get("line_items"):
-            rate_source_type = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value
+        query = data.get('source', {}).get('rate_source_type')
+
+        values = list(SeaFclFreightRateServiceRateSourceType._value2member_map_)
+
+        if query not in values:
+            rate_source_type = FuzzyMatcher(values).get_best_match(query)
         else:
-            rate_source_type = SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
+            rate_source_type = query
+
+        if rate_source_type in values:
+            data["source"]['rate_source_type'] = rate_source_type
+            return rate_source_type
+
+        line_items = data.get("line_items")
+
+        for charge, val in line_items.items():
+            keys = val.keys()
+            if len(keys) > 1:
+                rate_source_type = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value
+            else:
+                rate_source_type = SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
+
+        data["source"]['rate_source_type'] = rate_source_type
         return rate_source_type
+
 
 
     async def _validate_origin_location(self, row) -> None:
@@ -710,12 +730,19 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                     service == ServiceType.SEA_FCL_FREIGHT.value
             ) else service.split("_", 1)[-1]
 
+            rate_source_type = None
+            if service != ServiceType.SEA_FCL_FREIGHT.value:
+                rate_source_type = self._set_rate_source_type(data)
+
             if service_name not in valid_services:
                 errors[service] = {"message": f"Invalid service '{service_name}'", "suggestions": valid_services}
                 continue
 
             for code, item in data.get("line_items", {}).items():
                 line_error = {}
+                if rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+                    continue
+
                 if not item.get("unit"):
                     line_error["unit"] = {"message": "Unit is required."}
 
@@ -746,9 +773,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                     "message": f"Invalid payment term '{payment_term}'",
                     "suggestions": valid_terms
                 }
-            if service != ServiceType.SEA_FCL_FREIGHT.value:
-                rate_source_type = self._set_rate_source_type(data)
-                data['rate_source_type'] = rate_source_type
 
         row['services'] = json.dumps(row['services'])
         if errors:

@@ -188,7 +188,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                         value=value,
                     )
                 )
-
             services.append(
                 BulkSeaFclFreightRateService(
                     service_type=definition["service_type"],
@@ -225,12 +224,11 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         await UpdateRateDetailSession(db_session=self.db_session, request_dto=update_dto).run()
 
     @staticmethod
-    def _validate_rate_source_type(service_name, data)-> SeaFclFreightRateServiceRateSourceType:
-        if data.get("line_items"):
-            rate_source_type = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT
-        else:
-            rate_source_type = SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT
-        return rate_source_type
+    def _validate_rate_source_type(service_name, data):
+        if service_name != ServiceType.SEA_FCL_FREIGHT.value:
+            return data.get("source").get('rate_source_type')
+
+
 
     @staticmethod
     def _get_id(obj: dict[str, Any] | None) -> int | None:
