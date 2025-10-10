@@ -1,10 +1,10 @@
 from starlette.requests import Request
 
-from app.services.rms.rms_api_router import RmsApiRouter
-from app.services.rms.schemas.activate_sea_fcl_freight_rate_detail_schema import ActivateSeaFclFreightRateDetailRequest, ActivateSeaFclFreightRateDetailResponse
-from app.services.rms.commands.activate_sea_fcl_freight_rate_detail import ActivateSeaFclFreightRateDetail
+from app.services.rms.sea_fcl_freight.schemas.activate_sea_fcl_freight_rate_detail_schema import ActivateSeaFclFreightRateDetailRequest, ActivateSeaFclFreightRateDetailResponse
+from app.services.rms.sea_fcl_freight.commands.activate_sea_fcl_freight_rate_detail import ActivateSeaFclFreightRateDetail
+from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
 
-router = RmsApiRouter()
+router = SeaFclFreightApiRouter()
 
 @router.post("/activate_sea_fcl_freight_rate_detail", response_model=ActivateSeaFclFreightRateDetailResponse)
 async def activate_sea_fcl_freight_rate_detail(request: Request, request_dto: ActivateSeaFclFreightRateDetailRequest):

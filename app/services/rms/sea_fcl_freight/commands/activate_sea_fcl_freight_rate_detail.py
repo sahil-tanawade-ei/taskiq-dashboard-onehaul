@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
-from app.services.rms.schemas.activate_sea_fcl_freight_rate_detail_schema import ActivateSeaFclFreightRateDetailRequest, ActivateSeaFclFreightRateDetailResponse
+from app.services.rms.sea_fcl_freight.schemas.activate_sea_fcl_freight_rate_detail_schema import ActivateSeaFclFreightRateDetailRequest, ActivateSeaFclFreightRateDetailResponse
 
 
 class ActivateSeaFclFreightRateDetail(AsyncBaseCommand):

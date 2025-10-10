@@ -214,5 +214,15 @@
         "allowed": true
       }
     }
+  },
+  "activate_sea_fcl_freight_rate_detail": {
+    "method": "POST",
+    "description": "List all Rate Source ID",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

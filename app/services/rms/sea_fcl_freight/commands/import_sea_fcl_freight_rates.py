@@ -30,7 +30,7 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
         rate_detail_id = int(self.request_dto.rate_detail_id)
 
         await self._import_rates(rate_detail_id=rate_detail_id)
-        
+
         #rate_detail = await self.rate_detail_repo.find_by_id(rate_detail_id)
 
         #await self.rate_detail_repo.mark_as_active(rate_detail=rate_detail)
