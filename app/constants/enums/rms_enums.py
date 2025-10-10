@@ -109,6 +109,7 @@ class RateDetailSessionSessionType(Enum):
     INITIAL = "initial"
     VALIDATION = "in_validation"
     REVIEW = "in_review"
+    IMPORT = "in_import"
 
 
 class RateDetailSessionState(Enum):

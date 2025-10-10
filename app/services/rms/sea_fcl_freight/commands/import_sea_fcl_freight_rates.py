@@ -1,10 +1,12 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.rms_enums import SeaFclFreightRateState
+from app.constants.enums.rms_enums import SeaFclFreightRateState, RateDetailSessionState
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
+from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
 from app.services.rms.sea_fcl_freight.schemas.import_sea_fcl_freight_rates_schema import \
@@ -27,7 +29,6 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
     async def execute(self) -> ImportSeaFclFreightRatesResponse:
         rate_detail_id = int(self.request_dto.rate_detail_id)
 
-
         await self._import_rates(rate_detail_id=rate_detail_id)
 
         if self.request_dto.save_as_draft:
@@ -36,6 +37,11 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
         rate_detail = await self.rate_detail_repo.find_by_id(rate_detail_id)
 
         await self.rate_detail_repo.mark_as_active(rate_detail=rate_detail)
+
+        if self.request_dto.rate_detail_session_id:
+            await self._update_rate_detail_session(self.request_dto.rate_detail_session_id)
+
+        await self.db_session.commit()
 
         return ImportSeaFclFreightRatesResponse()
 
@@ -50,7 +56,7 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
 
             filtered = csv_data[
                 (csv_data['sea_fcl_freight_rate_id'].isnull() | (csv_data['sea_fcl_freight_rate_id'] == '')) & (
-                            csv_data['is_valid'].astype(str).str.lower() == 'false')]
+                        csv_data['is_valid'].astype(str).str.lower() == 'false')]
             filtered = filtered.reset_index(drop=True)
 
             csv_manager = CSVManager()
@@ -79,3 +85,12 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
             dto = SeaFclFreightRateUpdateState(state=SeaFclFreightRateState.ACTIVE, id=rate.id)
             await self.rate_repo.update_sea_fcl_freight_rate_state(update_dto=dto)
 
+    async def _update_rate_detail_session(self, rate_detail_session_id: int) -> None:
+        update_dto = UpdateRateDetailSessionRequest.model_validate(
+            {
+                "id": rate_detail_session_id,
+                "state": RateDetailSessionState.ACTIVE
+            }
+        )
+
+        await UpdateRateDetailSession(db_session=self.db_session, request_dto=update_dto).run()
