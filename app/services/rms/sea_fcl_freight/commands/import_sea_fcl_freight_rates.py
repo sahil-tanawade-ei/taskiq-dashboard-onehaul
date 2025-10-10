@@ -34,9 +34,9 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
         if self.request_dto.save_as_draft:
             await self.save_draft_rates(rate_detail_id=rate_detail_id)
 
-        rate_detail = await self.rate_detail_repo.find_by_id(rate_detail_id)
+        #rate_detail = await self.rate_detail_repo.find_by_id(rate_detail_id)
 
-        await self.rate_detail_repo.mark_as_active(rate_detail=rate_detail)
+        #await self.rate_detail_repo.mark_as_active(rate_detail=rate_detail)
 
         if self.request_dto.rate_detail_session_id:
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id)

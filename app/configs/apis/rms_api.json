@@ -78,7 +78,7 @@
       }
     }
   },
-    "list_rate_source_id": {
+  "list_rate_source_id": {
     "method": "POST",
     "description": "List all Rate Source ID",
     "access_type": "private",
@@ -86,6 +86,16 @@
       "admin_center": {
         "allowed": true
       },
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "activate_sea_fcl_freight_rate_detail": {
+    "method": "POST",
+    "description": "List all Rate Source ID",
+    "access_type": "private",
+    "platform_modes": {
       "logistics": {
         "allowed": true
       }

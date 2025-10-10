@@ -1,5 +1,4 @@
 from starlette.requests import Request
-from fastapi import Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionState
