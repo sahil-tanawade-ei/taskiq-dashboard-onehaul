@@ -1,9 +1,9 @@
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.schemas.rate_detail import RateDetailSummary
 
-class ActivateSeaFclFreightRateDetailRequest(BaseSchema):
-    id: int
+class CompleteSeaFclFreightRateDetailRequest(BaseSchema):
+    rate_detail_id: int
     save_as_draft: bool = False
 
-class ActivateSeaFclFreightRateDetailResponse(RateDetailSummary):
+class CompleteSeaFclFreightRateDetailResponse(RateDetailSummary):
     pass
