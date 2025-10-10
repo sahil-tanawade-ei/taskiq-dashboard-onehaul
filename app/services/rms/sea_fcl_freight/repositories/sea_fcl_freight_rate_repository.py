@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Date, Select, String, and_, cast, or_, Sequence
+from sqlalchemy import Date, Select, String, and_, cast, or_, func, Sequence
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.global_enums import ServiceType
@@ -228,9 +228,9 @@ class SeaFclFreightRateRepository(BaseRepository):
             )
             for field in location_fields
         ]
-        
+
         rate_source_condition = RateDetail.rate_source_id.ilike(search_term)
-        rate_validities_condition = RateOneAssistDetail.validity_basis.ilike(search_term)
+        rate_validities_condition = SeaFclFreightRate.current_rate_version.has(SeaFclFreightRateVersion.validity_basis.ilike(search_term))
         movement_type_condition = SeaFclFreightRate.movement_type.ilike(search_term)
         added_by_user_condition = RateDetail.added_by_user.has(
             or_(
