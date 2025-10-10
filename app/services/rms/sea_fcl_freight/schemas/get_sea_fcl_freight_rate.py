@@ -27,6 +27,7 @@ class GetSeaFclFreightRateResponse(BaseSchema):
     rate_detail_id: int
     movement_type: SeaFclFreightRateMovementType
     movement_via_location: ListTenantLocationRead | None = None
+    movement_via_locations: list[ListTenantLocationRead] | None = None
 
     # Origin locations
     origin_location: ListTenantLocationRead

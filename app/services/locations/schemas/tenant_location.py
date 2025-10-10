@@ -1,6 +1,6 @@
 from pydantic import Field, computed_field
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
-
+from utility_app.services.locations.schemas.list_locations import ListLocationsRequestDto
 from app.extensions.base_schema import BaseSchema
 
 
@@ -362,3 +362,7 @@ class TenantLocationWithCountryRead(BaseSchema):
     type: LocationType
     facility_type: LocationFacilityType | None = None
     country: TenantLocationReadSummary | None = None
+    
+class TenantLocationRequestDto(ListLocationsRequestDto):
+    utility_location_id: int | None = None
+

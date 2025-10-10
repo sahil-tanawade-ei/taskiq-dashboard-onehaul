@@ -62,7 +62,7 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
 
         sorted_services = self._sort_services(unsorted_services)
         sea_fcl_freight_rate.services = sorted_services
-
+        await self.sea_fcl_freight_rate_repo.set_movement_via_locations([sea_fcl_freight_rate])
         return GetSeaFclFreightRateResponse.model_validate(sea_fcl_freight_rate).model_dump(
             exclude={"services": {"__all__": {"service_sort_key"}}}
         )

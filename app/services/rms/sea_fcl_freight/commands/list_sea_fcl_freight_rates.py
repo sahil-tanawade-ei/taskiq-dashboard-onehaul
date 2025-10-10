@@ -79,7 +79,7 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
         query = query.offset((page - 1) * page_limit).limit(page_limit)
 
         rates = await self.repo.execute_query(query)
-
+        await self.repo.set_movement_via_locations(rates)
         data = [ListSeaFclFreightRateRead.model_validate(rate) for rate in rates]
         data = self._sort_services(data)
         return ListSeaFclFreightRateResponse(

@@ -1,11 +1,11 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Date, Select, String, and_, cast, or_, func
+from sqlalchemy import Date, Select, String, and_, cast, or_, func, Sequence
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.global_enums import ServiceType
-
+from utility_app.services.locations.schemas.list_locations import ListLocationsRequestDto
 from app.constants.enums.rms_enums import SeaFclFreightRateState, SeaFclFreightRateServiceRateSourceType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
@@ -30,6 +30,7 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import (
     SeaFclFreightRateRead,
     SeaFclFreightRateUpdate,
 )
+from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 
 
 class SeaFclFreightRateRepository(BaseRepository):
@@ -335,3 +336,41 @@ class SeaFclFreightRateRepository(BaseRepository):
             ]
 
         return query.where(or_(*conditions))
+    
+
+    @staticmethod
+    def apply_movement_via_location_ids_filter(query: Select, movement_via_location_ids: list[int]) -> Select:
+        
+        if not movement_via_location_ids:
+            return query
+        if isinstance(movement_via_location_ids, int):
+            return query.where(SeaFclFreightRate.movement_via_location_ids.any(movement_via_location_ids))
+
+        if isinstance(movement_via_location_ids, (list)) and len(movement_via_location_ids) > 0:
+            return query.where(SeaFclFreightRate.movement_via_location_ids.overlap(movement_via_location_ids))
+
+        return query
+    
+    async def set_movement_via_locations(self, rates: list[SeaFclFreightRate]) -> None:
+        all_ids: set[int] = set()
+        for r in rates:
+            ids = r.movement_via_location_ids or []
+            for i in ids:
+                try:
+                    all_ids.add(int(i))
+                except (TypeError, ValueError):
+                    continue
+
+        if not all_ids:
+            for r in rates:
+                r.movement_via_locations = []
+            return
+        
+        req = ListLocationsRequestDto(filters={"id": list(all_ids)})
+        locations = await ListTenantLocations(request_dto =req, db_session=self.db_session).run()
+        loc_map = {loc.id: loc for loc in locations.data}
+
+        for r in rates:
+            ids = r.movement_via_location_ids or []
+            attached = [loc_map[int(i)] for i in ids if int(i) in loc_map]
+            r.movement_via_locations = attached

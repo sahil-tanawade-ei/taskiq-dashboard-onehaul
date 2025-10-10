@@ -54,7 +54,6 @@ class DirectFilterFields(BaseSchema):
     destination_transportation_mode2: SeaFclFreightRateTransportationMode | list[
         SeaFclFreightRateTransportationMode] | None = None
     movement_type: SeaFclFreightRateMovementType | list[SeaFclFreightRateMovementType] | None = None
-    movement_via_location_ids: int | list[int] | None = None
     movement_via_location_id: int | list[int] | None = None
     trade_type: TradeType | list[TradeType] | None = None
     operator_id: int | list[int] | None = None
@@ -101,6 +100,7 @@ class IndirectFilterFields(BaseSchema):
     destination_id: int | list[int] | None = None
     rate_addition_mode: RateAdditionMode | None = None
     rate_source_id : str | None = None
+    movement_via_location_ids: int | list[int] | None = None
 
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):
@@ -142,6 +142,8 @@ class ListSeaFclFreightRateRead(BaseSchema):
     container: TenantContainerReadSummary
     movement_type: str | None = None
     movement_via_location: ListTenantLocationRead | None = None
+    movement_via_locations: list[ListTenantLocationRead] | None = None
+
     current_rate_services: list[SeaFclFreightRateServiceReadSummaryWithCharges] = Field(
         default_factory=list, alias="services"
     )
