@@ -27,7 +27,7 @@ class BulkSeaFclFreightRateService(BaseSchema):
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_id: int | None = None
     rate_source_type: SeaFclFreightRateServiceRateSourceType | None = None
-    charges: list[RequestSeaFclFreightRateServiceCharge] = Field(default_factory=list)
+    charges: list[RequestSeaFclFreightRateServiceCharge] | None  = Field(default_factory=list)
 
 
 class BulkSeaFclFreightRateAttributes(CreateSeaFreightRateRequest):

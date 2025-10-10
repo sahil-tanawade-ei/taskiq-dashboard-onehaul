@@ -169,7 +169,11 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 raise AppValidationError(details={"service_name": service_name})
 
             charges = []
+
             for code, charge in service_data.get("line_items", {}).items():
+                if service_data.get('source', {}).get('rate_source_type') == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+                    continue
+
                 charge_code_id = int(code.split("_")[-1])
                 currency_val = charge.get("currency")
 
