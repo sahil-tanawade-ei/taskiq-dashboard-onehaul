@@ -113,7 +113,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, csv_url)
 
         await self.db_session.commit()
-        
+
         return BulkValidateSeaFclFreightRatesResponse.model_validate({
             "rate_detail_id": rate_detail.id,
             "csv_url": csv_url,
@@ -301,8 +301,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         data["source"]['rate_source_type'] = rate_source_type
         return rate_source_type
-
-
 
     async def _validate_origin_location(self, row) -> None:
         key_mappings = {
@@ -656,9 +654,16 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         loc = self._search_location(row, key, filters)
 
-        row[key] = json.dumps(loc["main_location"]) if loc["main_location"] else row[key]
+        if loc["main_location"]:
+            country_ids = self._get_location_country_ids(row)
+            country_id = int(loc["main_location"].get('country_id'))
 
-        if not loc["main_location"]:
+            row[key] = json.dumps(loc["main_location"])
+
+            if country_id in country_ids:
+                self._add_error(row, key,
+                                "Movement via port country should be different from origin/destination country.")
+        else:
             self._add_error(row, key, "Invalid location.", loc["suggestions"])
 
     @staticmethod
@@ -675,6 +680,25 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         suggestions = [l for l in result.data if l.get("confidence_score", 0) >= 0.4] if not main_location else []
 
         return {"main_location": main_location, "suggestions": suggestions}
+
+    @staticmethod
+    def _get_location_country_ids(row) -> set[int]:
+        location_keys = ['origin_location1', 'origin_location2', 'origin_location3', 'destination_location1',
+                         'destination_location2', 'destination_location3']
+
+        country_ids = set()
+
+        for key in location_keys:
+            location = row.get(key)
+            if location:
+                try:
+                    location_data = json.loads(location)
+                except:
+                    continue
+                country_id = location_data.get('country_id')
+                if country_id:
+                    country_ids.add(int(country_id))
+        return country_ids
 
     async def _validate_validities(self, row: dict[str, Any]) -> None:
         start_date, end_date = row.get("validity_start_date"), row.get("validity_end_date")
