@@ -2,7 +2,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.extensions.utils.read_file import ReadFile
 import pandas as pd
 
-from app.core.error_handler import AppDatabaseError
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate_stats_schema import \
     GetSeaFclFreightRateStatsRequest, GetSeaFclFreightRateStatsResponse
@@ -42,15 +41,18 @@ class GetSeaFclFreightRateStats(AsyncBaseCommand):
                 csv_data[csv_data['sea_fcl_freight_rate_id'].apply(lambda x: pd.notnull(x) and str(x).isdigit())].shape[
                     0]
 
-        total_counts = len(csv_data)
+        total_rates = len(csv_data)
 
-        active_rates = rates_count
+        added_rates_count = rates_count
 
-        valid_rates = csv_data['is_valid'].apply(lambda x: str(x).strip().upper() == 'TRUE').sum()
+        error_free_rates = csv_data['is_valid'].apply(lambda x: str(x).strip().upper() == 'TRUE').sum()
 
-        invalid_rates = total_counts - valid_rates
+        skipped_during_ingestion_rates_count = error_free_rates - added_rates_count
 
-        response = GetSeaFclFreightRateStatsResponse(total_counts=total_counts, active_rates=active_rates,
-                                                     invalid_rates=invalid_rates, valid_rates=valid_rates)
+        remaining_rates = (total_rates - added_rates_count) + skipped_during_ingestion_rates_count
+
+        response = GetSeaFclFreightRateStatsResponse(total_rates=total_rates, added_rates_count=added_rates_count,
+                                                     error_free_rates=error_free_rates, skipped_during_ingestion_rates_count=skipped_during_ingestion_rates_count,
+                                                     remaining_rates=remaining_rates)
 
         return response
