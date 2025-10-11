@@ -754,6 +754,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         valid_services = [s.value for s in ServiceType]
 
+        is_valid = True
+
         for service, data in services.items():
             service_name = ServiceType.SEA_FCL_FREIGHT.value if (
                     service == ServiceType.SEA_FCL_FREIGHT.value
@@ -762,7 +764,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             rate_source_type = None
             if service != ServiceType.SEA_FCL_FREIGHT.value:
                 rate_source_type = self._set_rate_source_type(data)
+
             if service_name not in valid_services:
+                is_valid = False
                 errors[service] = {"message": f"Invalid service '{service_name}'", "suggestions": valid_services}
                 continue
 
@@ -785,9 +789,17 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                         line_error["currency"] = {
                             "message": "Invalid currency.", "suggestions": currency["suggestions"]
                         }
-                if item.get("value") is None:
+
+                if not isinstance(item.get("value"), int):
+                    is_valid = False
+                    line_error["value"] = {"message": "Value must be a Number."}
+
+                elif item.get("value") is None:
+                    is_valid = False
                     line_error["value"] = {"message": "Value is required."}
+
                 if line_error:
+                    is_valid = False
                     errors.setdefault(service, {}).setdefault("line_items", {})[code] = line_error
 
             payment_term = data.get("payment_term")
@@ -795,14 +807,17 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             valid_terms = [t.value for t in SeaFclFreightRateServicePaymentTerm]
 
             if not payment_term:
+                is_valid = False
                 errors.setdefault(service, {})["payment_term"] = {"message": "Payment term is required."}
             elif payment_term not in valid_terms:
+                is_valid = False
                 errors.setdefault(service, {})["payment_term"] = {
                     "message": f"Invalid payment term '{payment_term}'",
                     "suggestions": valid_terms
                 }
 
         row['services'] = json.dumps(row['services'])
+        row['is_valid'] = is_valid
         if errors:
             row["error"]["services"] = errors
 
