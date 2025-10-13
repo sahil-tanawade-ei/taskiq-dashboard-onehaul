@@ -293,6 +293,10 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         if rate_source_type in values:
             data["source"]['rate_source_type'] = rate_source_type
             return rate_source_type
+        else:
+            data["source"]['rate_source_type'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value
+            return None
+
 
         line_items = data.get("line_items")
 
@@ -302,10 +306,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 rate_source_type = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value
             else:
                 rate_source_type = SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
-
         data["source"]['rate_source_type'] = rate_source_type
 
-        return rate_source_type
 
     async def _validate_origin_location(self, row) -> None:
         key_mappings = {
