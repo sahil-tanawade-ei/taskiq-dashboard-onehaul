@@ -783,6 +783,13 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 if ('currency' not in keys) and ( 'value' not in keys)  and code not in mandatory_codes:
                     continue
 
+                try:
+                    if service != ServiceType.SEA_FCL_FREIGHT.value and data.get('source', {}).get(
+                            'rate_source_type') == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+                        continue
+                except:
+                    pass
+
                 if not item.get("unit"):
                     line_error["unit"] = {"message": "Unit is required."}
 
