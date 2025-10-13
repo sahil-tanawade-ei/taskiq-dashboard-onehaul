@@ -151,7 +151,7 @@ multidict==6.6.4
     #   yarl
 novu-py==1.3.0
     # via -r requirements.in
-onehaul-back-utility @ git+ssh://git@github.com/Eagle-Inbrit/onehaul-back-utility.git@main
+onehaul-back-utility @ git+https://${GITHUB_TOKEN}@github.com/Eagle-Inbrit/onehaul-back-utility.git@main#egg=onehaul-back-utility
     # via -r requirements.in
 orjson==3.11.0
     # via fastapi
