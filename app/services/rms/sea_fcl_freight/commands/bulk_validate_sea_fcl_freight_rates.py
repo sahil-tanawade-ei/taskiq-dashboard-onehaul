@@ -48,6 +48,7 @@ from app.constants.enums.rms_enums import (
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.charge_codes.commands.get_mandatory_service_charge_codes import GetMandatoryServiceChargeCodes
 from app.services.commodities.commands.list_tenant_commodities import ListTenantCommodities
 from app.services.commodities.schemas.list_tenant_commodities import ListTenantCommoditiesRequestDto
 from app.services.containers.commands.list_tenant_containers import ListTenantContainers
@@ -72,11 +73,13 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         super().__init__(db_session=db_session, with_transaction=False)
         self.request_dto = request_dto
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
+        self.mandatory_service_charge_codes = None
 
     async def execute(self) -> BulkValidateSeaFclFreightRatesResponse:
-
         rate_detail = await self._get_rate_detail()
-
+       
+        await self.set_mandatory_service_charge_codes()
+        
         csv_manager = CSVManager()
 
         read_file = ReadFile(self.request_dto.csv_url)
@@ -295,8 +298,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             return rate_source_type
         else:
             data["source"]['rate_source_type'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value
-            return None
-
+            return SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value
 
         line_items = data.get("line_items")
 
@@ -307,7 +309,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             else:
                 rate_source_type = SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
         data["source"]['rate_source_type'] = rate_source_type
-
 
     async def _validate_origin_location(self, row) -> None:
         key_mappings = {
@@ -774,7 +775,11 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
             for code, item in data.get("line_items", {}).items():
                 line_error = {}
-                if rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+
+                mandatory_codes = self.mandatory_service_charge_codes.get(service_name, [])
+
+                keys = item.keys()
+                if len(keys) == 1 and code not in mandatory_codes:
                     continue
 
                 if not item.get("unit"):
@@ -822,6 +827,11 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         row['is_valid'] = is_valid
         if errors:
             row["error"]["services"] = errors
+
+    async def set_mandatory_service_charge_codes(self):
+        command = GetMandatoryServiceChargeCodes(db_session=self.db_session)
+        self.mandatory_service_charge_codes  = await command.execute()
+
 
     @staticmethod
     def _get_currency_value(value: str) -> dict[str, Any]:

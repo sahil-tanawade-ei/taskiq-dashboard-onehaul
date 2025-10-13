@@ -45,6 +45,26 @@ class TenantChargeCodeRepository(BaseRepository):
             message = "Failed to fetch tenant charge code ids"
             raise AppDatabaseError(message=message, details={"error": str(e)}) from e
 
+    async def fetch_mandatory_service_charge_codes(self):
+        try:
+            query = (
+                select(
+                    TenantChargeCodeService.service_type,
+                    TenantChargeCode.code,
+                    TenantChargeCode.id
+                )
+                .select_from(TenantChargeCode)
+                .join(TenantChargeCodeService, TenantChargeCodeService.tenant_charge_code_id == TenantChargeCode.id)
+                .where(TenantChargeCodeService.is_mandatory.is_(True))
+            )
+            result = await self.db_session.execute(query)
+            return result.fetchall()
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                message="Failed to fetch mandatory service charges",
+                details={"error": str(e)}
+            )
+
     async def find_by_service_type(self, service_type: str, charge_code_id: int) -> TenantChargeCodeRead | None:
         query = (
             select(TenantChargeCode)
