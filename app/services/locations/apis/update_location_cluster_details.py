@@ -6,9 +6,9 @@ from app.services.locations.schemas.update_location_cluster import (
     UpdateLocationClusterDetailRequestDto,
     UpdateLocationClusterDetailResponseDto,
 )
-from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
+from app.services.locations.location_api_router import LocationAPIRouter
 
-router = SeaFclFreightApiRouter()
+router = LocationAPIRouter()
 
 @router.post("/update_location_cluster_details", response_model=UpdateLocationClusterDetailResponseDto)
 async def update_location_cluster_details(request: Request, request_dto: UpdateLocationClusterDetailRequestDto):

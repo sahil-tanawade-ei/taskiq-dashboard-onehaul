@@ -6,9 +6,9 @@ from app.services.locations.schemas.create_location_cluster_details import (
     CreateLocationClusterDetailRequestDto,
     CreateLocationClusterDetailResponseDto,
 )
-from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
+from app.services.locations.location_api_router import LocationAPIRouter
 
-router = SeaFclFreightApiRouter()
+router = LocationAPIRouter()
 
 @router.post("/create_location_cluster_details", response_model=CreateLocationClusterDetailResponseDto)
 async def create_location_cluster_detail(request: Request, request_dto: CreateLocationClusterDetailRequestDto):

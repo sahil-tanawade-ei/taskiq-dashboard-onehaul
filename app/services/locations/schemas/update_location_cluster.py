@@ -1,11 +1,10 @@
-from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes
 from app.extensions.base_schema import BaseSchema
 
 
 class UpdateLocationClusterDetailRequestDto(BaseSchema):
-    name: str
-    id: int | None = None
+    id: int
+    name: str | None = None
     tenant_location_id: int | None = None
     cluster_location_types: ClusterLocationTypes | list[ClusterLocationTypes] | None = None
     cluster_type: ClusterTypes | None = None

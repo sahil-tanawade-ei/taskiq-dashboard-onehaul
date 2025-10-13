@@ -28,6 +28,16 @@
         "allowed": true
       }
     }
+  },
+  "get_location_cluster_details": {
+    "method": "GET",
+    "description": "Retrieve Location Cluster details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 
