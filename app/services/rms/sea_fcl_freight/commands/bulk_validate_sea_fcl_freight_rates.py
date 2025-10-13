@@ -65,7 +65,7 @@ from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rate
 )
 from app.utils.csv_manager import CSVManager
 from app.utils.fuzzy_matcher import FuzzyMatcher
-from app.utils.json_helper import deep_parse_json, stringify_row_values
+from app.utils.json_helper import deep_parse_json, stringify_row_values, get_int_value
 
 
 class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
@@ -77,9 +77,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     async def execute(self) -> BulkValidateSeaFclFreightRatesResponse:
         rate_detail = await self._get_rate_detail()
-       
+
         await self.set_mandatory_service_charge_codes()
-        
+
         csv_manager = CSVManager()
 
         read_file = ReadFile(self.request_dto.csv_url)
@@ -797,11 +797,13 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                             "message": "Invalid currency.", "suggestions": currency["suggestions"]
                         }
 
-                if not isinstance(item.get("value"), int):
-                    is_valid = False
-                    line_error["value"] = {"message": "Value must be a Number."}
+                value = item.get("value")
 
-                elif item.get("value") is None:
+                if value:
+                    if not get_int_value(value):
+                        is_valid = False
+                        line_error["value"] = {"message": "Value must be a Number."}
+                else:
                     is_valid = False
                     line_error["value"] = {"message": "Value is required."}
 
@@ -830,8 +832,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     async def set_mandatory_service_charge_codes(self):
         command = GetMandatoryServiceChargeCodes(db_session=self.db_session)
-        self.mandatory_service_charge_codes  = await command.execute()
-
+        self.mandatory_service_charge_codes = await command.execute()
 
     @staticmethod
     def _get_currency_value(value: str) -> dict[str, Any]:

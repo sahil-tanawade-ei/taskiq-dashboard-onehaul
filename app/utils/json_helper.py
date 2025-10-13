@@ -38,3 +38,10 @@ def stringify_row_values(row: dict) -> dict:
             except Exception:
                 result[k] = str(v)
     return result
+
+
+def get_int_value(value, default=None):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
