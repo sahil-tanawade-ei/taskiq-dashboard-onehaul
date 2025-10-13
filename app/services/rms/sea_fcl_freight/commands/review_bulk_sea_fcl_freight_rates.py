@@ -115,8 +115,12 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             rate_data = self._build_rate_data(row)
 
             rate_data['row_uniq_id'] = row.get('row_uniq_id')
-            validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
-            rate_dtos.append(validated_rate)
+            try:
+                validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
+                rate_dtos.append(validated_rate)
+            except Exception as e:
+                continue
+
         bulk_request = BulkCreateSeaFclFreightRateRequest(
             rate_detail_id=self.request_dto.rate_detail_id,
             sea_fcl_freight_rates=rate_dtos,
