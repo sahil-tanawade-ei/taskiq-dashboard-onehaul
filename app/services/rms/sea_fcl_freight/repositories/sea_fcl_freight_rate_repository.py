@@ -1,11 +1,11 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Date, Select, String, and_, cast, or_
+from sqlalchemy import Date, Select, String, and_, cast, or_, func, Sequence
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.global_enums import ServiceType
-
+from utility_app.services.locations.schemas.list_locations import ListLocationsRequestDto
 from app.constants.enums.rms_enums import SeaFclFreightRateState, SeaFclFreightRateServiceRateSourceType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
@@ -14,9 +14,11 @@ from app.services.containers.models.tenant_container import TenantContainer
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.operators.models.tenant_operator import TenantOperator
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import SeaFclFreightRateCharge
+from app.services.rms.models.rate_one_assist_detail import RateOneAssistDetail
 from app.services.rms.sea_fcl_freight.hooks.sea_fcl_freight_rate_hook import SeaFclFreightRateHook
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.models.rate_detail import RateDetail
+from app.services.users.models.user import User
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
     SeaFclFreightRateVersion,
 )
@@ -28,6 +30,7 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import (
     SeaFclFreightRateRead,
     SeaFclFreightRateUpdate,
 )
+from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 
 
 class SeaFclFreightRateRepository(BaseRepository):
@@ -148,6 +151,16 @@ class SeaFclFreightRateRepository(BaseRepository):
     def apply_rate_source_filter(query: Select, rate_source: str) -> Select:
         if rate_source:
             return query.where(RateDetail.rate_source == rate_source)
+
+    @staticmethod
+    def apply_rate_source_id_filter(query: Select, rate_source_id: str) -> Select:
+        if rate_source_id:
+            return query.where(RateDetail.rate_source_id == rate_source_id)
+
+    @staticmethod
+    def apply_rate_addition_mode_filter(query: Select, rate_addition_mode: str) -> Select:
+        if rate_addition_mode:
+            return query.where(RateDetail.rate_addition_mode == rate_addition_mode)
         
     @staticmethod
     def apply_validity_basis_filter(query: Select, validity_basis: str) -> Select:
@@ -195,6 +208,8 @@ class SeaFclFreightRateRepository(BaseRepository):
             SeaFclFreightRate.destination_location,
             SeaFclFreightRate.origin_main_port,
             SeaFclFreightRate.destination_main_port,
+            SeaFclFreightRate.origin_leg1_location,
+            SeaFclFreightRate.destination_leg1_location
         ]
 
         location_conditions = [
@@ -213,15 +228,29 @@ class SeaFclFreightRateRepository(BaseRepository):
             )
             for field in location_fields
         ]
-        
-        rate_source_condition = RateDetail.rate_source_id.ilike(search_term)
 
+        rate_source_condition = RateDetail.rate_source_id.ilike(search_term)
+        rate_validities_condition = SeaFclFreightRate.current_rate_version.has(SeaFclFreightRateVersion.validity_basis.ilike(search_term))
+        movement_type_condition = SeaFclFreightRate.movement_type.ilike(search_term)
+        added_by_user_condition = RateDetail.added_by_user.has(
+            or_(
+                User.name.ilike(search_term)
+            )
+        )
         query = query.where(
             or_(
                 cast(SeaFclFreightRate.serial_id, String).ilike(search_term),
                 *location_conditions,
                 rate_source_condition,
-                SeaFclFreightRate.commodity.has(TenantCommodity.code.ilike(search_term)),
+                rate_validities_condition,
+                movement_type_condition,
+                added_by_user_condition,
+                SeaFclFreightRate.commodity.has(
+                    or_(
+                        TenantCommodity.code.ilike(search_term),
+                        TenantCommodity.description.ilike(search_term),
+                        )
+                    ),
                 SeaFclFreightRate.operator.has(
                     or_(
                         TenantOperator.name.ilike(search_term),
@@ -232,6 +261,7 @@ class SeaFclFreightRateRepository(BaseRepository):
                     or_(
                         TenantContainer.name.ilike(search_term),
                         TenantContainer.default_short_code.ilike(search_term),
+                        TenantContainer.container_type.ilike(search_term)
                         )
                     ),
             )
@@ -306,3 +336,41 @@ class SeaFclFreightRateRepository(BaseRepository):
             ]
 
         return query.where(or_(*conditions))
+    
+
+    @staticmethod
+    def apply_movement_via_location_ids_filter(query: Select, movement_via_location_ids: list[int]) -> Select:
+        
+        if not movement_via_location_ids:
+            return query
+        if isinstance(movement_via_location_ids, int):
+            return query.where(SeaFclFreightRate.movement_via_location_ids.any(movement_via_location_ids))
+
+        if isinstance(movement_via_location_ids, (list)) and len(movement_via_location_ids) > 0:
+            return query.where(SeaFclFreightRate.movement_via_location_ids.overlap(movement_via_location_ids))
+
+        return query
+    
+    async def set_movement_via_locations(self, rates: list[SeaFclFreightRate]) -> None:
+        all_ids: set[int] = set()
+        for r in rates:
+            ids = r.movement_via_location_ids or []
+            for i in ids:
+                try:
+                    all_ids.add(int(i))
+                except (TypeError, ValueError):
+                    continue
+
+        if not all_ids:
+            for r in rates:
+                r.movement_via_locations = []
+            return
+        
+        req = ListLocationsRequestDto(filters={"id": list(all_ids)})
+        locations = await ListTenantLocations(request_dto =req, db_session=self.db_session).run()
+        loc_map = {loc.id: loc for loc in locations.data}
+
+        for r in rates:
+            ids = r.movement_via_location_ids or []
+            attached = [loc_map[int(i)] for i in ids if int(i) in loc_map]
+            r.movement_via_locations = attached

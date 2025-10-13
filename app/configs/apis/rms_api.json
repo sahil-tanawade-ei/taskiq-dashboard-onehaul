@@ -77,5 +77,15 @@
         "allowed": true
       }
     }
+  },
+    "list_rate_source_id": {
+    "method": "POST",
+    "description": "List all Rate Source ID",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

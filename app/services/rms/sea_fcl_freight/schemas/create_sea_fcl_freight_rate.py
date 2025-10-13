@@ -20,7 +20,7 @@ class CreateSeaFreightRateRequest(BaseSchema):
     origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     origin_trip_type_mode2: TripType | None = None
     origin_location_id3: int = Field(default=None, exclude=True)
-
+    movement_via_location_ids: list[int] | None = None
     destination_location_id1: int = Field(..., exclude=True)
     destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     destination_trip_type_mode1: TripType | None = None

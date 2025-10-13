@@ -62,7 +62,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
         return CreateSeaFreightRateResponse.model_validate(sea_fcl_freight_rate)
 
-    async def _get_create_dto(self) -> SeaFclFreightRateCreate:
+    async def _get_create_dto(self):
         location_fields = {
             'origin_location_id', 'destination_location_id', 'origin_leg1_location_id', 'origin_main_port_id',
             'destination_main_port_id', 'destination_leg1_location_id', 'movement_via_location_id'
@@ -70,6 +70,9 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
         locations = self.request_dto.to_dict(include=location_fields)
         utility_location_ids = list(filter(None, locations.values()))
+
+        if self.request_dto.movement_via_location_ids:
+            utility_location_ids = utility_location_ids + self.request_dto.movement_via_location_ids
 
         current_tenant = self.request.state.current_tenant
 
@@ -80,19 +83,22 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         tenant_location_mapping = await FindOrCreateTenantLocation(
             request_dto=find_location_dto, db_session=self.db_session
         ).run()
-
+       
         mapping_dict = {
             item.utility_location_id: item.tenant_location_id
             for item in tenant_location_mapping.locations
         }
-
+                
         updated_data = self.request_dto.to_dict()
-
+       
         for field in location_fields:
             utility_location_id = updated_data.get(field)
-            if utility_location_id is not None and utility_location_id in mapping_dict:
+            if utility_location_id is not None and utility_location_id in list(mapping_dict):
                 updated_data[field] = mapping_dict[utility_location_id]
-
+        
+        if self.request_dto.movement_via_location_ids:
+            updated_data['movement_via_location_ids'] = [ mapping_dict[movement_via_location_id] for movement_via_location_id in self.request_dto.movement_via_location_ids ]
+        
         return SeaFclFreightRateCreate.model_validate(updated_data)
 
     async def _create_sea_fcl_freight_rate_services(self, freight_rate, rate_version, rate_detail):
