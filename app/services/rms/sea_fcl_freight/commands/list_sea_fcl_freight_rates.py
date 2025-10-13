@@ -12,8 +12,12 @@ from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclF
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import (
     SeaFclFreightRateService,
 )
+from utility_app.constants.enums.global_enums import ServiceType
 from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
     SeaFclFreightRateRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateServiceReadSummary,
 )
 from app.services.rms.sea_fcl_freight.schemas.list_sea_fcl_freight_rates import (
     DirectFilterFields,
@@ -75,9 +79,11 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
         query = query.offset((page - 1) * page_limit).limit(page_limit)
 
         rates = await self.repo.execute_query(query)
-
+        await self.repo.set_movement_via_locations(rates)
+        data = [ListSeaFclFreightRateRead.model_validate(rate) for rate in rates]
+        data = self._sort_services(data)
         return ListSeaFclFreightRateResponse(
-            data=[ListSeaFclFreightRateRead.model_validate(rate) for rate in rates],
+            data=data,
             total_count=total_count,
             page=page,
             page_limit=page_limit,
@@ -92,3 +98,46 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
             selectinload(path).selectinload(TenantLocation.sub_region),
             selectinload(path).selectinload(TenantLocation.country),
         ]
+        
+    @staticmethod
+    def _service_name_sort_key(service) -> str | None:
+        key = f"{service.service_type}"
+
+        if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
+            service_name = key
+        elif service.service_type == ServiceType.SEA_FCL_LOCAL.value:
+            service_name = f"{service.applicable_at}-{key}"
+        elif service.service_type == ServiceType.HAULAGE_FREIGHT.value:
+            service_name = f"{service.applicable_at}-{key}-l{service.transportation_leg}"
+        else:
+            service_name = None
+        summary = SeaFclFreightRateServiceReadSummary.model_validate(service)
+        summary.service_sort_key = service_name
+        return summary
+
+    @staticmethod
+    def _sort_services(rates: list) -> list:
+
+        keys = [
+            "sea_fcl_freight",
+            "origin-haulage_freight-l1",
+            "origin-haulage_freight-l2",
+            "origin-sea_fcl_local",
+            "destination-sea_fcl_local",
+            "destination-haulage_freight-l2",
+            "destination-haulage_freight-l1",
+        ]
+        key_order = {key: i for i, key in enumerate(keys)}
+        for rate in rates:
+            summaries = []
+            for service in (rate.current_rate_services or []):
+                summary = ListSeaFclFreightRates._service_name_sort_key(service)
+                summaries.append(summary)
+            def service_sorter(summary):
+                return key_order.get(summary.service_sort_key, len(keys))
+
+            sorted_summaries = sorted(summaries, key=service_sorter)
+
+            rate.current_rate_services = sorted_summaries
+
+        return rates

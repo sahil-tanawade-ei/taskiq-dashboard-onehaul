@@ -83,9 +83,6 @@
     "description": "List all Rate Source ID",
     "access_type": "private",
     "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
       "logistics": {
         "allowed": true
       }
