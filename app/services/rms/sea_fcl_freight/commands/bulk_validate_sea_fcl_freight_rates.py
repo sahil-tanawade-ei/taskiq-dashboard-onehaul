@@ -773,13 +773,14 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 errors[service] = {"message": f"Invalid service '{service_name}'", "suggestions": valid_services}
                 continue
 
+
             for code, item in data.get("line_items", {}).items():
                 line_error = {}
 
                 mandatory_codes = self.mandatory_service_charge_codes.get(service_name, [])
-
                 keys = item.keys()
-                if len(keys) == 1 and code not in mandatory_codes:
+
+                if ('currency' not in keys) and ( 'value' not in keys)  and code not in mandatory_codes:
                     continue
 
                 if not item.get("unit"):
