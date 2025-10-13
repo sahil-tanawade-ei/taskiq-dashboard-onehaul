@@ -33,12 +33,13 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import SeaFcl
 
 
 class CreateSeaFclFreightRate(AsyncBaseCommand):
-    def __init__(self, request: Request, request_dto: CreateSeaFreightRateRequest, db_session: AsyncSession):
+    def __init__(self, request: Request, request_dto: CreateSeaFreightRateRequest, db_session: AsyncSession, commit_transaction =  True):
         super().__init__(db_session=db_session)
         self.request = request
         self.request_dto = request_dto
         self.sea_fcl_freight_rate_repo = SeaFclFreightRateRepository(db_session=db_session)
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
+        self.commit_transaction = commit_transaction
 
     async def execute(self) -> CreateSeaFreightRateResponse:
         rate_detail = await self.rate_detail_repo.find_by('id', self.request_dto.rate_detail_id)
@@ -58,7 +59,8 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         if self.request_dto.with_services:
             await self._create_sea_fcl_freight_rate_services(sea_fcl_freight_rate, rate_version, rate_detail)
 
-        await self.db_session.commit()
+        if self.commit_transaction:
+            await self.db_session.commit()
 
         return CreateSeaFreightRateResponse.model_validate(sea_fcl_freight_rate)
 
@@ -156,7 +158,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
     async def _create_rate_version(self, sea_fcl_freight_rate):
         create_dto = CreateSeaFclFreightRateVersionRequest.model_validate(
-            {"sea_fcl_freight_rate_id": sea_fcl_freight_rate.id}
+            {"sea_fcl_freight_rate_id": sea_fcl_freight_rate.id, "remarks": self.request_dto.remarks}
         )
 
         return await CreateSeaFclFreightRateVersion(request_dto=create_dto, db_session=self.db_session).run()

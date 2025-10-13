@@ -2,7 +2,7 @@ from datetime import datetime
 
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import RateSource, RateAdditionMode
+from app.constants.enums.rms_enums import RateSource, RateAdditionMode, RateDetailState
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization import OrganizationReadSummary
 from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
@@ -34,4 +34,5 @@ class GetRateDetailResponse(BaseSchema):
     rate_proofs: list[RateDocumentSummary] | None = None
     sea_fcl_freight_rates: list[SeaFclFreightRateReadSummary] | None = None
     rate_addition_mode: RateAdditionMode | None = None
+    state: RateDetailState | None = None
 

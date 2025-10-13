@@ -22,5 +22,7 @@ ua_parser
 pyotp
 qrcode
 pillow
-httpx
-git+https://${GITHUB_TOKEN}@github.com/Eagle-Inbrit/onehaul-back-utility.git@main#egg=onehaul-back-utility
+pandas
+rapidfuzz
+python-dateutil
+git+ssh://git@github.com/Eagle-Inbrit/onehaul-back-utility.git@main#egg=onehaul-back-utility

@@ -19,6 +19,9 @@ class BaseRateOneAssistDetail(BaseSchema):
     validity_start_date: datetime | None = None
     validity_end_date: datetime | None = None
     validity_basis: SeaFclFreightRateValidityBasis | None = None
+    origin_location_type: str | None = None
+    destination_location_type: str | None = None
+
 
 class RateOneAssistDetailCreate(BaseRateOneAssistDetail):
     pass

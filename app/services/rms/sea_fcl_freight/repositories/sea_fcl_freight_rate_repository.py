@@ -28,7 +28,7 @@ from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import (
     SeaFclFreightRateCreate,
     SeaFclFreightRateRead,
-    SeaFclFreightRateUpdate,
+    SeaFclFreightRateUpdate, SeaFclFreightRateUpdateState,
 )
 from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 
@@ -69,6 +69,20 @@ class SeaFclFreightRateRepository(BaseRepository):
             setattr(sea_fcl_freight_rate, key, value)
 
         updated_sea_fcl_freight_rate = await self.update_and_flush(sea_fcl_freight_rate)
+
+        return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
+
+    async def update_sea_fcl_freight_rate_state(
+            self, update_dto: SeaFclFreightRateUpdateState
+    ) -> SeaFclFreightRateRead:
+        sea_fcl_freight_rate = await self.find_by('id', update_dto.id)
+
+        if not sea_fcl_freight_rate:
+            raise AppValidationError(f"Sea FCL Freight Rate with id {update_dto.id} does not exist.")
+
+        sea_fcl_freight_rate.state = update_dto.state
+
+        updated_sea_fcl_freight_rate = await self.update(sea_fcl_freight_rate)
 
         return SeaFclFreightRateRead.model_validate(updated_sea_fcl_freight_rate)
 

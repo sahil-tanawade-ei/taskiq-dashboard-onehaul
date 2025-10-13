@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from os import error
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,52 +37,59 @@ from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_servic
 
 class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
     def __init__(
-            self, request: Request, request_dto: BulkCreateSeaFclFreightRateRequest, db_session: AsyncSession
+            self, db_session: AsyncSession, request_dto: BulkCreateSeaFclFreightRateRequest, request: Request
     ) -> None:
         super().__init__(db_session=db_session)
-        self.request = request
         self.request_dto = request_dto
+        self.request = request
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 
     async def execute(self) -> BulkCreateSeaFclFreightRateResponse:
         rate_detail = await self.rate_detail_repo.find_by_id(self.request_dto.rate_detail_id)
+
         if not rate_detail:
             raise AppValidationError(details={"rate_detail_id": "Rate detail not found."})
 
-        # await asyncio.gather(
-        #     *(
-        #         self._create_sea_fcl_freight_rate(rate_detail, dto)
-        #         for dto in self.request_dto.sea_fcl_freight_rates
-        #     )
-        # )
+        csv_row_rate_id_mappings = {
 
+        }
         for bulk_rate_dto in self.request_dto.sea_fcl_freight_rates:
-            await self._create_sea_fcl_freight_rate(rate_detail, bulk_rate_dto)
+            response = await self._create_sea_fcl_freight_rate(rate_detail, bulk_rate_dto)
+            csv_row_rate_id_mappings[bulk_rate_dto.row_uniq_id] = response['sea_fcl_freight_rate_id']
+
 
         return BulkCreateSeaFclFreightRateResponse.model_validate(
-            {"rate_detail_id": self.request_dto.rate_detail_id}
+            {"rate_detail_id": self.request_dto.rate_detail_id, "csv_row_rate_id_mappings": csv_row_rate_id_mappings}
         )
 
     async def _create_sea_fcl_freight_rate(
             self, rate_detail: Any, bulk_rate_dto: BulkSeaFclFreightRateAttributes,
-    ) -> None:
+    ) -> dict:
 
         bulk_rate_dto.rate_detail_id = rate_detail.id
         bulk_rate_dto.with_services = False
+        rate_error = None
+        sea_fcl_freight_rate_id = None
+        try:
+            create_rate_dto = CreateSeaFreightRateRequest.model_validate(bulk_rate_dto)
 
-        create_rate_dto = CreateSeaFreightRateRequest.model_validate(bulk_rate_dto)
+            rate_command = CreateSeaFclFreightRate(
+                request_dto=create_rate_dto, db_session=self.db_session, request=self.request, commit_transaction=False
+            )
 
-        rate_command = CreateSeaFclFreightRate(
-            request_dto=create_rate_dto, db_session=self.db_session, request=self.request
-        )
+            sea_fcl_freight_rate = await rate_command.run()
 
-        sea_fcl_freight_rate = await rate_command.run()
+            sea_fcl_freight_rate_id = sea_fcl_freight_rate.id
 
-        services = await self._create_sea_fcl_freight_rate_services(
-            bulk_rate_dto.services, sea_fcl_freight_rate.id, sea_fcl_freight_rate.current_version_id
-        )
+            services = await self._create_sea_fcl_freight_rate_services(
+                bulk_rate_dto.services, sea_fcl_freight_rate.id, sea_fcl_freight_rate.current_version_id
+            )
 
-        await self._create_sea_fcl_freight_rate_attributes(bulk_rate_dto, sea_fcl_freight_rate.id, services)
+            await self._create_sea_fcl_freight_rate_attributes(bulk_rate_dto, sea_fcl_freight_rate.id, services)
+        except Exception as e:
+            rate_error = str(e)
+
+        return {'sea_fcl_freight_rate_id': sea_fcl_freight_rate_id, "rate_error": rate_error}
 
     async def _create_sea_fcl_freight_rate_services(
             self, services: list[BulkSeaFclFreightRateService], rate_id: int, version_id: int
