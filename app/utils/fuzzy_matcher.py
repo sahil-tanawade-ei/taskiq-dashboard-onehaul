@@ -6,7 +6,7 @@ class FuzzyMatcher:
     def __init__(self, choices=None):
         self.choices = choices
 
-    def get_best_match(self, query, scorer=fuzz.ratio, threshold=75):
+    def get_best_match(self, query, scorer=fuzz.ratio, threshold=60):
         result = process.extractOne(query, self.choices, scorer=scorer)
         if result and result[1] >= threshold:
             return result[0]

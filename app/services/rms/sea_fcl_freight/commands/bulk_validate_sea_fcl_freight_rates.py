@@ -279,7 +279,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         #     )
 
     @staticmethod
-    def _set_rate_source_type(data):
+    def _set_rate_source_type(data, mandatory_codes):
         source = data.get("source")
 
         if not source:
@@ -293,22 +293,19 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         else:
             rate_source_type = query
 
+
         if rate_source_type in values:
             data["source"]['rate_source_type'] = rate_source_type
-            return rate_source_type
         else:
-            data["source"]['rate_source_type'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value
-            return SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value
-
-        line_items = data.get("line_items")
-
-        for charge, val in line_items.items():
-            keys = val.keys()
-            if len(keys) > 1:
-                rate_source_type = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value
-            else:
-                rate_source_type = SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
-        data["source"]['rate_source_type'] = rate_source_type
+            line_items = data.get("line_items")
+            is_manual_source = False
+            for charge, val in line_items.items():
+                keys = val.keys()
+                if charge in mandatory_codes and ('currency' in keys) or ('value' in keys):
+                    is_manual_source = True
+                    break
+            
+            data["source"]['rate_source_type'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value if is_manual_source else SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
 
     async def _validate_origin_location(self, row) -> None:
         key_mappings = {
@@ -764,49 +761,28 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                     service == ServiceType.SEA_FCL_FREIGHT.value
             ) else service.split("_", 1)[-1]
 
-            rate_source_type = None
+            mandatory_codes = self.mandatory_service_charge_codes.get(service_name, [])
+
             if service != ServiceType.SEA_FCL_FREIGHT.value:
-                rate_source_type = self._set_rate_source_type(data)
+                self._set_rate_source_type(data, mandatory_codes)
 
             if service_name not in valid_services:
                 is_valid = False
                 errors[service] = {"message": f"Invalid service '{service_name}'", "suggestions": valid_services}
                 continue
 
-
             for code, item in data.get("line_items", {}).items():
                 line_error = {}
-
-                mandatory_codes = self.mandatory_service_charge_codes.get(service_name, [])
+                rate_source_type = data.get('source', {}).get('rate_source_type')
                 keys = item.keys()
 
-                if ('currency' not in keys) and ( 'value' not in keys)  and code not in mandatory_codes:
+                if ('currency' not in keys) and ('value' not in keys) and code not in mandatory_codes:
                     continue
 
-                if not item.get("unit"):
-                    line_error["unit"] = {"message": "Unit is required."}
-
-                if not item.get("currency"):
-                    line_error["currency"] = {"message": "Currency is required."}
+                if service != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+                    self.validate_included_line_items(item, line_error)
                 else:
-                    currency = self._get_currency_value(item["currency"])
-
-                    if currency["main_currency"]:
-                        item["currency"] = currency["main_currency"]
-                    else:
-                        line_error["currency"] = {
-                            "message": "Invalid currency.", "suggestions": currency["suggestions"]
-                        }
-
-                value = item.get("value")
-
-                if value:
-                    if not get_int_value(value):
-                        is_valid = False
-                        line_error["value"] = {"message": "Value must be a Number."}
-                else:
-                    is_valid = False
-                    line_error["value"] = {"message": "Value is required."}
+                    await self.validate_mandatory_line_items(item, line_error, is_valid)
 
                 if line_error:
                     is_valid = False
@@ -916,6 +892,41 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             main['id'] = matched.id if matched else None
 
             return main
+
+    async def validate_mandatory_line_items(self, item, line_error, is_valid) -> None:
+
+        if not item.get("unit"):
+            line_error["unit"] = {"message": "Unit is required."}
+
+        if not item.get("currency"):
+            line_error["currency"] = {"message": "Currency is required."}
+        else:
+            currency = self._get_currency_value(item["currency"])
+
+            if currency["main_currency"]:
+                item["currency"] = currency["main_currency"]
+            else:
+                line_error["currency"] = {
+                    "message": "Invalid currency.", "suggestions": currency["suggestions"]
+                }
+
+        value = item.get("value")
+
+        if value:
+            if not get_int_value(value):
+                is_valid = False
+                line_error["value"] = {"message": "Value must be a Number."}
+        else:
+            is_valid = False
+            line_error["value"] = {"message": "Value is required."}
+        return is_valid
+
+    @staticmethod
+    def validate_included_line_items(item, line_error):
+        if item.get('value'):
+            line_error['value'] = {"message": "Already included in freight, value must be empty."}
+        if item.get('currency'):
+            line_error['currency'] = {"message": "Already included in freight, currency must be empty."}
 
     @staticmethod
     def _generate_random_uuid() -> str:
