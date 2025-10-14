@@ -1,12 +1,20 @@
 from typing import Any
 
+from requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
-from utility_app.constants.enums.global_enums import ServiceType
-
-from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt
+from utility_app.constants.enums.global_enums import ServiceType, TradeType
+import pandas as pd
+from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, RateDetailSessionSessionType, \
+    RateDetailSessionState, SeaFclFreightRateMovementType, SeaFclFreightRateServiceRateSourceType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
+from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
+from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest, \
+    CreateRateDetailSessionResponse
+from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
+from app.services.rms.sea_fcl_freight.commands.bulk_create_sea_fcl_freight_rate import BulkCreateSeaFclFreightRate
 from app.services.rms.sea_fcl_freight.schemas.bulk_create_sea_fcl_freight_rate import (
     BulkCreateSeaFclFreightRateRequest,
     BulkSeaFclFreightRateAttributes,
@@ -21,6 +29,8 @@ from app.services.rms.sea_fcl_freight.schemas.review_bulk_sea_fcl_freight_rates 
 )
 from app.utils.csv_manager import CSVManager
 from app.utils.json_helper import deep_parse_json
+from utility_app.extensions.utils.read_file import ReadFile
+
 
 # sample = https://cdn.onehaul.dev/uploads/fe82971ec615c254a45f38192768cb19/raw_rates-1rate.csv
 # after validation = https://cdn.onehaul.dev/uploads/b9ef301536c1950e5c9a05abea22643f/bulk-sea-fcl-freight-rates-validated-212.csv
@@ -41,9 +51,10 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         },
     }
 
-    def __init__(self, request_dto: ReviewBulkSeaFclFreightRatesRequest, db_session: AsyncSession):
+    def __init__(self, request_dto: ReviewBulkSeaFclFreightRatesRequest, db_session: AsyncSession, request: Request):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
+        self.request = request
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 
     async def execute(self) -> ReviewBulkSeaFclFreightRatesResponse:
@@ -53,96 +64,200 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             raise AppValidationError(details={"rate_detail_id": "Rate detail not found."})
 
         csv_manager = CSVManager()
+        read_file = ReadFile(self.request_dto.csv_url)
 
-        for batch in csv_manager.csv_url_to_json_batches(self.request_dto.csv_url, batch_size=20):
+        df = pd.DataFrame()
+        all_csv_row_rate_id_mappings = {}
+
+        file_data = read_file.read_csv_in_batches(chunksize=5)
+
+        for chunk in file_data:
             prepared_rows = []
+            batch_rows = []
+            for row in chunk.to_dict('records'):
 
-            for row in batch:
                 row = deep_parse_json(row)
-
+                batch_rows.append(row)
                 if str(row.get("is_valid", "")).lower() == "true":
                     prepared_rows.append(self._remove_empty_fields(row))
 
-            if prepared_rows:
-                await self._create_sea_fcl_freight_rates(prepared_rows)
+            if batch_rows:
+                df = pd.concat([df, pd.DataFrame(batch_rows)], ignore_index=True)
 
-        return ReviewBulkSeaFclFreightRatesResponse.model_validate(
-            {"rate_detail_id": self.request_dto.rate_detail_id}
-        )
+            if prepared_rows:
+                response = await self._create_sea_fcl_freight_rates(prepared_rows)
+                if hasattr(response, 'csv_row_rate_id_mappings') and response.csv_row_rate_id_mappings:
+                    all_csv_row_rate_id_mappings.update(response.csv_row_rate_id_mappings)
+
+        df_csv_url = None
+
+        if not df.empty and all_csv_row_rate_id_mappings:
+            df['sea_fcl_freight_rate_id'] = df['row_uniq_id'].map(all_csv_row_rate_id_mappings)
+            df['sea_fcl_freight_rate_id'] = df['sea_fcl_freight_rate_id'].astype('Int64')
+
+            df_csv_url = csv_manager.df_to_csv_url(
+                df,
+                filename="reviewed_sea_fcl_freight_rates.csv",
+                tenant=getattr(self.request_dto, 'tenant', None)
+            )
+
+        response_data = {"rate_detail_id": self.request_dto.rate_detail_id}
+        if self.request_dto.rate_detail_session_id:
+            await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, self.request_dto.csv_url,
+                                                   df_csv_url)
+
+        return ReviewBulkSeaFclFreightRatesResponse.model_validate(response_data)
 
     async def _create_sea_fcl_freight_rates(self, rows: list[dict[str, Any]]) -> None:
-        rate_dtos: list[BulkSeaFclFreightRateAttributes] = [
-            BulkSeaFclFreightRateAttributes.model_validate(self._build_rate_data(row))
-            for row in rows
-        ]
+        rate_dtos: list[BulkSeaFclFreightRateAttributes] = []
+
+        for row in rows:
+            rate_data = self._build_rate_data(row)
+
+            rate_data['row_uniq_id'] = row.get('row_uniq_id')
+            try:
+                validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
+                rate_dtos.append(validated_rate)
+            except Exception as e:
+                continue
 
         bulk_request = BulkCreateSeaFclFreightRateRequest(
             rate_detail_id=self.request_dto.rate_detail_id,
             sea_fcl_freight_rates=rate_dtos,
         )
 
+        response = await BulkCreateSeaFclFreightRate(db_session=self.db_session, request_dto=bulk_request,
+                                                     request=self.request).run()
+        return response
+
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
-        return {
+        response = {
             "rate_detail_id": self.request_dto.rate_detail_id,
-            "movement_type": row.get("movement_type"),
-            "movement_via_location_id": row.get("movement_via_location"),
-            "origin_location_id1": self._get_id(row.get("origin_location1")),
-            "origin_transportation_mode1": row.get("origin_transportation_mode1"),
-            "origin_location_id2": self._get_id(row.get("origin_location2")),
-            "origin_transportation_mode2": row.get("origin_transportation_mode2"),
-            "origin_location_id3": self._get_id(row.get("origin_location3")),
-            "destination_location_id1": self._get_id(row.get("destination_location1")),
-            "destination_transportation_mode1": row.get("destination_transportation_mode1"),
-            "destination_location_id2": self._get_id(row.get("destination_location2")),
-            "destination_transportation_mode2": row.get("destination_transportation_mode2"),
-            "destination_location_id3": self._get_id(row.get("destination_location3")),
             "rate_source_id": row.get("rate_source_id"),
             "operator_id": self._get_id(row.get("operator")),
             "commodity_id": self._get_id(row.get("commodity")),
             "container_id": self._get_id(row.get("container")),
-            "trade_type": row.get("trade_type"),
+            "trade_type": row.get("trade_type", TradeType.BOTH.value),
             "validity_start_date": row.get("validity_start_date"),
             "validity_end_date": row.get("validity_end_date"),
             "validity_basis": row.get("validity_basis"),
             "origin_free_days": row.get("origin_free_days"),
             "destination_free_days": row.get("destination_free_days"),
             "remarks": row.get("remarks"),
-            "services": self._build_services(row.get("services", {})),
+            "services": self._build_services(row.get("services", {}))
         }
+        origin_location_ids = self._get_origin_location_ids(row)
+        response.update(origin_location_ids)
+        origin_transportation_modes = self._get_origin_transportation_modes(row, origin_location_ids)
+        response.update(origin_transportation_modes)
+
+        destination_location_ids = self._get_destination_location_ids(row)
+        response.update(destination_location_ids)
+
+        destination_transportation_modes = self._get_destination_transportation_modes(row, destination_location_ids)
+        response.update(destination_transportation_modes)
+
+        movement_via_locations = self._get_movement_via_locations_data(row)
+
+        response.update(movement_via_locations)
+
+        return response
 
     def _build_services(self, services_data: dict[str, Any]) -> list[BulkSeaFclFreightRateService]:
         services: list[BulkSeaFclFreightRateService] = []
 
         for service_name, service_data in services_data.items():
             definition = self.SERVICE_DEFINITIONS.get(service_name.lower())
+
             if not definition:
                 raise AppValidationError(details={"service_name": service_name})
 
-            charges = [
-                RequestSeaFclFreightRateServiceCharge(
-                    charge_code_id=int(code.split("_")[-1]),
-                    currency=charge["currency"]["alphabetic_code"],
-                    unit=charge.get("unit"),
-                    value=float(charge["value"]) if charge.get("value") else None,
-                )
-                for code, charge in service_data.get("line_items", {}).items()
-            ]
+            charges = []
 
+            for code, charge in service_data.get("line_items", {}).items():
+                if service_data.get('source', {}).get('rate_source_type') == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+                    continue
+
+                charge_code_id = int(code.split("_")[-1])
+                currency_val = charge.get("currency")
+
+                if isinstance(currency_val, str):
+                    currency = currency_val
+                else:
+                    currency = charge.get("currency", {}).get('alphabetic_code')
+                unit = charge.get("unit")
+                value = float(charge["value"]) if charge.get("value") else None
+
+                charges.append(
+                    RequestSeaFclFreightRateServiceCharge(
+                        charge_code_id=charge_code_id,
+                        currency=currency,
+                        unit=unit,
+                        value=value,
+                    )
+                )
             services.append(
                 BulkSeaFclFreightRateService(
                     service_type=definition["service_type"],
                     applicable_at=SeaFclFreightRateServiceApplicableAt(definition["applicable_at"]),
                     payment_term=service_data.get("payment_term"),
-                    rate_source_type=service_data.get("source", {}).get("rate_source_type"),
+                    rate_source_type = self._validate_rate_source_type(service_name, service_data),
                     charges=charges,
                 )
             )
 
         return services
 
+    async def _create_rate_detail_session(self, rate_detail_id: int) -> CreateRateDetailSessionResponse:
+        create_dto = CreateRateDetailSessionRequest.model_validate(
+            {
+                "rate_detail_id": rate_detail_id,
+                "session_type": RateDetailSessionSessionType.REVIEW,
+                "data_format": "csv",
+                "content": {"data": None},
+                "state": RateDetailSessionState.IN_PROGRESS,
+            }
+        )
+        return await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
+
+    async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str, df_csv_url: str) -> None:
+        update_dto = UpdateRateDetailSessionRequest.model_validate(
+            {
+                "id": rate_detail_session_id,
+                "state": RateDetailSessionState.ACTIVE,
+                "content": {"data": {"url": csv_url, "df_csv_url": df_csv_url}},
+            }
+        )
+
+        await UpdateRateDetailSession(db_session=self.db_session, request_dto=update_dto).run()
+
+    @staticmethod
+    def _validate_rate_source_type(service_name, data):
+        if service_name != ServiceType.SEA_FCL_FREIGHT.value:
+            return data.get("source").get('rate_source_type')
+
+
+
     @staticmethod
     def _get_id(obj: dict[str, Any] | None) -> int | None:
         return obj.get("id") if obj else None
+
+    @staticmethod
+    def _get_movement_via_locations_data(row: dict) -> dict[str, Any]:
+        movement_via_location = row.get('movement_via_location')
+
+        movement_via_location_id = movement_via_location.get('id') if movement_via_location else None
+
+        movement_type = row.get("movement_type")
+
+        if movement_type == SeaFclFreightRateMovementType.DIRECT.value or not movement_via_location_id:
+            return {"movement_via_location_ids": None, "movement_type": movement_type}
+
+        if movement_via_location_id or movement_type == SeaFclFreightRateMovementType.TRANS.value:
+            return {"movement_via_location_ids": [movement_via_location_id],
+                    "movement_type": movement_type}
+
+        return {"movement_via_location_ids": None, "movement_type": SeaFclFreightRateMovementType.DIRECT.value}
 
     @staticmethod
     def _remove_empty_fields(row: dict[str, Any]) -> dict[str, Any]:
@@ -151,3 +266,73 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             if isinstance(v, str) and v.strip() in empty_values:
                 row[k] = None
         return row
+
+    def _get_origin_location_ids(self, row: dict[str, Any]) -> dict[str, int]:
+        origin_location_id1 = self._get_id(row.get("origin_location1"))
+        origin_location_id2 = self._get_id(row.get("origin_location2"))
+        origin_location_id3 = self._get_id(row.get("origin_location3"))
+
+        if not origin_location_id1 and not origin_location_id2:
+            return {"origin_location_id1": origin_location_id3}
+
+        if not origin_location_id1 or not origin_location_id2:
+            origin_location_id = origin_location_id1 or origin_location_id2
+            return {"origin_location_id1": origin_location_id, 'origin_location_id2': origin_location_id3}
+
+        return {"origin_location_id1": origin_location_id1, 'origin_location_id2': origin_location_id2,
+                'origin_location_id3': origin_location_id3}
+
+    def _get_destination_location_ids(self, row: dict[str, Any]) -> dict[str, int]:
+        destination_location_id1 = self._get_id(row.get("destination_location1"))
+        destination_location_id2 = self._get_id(row.get("destination_location2"))
+        destination_location_id3 = self._get_id(row.get("destination_location3"))
+
+        if not destination_location_id1 and not destination_location_id2:
+            return {"destination_location_id1": destination_location_id3}
+
+        if not destination_location_id2 or not destination_location_id1:
+            destination_location_id = destination_location_id1 or destination_location_id2
+            return {"destination_location_id1": destination_location_id,
+                    'destination_location_id2': destination_location_id3}
+
+        return {"destination_location_id1": destination_location_id1,
+                'destination_location_id2': destination_location_id2,
+                'destination_location_id3': destination_location_id3}
+
+    def _get_origin_transportation_modes(self, row: dict[str, Any], origin_location_ids: dict) -> dict[str, str]:
+        origin_location_id2 = origin_location_ids.get("origin_location_id2")
+        origin_location_id3 = origin_location_ids.get("origin_location_id3")
+
+        origin_transportation_mode1 = row.get("origin_transportation_mode1")
+        origin_transportation_mode2 = row.get("origin_transportation_mode2")
+
+        if not origin_location_id3:
+            origin_transportation_mode1 = origin_transportation_mode1 or origin_transportation_mode2
+
+            return {"origin_transportation_mode1": origin_transportation_mode1}
+
+        if not origin_location_id2:
+            return {}
+
+        return {"origin_transportation_mode1": origin_transportation_mode1,
+                "origin_transportation_mode2": origin_transportation_mode2}
+
+    def _get_destination_transportation_modes(self, row: dict[str, Any], destination_location_ids: dict) -> dict[
+        str, str]:
+        destination_location_id1 = destination_location_ids.get("destination_location_id1")
+        destination_location_id2 = destination_location_ids.get("destination_location_id2")
+        destination_location_id3 = destination_location_ids.get("destination_location_id3")
+
+        destination_transportation_mode1 = row.get("destination_transportation_mode1")
+        destination_transportation_mode2 = row.get("destination_transportation_mode2")
+
+        if not destination_location_id3:
+            origin_transportation_mode1 = destination_transportation_mode1 or destination_transportation_mode2
+
+            return {"origin_transportation_mode1": origin_transportation_mode1}
+
+        if not destination_location_id2:
+            return {}
+
+        return {"destination_transportation_mode1": destination_transportation_mode1,
+                "destination_transportation_mode2": destination_transportation_mode2}

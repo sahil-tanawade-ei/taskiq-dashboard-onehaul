@@ -27,7 +27,7 @@ class BulkSeaFclFreightRateService(BaseSchema):
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_id: int | None = None
     rate_source_type: SeaFclFreightRateServiceRateSourceType | None = None
-    charges: list[RequestSeaFclFreightRateServiceCharge] = Field(default_factory=list)
+    charges: list[RequestSeaFclFreightRateServiceCharge] | None  = Field(default_factory=list)
 
 
 class BulkSeaFclFreightRateAttributes(CreateSeaFreightRateRequest):
@@ -39,6 +39,7 @@ class BulkSeaFclFreightRateAttributes(CreateSeaFreightRateRequest):
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
     remarks: str | None = None
+    row_uniq_id: str | None = None
 
 
 class BulkCreateSeaFclFreightRateRequest(BaseSchema):
@@ -48,3 +49,4 @@ class BulkCreateSeaFclFreightRateRequest(BaseSchema):
 
 class BulkCreateSeaFclFreightRateResponse(BaseSchema):
     rate_detail_id: int
+    csv_row_rate_id_mappings: dict[str, int | None] | None = None
