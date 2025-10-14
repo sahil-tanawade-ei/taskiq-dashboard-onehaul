@@ -136,3 +136,8 @@ class RateConflictConflictType(Enum):
 class TripType(Enum):
     ONE_WAY = "one_way"
     ROUND_TRIP = "round_trip"
+
+
+class RmsDataMatchingResultState(Enum):
+    MATCHED = "matched"
+    NOT_FOUND = "not_found"
