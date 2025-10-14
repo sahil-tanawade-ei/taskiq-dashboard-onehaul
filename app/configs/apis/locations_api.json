@@ -8,6 +8,36 @@
     "method": "POST",
     "description": "Search locations using Typesense",
     "access_type": "public"
+  },
+  "create_location_cluster_details": {
+    "method": "POST",
+    "description": "Create Location Cluster Details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "update_location_cluster_details": {
+    "method": "POST",
+    "description": "Update Location Cluster Details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "get_location_cluster_details": {
+    "method": "GET",
+    "description": "Retrieve Location Cluster details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 
