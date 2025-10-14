@@ -1,8 +1,8 @@
-"""data macthing results
+"""rms data matching results
 
-Revision ID: 7f0930276fa4
+Revision ID: 83089c3f77eb
 Revises: 2ddd701d5b95
-Create Date: 2025-10-14 17:43:09.926461
+Create Date: 2025-10-14 18:51:50.294570
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '7f0930276fa4'
+revision: str = '83089c3f77eb'
 down_revision: Union[str, None] = '2ddd701d5b95'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -24,7 +24,7 @@ def upgrade() -> None:
     op.create_table('rms_data_matching_results',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('entity_type', sa.String(), nullable=False),
-    sa.Column('entity_sub_types', sa.JSON(), nullable=True),
+    sa.Column('entity_sub_type', sa.String(), nullable=True),
     sa.Column('query', sa.String(), nullable=False),
     sa.Column('result', sa.JSON(), nullable=True),
     sa.Column('matching_score', sa.Float(), nullable=True),

@@ -8,7 +8,7 @@ class RmsDataMatchingResultRead(BaseSchema):
     query: str | None = None
     result: dict[str, Any] | None = None
     matching_score: float | None = None
-    entity_sub_types: list | None = None
+    entity_sub_type: str | None = None
     state: str | None = None
 
 class RmsDataMatchingResultCreate(BaseSchema):
@@ -16,5 +16,5 @@ class RmsDataMatchingResultCreate(BaseSchema):
     query: str
     result: dict[str, Any] | None = None
     matching_score: float | None = None
-    entity_sub_types: list | None = None
+    entity_sub_type: str | None = None
     state: str  | None = None # Use str instead of Enum

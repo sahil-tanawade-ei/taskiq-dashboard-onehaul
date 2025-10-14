@@ -335,7 +335,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
             loc = self._search_location(row, key, filters)
 
-            await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value, entity_sub_types = facility_type,  query=val, result= loc["main_location"])
+            await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value, entity_sub_type = facility_type[0],  query=val, result= loc["main_location"])
 
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
@@ -477,7 +477,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             }
 
             loc = self._search_location(row, key, filters)
-            await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value, entity_sub_types = facility_type,  query=val, result= loc["main_location"])
+            await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value, entity_sub_type = facility_type[0],  query=val, result= loc["main_location"])
 
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
@@ -666,7 +666,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         loc = self._search_location(row, key, filters)
 
         await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value,
-                                                entity_sub_types=[LocationFacilityType.SEAPORT.value], query=val, result=loc["main_location"])
+                                                entity_sub_type=LocationFacilityType.SEAPORT.value, query=val, result=loc["main_location"])
 
         if loc["main_location"]:
             country_ids = self._get_location_country_ids(row)
@@ -946,7 +946,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     def _get_location_key(prefix: str, seq: int) -> str:
         return f"{prefix}_location{seq}"
 
-    async def _create_data_matching_result(self, entity_type: str, entity_sub_types: list | None, query: str,
+    async def _create_data_matching_result(self, entity_type: str, entity_sub_type: str | None, query: str,
                                            result: dict[str, Any] | None) -> None:
 
         matching_score = None
@@ -960,8 +960,10 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
          "query": query,
          "result": result,
          "matching_score": matching_score,
-         "entity_sub_types": entity_sub_types,
+         "entity_sub_type": entity_sub_type,
          "state": state}
 
         request_dto = RmsDataMatchingResultCreate.model_validate(dto)
         CreateRmsDataMatchingResult.delay(request_dto.to_dict())
+        #await CreateRmsDataMatchingResult(request_dto = request_dto, db_session=self.db_session).run()
+

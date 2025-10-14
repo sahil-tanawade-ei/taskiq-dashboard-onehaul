@@ -6,17 +6,33 @@ from app.services.rms.schemas.rms_data_matching_result_schema import (
     RmsDataMatchingResultRead,
 )
 
+from sqlalchemy import select
+
 
 class CreateRmsDataMatchingResult(AsyncBaseCommand):
     def __init__(self, request_dto: RmsDataMatchingResultCreate, db_session: AsyncSession):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
 
-    async def execute(self) -> None:
-        new_result = RmsDataMatchingResult(**self.request_dto.to_dict())
+    async def execute(self):
+        stmt = select(RmsDataMatchingResult).where(
+            RmsDataMatchingResult.query == self.request_dto.query,
+            RmsDataMatchingResult.entity_type == self.request_dto.entity_type,
+            RmsDataMatchingResult.entity_sub_type == self.request_dto.entity_sub_type
+        )
+        result = await self.db_session.execute(stmt)
 
-        self.db_session.add(new_result)
+        existing = result.scalar_one_or_none()
 
-        await self.db_session.flush()
+        if existing:
+            for field, value in self.request_dto.to_dict().items():
+                setattr(existing, field, value)
+            await self.db_session.flush()
 
-        return None
+            return
+        else:
+            new_result = RmsDataMatchingResult(**self.request_dto.to_dict())
+            self.db_session.add(new_result)
+            await self.db_session.flush()
+
+            return
