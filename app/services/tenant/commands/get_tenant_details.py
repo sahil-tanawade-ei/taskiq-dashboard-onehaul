@@ -173,10 +173,12 @@ class GetTenantDetails(AsyncBaseCommand):
         data = entity.__dict__.copy()
 
         if include_branches:
+            # Order branches by created_at ascending (latest last)
+            branches = [branch for branch in getattr(entity, 'branches', []) if getattr(branch, 'state', None) == TenantEntityBranchState.ACTIVE.value]
+            branches = sorted(branches, key=lambda x: x.created_at)
             data['branches'] = [
                 self._map_branch_to_schema(entity, branch, include_product_seats)
-                for branch in getattr(entity, 'branches', [])
-                if getattr(branch, 'state', None) == TenantEntityBranchState.ACTIVE.value
+                for branch in branches
             ]
         else:
             data['branches'] = []
@@ -238,14 +240,16 @@ class GetTenantDetails(AsyncBaseCommand):
         data = tenant.__dict__.copy()
 
         if self.request_dto.include_entities:
+            # Order tenant_entities by created_at ascending (latest last)
+            tenant_entities = [entity for entity in getattr(tenant, 'tenant_entities', []) if getattr(entity, 'state', None) == TenantEntityState.ACTIVE.value]
+            tenant_entities = sorted(tenant_entities, key=lambda x: x.created_at)
             data['tenant_entities'] = [
                 self._map_entity_to_schema(
                     entity,
                     self.request_dto.include_branches,
                     self.request_dto.include_product_seats
                 )
-                for entity in getattr(tenant, 'tenant_entities', [])
-                if getattr(entity, 'state', None) == TenantEntityState.ACTIVE.value
+                for entity in tenant_entities
             ]
         else:
             data['tenant_entities'] = []

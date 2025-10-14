@@ -1,0 +1,42 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.constants.enums.rms_enums import RateDetailSessionState, RateDetailSessionSessionType
+from app.db.transaction import transaction
+from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
+from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionResponse, \
+    CreateRateDetailSessionRequest
+
+from app.services.rms.sea_fcl_freight.schemas.review_bulk_sea_fcl_freight_rates import \
+    ReviewBulkSeaFclFreightRatesResponse, ReviewBulkSeaFclFreightRatesRequest
+from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
+from starlette.requests import Request
+from app.services.rms.sea_fcl_freight.commands.review_bulk_sea_fcl_freight_rates import ReviewBulkSeaFclFreightRates
+
+router = SeaFclFreightApiRouter()
+
+
+@router.post("/review_bulk_sea_fcl_freight_rates", response_model=ReviewBulkSeaFclFreightRatesResponse)
+async def review_bulk_sea_fcl_freight_rates(request: Request, request_dto: ReviewBulkSeaFclFreightRatesRequest):
+    db_session = request.state.db_session
+
+
+    async with transaction(db_session):
+        rate_detail_session = await _create_rate_detail_session(db_session=db_session, rate_detail_id=request_dto.rate_detail_id)
+        request_dto.rate_detail_session_id = rate_detail_session.id
+
+        command = ReviewBulkSeaFclFreightRates(request_dto=request_dto, db_session=db_session,request =request)
+
+        return await command.run()
+
+
+async def _create_rate_detail_session(db_session: AsyncSession, rate_detail_id: int) -> CreateRateDetailSessionResponse:
+    create_dto = CreateRateDetailSessionRequest.model_validate(
+        {
+            "rate_detail_id": rate_detail_id,
+            "session_type": RateDetailSessionSessionType.REVIEW,
+            "data_format": "csv",
+            "content": {"data": None},
+            "state": RateDetailSessionState.IN_PROGRESS,
+        }
+    )
+    return await CreateRateDetailSession(db_session=db_session, request_dto=create_dto).run()
