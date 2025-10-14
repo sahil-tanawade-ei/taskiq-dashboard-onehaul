@@ -8,13 +8,13 @@ from app.extensions.base_model_mixin import PrimaryDbBaseModel
 class TenantLocationMapping(PrimaryDbBaseModel):
     __tablename__ = "tenant_location_mapping"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     
-    object_id: Mapped[int] = mapped_column(ForeignKey("tenant_location_clusters.id"), nullable=True, index=True)
-    object_type: Mapped[str] = mapped_column(String, nullable=True)
+    object_id: Mapped[int] = mapped_column(ForeignKey("tenant_location_clusters.id"), nullable=False, index=True)
+    object_type: Mapped[str] = mapped_column(String, nullable=False)
 
-    parent_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
-    child_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
+    parent_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
+    child_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
 
     state: Mapped[str] = mapped_column(String, nullable=False)
 
@@ -27,6 +27,6 @@ class TenantLocationMapping(PrimaryDbBaseModel):
     
     def __repr__(self) -> str:
         return (
-            f"<RateOneAssistDetail(id={self.id}, object_id={self.object_id}, object_type={self.object_type}, "
+            f"<TenantLocationMapping(id={self.id}, object_id={self.object_id}, object_type={self.object_type}, "
             f"parent_location_id={self.parent_location_id}, child_location_id={self.child_location_id})>"
         )
