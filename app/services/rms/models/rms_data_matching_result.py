@@ -1,3 +1,4 @@
+from typing import Union
 from sqlalchemy import Integer, String, Float, JSON
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -9,6 +10,7 @@ class RmsDataMatchingResult(PrimaryDbBaseModel):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     entity_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    entity_sub_types: Mapped[list] = mapped_column(JSON, nullable=True)
     query: Mapped[str] = mapped_column(String, nullable=False)
     result: Mapped[dict] = mapped_column(JSON, nullable=True)
     matching_score: Mapped[float] = mapped_column(Float, nullable=True)

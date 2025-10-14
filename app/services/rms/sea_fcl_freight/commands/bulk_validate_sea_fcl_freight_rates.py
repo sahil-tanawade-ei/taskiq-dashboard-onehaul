@@ -44,7 +44,8 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateTransportationMode,
-    SeaFclFreightRateValidityBasis, SeaFclFreightRateServiceRateSourceType,
+    SeaFclFreightRateValidityBasis, SeaFclFreightRateServiceRateSourceType, RmsDataMatchingResultEntityType,
+    RmsDataMatchingResultState
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -55,8 +56,10 @@ from app.services.containers.commands.list_tenant_containers import ListTenantCo
 from app.services.containers.schemas.list_tenant_containers import ListTenantContainersRequestDto
 from app.services.operators.commands.list_tenant_operators import ListTenantOperators
 from app.services.operators.schemas.list_tenant_operators import ListTenantOperatorsRequestDto
+from app.services.rms.commands.create_rms_data_matching_result import CreateRmsDataMatchingResult
 from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
+from app.services.rms.schemas.rms_data_matching_result_schema import RmsDataMatchingResultCreate
 
 from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
 from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
@@ -293,7 +296,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         else:
             rate_source_type = query
 
-
         if rate_source_type in values:
             data["source"]['rate_source_type'] = rate_source_type
         else:
@@ -304,8 +306,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 if charge in mandatory_codes and ('currency' in keys) or ('value' in keys):
                     is_manual_source = True
                     break
-            
-            data["source"]['rate_source_type'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value if is_manual_source else SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
+
+            data["source"][
+                'rate_source_type'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value if is_manual_source else SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
 
     async def _validate_origin_location(self, row) -> None:
         key_mappings = {
@@ -331,6 +334,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             }
 
             loc = self._search_location(row, key, filters)
+
+            await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value, entity_sub_types = facility_type,  query=val, result= loc["main_location"])
 
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
@@ -472,6 +477,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             }
 
             loc = self._search_location(row, key, filters)
+            await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value, entity_sub_types = facility_type,  query=val, result= loc["main_location"])
 
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
@@ -658,6 +664,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         }
 
         loc = self._search_location(row, key, filters)
+
+        await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value,
+                                                entity_sub_types=[LocationFacilityType.SEAPORT.value], query=val, result=loc["main_location"])
 
         if loc["main_location"]:
             country_ids = self._get_location_country_ids(row)
@@ -936,3 +945,23 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     @staticmethod
     def _get_location_key(prefix: str, seq: int) -> str:
         return f"{prefix}_location{seq}"
+
+    async def _create_data_matching_result(self, entity_type: str, entity_sub_types: list | None, query: str,
+                                           result: dict[str, Any] | None) -> None:
+
+        matching_score = None
+        state = RmsDataMatchingResultState.NOT_FOUND.value
+
+        if result:
+            matching_score = result.get('confidence_score')
+            state = RmsDataMatchingResultState.MATCHED.value
+
+        dto = {"entity_type": entity_type,
+         "query": query,
+         "result": result,
+         "matching_score": matching_score,
+         "entity_sub_types": entity_sub_types,
+         "state": state}
+
+        request_dto = RmsDataMatchingResultCreate.model_validate(dto)
+        CreateRmsDataMatchingResult.delay(request_dto.to_dict())

@@ -57,7 +57,6 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
             response = await self._create_sea_fcl_freight_rate(rate_detail, bulk_rate_dto)
             csv_row_rate_id_mappings[bulk_rate_dto.row_uniq_id] = response['sea_fcl_freight_rate_id']
 
-
         return BulkCreateSeaFclFreightRateResponse.model_validate(
             {"rate_detail_id": self.request_dto.rate_detail_id, "csv_row_rate_id_mappings": csv_row_rate_id_mappings}
         )

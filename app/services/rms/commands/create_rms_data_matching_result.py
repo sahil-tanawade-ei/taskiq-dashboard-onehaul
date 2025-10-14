@@ -13,7 +13,7 @@ class CreateRmsDataMatchingResult(AsyncBaseCommand):
         self.request_dto = request_dto
 
     async def execute(self) -> None:
-        new_result = RmsDataMatchingResult.model_validate(self.request_dto)
+        new_result = RmsDataMatchingResult(**self.request_dto.to_dict())
 
         self.db_session.add(new_result)
 

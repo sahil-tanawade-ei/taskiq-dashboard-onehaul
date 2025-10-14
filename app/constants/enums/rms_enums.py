@@ -141,3 +141,8 @@ class TripType(Enum):
 class RmsDataMatchingResultState(Enum):
     MATCHED = "matched"
     NOT_FOUND = "not_found"
+
+class RmsDataMatchingResultEntityType(Enum):
+    LOCATION = "location"
+    CONTAINER = "container"
+    CURRENCY = "currency"
