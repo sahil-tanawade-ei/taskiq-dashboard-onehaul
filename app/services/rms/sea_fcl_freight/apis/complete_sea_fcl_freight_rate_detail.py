@@ -9,7 +9,7 @@ router = SeaFclFreightApiRouter()
 @router.post("/complete_sea_fcl_freight_rate_detail", response_model=CompleteSeaFclFreightRateDetailResponse)
 async def complete_sea_fcl_freight_rate_detail(request: Request, request_dto: CompleteSeaFclFreightRateDetailRequest):
     db_session = request.state.db_session
-    command = CompleteSeaFclFreightRateDetail(request_dto=request_dto, db_session=db_session)
+    command = CompleteSeaFclFreightRateDetail(request=request, request_dto=request_dto, db_session=db_session)
     response = await command.run()
     return response
 

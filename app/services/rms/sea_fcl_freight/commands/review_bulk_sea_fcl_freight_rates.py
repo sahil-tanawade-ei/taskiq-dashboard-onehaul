@@ -172,11 +172,22 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             if not definition:
                 raise AppValidationError(details={"service_name": service_name})
 
+            rate_source_type = self._get_rate_source_type(service_name, service_data)
+
+            if rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+                services.append(
+                    BulkSeaFclFreightRateService(
+                        service_type=definition["service_type"],
+                        applicable_at=SeaFclFreightRateServiceApplicableAt(definition["applicable_at"]),
+                        payment_term=service_data.get("payment_term"),
+                        rate_source_type=rate_source_type,
+                    )
+                )
+                continue
+
             charges = []
 
             for code, charge in service_data.get("line_items", {}).items():
-                if service_data.get('source', {}).get('rate_source_type') == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
-                    continue
 
                 charge_code_id = int(code.split("_")[-1])
                 currency_val = charge.get("currency")
@@ -196,12 +207,13 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                         value=value,
                     )
                 )
+
             services.append(
                 BulkSeaFclFreightRateService(
                     service_type=definition["service_type"],
                     applicable_at=SeaFclFreightRateServiceApplicableAt(definition["applicable_at"]),
                     payment_term=service_data.get("payment_term"),
-                    rate_source_type = self._validate_rate_source_type(service_name, service_data),
+                    rate_source_type = rate_source_type,
                     charges=charges,
                 )
             )
@@ -232,7 +244,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         await UpdateRateDetailSession(db_session=self.db_session, request_dto=update_dto).run()
 
     @staticmethod
-    def _validate_rate_source_type(service_name, data):
+    def _get_rate_source_type(service_name, data):
         if service_name != ServiceType.SEA_FCL_FREIGHT.value:
             return data.get("source").get('rate_source_type')
 
