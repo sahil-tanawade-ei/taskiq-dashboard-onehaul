@@ -1,12 +1,13 @@
 from sqlalchemy.future import select
-from sqlalchemy.sql import Select, or_
+from sqlalchemy.sql import Select, or_, and_
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
+from app.constants.enums.location_enums import CreateCluster
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
+from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.locations.schemas.create_location_cluster_details import CreateLocationClusterDetailRequestDto
 from app.services.locations.schemas.update_location_cluster import UpdateLocationClusterDetailRequestDto
-
 class LocationClusterRepository(BaseRepository):
     def __init__(self, db_session):
         super().__init__(db_session, model=TenantLocationClusters)
@@ -53,3 +54,27 @@ class LocationClusterRepository(BaseRepository):
                 TenantLocation.country_id == country_id
             )
         )
+        
+    @staticmethod
+    def apply_region_id_filter(query: Select, region_id: str) -> Select:
+        return query.where(
+            or_(
+                TenantLocation.region_id == region_id
+            )
+        )
+    @staticmethod
+    def apply_cluster_id_filter(query: Select, cluster_id: int) -> Select:
+        if cluster_id is None:
+            return query
+
+        subq = (
+            select(TenantLocationMapping.child_location_id)
+            .where(
+                and_(
+                    TenantLocationMapping.object_id == cluster_id,
+                    TenantLocationMapping.state == CreateCluster.ACTIVE.value,
+                )
+            )
+        )
+        return query.where(TenantLocationMapping.child_location_id.in_(subq))
+    

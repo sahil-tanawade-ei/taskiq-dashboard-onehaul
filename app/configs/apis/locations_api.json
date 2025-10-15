@@ -41,6 +41,16 @@
   },
   "list_available_locations_clusters": {
     "method": "POST",
+    "description": "List all Locations for Cluster",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_cluster_locations": {
+    "method": "POST",
     "description": "List all Locations in a Cluster",
     "access_type": "private",
     "platform_modes": {

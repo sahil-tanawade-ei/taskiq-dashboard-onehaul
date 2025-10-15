@@ -7,7 +7,7 @@ class DirectFilterFields(BaseSchema):
     
 class IndirectFilterFields(BaseSchema):
     cluster_ids: int | list[int] | None = None
-    exclude_ids: int | list[int] | None = None
+    except_ids: int | list[int] | None = None
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
     pass

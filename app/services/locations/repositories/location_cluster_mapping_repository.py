@@ -1,10 +1,10 @@
 from sqlalchemy.future import select
-from sqlalchemy.sql import Select, or_
+from sqlalchemy.sql import Select, or_, and_
 from app.core.error_handler import AppValidationError
+from app.constants.enums.location_enums import CreateCluster
 from app.extensions.base_repository import BaseRepository
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.locations.models.tenant_location import TenantLocation
-from utility_app.services.locations.models.location import Location
 from app.services.locations.schemas.create_location_clusters_mappings import CreateLocationClusterMappingRequestDto
 from app.services.locations.schemas.update_location_cluster import UpdateLocationClusterDetailRequestDto
 from app.services.locations.schemas.list_available_locations_for_clusters import ListAvailableClusterLocationRequestDto, ListAvailableClusterLocationResponseDto
@@ -43,17 +43,44 @@ class LocationClusterMappingRepository(BaseRepository):
     async def get_all_locations_for_cluster_query(self, request_dto: ListAvailableClusterLocationRequestDto) -> ListAvailableClusterLocationResponseDto:
         query = []
         return query
-    
+        
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
         return query.where(
             or_(
-                Location.name.ilike(f"%{search_query}%"),
-                Location.display_name.ilike(f"%{search_query}%"),
-                Location.unlo_code.ilike(f"%{search_query}%"),
+                TenantLocation.name.ilike(f"%{search_query}%"),
+                TenantLocation.display_name.ilike(f"%{search_query}%"),
+                TenantLocation.unlo_code.ilike(f"%{search_query}%"),
             )
         )
-
+        
     @staticmethod
-    def apply_cluster_id_filter(query: Select, search_query: str) -> Select:
-        return  query.where(~Location.country_id.in_(search_query))
+    def apply_country_id_filter(query: Select, country_id: str) -> Select:
+        return query.where(
+            or_(
+                TenantLocation.country_id == country_id
+            )
+        )
+        
+    @staticmethod
+    def apply_region_id_filter(query: Select, region_id: str) -> Select:
+        return query.where(
+            or_(
+                TenantLocation.region_id == region_id
+            )
+        )
+    @staticmethod
+    def apply_cluster_id_filter(query: Select, cluster_id: int) -> Select:
+        if cluster_id is None:
+            return query
+
+        subq = (
+            select(TenantLocationMapping.child_location_id)
+            .where(
+                and_(
+                    TenantLocationMapping.object_id == cluster_id,
+                    TenantLocationMapping.state == CreateCluster.ACTIVE.value,
+                )
+            )
+        )
+        return query.where(TenantLocationMapping.child_location_id.in_(subq))

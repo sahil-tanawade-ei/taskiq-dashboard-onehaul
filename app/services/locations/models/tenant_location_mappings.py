@@ -13,7 +13,7 @@ class TenantLocationMapping(PrimaryDbBaseModel):
     object_id: Mapped[int] = mapped_column(ForeignKey("tenant_location_clusters.id"), nullable=False, index=True)
     object_type: Mapped[str] = mapped_column(String, nullable=False)
 
-    parent_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
+    parent_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
     child_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
 
     state: Mapped[str] = mapped_column(String, nullable=False)
