@@ -1,6 +1,6 @@
 # Function to display usage instructions
 show_usage() {
-    echo "Usage: ./prod_start.sh [command]"
+    echo "Usage: ./prod.sh [command]"
     echo ""
     echo "Available commands:"
     echo "  start       - Start the production environment"

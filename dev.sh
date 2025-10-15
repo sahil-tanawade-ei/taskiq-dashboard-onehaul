@@ -1,6 +1,6 @@
 # Function to display usage instructions
 show_usage() {
-    echo "Usage: ./dev_start.sh [command]"
+    echo "Usage: ./dev.sh [command]"
     echo ""
     echo "Available commands:"
     echo "  start       - Start the development environment"
