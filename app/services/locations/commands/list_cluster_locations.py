@@ -1,7 +1,7 @@
 from sqlalchemy import select, and_
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
-
+from app.constants.enums.location_enums import CreateCluster
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
@@ -28,7 +28,7 @@ class ListClusterLocations(AsyncBaseCommand):
         page_limit = self.request_dto.page_limit
         sort_by = self.request_dto.sort_by
         sort_order = self.request_dto.sort_order
-
+        valid_states = [CreateCluster.ACTIVE.value, CreateCluster.DRAFT.value]
         base_join_condition = TenantLocationMapping.child_location_id == TenantLocation.id
         query = (
             select(TenantLocation, TenantLocationMapping.id.label("location_mapping_id"))
@@ -36,6 +36,7 @@ class ListClusterLocations(AsyncBaseCommand):
             .where(
                 and_(
                     TenantLocationMapping.object_id == self.request_dto.id,
+                    TenantLocationMapping.state.in_(valid_states)
                 )
             )
             .options(

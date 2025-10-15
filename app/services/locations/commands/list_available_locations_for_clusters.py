@@ -25,7 +25,7 @@ class ListAvailableLocationsForClusters(AsyncBaseCommand):
         page_limit = self.request_dto.page_limit
         sort_by = self.request_dto.sort_by
         sort_order = self.request_dto.sort_order
-
+        valid_states = [CreateCluster.ACTIVE.value]
         base_join_condition = TenantLocationMapping.child_location_id == TenantLocation.id
         query = (
             select(TenantLocation)
@@ -33,6 +33,7 @@ class ListAvailableLocationsForClusters(AsyncBaseCommand):
             .where(
                 and_(
                     TenantLocationMapping.object_id == self.request_dto.filters.id,
+                    TenantLocationMapping.state.in_(valid_states)
                 )
             )
             .options(

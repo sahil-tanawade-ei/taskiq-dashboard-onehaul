@@ -58,6 +58,16 @@
         "allowed": true
       }
     }
+  },
+  "deactivate_cluster_locations": {
+    "method": "PATCH",
+    "description": "Delete a location from a cluster",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 
