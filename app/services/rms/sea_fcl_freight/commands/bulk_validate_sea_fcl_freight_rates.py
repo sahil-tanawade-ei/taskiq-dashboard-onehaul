@@ -16,6 +16,7 @@ from app.services.rms.commands.update_rate_detail_session import UpdateRateDetai
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 
 from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
+from app.services.rms.sea_fcl_freight.helper.validate_rms_csv_2 import ValidateRmsCsv2
 from app.services.rms.sea_fcl_freight.helper.validate_rms_csv_data import ValidateRmsCsvData
 from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
     BulkValidateSeaFclFreightRatesRequest,
@@ -49,7 +50,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         file_data = read_file.read_csv_in_batches(chunksize=5)
         processed_count = 0
         errors_count = 0
-        rms_csv_validator = ValidateRmsCsvData(db_session=self.db_session)
+        rms_csv_validator = ValidateRmsCsv2(db_session=self.db_session)
 
         for chunk in file_data:
             batch = self._prepare_batch(chunk)
