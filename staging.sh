@@ -1,15 +1,18 @@
+#!/bin/bash
+set -e
+
 # Function to display usage instructions
 show_usage() {
-    echo "Usage: ./staging.sh [command]"
+    echo "Usage: ./staging.sh [command] [branch]"
     echo ""
     echo "Available commands:"
-    echo "  start       - Start the staging environment"
-    echo "  stop        - Stop the staging environment"
-    echo "  restart     - Restart the staging environment"
-    echo "  rebuild     - Rebuild and start the staging environment"
-    echo "  logs        - Show logs from all containers"
-    echo "  ps          - Show status of containers"
-    echo "  clean       - Stop containers and remove volumes"
+    echo "  start [branch]   - Checkout branch (default: staging) and start environment"
+    echo "  stop             - Stop the staging environment"
+    echo "  restart [branch] - Restart environment (optional branch checkout)"
+    echo "  rebuild [branch] - Rebuild environment (optional branch checkout)"
+    echo "  logs [service]   - Show logs (specific service optional)"
+    echo "  ps               - Show container status"
+    echo "  clean            - Stop containers and remove volumes"
     echo ""
 }
 
@@ -22,9 +25,29 @@ if [ $# -eq 0 ]; then
     exit 1
 fi
 
+COMMAND=$1
+BRANCH=${2:-staging}  # Default branch to 'staging' if not provided
+
+# Function to checkout git branch if command involves starting/rebuilding
+checkout_branch_if_needed() {
+    if [[ "$COMMAND" == "start" || "$COMMAND" == "restart" || "$COMMAND" == "rebuild" ]]; then
+        echo "🔍 Checking out Git branch: $BRANCH"
+        git fetch origin "$BRANCH" || true
+        git checkout "$BRANCH" || {
+            echo "❌ Failed to checkout branch '$BRANCH'"
+            exit 1
+        }
+        echo "⬇️  Pulling latest changes..."
+        git pull origin "$BRANCH" || true
+        echo "✅ On branch: $(git rev-parse --abbrev-ref HEAD)"
+        echo ""
+    fi
+}
+
 # Process commands
-case "$1" in
+case "$COMMAND" in
     "start")
+        checkout_branch_if_needed
         echo "🚀 Starting staging environment..."
         docker compose -f "$COMPOSE_FILE" up -d
         ;;
@@ -35,12 +58,14 @@ case "$1" in
         ;;
     
     "restart")
+        checkout_branch_if_needed
         echo "🔄 Restarting staging environment..."
         docker compose -f "$COMPOSE_FILE" down
         docker compose -f "$COMPOSE_FILE" up -d
         ;;
     
     "rebuild")
+        checkout_branch_if_needed
         echo "🔨 Rebuilding staging environment..."
         docker compose -f "$COMPOSE_FILE" down
         docker compose -f "$COMPOSE_FILE" build --no-cache
@@ -68,7 +93,7 @@ case "$1" in
         ;;
     
     *)
-        echo "❌ Invalid command: $1"
+        echo "❌ Invalid command: $COMMAND"
         show_usage
         exit 1
         ;;
