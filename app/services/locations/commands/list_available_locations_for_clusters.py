@@ -32,7 +32,7 @@ class ListAvailableLocationsForClusters(AsyncBaseCommand):
             .join(TenantLocationMapping, base_join_condition)
             .where(
                 and_(
-                    TenantLocationMapping.object_id == self.request_dto.id,
+                    TenantLocationMapping.object_id == self.request_dto.filters.id,
                 )
             )
             .options(
