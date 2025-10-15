@@ -10,11 +10,8 @@ class RateAdditionMode(Enum):
 
 
 class RateSource(Enum):
-    # DEAL = "deal"
     CONTRACT = "contract"
-    # CUSTOMER_CONTRACT = "customer_contract"
     QUOTATION = "quotation"
-    # NAMED_CONTRACT = "named_account_contract"
 
 
 class RateDetailState(Enum):
@@ -50,6 +47,7 @@ class SeaFclFreightRateState(Enum):
     DRAFT = "draft"
     ACTIVE = "active"
     INACTIVE = "inactive"
+    REVIEWED = "reviewed"
 
 
 class SeaFclFreightRateChargeState(Enum):
@@ -111,6 +109,8 @@ class RateDetailSessionSessionType(Enum):
     INITIAL = "initial"
     VALIDATION = "in_validation"
     REVIEW = "in_review"
+    IMPORT = "in_import"
+    COMPLETED = "completed"
 
 
 class RateDetailSessionState(Enum):

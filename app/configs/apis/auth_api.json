@@ -41,7 +41,8 @@
     "description": "Setup Totp Auth Configuration",
     "access_type": "private",
     "skip_totp_authentication": true,
-    "allowed_all_platform_modes": true
+    "allowed_all_platform_modes": true,
+    "skip_max_session_check": true
   },
   "verify_tenant_user_totp_auth": {
     "method": "POST",

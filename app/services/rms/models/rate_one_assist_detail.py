@@ -25,6 +25,8 @@ class RateOneAssistDetail(PrimaryDbBaseModel):
     validity_start_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     validity_end_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     validity_basis: Mapped[str] = mapped_column(String, nullable=True)
+    origin_location_type: Mapped[str] = mapped_column(String, nullable=True)
+    destination_location_type: Mapped[str] = mapped_column(String, nullable=True)
 
     # ========== Relationships ==========
     rate_detail: Mapped["RateDetail"] = relationship(foreign_keys=[rate_detail_id])
