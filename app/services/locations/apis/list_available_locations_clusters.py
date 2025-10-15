@@ -1,0 +1,61 @@
+from starlette.requests import Request
+from utility_app.services.locations.commands.list_locations import ListLocations
+from utility_app.services.locations.schemas.list_locations import (
+    ListLocationsRequestDto,
+)
+from sqlalchemy.future import select
+from app.constants.enums.location_enums import CreateCluster
+from app.services.locations.commands.list_available_locations_for_clusters import ListAvailableLocationsForClusters
+from app.services.locations.location_api_router import LocationAPIRouter
+from app.services.locations.schemas.list_available_locations_for_clusters import ListAvailableClusterLocationRequestDto, ListAvailableClusterLocationResponseDto
+from app.services.locations.helper.list_location_helper import list_location_helper
+from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
+router = LocationAPIRouter()
+
+
+@router.post("/list_available_locations_clusters", response_model=ListAvailableClusterLocationResponseDto)
+async def list_available_locations_for_clusters(request: Request, request_dto: ListAvailableClusterLocationRequestDto):
+    db_session = request.state.db_session
+    cluster_id = request_dto.id
+    if request_dto.filters and request_dto.filters.id:
+        locations = await ListAvailableLocationsForClusters(request_dto, db_session).run()
+    else:
+        request_dto = ListLocationsRequestDto.model_validate(request_dto.model_dump())
+        request_dto = list_location_helper(request_dto)
+        locations = await ListLocations(request_dto).run()
+    
+    locations = await location_mapping_helper(cluster_id,locations, db_session)
+    return ListAvailableClusterLocationResponseDto.model_validate(locations)
+
+async def location_mapping_helper(cluster_id, locations, db_session) -> ListAvailableClusterLocationResponseDto:
+    valid_states = [CreateCluster.ACTIVE.value, CreateCluster.DRAFT.value]  
+    
+    locations_data = locations.data
+    cluster_id = cluster_id
+    location_ids = []
+    location_ids: list[int] = [int(loc.id) for loc in locations_data if loc.id]
+    
+    q = (
+        select(TenantLocationMapping.child_location_id, TenantLocationMapping.id)
+        .where(
+            TenantLocationMapping.object_id == int(cluster_id),
+            TenantLocationMapping.child_location_id.in_(location_ids),
+            TenantLocationMapping.state.in_(valid_states),
+        )
+    )
+
+    res = await db_session.execute(q)
+    rows = res.all()
+    mapping_map = {r[0]: r[1] for r in rows}
+    out_data = []
+    
+    for loc in locations_data:
+        item = loc.model_dump()
+        child_id = int(item.get("id"))
+        item["location_mapping_id"] = mapping_map.get(child_id)
+        out_data.append(item)
+        
+    resp_dict = locations.model_dump()
+    resp_dict["data"] = out_data
+
+    return ListAvailableClusterLocationResponseDto.model_validate(resp_dict)

@@ -1,10 +1,11 @@
 from sqlalchemy.future import select
+from sqlalchemy.sql import Select, or_
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
+from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
 from app.services.locations.schemas.create_location_cluster_details import CreateLocationClusterDetailRequestDto
 from app.services.locations.schemas.update_location_cluster import UpdateLocationClusterDetailRequestDto
-
 
 class LocationClusterRepository(BaseRepository):
     def __init__(self, db_session):
@@ -34,3 +35,21 @@ class LocationClusterRepository(BaseRepository):
             return location
         except Exception as e:
             raise e
+        
+    @staticmethod
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        return query.where(
+            or_(
+                TenantLocation.name.ilike(f"%{search_query}%"),
+                TenantLocation.display_name.ilike(f"%{search_query}%"),
+                TenantLocation.unlo_code.ilike(f"%{search_query}%"),
+            )
+        )
+        
+    @staticmethod
+    def apply_country_id_filter(query: Select, country_id: str) -> Select:
+        return query.where(
+            or_(
+                TenantLocation.country_id == country_id
+            )
+        )
