@@ -1,7 +1,11 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.extensions.utils.read_file import ReadFile
 import pandas as pd
+import json
 
+from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionState
+from app.core.error_handler import AppValidationError
+from app.core.redis_cache import redis_cache
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate_stats_schema import \
     GetSeaFclFreightRateStatsRequest, GetSeaFclFreightRateStatsResponse
@@ -20,6 +24,15 @@ class GetSeaFclFreightRateStats(AsyncBaseCommand):
 
         rate_detail_session = await self.rate_detail_session_repo.get_current_by_rate_detail_id(
             rate_detail_id=rate_detail_id)
+
+        if rate_detail_session.state == RateDetailSessionState.IN_PROGRESS.value:
+            processing_counts = await redis_cache.get(f"{self.request_dto.rate_detail_id}-rates-validation-counts")
+
+            if processing_counts:
+                processing_counts = json.loads(processing_counts)
+
+                return GetSeaFclFreightRateStatsResponse.model_validate(processing_counts)
+
 
         rate_exists = False
         csv_url = None
@@ -40,8 +53,9 @@ class GetSeaFclFreightRateStats(AsyncBaseCommand):
             rates_count = \
                 csv_data[csv_data['sea_fcl_freight_rate_id'].apply(lambda x: pd.notnull(x) and str(x).isdigit())].shape[
                     0]
-
         total_rates = len(csv_data)
+
+
 
         added_rates_count = rates_count
 
