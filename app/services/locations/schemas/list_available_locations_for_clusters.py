@@ -25,3 +25,4 @@ class ListLocationWithMappingRead(ListLocationRead):
     
 class ListAvailableClusterLocationResponseDto(BaseListResponseDto):
     data: list[ListLocationWithMappingRead] | None = None
+    total_selected_count: int | None = None

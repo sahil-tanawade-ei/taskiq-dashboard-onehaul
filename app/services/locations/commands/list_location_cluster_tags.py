@@ -1,8 +1,6 @@
-from typing import List
-from sqlalchemy import select, func, String, distinct, literal_column
+from sqlalchemy import select, func, distinct, literal_column
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import Select
-from sqlalchemy.orm import aliased
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository

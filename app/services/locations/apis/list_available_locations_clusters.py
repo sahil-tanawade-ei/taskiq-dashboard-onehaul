@@ -4,6 +4,7 @@ from utility_app.services.locations.schemas.list_locations import (
     ListLocationsRequestDto,
 )
 from sqlalchemy.future import select
+from sqlalchemy import func
 from app.constants.enums.location_enums import CreateCluster
 from app.services.locations.commands.list_available_locations_for_clusters import ListAvailableLocationsForClusters
 from app.services.locations.location_api_router import LocationAPIRouter
@@ -34,7 +35,16 @@ async def location_mapping_helper(cluster_id, locations, db_session) -> ListAvai
     cluster_id = cluster_id
     location_ids = []
     location_ids: list[int] = [int(loc.id) for loc in locations_data if loc.id]
-    
+    count_q = (
+        select(func.count())
+        .select_from(TenantLocationMapping)
+        .where(
+            TenantLocationMapping.object_id == cluster_id,
+            TenantLocationMapping.state.in_(valid_states),
+        )
+    )
+    count_res = await db_session.execute(count_q)
+    total_selected_count = int(count_res.scalar() or 0)
     q = (
         select(TenantLocationMapping.child_location_id, TenantLocationMapping.id)
         .where(
@@ -57,5 +67,6 @@ async def location_mapping_helper(cluster_id, locations, db_session) -> ListAvai
         
     resp_dict = locations.model_dump()
     resp_dict["data"] = out_data
+    resp_dict["total_selected_count"] = total_selected_count
 
     return ListAvailableClusterLocationResponseDto.model_validate(resp_dict)
