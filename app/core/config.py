@@ -165,6 +165,11 @@ class Settings(BaseSettings):
 
     @computed_field
     @property
+    def is_staging(self) -> bool:
+        return self.ENVIRONMENT.lower() == "staging"
+
+    @computed_field
+    @property
     def is_testing(self) -> bool:
         return self.ENVIRONMENT.lower() == "testing"
 
