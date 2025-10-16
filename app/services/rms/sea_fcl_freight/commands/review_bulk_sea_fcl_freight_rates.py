@@ -172,6 +172,18 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             if not definition:
                 raise AppValidationError(details={"service_name": service_name})
 
+            skip_service = False
+            line_items = service_data.get('line_items', {}).items()
+
+            if len(line_items) == 1 and ( service_name == 'origin_sea_fcl_local') or (service_name == 'destination_sea_fcl_local') :
+                for key, val in line_items:
+                    if not val:
+                        skip_service = True
+
+
+            if skip_service:
+                continue
+
             charges = []
 
             for code, charge in service_data.get("line_items", {}).items():
