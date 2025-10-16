@@ -2,12 +2,14 @@ from app.constants.enums.location_enums import CreateCluster
 from app.extensions.base_schema import BaseSchema
 
 class DirectFilterFields(BaseSchema):
-    reqion_ids: int | list[int] | None = None
-    country_ids: int | list[int] | None = None
+    pass
     
 class IndirectFilterFields(BaseSchema):
-    cluster_ids: int | list[int] | None = None
+    cluster_id: int | list[int] | None = None
+    search_query: str | None = None
     except_ids: int | list[int] | None = None
+    region_id: int | list[int] | None = None
+    country_id: int | list[int] | None = None
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
     pass
@@ -16,7 +18,7 @@ class CreateLocationClusterMappingRequestDto(BaseSchema):
     id: int
     location_ids: list[int] | None = None
     state: CreateCluster
-    filters: list[AllowedFilterFields] | None = None
+    filters: AllowedFilterFields | None = None
     
 class CreateLocationClusterDetailResponseDto(BaseSchema):
     id: int

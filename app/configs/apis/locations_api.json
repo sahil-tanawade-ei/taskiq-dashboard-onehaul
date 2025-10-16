@@ -78,6 +78,16 @@
         "allowed": true
       }
     }
+  },
+  "create_location_cluster_mappings": {
+    "method": "POST",
+    "description": "Create Location Cluster Mappings",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 

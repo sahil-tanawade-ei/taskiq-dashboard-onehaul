@@ -1,11 +1,15 @@
 from sqlalchemy.future import select
-from sqlalchemy.sql import Select, or_, and_
+from sqlalchemy import String, Table, exists
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.sql import Select, or_, and_, func, cast
 from app.core.error_handler import AppValidationError
 from app.constants.enums.location_enums import CreateCluster
 from app.extensions.base_repository import BaseRepository
+from app.services.users.models.user import User
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.locations.models.tenant_location import TenantLocation
-from app.services.locations.schemas.create_location_clusters_mappings import CreateLocationClusterMappingRequestDto
+from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
+from app.services.locations.schemas.create_location_clusters_mappings import CreateLocationClusterMappingRequestDto, DirectFilterFields, IndirectFilterFields
 from app.services.locations.schemas.update_location_cluster import UpdateLocationClusterDetailRequestDto
 from app.services.locations.schemas.list_available_locations_for_clusters import ListAvailableClusterLocationRequestDto, ListAvailableClusterLocationResponseDto
 
@@ -14,15 +18,13 @@ class LocationClusterMappingRepository(BaseRepository):
     def __init__(self, db_session):
         super().__init__(db_session, model=TenantLocationMapping)
 
-    async def create_location_mapping_cluster(self, dto: CreateLocationClusterMappingRequestDto) -> TenantLocationMapping:
-        try:
-            for mapping in dto:
-                mappings = TenantLocationMapping(**mapping.to_dict())
-            await self.add_and_flush(mappings)
-
-            return mappings
-        except Exception as e:
-            raise e
+    async def bulk_create_mappings(self, mappings: list[TenantLocationMapping]) -> list[TenantLocationMapping]:
+        mappings = list(mappings)
+        if not mappings:
+            return []
+        self.db_session.add_all(mappings)
+        await self.db_session.flush()
+        return mappings
     
     async def update_location_mapping_cluster(self, location_cluster_id: int, dto: UpdateLocationClusterDetailRequestDto) -> TenantLocationMapping:
         try:
@@ -78,12 +80,14 @@ class LocationClusterMappingRepository(BaseRepository):
             return query
 
         subq = (
-            select(TenantLocationMapping.child_location_id)
+            select(1)
             .where(
                 and_(
+                    TenantLocationMapping.child_location_id == TenantLocation.id,
                     TenantLocationMapping.object_id == cluster_id,
                     TenantLocationMapping.state == CreateCluster.ACTIVE.value,
                 )
             )
         )
-        return query.where(TenantLocationMapping.child_location_id.in_(subq))
+
+        return query.where(exists(subq))
