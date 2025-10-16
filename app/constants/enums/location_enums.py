@@ -11,6 +11,6 @@ class ClusterTypes(enum.Enum):
     OTHERS = "others"
 
 class ClusterLocationTypes(enum.Enum):
-    ICD = "ICD"
+    ICD = "icd"
     SEAPORT = "seaport"
     POSTAL_CODE = "postal_code"

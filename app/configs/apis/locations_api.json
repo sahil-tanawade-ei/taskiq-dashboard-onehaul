@@ -88,6 +88,16 @@
         "allowed": true
       }
     }
+  },
+  "create_cluster_tenant_location": {
+    "method": "POST",
+    "description": "Create Location Cluster",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 

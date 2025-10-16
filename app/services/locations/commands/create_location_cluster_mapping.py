@@ -65,7 +65,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
 
         to_create: list[TenantLocationMapping] = []
         object_type = LocationType.CLUSTER.value
-        state_value = dto.state.value if hasattr(dto.state, "value") else dto.state
+        draft_state = CreateCluster.DRAFT.value
 
         for child_id in location_ids:
             mapping = TenantLocationMapping(
@@ -73,7 +73,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
                 object_type=object_type,
                 parent_location_id=None,
                 child_location_id= child_id,
-                state=state_value,
+                state=draft_state,
             )
             to_create.append(mapping)
 

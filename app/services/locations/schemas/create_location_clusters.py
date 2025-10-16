@@ -1,23 +1,9 @@
-from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
-from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes
-from app.extensions.base_schema import BaseSchema
+from pydantic import BaseModel, Field
 
-class DirectFilterFields(BaseSchema):
-    reqion_ids: int | list[int] | None = None
-    country_ids: int | list[int] | None = None
-    
-class IndirectFilterFields(BaseSchema):
-    cluster_ids: int | list[int] | None = None
-    except_ids: int | list[int] | None = None
+class CreateClusterTenantLocationRequestDto(BaseModel):
+    cluster_id: int = Field(..., alias="object_id")
 
-class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
-    pass
-
-class CreateLocationClusterDetailRequestDto(BaseSchema):
-    id: int | list[int] | None = None
-    filters: list[AllowedFilterFields] | None = None
-    
-class CreateLocationClusterDetailResponseDto(BaseSchema):
-    id: int
-    name: str
-    message: str | None = "Location Cluster Detail created successfully"
+class CreateClusterTenantLocationResponseDto(BaseModel):
+    cluster_id: int
+    tenant_location_id: int
+    message: str | None = None
