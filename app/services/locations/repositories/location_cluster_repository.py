@@ -1,11 +1,13 @@
 from sqlalchemy.future import select
-from sqlalchemy.sql import Select, or_, and_
+from sqlalchemy import String, func
+from sqlalchemy.sql import Select, or_, and_, cast
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
 from app.constants.enums.location_enums import CreateCluster
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
+from app.services.users.models.user import User
 from app.services.locations.schemas.create_location_cluster_details import CreateLocationClusterDetailRequestDto
 from app.services.locations.schemas.update_location_cluster import UpdateLocationClusterDetailRequestDto
 class LocationClusterRepository(BaseRepository):
@@ -39,13 +41,59 @@ class LocationClusterRepository(BaseRepository):
         
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
-        return query.where(
+        search_term = f"%{search_query.strip()}%" if search_query else "%"
+
+        location_fields = [
+            TenantLocationClusters.tenant_location
+        ]
+
+        location_conditions = [
+            field.has(
+                or_(
+                    TenantLocation.display_name.ilike(search_term),
+                    TenantLocation.unlo_code.ilike(search_term),
+                    TenantLocation.country.has(
+                    or_(
+                        TenantLocation.display_name.ilike(search_term),
+                        TenantLocation.unlo_code.ilike(search_term),
+                        TenantLocation.country_code.ilike(search_term),
+                    )
+                ),
+                )
+            )
+            for field in location_fields
+        ]
+
+        status_condition = TenantLocationClusters.state.ilike(search_term)
+        name_condition = TenantLocationClusters.name.ilike(search_term)
+        cluster_type_condition = TenantLocationClusters.cluster_type.ilike(search_term)
+        cluster_location_type_condition = func.array_to_string(
+            TenantLocationClusters.cluster_location_types, ' '
+        ).ilike(search_term)
+
+        tags_condition = func.array_to_string(
+            TenantLocationClusters.tags, ' '
+        ).ilike(search_term)
+        status_condition = TenantLocationClusters.state.ilike(search_term)
+        added_by_user_condition = TenantLocationClusters.added_by_user.has(
             or_(
-                TenantLocation.name.ilike(f"%{search_query}%"),
-                TenantLocation.display_name.ilike(f"%{search_query}%"),
-                TenantLocation.unlo_code.ilike(f"%{search_query}%"),
+                User.name.ilike(search_term)
             )
         )
+        query = query.where(
+            or_(
+                cast(TenantLocationClusters.id, String).ilike(search_term),
+                *location_conditions,
+                status_condition,
+                name_condition,
+                cluster_type_condition,
+                cluster_location_type_condition,
+                tags_condition,
+                added_by_user_condition
+            )
+        )
+
+        return query
         
     @staticmethod
     def apply_country_id_filter(query: Select, country_id: str) -> Select:

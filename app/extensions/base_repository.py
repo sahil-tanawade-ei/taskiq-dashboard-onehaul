@@ -1,8 +1,7 @@
 from collections.abc import Callable, Sequence
 from enum import Enum
 from typing import Any
-
-from sqlalchemy import Row, RowMapping, Select, asc, desc, func
+from sqlalchemy import Row, RowMapping, Select, asc, desc, func, ARRAY
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import Load, joinedload, selectinload
@@ -39,15 +38,25 @@ class BaseRepository:
                 value = filters_dict[key]
 
                 if isinstance(column, InstrumentedAttribute) and column is not None:
+                    try:
+                        col_type = getattr(column.property, "columns", [None])[0].type
+                    except Exception:
+                        col_type = None
+                    is_array_col = isinstance(col_type, ARRAY)
                     if isinstance(value, list) and all(isinstance(item, Enum) for item in value):
                         query = query.where(column.in_([item.value for item in value]))
                     elif isinstance(value, Enum):
                         query = query.where(column == value.value)
+                    elif is_array_col:
+                        if isinstance(value, list):
+                            query = query.where(column.op('&&')(value))
+                        else:
+                            query = query.where(column.any(value))
                     elif isinstance(value, list):
                         query = query.where(column.in_(value))
                     else:
                         query = query.where(column == value)
-
+                        
         return query
 
     def apply_indirect_filter(self, query: Select, filters, allowed_fields: list[str]) -> Select:

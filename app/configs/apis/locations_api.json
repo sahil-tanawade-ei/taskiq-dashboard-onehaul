@@ -68,6 +68,16 @@
         "allowed": true
       }
     }
+  },
+  "list_location_clusters": {
+    "method": "POST",
+    "description": "List all Clusters",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 
