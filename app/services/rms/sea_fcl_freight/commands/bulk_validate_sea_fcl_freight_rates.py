@@ -107,6 +107,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
                 row = self._prepare_row(row)
                 row_copy = copy.deepcopy(row)
+
                 row_copy = await self._validate_row(row_copy)
                 new_df = pd.concat([new_df, pd.DataFrame([row_copy])], ignore_index=True)
 
@@ -212,7 +213,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
         movement_type = str(row.get("movement_type") or "").lower()
         values = list(SeaFclFreightRateMovementType._value2member_map_)
-
+        breakpoint()
         if movement_type not in values:
             movement_type = FuzzyMatcher(values).get_best_match(movement_type)
         if movement_type in values:

@@ -51,10 +51,9 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         },
     }
 
-    def __init__(self, request_dto: ReviewBulkSeaFclFreightRatesRequest, db_session: AsyncSession, request: Request):
+    def __init__(self, request_dto: ReviewBulkSeaFclFreightRatesRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
-        self.request = request
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 
     async def execute(self) -> ReviewBulkSeaFclFreightRatesResponse:
@@ -94,7 +93,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         if not df.empty and all_csv_row_rate_id_mappings:
             df['sea_fcl_freight_rate_id'] = df['row_uniq_id'].map(all_csv_row_rate_id_mappings)
             df['sea_fcl_freight_rate_id'] = df['sea_fcl_freight_rate_id'].astype('Int64')
-
+            breakpoint()
             df_csv_url = csv_manager.df_to_csv_url(
                 df,
                 filename="reviewed_sea_fcl_freight_rates.csv",
@@ -116,18 +115,22 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
             rate_data['row_uniq_id'] = row.get('row_uniq_id')
             try:
+                dto_dict = rate_data
+                dto_dict['current_tenant'] = self.request_dto.current_tenant
                 validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
                 rate_dtos.append(validated_rate)
             except Exception as e:
+
                 continue
 
         bulk_request = BulkCreateSeaFclFreightRateRequest(
             rate_detail_id=self.request_dto.rate_detail_id,
             sea_fcl_freight_rates=rate_dtos,
+
         )
 
         response = await BulkCreateSeaFclFreightRate(db_session=self.db_session, request_dto=bulk_request,
-                                                     request=self.request).run()
+                                                     ).run()
         return response
 
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
@@ -175,11 +178,11 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             skip_service = False
             line_items = service_data.get('line_items', {}).items()
 
-            if len(line_items) == 1 and ( service_name == 'origin_sea_fcl_local') or (service_name == 'destination_sea_fcl_local') :
+            if len(line_items) == 1 and (service_name == 'origin_sea_fcl_local') or (
+                    service_name == 'destination_sea_fcl_local'):
                 for key, val in line_items:
                     if not val:
                         skip_service = True
-
 
             if skip_service:
                 continue
@@ -187,7 +190,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             charges = []
 
             for code, charge in service_data.get("line_items", {}).items():
-                if service_data.get('source', {}).get('rate_source_type') == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+                if service_data.get('source', {}).get(
+                        'rate_source_type') == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                     continue
 
                 charge_code_id = int(code.split("_")[-1])
@@ -213,7 +217,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     service_type=definition["service_type"],
                     applicable_at=SeaFclFreightRateServiceApplicableAt(definition["applicable_at"]),
                     payment_term=service_data.get("payment_term"),
-                    rate_source_type = self._validate_rate_source_type(service_name, service_data),
+                    rate_source_type=self._validate_rate_source_type(service_name, service_data),
                     charges=charges,
                 )
             )
@@ -247,8 +251,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
     def _validate_rate_source_type(service_name, data):
         if service_name != ServiceType.SEA_FCL_FREIGHT.value:
             return data.get("source").get('rate_source_type')
-
-
 
     @staticmethod
     def _get_id(obj: dict[str, Any] | None) -> int | None:

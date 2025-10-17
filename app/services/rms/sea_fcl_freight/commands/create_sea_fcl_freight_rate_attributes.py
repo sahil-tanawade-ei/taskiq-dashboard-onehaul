@@ -42,11 +42,10 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version impor
 
 
 class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
-    def __init__(self, request: Request, request_dto: CreateSeaFclFreightRateAttributesRequest,
+    def __init__(self, request_dto: CreateSeaFclFreightRateAttributesRequest,
                  db_session: AsyncSession):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
-        self.request = request
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
         self.fcl_freight_rate_repo = SeaFclFreightRateRepository(db_session=db_session)
         self.fcl_freight_rate_version_repo = SeaFclFreightRateVersionRepository(db_session=db_session)
@@ -118,8 +117,7 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
     async def _check_for_conflicts(self, fcl_freight_rate):
         conflict_command = CheckSeaFclFreightRateConflict(
             sea_fcl_freight_rate_id=fcl_freight_rate.id,
-            db_session=self.db_session,
-            request=self.request
+            db_session=self.db_session
         )
 
         conflict_response = await conflict_command.run()
