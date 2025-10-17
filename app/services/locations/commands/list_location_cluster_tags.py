@@ -1,4 +1,4 @@
-from sqlalchemy import select, func, distinct, literal_column
+from sqlalchemy import select, func, distinct, literal_column, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import Select
 
@@ -24,29 +24,24 @@ class ListClusterLocationTags(AsyncBaseCommand):
 
         filters = self.request_dto.filters or {}
         search_query = filters.search_query if filters and filters.search_query else None
-
-        unnest_expr = func.unnest(TenantLocationClusters.tags)
-
-        query = select(distinct(unnest_expr).label("tag")).select_from(TenantLocationClusters)
-
-        if search_query:
-            query = query.where(
-                func.array_to_string(TenantLocationClusters.tags, " ").ilike(search_query)
-            )
+        term = f"%{search_query}%" if search_query else None
         
-        query = query.order_by(literal_column("tag").asc()).offset((page - 1) * page_limit).limit(page_limit)
-        
-        count_select = select(func.count(distinct(TenantLocationClusters.tags))).select_from(TenantLocationClusters)
-        if search_query:
-            count_select = count_select.where(
-                func.array_to_string(TenantLocationClusters.tags, " ").ilike(search_query)
-            )
+        from_clause = text("tenant_location_clusters, unnest(tenant_location_clusters.tags) AS tag")
+
+        base = select(distinct(literal_column("tag")).label("tag")).select_from(from_clause)
+
+        if term:
+            base = base.where(literal_column("tag").ilike(term))
+
+        query = base.order_by(literal_column("tag").asc()).offset((page - 1) * page_limit).limit(page_limit)
+
+        count_subq = base.subquery()
+        count_select = select(func.count()).select_from(count_subq)
         res_count = await self.db_session.execute(count_select)
-
         total_count = int(res_count.scalar() or 0)
-        
+
         rows = await self.repo.execute_query(query)
-        
+
         data = [ListLocationWithMappingRead.model_validate({"tag": t}) for t in rows]
 
         resp = ListClusterLocationsTagsResponseDto(

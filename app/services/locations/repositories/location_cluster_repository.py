@@ -1,5 +1,7 @@
+from typing import Any
+from datetime import datetime
 from sqlalchemy.future import select
-from sqlalchemy import String, func
+from sqlalchemy import String, func, Date
 from sqlalchemy.sql import Select, or_, and_, cast
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
@@ -125,4 +127,20 @@ class LocationClusterRepository(BaseRepository):
             )
         )
         return query.where(TenantLocationMapping.child_location_id.in_(subq))
+    
+    @staticmethod
+    def apply_addition_overlap_filter(query: Select, addition_overlap: dict[str, Any]) -> Select:
+        start_date = addition_overlap["addition_start_date"]
+        end_date = addition_overlap["addition_end_date"]
+
+        if isinstance(start_date, str):
+            start_date = datetime.fromisoformat(start_date)
+        if isinstance(end_date, str):
+            end_date = datetime.fromisoformat(end_date)
+
+        overlap_condition = and_(
+            cast(TenantLocationClusters.created_at, Date) <= end_date.date(),
+            cast(TenantLocationClusters.created_at, Date) >= start_date.date()
+        )
+        return query.where(overlap_condition)
     

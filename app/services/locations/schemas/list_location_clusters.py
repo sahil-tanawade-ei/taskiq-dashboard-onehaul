@@ -11,7 +11,8 @@ class DirectFilterFields(BaseSchema):
     cluster_location_types: ClusterLocationTypes | list[ClusterLocationTypes] | None = None
     cluster_type: ClusterTypes | list[ClusterTypes] | None = None
     tags: str | list[str] | None = None
- 
+    added_by_user_id: int | None = None
+
 class AdditionOverlap(BaseSchema):
     addition_start_date: datetime
     addition_end_date: datetime

@@ -60,7 +60,7 @@ class ListLocationClusters(AsyncBaseCommand):
         for loc in locations:
             temp = ListLocationWithMappingRead.model_validate(loc)
             loc_dict = temp.model_dump()
-            loc_dict["total_location_count"] = mapping_counts[loc.id]
+            loc_dict["total_location_count"] = mapping_counts.get(loc.id, 0)
             data.append(ListLocationWithMappingRead.model_validate(loc_dict))
             
         total_count = await self.repo.find_total_count_by_query(query)
