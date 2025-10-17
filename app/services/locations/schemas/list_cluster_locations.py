@@ -5,7 +5,7 @@ from app.constants.enums.location_enums import CreateCluster, ClusterTypes, Clus
 from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
 
 class DirectFilterFields(BaseSchema):
-    pass
+    cluster_location_types: ClusterLocationTypes | list[ClusterLocationTypes] | None = None
 
 class IndirectFilterFields(BaseSchema):
     except_ids: int | list[int] | None = None

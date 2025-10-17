@@ -12,6 +12,8 @@ class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
     region_id: int | None = None
     country_id: int | None = None
+    type: LocationType | list[LocationType] | None = None
+    facility_type: LocationFacilityType | list[LocationFacilityType] | None = None
 
     
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
