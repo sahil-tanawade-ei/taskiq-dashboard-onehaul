@@ -9,20 +9,17 @@ from kombu import Queue
 
 from app.core.config import settings
 
-import ssl
-
 # Initialize Celery app
 celery_app = Celery("OneHaulBack-App")
 
 celery_app.conf.update(
     broker_url=settings.redis.url,
     result_backend=settings.redis.url,
-    broker_use_ssl={
-        "ssl_cert_reqs": ssl.CERT_NONE
-    },
-    redis_backend_use_ssl={
-        "ssl_cert_reqs": ssl.CERT_NONE
-    },
+    # Explicitly disable SSL usage for broker/result backend when using plain redis:// URLs.
+    # If you need TLS, set REDIS_URL to rediss:// and remove/adjust these options.
+    broker_use_ssl=False,
+    broker_transport_options={"ssl": False},
+    result_backend_transport_options={"ssl": False},
     task_track_started=True,
     task_time_limit=30 * 60,
     task_default_queue="default",
