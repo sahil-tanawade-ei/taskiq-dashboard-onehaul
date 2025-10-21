@@ -110,6 +110,7 @@ class AllFilterFields(DirectFilterFields, IndirectFilterFields):
 class ListSeaFclFreightRateRequest(BaseListRequestDto):
     page_limit: int = 10
     filters: AllFilterFields | None = None
+    current_entity_id: int | None = None
 
 
 class ListSeaFclFreightRateTotalPriceRead(BaseSchema):

@@ -45,6 +45,7 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
                  db_session: AsyncSession):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
+        self.current_tenant_id = request_dto.current_tenant_id
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
         self.fcl_freight_rate_repo = SeaFclFreightRateRepository(db_session=db_session)
         self.fcl_freight_rate_version_repo = SeaFclFreightRateVersionRepository(db_session=db_session)
@@ -116,7 +117,8 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
     async def _check_for_conflicts(self, fcl_freight_rate):
         conflict_command = CheckSeaFclFreightRateConflict(
             sea_fcl_freight_rate_id=fcl_freight_rate.id,
-            db_session=self.db_session
+            db_session=self.db_session,
+            current_tenant_id= self.current_tenant_id
         )
 
         conflict_response = await conflict_command.run()

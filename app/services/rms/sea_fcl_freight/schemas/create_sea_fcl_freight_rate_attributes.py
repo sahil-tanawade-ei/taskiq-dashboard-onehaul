@@ -47,6 +47,7 @@ class CreateSeaFclFreightRateAttributesRequest(BaseSchema):
     remarks: str | None = None
     rate_proofs: list[RateDetailRateProof] | None = None
     rate_source_id: str | None = None
+    current_tenant_id: int | None = None
 
 
 

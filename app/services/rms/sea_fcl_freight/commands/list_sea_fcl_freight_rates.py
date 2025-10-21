@@ -29,11 +29,11 @@ from app.services.rms.sea_fcl_freight.schemas.list_sea_fcl_freight_rates import 
 
 
 class ListSeaFclFreightRates(AsyncBaseCommand):
-    def __init__(self, request: Request, request_dto: ListSeaFclFreightRateRequest, db_session: AsyncSession):
+    def __init__(self, request_dto: ListSeaFclFreightRateRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
         self.repo = SeaFclFreightRateRepository(db_session=db_session)
-        self.current_entity_id = request.state.current_tenant_entity_id
+        self.current_entity_id = self.request_dto.current_entity_id
 
     async def execute(self) -> ListSeaFclFreightRateResponse:
         filters = self.request_dto.filters or {}
