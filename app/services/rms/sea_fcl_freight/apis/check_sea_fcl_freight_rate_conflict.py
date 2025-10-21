@@ -20,10 +20,11 @@ async def check_sea_fcl_freight_rate_conflict(request: Request, request_dto: Che
     db_session: AsyncSession = request.state.db_session
 
     async with transaction(db_session):
+        current_tenant_id = request.state.current_tenant.id
         command = CheckSeaFclFreightRateConflict(
-            request=request,
             sea_fcl_freight_rate_id=request_dto.sea_fcl_freight_rate_id,
             db_session=db_session,
+            current_tenant_id=current_tenant_id,
         )
 
         response = await command.run()

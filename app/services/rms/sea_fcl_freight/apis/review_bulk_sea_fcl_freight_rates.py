@@ -24,9 +24,14 @@ async def review_bulk_sea_fcl_freight_rates(request: Request, request_dto: Revie
         rate_detail_session = await _create_rate_detail_session(db_session=db_session, rate_detail_id=request_dto.rate_detail_id)
         request_dto.rate_detail_session_id = rate_detail_session.id
 
-        command = ReviewBulkSeaFclFreightRates(request_dto=request_dto, db_session=db_session,request =request)
+        request_dto.current_tenant = request.state.current_tenant
 
-        return await command.run()
+        command = ReviewBulkSeaFclFreightRates.delay(request_dto.to_dict())
+
+
+        #command = ReviewBulkSeaFclFreightRates(request_dto=request_dto, db_session=db_session)
+
+        return ReviewBulkSeaFclFreightRatesResponse(rate_detail_id=request_dto.rate_detail_id)
 
 
 async def _create_rate_detail_session(db_session: AsyncSession, rate_detail_id: int) -> CreateRateDetailSessionResponse:
