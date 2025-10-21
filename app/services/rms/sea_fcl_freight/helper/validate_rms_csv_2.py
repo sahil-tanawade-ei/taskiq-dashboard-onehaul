@@ -582,11 +582,7 @@ class ValidateRmsCsv2:
         if not services:
             return
 
-        errors = {}
-
         valid_services = [s.value for s in ServiceType]
-
-        is_valid = row.get('is_valid')
 
         for service, data in services.items():
 
@@ -597,45 +593,54 @@ class ValidateRmsCsv2:
             mandatory_codes = self.mandatory_service_charge_codes.get(service_name, [])
 
             if service != ServiceType.SEA_FCL_FREIGHT.value:
-                self._set_rate_source_type(row, data, mandatory_codes)
-            continue
-            if service_name not in valid_services:
-                is_valid = False
+                self._set_rate_source_type(data, mandatory_codes)
 
+            if service_name not in valid_services:
                 self._add_nested_data_error(row, data, f"Invalid service '{service_name}'", suggestions=valid_services)
                 continue
 
-            for code, item in data.get("line_items", {}).items():
-                rate_source_type = data.get('source', {}).get('rate_source_type')
+            for code, item in (data.get("line_items") or {}).items():
+                rate_source_type = data.get('source', {}).get('user_input')
                 keys = list(item.keys())
 
-                # if ('currency' not in keys) and ('value' not in keys) and code not in mandatory_codes:
-                #     continue
+                if ('currency' not in keys) and ('value' not in keys) and code not in mandatory_codes:
+                    continue
 
                 if service != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                     self.validate_included_line_items(row, item)
                 else:
-                    await self.validate_mandatory_line_items(row, item, is_valid)
+                    await self.validate_mandatory_line_items(row, item)
 
-
-            payment_term = data.get("payment_term")
+            payment_term = (data.get("payment_term") or {}).get('user_input')
 
             valid_terms = [t.value for t in SeaFclFreightRateServicePaymentTerm]
 
-            if not payment_term:
-                is_valid = False
-                errors.setdefault(service, {})["payment_term"] = {"message": "Payment term is required."}
-            elif payment_term not in valid_terms:
-                is_valid = False
-                errors.setdefault(service, {})["payment_term"] = {
-                    "message": f"Invalid payment term '{payment_term}'",
-                    "suggestions": valid_terms
-                }
+            # if not payment_term:
+            #     errors.setdefault(service, {})["payment_term"] = {"message": "Payment term is required."}
+            # elif payment_term not in valid_terms:
+            #     errors.setdefault(service, {})["payment_term"] = {
+            #         "message": f"Invalid payment term '{payment_term}'",
+            #         "suggestions": valid_terms
+            #     }
 
-        row['services'] = json.dumps(row['services'])
-        row['is_valid'] = is_valid
-        if errors:
-            row["error"]["services"] = errors
+        def safe_copy(obj, _seen=None):
+            if _seen is None:
+                _seen = set()
+            obj_id = id(obj)
+            if obj_id in _seen:
+                return None
+            _seen.add(obj_id)
+            if isinstance(obj, dict):
+                return {k: safe_copy(v, _seen) for k, v in obj.items()}
+            elif isinstance(obj, list):
+                return [safe_copy(v, _seen) for v in obj]
+            else:
+                return obj
+
+        cleaned_services = safe_copy(row['services'])
+        json_str = json.dumps(cleaned_services, indent=2)
+        row['services'] = json_str
+
 
     @staticmethod
     def _search_location(filters) -> dict[str, Any]:
@@ -763,13 +768,14 @@ class ValidateRmsCsv2:
         self.mandatory_service_charge_codes = await command.execute()
 
     @staticmethod
-    def _set_rate_source_type(row, data, mandatory_codes):
+    def _set_rate_source_type(data, mandatory_codes):
         rate_source_data = data.get("source")
 
         if not rate_source_data:
             data['source'] = {}
 
-        query = data.get('source').get('rate_source_type')
+        query = data.get('source').get('user_input')
+
         values = list(SeaFclFreightRateServiceRateSourceType._value2member_map_)
 
         if query not in values:
@@ -778,7 +784,7 @@ class ValidateRmsCsv2:
             rate_source_type = query
 
         if rate_source_type in values:
-            data["source"]['rate_source_type'] = rate_source_type
+            data["source"]['user_input'] = rate_source_type
         else:
             line_items = data.get("line_items")
             is_manual_source = False
@@ -789,57 +795,62 @@ class ValidateRmsCsv2:
                     break
 
             data["source"][
-                'rate_source_type'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value if is_manual_source else SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
+                'user_input'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value if is_manual_source else SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
 
-    def validate_included_line_items(self, row, item):
+    def validate_included_line_items(self, row, item) -> None:
         value = item.get('value') or {}
-        value_input = item.get('user_input')
+        value_input = value.get('user_input')
 
         if value_input:
             value_input = self._add_nested_data_error(row, item.get('value'),
-                                                "Already included in freight, value must be empty.",
-                                                suggestions=None)
-            item['value'] = value
-        if item.get('currency'):
+                                                      "Already included in freight, value must be empty.",
+                                                      suggestions=None)
+            item['value'] = value_input
+
+        currency = item.get('value') or {}
+        currency_input = currency.get('user_input')
+
+        if currency_input:
             currency = self._add_nested_data_error(row, item.get('currency'),
                                                    "Already included in freight, currency must be empty.",
                                                    suggestions=None)
             item['currency'] = currency
 
-    async def validate_mandatory_line_items(self, row, item, is_valid) -> None:
-        breakpoint()
-        if not item.get("unit"):
+    async def validate_mandatory_line_items(self, row, item) -> None:
+        if not (item.get('unit') or {}).get('unit'):
             unit = self._add_nested_data_error(row, {}, "unit is required.", suggestions=None)
             item['unit'] = unit
 
-        if not item.get("currency"):
+        if not (item.get('currency') or {}).get('user_input'):
             currency = self._add_nested_data_error(row, {}, "currency is required.", suggestions=None)
-            item['unit'] = currency
-
+            item['currency'] = currency
         else:
-            currency = self._get_currency_value(item["currency"])
+            currency = self._get_currency_value((item.get('currency') or {}).get('user_input'))
 
             if currency["main_currency"]:
                 item["currency"] = currency["main_currency"]
             else:
-                currency = self._add_nested_data_error(row, data=item.get("currency"), message="Invalid currency.",
+                currency = self._add_nested_data_error(row, item["currency"], message="Invalid currency.",
                                                        suggestions=currency["suggestions"])
+
                 item['currency'] = currency
 
-        value = item.get("value")
+        value = (item.get("value") or {}).get("user_input")
 
         if value:
             if not get_int_value(value):
-                currency = self._add_nested_data_error(row, data=item.get("currency"),
-                                                       message="Value must be a Number.",
+                value = self._add_nested_data_error(row, data=item.get("value"),
+                                                       message="Amount must be a Number.",
                                                        suggestions=currency["suggestions"])
+                item['value'] = value
 
-                is_valid = False
-                line_error["value"] = {"message": "Value must be a Number."}
         else:
-            is_valid = False
-            line_error["value"] = {"message": "Value is required."}
-        return is_valid
+            value = self._add_nested_data_error(row, data={},
+                                                message="Amount is required",
+                                                suggestions=currency["suggestions"])
+            value['user_input'] = value
+
+            item['value'] = value
 
     @staticmethod
     def _get_currency_value(value: str) -> dict[str, Any]:
@@ -874,3 +885,4 @@ class ValidateRmsCsv2:
         data['suggestions'] = {"values": suggestions}
         self.errors_count += 1
         return data
+
