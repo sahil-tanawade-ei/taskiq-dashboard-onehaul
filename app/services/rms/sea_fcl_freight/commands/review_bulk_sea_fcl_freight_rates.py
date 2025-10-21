@@ -93,7 +93,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         if not df.empty and all_csv_row_rate_id_mappings:
             df['sea_fcl_freight_rate_id'] = df['row_uniq_id'].map(all_csv_row_rate_id_mappings)
             df['sea_fcl_freight_rate_id'] = df['sea_fcl_freight_rate_id'].astype('Int64')
-            breakpoint()
+
             df_csv_url = csv_manager.df_to_csv_url(
                 df,
                 filename="reviewed_sea_fcl_freight_rates.csv",
