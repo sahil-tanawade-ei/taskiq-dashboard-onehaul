@@ -66,7 +66,6 @@ class ValidateRmsCsv2:
         self.errors_count = 0
 
         await self.set_mandatory_service_charge_codes()
-
         self._validate_movement_type(row)
         self._validate_validity_basis(row)
         await self._validate_free_days(row, "origin_free_days")
@@ -99,7 +98,6 @@ class ValidateRmsCsv2:
 
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
         movement_type = row.get("movement_type") or {}
-
         movement_type = str(movement_type.get("user_input") or "").lower()
 
         values = list(SeaFclFreightRateMovementType._value2member_map_)
@@ -600,7 +598,7 @@ class ValidateRmsCsv2:
                 continue
 
             for code, item in (data.get("line_items") or {}).items():
-                rate_source_type = data.get('source', {}).get('user_input')
+                rate_source_type = (data.get('source', {}).get('rate_source_type') or {}).get('user_input')
                 keys = list(item.keys())
 
                 if ('currency' not in keys) and ('value' not in keys) and code not in mandatory_codes:
@@ -615,13 +613,15 @@ class ValidateRmsCsv2:
 
             valid_terms = [t.value for t in SeaFclFreightRateServicePaymentTerm]
 
-            # if not payment_term:
-            #     errors.setdefault(service, {})["payment_term"] = {"message": "Payment term is required."}
-            # elif payment_term not in valid_terms:
-            #     errors.setdefault(service, {})["payment_term"] = {
-            #         "message": f"Invalid payment term '{payment_term}'",
-            #         "suggestions": valid_terms
-            #     }
+            if not payment_term:
+                terms = self._add_nested_data_error(row, data['payment_term'], f"payment term is required", suggestions=valid_terms)
+                data['payment_term'] = terms
+
+            elif payment_term not in valid_terms:
+                terms = self._add_nested_data_error(row, data['payment_term'], f"invalid payment term", suggestions=valid_terms)
+                data['payment_term'] = terms
+            else:
+                continue
 
         def safe_copy(obj, _seen=None):
             if _seen is None:
@@ -640,7 +640,6 @@ class ValidateRmsCsv2:
         cleaned_services = safe_copy(row['services'])
         json_str = json.dumps(cleaned_services, indent=2)
         row['services'] = json_str
-
 
     @staticmethod
     def _search_location(filters) -> dict[str, Any]:
@@ -773,8 +772,12 @@ class ValidateRmsCsv2:
 
         if not rate_source_data:
             data['source'] = {}
+            data['source']['rate_source_type'] = {'user_input': None}
 
-        query = data.get('source').get('user_input')
+        if not data['source'].get('rate_source_type'):
+            data['source']['rate_source_type'] = {}
+
+        query = (data.get('source').get('rate_source_type') or {}).get('user_input')
 
         values = list(SeaFclFreightRateServiceRateSourceType._value2member_map_)
 
@@ -784,7 +787,7 @@ class ValidateRmsCsv2:
             rate_source_type = query
 
         if rate_source_type in values:
-            data["source"]['user_input'] = rate_source_type
+            data["source"]['rate_source_type']['user_input'] = rate_source_type
         else:
             line_items = data.get("line_items")
             is_manual_source = False
@@ -794,7 +797,7 @@ class ValidateRmsCsv2:
                     is_manual_source = True
                     break
 
-            data["source"][
+            data["source"]['rate_source_type'][
                 'user_input'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value if is_manual_source else SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
 
     def validate_included_line_items(self, row, item) -> None:
@@ -840,8 +843,8 @@ class ValidateRmsCsv2:
         if value:
             if not get_int_value(value):
                 value = self._add_nested_data_error(row, data=item.get("value"),
-                                                       message="Amount must be a Number.",
-                                                       suggestions=currency["suggestions"])
+                                                    message="Amount must be a Number.",
+                                                    suggestions=currency["suggestions"])
                 item['value'] = value
 
         else:
@@ -885,4 +888,3 @@ class ValidateRmsCsv2:
         data['suggestions'] = {"values": suggestions}
         self.errors_count += 1
         return data
-

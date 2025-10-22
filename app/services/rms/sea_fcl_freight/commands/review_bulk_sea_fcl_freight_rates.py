@@ -138,12 +138,12 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "commodity_id": self._get_id(row.get("commodity")),
             "container_id": self._get_id(row.get("container")),
             "trade_type": row.get("trade_type", TradeType.BOTH.value),
-            "validity_start_date": row.get("validity_start_date"),
-            "validity_end_date": row.get("validity_end_date"),
-            "validity_basis": row.get("validity_basis"),
-            "origin_free_days": row.get("origin_free_days"),
-            "destination_free_days": row.get("destination_free_days"),
-            "remarks": row.get("remarks"),
+            "validity_start_date": (row.get("validity_start_date") or {}).get('user_input'),
+            "validity_end_date": (row.get("validity_end_date") or {}).get('user_input'),
+            "validity_basis": (row.get("validity_basis")  or {}).get('user_input'),
+            "origin_free_days": (row.get("origin_free_days")  or {}).get('user_input'),
+            "destination_free_days": (row.get("destination_free_days")  or {}).get('user_input'),
+            "remarks": (row.get("remarks") or {}).get('user_input'),
             "services": self._build_services(row.get("services", {}))
         }
         origin_location_ids = self._get_origin_location_ids(row)
@@ -179,7 +179,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     BulkSeaFclFreightRateService(
                         service_type=definition["service_type"],
                         applicable_at=SeaFclFreightRateServiceApplicableAt(definition["applicable_at"]),
-                        payment_term=service_data.get("payment_term"),
+                        payment_term= (service_data.get("payment_term")or {}).get('user_input') ,
                         rate_source_type=rate_source_type,
                     )
                 )
@@ -246,7 +246,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
     @staticmethod
     def _get_rate_source_type(service_name, data):
         if service_name != ServiceType.SEA_FCL_FREIGHT.value:
-            return data.get("source").get('rate_source_type')
+            return data.get("source").get('user_input')
 
 
 
