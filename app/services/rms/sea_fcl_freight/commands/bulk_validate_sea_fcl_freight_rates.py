@@ -68,7 +68,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 if row_copy['is_valid'] is False:
                     errors_count += 1
 
-            await self.set_redis_counts(total_rates_count, processed_count, errors_count)
+            #await self.set_redis_counts(total_rates_count, processed_count, errors_count)
 
         csv_url = csv_manager.df_to_csv_url(
             new_df,
@@ -80,7 +80,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         await self.db_session.commit()
 
-        await self.flush_redis_counts()
+        #await self.flush_redis_counts()
 
         return BulkValidateSeaFclFreightRatesResponse.model_validate({
             "rate_detail_id": rate_detail.id,
