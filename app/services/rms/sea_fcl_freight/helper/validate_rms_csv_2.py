@@ -112,7 +112,13 @@ class ValidateRmsCsv2:
         row['movement_type'] = row["movement_type"]
 
     def _validate_validity_basis(self, row):
-        validity_basis = str((row.get("validity_basis") or {}).get("user_input") or "").lower()
+        validity_basis_data = row.get("validity_basis")
+
+        if not validity_basis_data:
+            row["validity_basis"] = { "user_input": None }
+
+        validity_basis = validity_basis_data.get("user_input")
+
         values = list(SeaFclFreightRateValidityBasis._value2member_map_)
 
         if validity_basis not in values:
@@ -512,7 +518,7 @@ class ValidateRmsCsv2:
                                 "Invalid location.", suggestions=loc["suggestions"])
 
     async def _validate_entity(self, row, field, search_cls, schema_cls, min_conf: float, suggest_conf: float):
-        data = row.get(field)
+        data = row.get(field) or {}
 
         if data.get('one_assist'):
             return
@@ -520,6 +526,7 @@ class ValidateRmsCsv2:
         value = data.get('user_input')
 
         if not value:
+            row[field]['user_input'] = None
             self._add_row_error(row, field,
                                 f"{field.capitalize()} is required.", suggestions=None)
             return
@@ -829,12 +836,14 @@ class ValidateRmsCsv2:
             item['currency'] = currency
 
     async def validate_mandatory_line_items(self, row, item) -> None:
-        if not (item.get('unit') or {}).get('unit'):
+        if not (item.get('unit') or {}).get('user_input'):
             unit = self._add_nested_data_error(row, {}, "unit is required.", suggestions=None)
+            unit['user_input'] = None
             item['unit'] = unit
 
         if not (item.get('currency') or {}).get('user_input'):
             currency = self._add_nested_data_error(row, {}, "currency is required.", suggestions=None)
+            currency['user_input'] = None
             item['currency'] = currency
         else:
             currency = self._get_currency_value((item.get('currency') or {}).get('user_input'))
@@ -854,6 +863,7 @@ class ValidateRmsCsv2:
                 value = self._add_nested_data_error(row, data=item.get("value"),
                                                     message="Amount must be a Number.",
                                                     suggestions=currency["suggestions"])
+                value['user_input'] = None
                 item['value'] = value
 
         else:
