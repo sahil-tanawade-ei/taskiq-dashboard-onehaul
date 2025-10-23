@@ -149,12 +149,12 @@ class ValidateRmsCsv2:
         elif user_input == SeaFclFreightRateFreeDaysType.SPLIT.value:
             free_days.setdefault("total_free_days", {"user_input": 0})
 
-        row[key] = json.dumps(free_days)
+        row[key] = free_days
 
     async def _validate_added_services(self, row: dict[str, Any]) -> None:
         added_services = row.get("added_services")
 
-        row["added_services"] = json.dumps(added_services)
+        row["added_services"] = added_services
 
         return
 
@@ -188,7 +188,7 @@ class ValidateRmsCsv2:
 
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
-                row[key] = json.dumps(loc["main_location"])
+                row[key] = loc["main_location"]
 
             if not loc["main_location"]:
                 row[key] = row.get(key)
@@ -340,7 +340,7 @@ class ValidateRmsCsv2:
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
 
-                row[key] = json.dumps(loc["main_location"])
+                row[key] = loc["main_location"]
 
             if not loc["main_location"]:
                 row[key] = row.get(key)
@@ -494,7 +494,7 @@ class ValidateRmsCsv2:
             country_ids = self._get_location_country_ids(row)
             country_id = int(loc["main_location"].get('country_id'))
 
-            row[key] = json.dumps(loc["main_location"])
+            row[key] = loc["main_location"]
 
             if country_id in country_ids:
                 self._add_row_error(row, key,
@@ -541,7 +541,7 @@ class ValidateRmsCsv2:
         else:
             main = await self.set_tenant_entity_id(field, main)
             main['is_auto_detected'] = True
-            row[field] = json.dumps(main)
+            row[field] = main
 
     async def _validate_validities(self, row: dict[str, Any]) -> None:
         start_date = row.get("validity_start_date") or {}
@@ -638,7 +638,7 @@ class ValidateRmsCsv2:
 
         cleaned_services = safe_copy(row['services'])
         json_str = json.dumps(cleaned_services, indent=2)
-        row['services'] = json_str
+        row['services'] = cleaned_services
 
     @staticmethod
     def _search_location(filters) -> dict[str, Any]:

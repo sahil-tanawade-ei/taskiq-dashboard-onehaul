@@ -63,10 +63,14 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 row_copy = copy.deepcopy(row)
 
                 row_copy = await rms_csv_validator._validate_row(row_copy)
+
+                # stringify nested dict/list columns safely to avoid JSON serialization errors later
+                row_copy = BulkValidateSeaFclFreightRates._stringify_row_json(row_copy)
+
                 new_df = pd.concat([new_df, pd.DataFrame([row_copy])], ignore_index=True)
 
                 processed_count += 1
-                if row_copy['is_valid'] is False:
+                if row_copy.get('is_valid') is False:
                     errors_count += 1
 
             #await self.set_redis_counts(total_rates_count, processed_count, errors_count)
@@ -174,6 +178,71 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         batch["is_valid"] = [True for _ in range(len(batch))]
         batch['row_uniq_id'] = [str(uuid.uuid4()) for _ in range(len(batch))]
         return batch
+
+    @staticmethod
+    def _clean_for_json(obj: Any, _seen: set | None = None) -> Any:
+        """Return a JSON-serializable structure by converting non-primitive objects to strings and breaking cycles.
+
+        - Primitives kept as-is: (str, int, float, bool, None)
+        - dict/list/tuple recursively cleaned (tuples -> lists)
+        - other objects converted to str(obj)
+        - cycles detected via _seen (id set) are replaced by str(obj)
+        """
+        if _seen is None:
+            _seen = set()
+        oid = id(obj)
+        if oid in _seen:
+            return str(obj)
+        _seen.add(oid)
+
+        if obj is None or isinstance(obj, (str, int, float, bool)):
+            return obj
+        if isinstance(obj, dict):
+            out = {}
+            for k, v in obj.items():
+                # ensure keys are strings
+                try:
+                    key = str(k)
+                except Exception:
+                    key = repr(k)
+                out[key] = BulkValidateSeaFclFreightRates._clean_for_json(v, _seen)
+            return out
+        if isinstance(obj, (list, tuple, set)):
+            return [BulkValidateSeaFclFreightRates._clean_for_json(v, _seen) for v in obj]
+        # fallback for other types (e.g., pydantic models, datetimes)
+        try:
+            return str(obj)
+        except Exception:
+            return repr(obj)
+
+    @staticmethod
+    def _safe_json_dumps(obj: Any) -> str:
+        """Safely dumps `obj` to a JSON string, cleaning non-serializable values and handling cycles."""
+        cleaned = BulkValidateSeaFclFreightRates._clean_for_json(obj)
+        try:
+            return json.dumps(cleaned, ensure_ascii=False)
+        except Exception:
+            # As a last resort, dump using str on objects
+            return json.dumps(cleaned, default=str, ensure_ascii=False)
+
+    @staticmethod
+    def _stringify_row_json(row: dict, keys: list | None = None) -> dict:
+        """Return a shallow copy of `row` where selected keys (or all dict/list values) are replaced by JSON strings.
+
+        - If `keys` is provided, only those keys are stringified (if present).
+        - Otherwise, every value which is a dict/list/tuple/set will be JSON-dumped.
+        """
+        out = dict(row)
+        if keys:
+            for k in keys:
+                if k in out and out[k] is not None:
+                    out[k] = BulkValidateSeaFclFreightRates._safe_json_dumps(out[k])
+            return out
+
+        for k, v in list(out.items()):
+            if isinstance(v, (dict, list, tuple, set)):
+                out[k] = BulkValidateSeaFclFreightRates._safe_json_dumps(v)
+        return out
 
     async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str) -> None:
         update_dto = UpdateRateDetailSessionRequest.model_validate(
