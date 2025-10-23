@@ -873,7 +873,6 @@ class ValidateRmsCsv2:
         data = row.get(field) or {}
 
         data['error_message'] = message
-        data['is_invalid'] = True
         row[field] = data
         row['suggestions'] = {"values": suggestions}
         row['is_valid'] = False
@@ -882,7 +881,6 @@ class ValidateRmsCsv2:
     def _add_nested_data_error(self, row, data: dict[str, Any], message: str, suggestions: list | None) -> dict[
         str, Any]:
         data['error_message'] = message
-        data['is_invalid'] = True
         row['is_valid'] = False
         data['suggestions'] = {"values": suggestions}
         self.errors_count += 1
