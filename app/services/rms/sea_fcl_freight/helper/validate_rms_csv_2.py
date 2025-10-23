@@ -55,7 +55,7 @@ from app.services.rms.commands.create_rms_data_matching_result import CreateRmsD
 from app.services.rms.schemas.rms_data_matching_result_schema import RmsDataMatchingResultCreate
 
 from app.utils.fuzzy_matcher import FuzzyMatcher
-from app.utils.json_helper import get_int_value
+from app.utils.json_helper import get_int_value, deep_parse_json
 
 
 class ValidateRmsCsv2:
@@ -109,6 +109,8 @@ class ValidateRmsCsv2:
         else:
             self._add_row_error(row, 'movement_type', f"Invalid movement type: {movement_type}", values)
 
+        row['movement_type'] = json.dumps(row["movement_type"])
+
     def _validate_validity_basis(self, row):
         validity_basis = str((row.get("validity_basis") or {}).get("user_input") or "").lower()
         values = list(SeaFclFreightRateValidityBasis._value2member_map_)
@@ -120,6 +122,7 @@ class ValidateRmsCsv2:
             row["validity_basis"] = {"user_input": validity_basis}
         else:
             self._add_row_error(row, 'validity_basis', f"Invalid validity basis: {validity_basis}", values)
+        row['validity_basis'] = json.dumps(row["validity_basis"])
 
     async def _validate_free_days(self, row: dict[str, Any], key: str) -> None:
         free_days = row[key]
@@ -149,12 +152,14 @@ class ValidateRmsCsv2:
         elif user_input == SeaFclFreightRateFreeDaysType.SPLIT.value:
             free_days.setdefault("total_free_days", {"user_input": 0})
 
-        row[key] = free_days
+        row[key] = json.dumps(free_days)
 
     async def _validate_added_services(self, row: dict[str, Any]) -> None:
         added_services = row.get("added_services")
 
-        row["added_services"] = added_services
+        row["added_services"] = json.dumps(added_services)
+
+
 
         return
 
@@ -345,6 +350,7 @@ class ValidateRmsCsv2:
             if not loc["main_location"]:
                 row[key] = row.get(key)
                 self._add_row_error(row, key, f"location {val} is not found", loc["suggestions"])
+                row[key] = json.dumps(row[key])
 
         if not origin_location3:
             self._add_row_error(row, 'origin_location3', f"Seaport name is required", suggestions=None)
@@ -464,7 +470,7 @@ class ValidateRmsCsv2:
 
         val = (row.get(key) or {}).get('user_input')
 
-        movement_type = (row.get("movement_type") or {}).get("user_input")
+        movement_type = json.loads(row.get("movement_type")).get('user_input')
 
         if not val:
             if movement_type == SeaFclFreightRateMovementType.TRANS.value:
@@ -613,11 +619,13 @@ class ValidateRmsCsv2:
             valid_terms = [t.value for t in SeaFclFreightRateServicePaymentTerm]
 
             if not payment_term:
-                terms = self._add_nested_data_error(row, data['payment_term'], f"payment term is required", suggestions=valid_terms)
+                terms = self._add_nested_data_error(row, data['payment_term'], f"payment term is required",
+                                                    suggestions=valid_terms)
                 data['payment_term'] = terms
 
             elif payment_term not in valid_terms:
-                terms = self._add_nested_data_error(row, data['payment_term'], f"invalid payment term", suggestions=valid_terms)
+                terms = self._add_nested_data_error(row, data['payment_term'], f"invalid payment term",
+                                                    suggestions=valid_terms)
                 data['payment_term'] = terms
             else:
                 continue
@@ -638,7 +646,7 @@ class ValidateRmsCsv2:
 
         cleaned_services = safe_copy(row['services'])
         json_str = json.dumps(cleaned_services, indent=2)
-        row['services'] = cleaned_services
+        row['services'] = json_str
 
     @staticmethod
     def _search_location(filters) -> dict[str, Any]:
@@ -680,6 +688,7 @@ class ValidateRmsCsv2:
 
         if not mode:
             self._add_row_error(row, key, "Transportation mode is required.", suggestions=None)
+            row[key] = json.dumps(row[key])
             return
 
         possible_modes = [e.value for e in SeaFclFreightRateTransportationMode]
@@ -691,6 +700,7 @@ class ValidateRmsCsv2:
                                 suggestions=None)
         else:
             row[key] = {"user_input": mode}
+        row[key] = json.dumps(row[key])
         return row
 
     @staticmethod
