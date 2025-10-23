@@ -115,7 +115,10 @@ class ValidateRmsCsv2:
         validity_basis_data = row.get("validity_basis")
 
         if not validity_basis_data:
-            row["validity_basis"] = { "user_input": None }
+            row["validity_basis"] = {"user_input": None}
+
+        if validity_basis_data.get('one_assist'):
+            return
 
         validity_basis = validity_basis_data.get("user_input")
 
@@ -164,8 +167,6 @@ class ValidateRmsCsv2:
         added_services = row.get("added_services")
 
         row["added_services"] = added_services
-
-
 
         return
 
@@ -332,7 +333,7 @@ class ValidateRmsCsv2:
         for key, facility_type in key_mappings.items():
             val = (row.get(key) or {}).get('user_input')
 
-            if not val:
+            if not val or (row.get(key) or {}).get('is_auto_detected'):
                 row[key] = None
                 continue
 
@@ -695,7 +696,7 @@ class ValidateRmsCsv2:
 
         if not mode:
             self._add_row_error(row, key, "Transportation mode is required.", suggestions=None)
-            row[key] = row[key]
+            row[key] = {"user_input": mode}
             return
 
         possible_modes = [e.value for e in SeaFclFreightRateTransportationMode]
@@ -841,7 +842,9 @@ class ValidateRmsCsv2:
             unit['user_input'] = None
             item['unit'] = unit
 
-        if not (item.get('currency') or {}).get('user_input'):
+        if (item.get('currency') or {}).get('id'):
+            pass
+        elif not (item.get('currency') or {}).get('user_input'):
             currency = self._add_nested_data_error(row, {}, "currency is required.", suggestions=None)
             currency['user_input'] = None
             item['currency'] = currency
@@ -905,4 +908,3 @@ class ValidateRmsCsv2:
         data['suggestions'] = {"values": suggestions}
         self.errors_count += 1
         return data
-
