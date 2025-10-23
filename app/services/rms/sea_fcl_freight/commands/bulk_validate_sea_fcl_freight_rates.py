@@ -1,4 +1,3 @@
-
 import copy
 import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -6,6 +5,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.extensions.utils.read_file import ReadFile
 
 import json
+import ast
+import uuid
+from typing import Any
 from app.constants.enums.rms_enums import (
     RateDetailSessionState
 )
@@ -17,7 +19,6 @@ from app.services.rms.repositories.rate_detail_repository import RateDetailRepos
 
 from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
 from app.services.rms.sea_fcl_freight.helper.validate_rms_csv_2 import ValidateRmsCsv2
-from app.services.rms.sea_fcl_freight.helper.validate_rms_csv_data import ValidateRmsCsvData
 from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
     BulkValidateSeaFclFreightRatesRequest,
     BulkValidateSeaFclFreightRatesResponse,
@@ -25,7 +26,7 @@ from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rate
 from app.utils.csv_manager import CSVManager
 from app.core.redis_cache import redis_cache
 from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount
-from app.utils.json_helper import deep_parse_json, get_int_value
+from app.utils.json_helper import deep_parse_json
 
 
 class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
@@ -94,20 +95,84 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         return rate_detail
 
     @staticmethod
-    def _prepare_row(row) -> dict:
-        row = row.to_dict()
-        for k, v in row.items():
-            if v in ["", "null", "[]", "{}"]:
-                row[k] = None
+    def _deep_parse_json_safe(obj: Any, _seen: set | None = None) -> Any:
+        """Recursively parse strings containing JSON or Python literals and protect against circular refs."""
+        if _seen is None:
+            _seen = set()
+        obj_id = id(obj)
+        if obj_id in _seen:
+            return obj
+        _seen.add(obj_id)
 
-        return deep_parse_json(row)
+        # Strings: try json then ast.literal_eval
+        if isinstance(obj, str):
+            s = obj.strip()
+            if not s:
+                return obj
+            # try JSON
+            try:
+                parsed = json.loads(s)
+            except Exception:
+                try:
+                    parsed = ast.literal_eval(s)
+                except Exception:
+                    return obj
+            return BulkValidateSeaFclFreightRates._deep_parse_json_safe(parsed, _seen)
+
+        # dict
+        if isinstance(obj, dict):
+            return {k: BulkValidateSeaFclFreightRates._deep_parse_json_safe(v, _seen) for k, v in obj.items()}
+
+        # list/tuple/set
+        if isinstance(obj, (list, tuple, set)):
+            container_type = type(obj)
+            parsed_list = [BulkValidateSeaFclFreightRates._deep_parse_json_safe(v, _seen) for v in obj]
+            return container_type(parsed_list)
+
+        return obj
+
+    @staticmethod
+    def _prepare_row(row) -> dict:
+        """Sanitize and deep-parse a pandas Series/row into native Python types.
+
+        - Normalize empty-like tokens to None (case-insensitive)
+        - Attempt to deep-parse nested JSON/Python-literal strings using project helper
+          and always post-process with a safe parser to ensure nested stringified objects are converted.
+        """
+        # convert pandas Series -> dict if needed
+        if hasattr(row, "to_dict"):
+            row = row.to_dict()
+
+        empty_tokens = {"", "null", "[]", "{}", "na", "n/a", "none", "nil", "nullptr"}
+
+        for k, v in list(row.items()):
+            # normalize string-like empties (case-insensitive)
+            if isinstance(v, str) and v.strip().lower() in empty_tokens:
+                row[k] = None
+                continue
+            # catch pandas NA / NaN (covers numpy.nan as well)
+            if pd.isna(v):
+                row[k] = None
+                continue
+
+        # First try the project's deep parser (may partially parse). Then always run a full recursive safe parser
+        # to convert any remaining stringified literals into native objects and prevent circular-ref errors.
+        try:
+            parsed = deep_parse_json(row)
+        except Exception:
+            parsed = row
+
+        # Always post-process with safe recursive parser to convert stringified dicts/lists remaining.
+        parsed = BulkValidateSeaFclFreightRates._deep_parse_json_safe(parsed)
+
+        return parsed
 
     @staticmethod
     def _prepare_batch(batch):
-        batch["error"] = pd.Series([{}] * len(batch), index=batch.index)
-        batch["is_valid"] = pd.Series([True] * len(batch), index=batch.index)
-        batch['row_uniq_id'] = batch.apply(lambda _: str(BulkValidateSeaFclFreightRates._generate_random_uuid()),
-                                           axis=1)
+        # initialize columns in a pandas-friendly way
+        batch["error"] = [{} for _ in range(len(batch))]
+        batch["is_valid"] = [True for _ in range(len(batch))]
+        batch['row_uniq_id'] = [str(uuid.uuid4()) for _ in range(len(batch))]
         return batch
 
     async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str) -> None:
