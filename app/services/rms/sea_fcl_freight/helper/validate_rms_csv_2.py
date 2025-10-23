@@ -109,7 +109,7 @@ class ValidateRmsCsv2:
         else:
             self._add_row_error(row, 'movement_type', f"Invalid movement type: {movement_type}", values)
 
-        row['movement_type'] = json.dumps(row["movement_type"])
+        row['movement_type'] = row["movement_type"]
 
     def _validate_validity_basis(self, row):
         validity_basis = str((row.get("validity_basis") or {}).get("user_input") or "").lower()
@@ -122,7 +122,7 @@ class ValidateRmsCsv2:
             row["validity_basis"] = {"user_input": validity_basis}
         else:
             self._add_row_error(row, 'validity_basis', f"Invalid validity basis: {validity_basis}", values)
-        row['validity_basis'] = json.dumps(row["validity_basis"])
+        row['validity_basis'] = row["validity_basis"]
 
     async def _validate_free_days(self, row: dict[str, Any], key: str) -> None:
         free_days = row[key]
@@ -152,12 +152,12 @@ class ValidateRmsCsv2:
         elif user_input == SeaFclFreightRateFreeDaysType.SPLIT.value:
             free_days.setdefault("total_free_days", {"user_input": 0})
 
-        row[key] = json.dumps(free_days)
+        row[key] = free_days
 
     async def _validate_added_services(self, row: dict[str, Any]) -> None:
         added_services = row.get("added_services")
 
-        row["added_services"] = json.dumps(added_services)
+        row["added_services"] = added_services
 
 
 
@@ -350,7 +350,7 @@ class ValidateRmsCsv2:
             if not loc["main_location"]:
                 row[key] = row.get(key)
                 self._add_row_error(row, key, f"location {val} is not found", loc["suggestions"])
-                row[key] = json.dumps(row[key])
+                row[key] = row[key]
 
         if not origin_location3:
             self._add_row_error(row, 'origin_location3', f"Seaport name is required", suggestions=None)
@@ -470,7 +470,7 @@ class ValidateRmsCsv2:
 
         val = (row.get(key) or {}).get('user_input')
 
-        movement_type = json.loads(row.get("movement_type")).get('user_input')
+        movement_type = (row.get("movement_type") or {}).get('user_input')
 
         if not val:
             if movement_type == SeaFclFreightRateMovementType.TRANS.value:
@@ -646,7 +646,7 @@ class ValidateRmsCsv2:
 
         cleaned_services = safe_copy(row['services'])
         json_str = json.dumps(cleaned_services, indent=2)
-        row['services'] = json_str
+        row['services'] = cleaned_services
 
     @staticmethod
     def _search_location(filters) -> dict[str, Any]:
@@ -688,7 +688,7 @@ class ValidateRmsCsv2:
 
         if not mode:
             self._add_row_error(row, key, "Transportation mode is required.", suggestions=None)
-            row[key] = json.dumps(row[key])
+            row[key] = row[key]
             return
 
         possible_modes = [e.value for e in SeaFclFreightRateTransportationMode]
@@ -700,7 +700,7 @@ class ValidateRmsCsv2:
                                 suggestions=None)
         else:
             row[key] = {"user_input": mode}
-        row[key] = json.dumps(row[key])
+        row[key] = row[key]
         return row
 
     @staticmethod
@@ -895,3 +895,4 @@ class ValidateRmsCsv2:
         data['suggestions'] = {"values": suggestions}
         self.errors_count += 1
         return data
+

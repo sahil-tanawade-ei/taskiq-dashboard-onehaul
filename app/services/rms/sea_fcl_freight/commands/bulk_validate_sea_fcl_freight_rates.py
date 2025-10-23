@@ -65,7 +65,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 row_copy = await rms_csv_validator._validate_row(row_copy)
 
                 # stringify nested dict/list columns safely to avoid JSON serialization errors later
-                #row_copy = BulkValidateSeaFclFreightRates._stringify_row_json(row_copy)
+                row_copy = BulkValidateSeaFclFreightRates._stringify_row_json(row_copy)
 
                 new_df = pd.concat([new_df, pd.DataFrame([row_copy])], ignore_index=True)
 
