@@ -23,6 +23,8 @@ class DeactivateClusterLocation(AsyncBaseCommand):
         else:
             mapping_id = [self.request_dto.location_mapping_id]
             
+        state = self.request_dto.state
+        
         query = select(TenantLocationMapping).where(
             TenantLocationMapping.id.in_(mapping_id)
         )
@@ -31,6 +33,6 @@ class DeactivateClusterLocation(AsyncBaseCommand):
         location_mappings = result.scalars().all()
 
         for mappings in location_mappings:
-            await self.repo.mark_as_inactive(mappings)
+            await self.repo.mark_as_inactive(mappings ,state)
             
         return DeactivateClusterLocationResponse.model_validate(self.request_dto)

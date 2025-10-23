@@ -1,9 +1,9 @@
 from sqlalchemy.future import select
-from sqlalchemy import String, Table, exists
+from sqlalchemy import String, Table, exists, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.sql import Select, or_, and_, func, cast
 from app.core.error_handler import AppValidationError
-from app.constants.enums.location_enums import CreateCluster
+from app.constants.enums.location_enums import CreateCluster, ClusterMapping
 from app.extensions.base_repository import BaseRepository
 from app.services.users.models.user import User
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
@@ -26,6 +26,17 @@ class LocationClusterMappingRepository(BaseRepository):
         await self.db_session.flush()
         return mappings
     
+    async def mapping_status(self, cluster_id, location_id, draft_state, active_state):
+        await self.db_session.execute(
+            update(TenantLocationMapping)
+            .where(
+                TenantLocationMapping.object_id == cluster_id,
+                TenantLocationMapping.state == draft_state
+            )
+            .values(state=active_state,parent_location_id=location_id)
+        )
+        await self.db_session.flush()
+        
     async def update_location_mapping_cluster(self, location_cluster_id: int, dto: UpdateLocationClusterDetailRequestDto) -> TenantLocationMapping:
         try:
             location_cluster = await self.find_by('id', location_cluster_id)
@@ -42,9 +53,9 @@ class LocationClusterMappingRepository(BaseRepository):
         except Exception as e:
             raise e
 
-    async def mark_as_inactive(self, cluster_location: TenantLocationMapping) -> CreateLocationClusterMappingRequestDto:
+    async def mark_as_inactive(self, cluster_location: TenantLocationMapping, state: ClusterMapping) -> CreateLocationClusterMappingRequestDto:
         
-        cluster_location.state = CreateCluster.INACTIVE.value
+        cluster_location.state = state
         updated_cluster_location = await self.update_columns(cluster_location)
         
         return CreateLocationClusterMappingRequestDto.model_validate(updated_cluster_location)

@@ -39,6 +39,16 @@
       }
     }
   },
+    "deactivate_cluster": {
+    "method": "PATCH",
+    "description": "Delete a cluster",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
   "list_available_locations_clusters": {
     "method": "POST",
     "description": "List all Locations for Cluster",

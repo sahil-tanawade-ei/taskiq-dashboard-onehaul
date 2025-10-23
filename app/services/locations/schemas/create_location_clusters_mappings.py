@@ -17,10 +17,10 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
 class CreateLocationClusterMappingRequestDto(BaseSchema):
     id: int
     location_ids: list[int] | None = None
-    state: CreateCluster
+    state: CreateCluster | None = None
     filters: AllowedFilterFields | None = None
     
-class CreateLocationClusterDetailResponseDto(BaseSchema):
+class CreateLocationClusterMappingResponseDto(BaseSchema):
     id: int
     name: str
     message: str | None = "Location Cluster Detail created successfully"

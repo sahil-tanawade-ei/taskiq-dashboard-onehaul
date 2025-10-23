@@ -12,6 +12,7 @@ from app.services.locations.models.tenant_location_mappings import TenantLocatio
 from app.services.locations.schemas.create_tenant_location import CreateLocationRequestDto
 from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
 from app.services.locations.repositories.tenant_location_repository import TenantLocationRepository
+from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
 from app.services.locations.schemas.create_location_clusters import CreateClusterTenantLocationRequestDto, CreateClusterTenantLocationResponseDto
 from app.core.error_handler import AppValidationError
 from utility_app.constants.enums.location_enums import LocationType
@@ -26,6 +27,7 @@ class CreateClusterTenantLocation(AsyncBaseCommand):
         self.db_session = db_session
         self.location_cluster_repo = LocationClusterRepository(db_session)
         self.location_repo = TenantLocationRepository(db_session)
+        self.location_cluster_mapping_repo = LocationClusterMappingRepository(db_session)
 
     async def execute(self) -> CreateClusterTenantLocationResponseDto:
         dto = self.request_dto
@@ -49,15 +51,7 @@ class CreateClusterTenantLocation(AsyncBaseCommand):
         draft_state = CreateCluster.DRAFT.value
         active_state = CreateCluster.ACTIVE.value
 
-        await self.db_session.execute(
-            update(TenantLocationMapping)
-            .where(
-                TenantLocationMapping.object_id == cluster_id,
-                TenantLocationMapping.state == draft_state
-            )
-            .values(state=active_state,parent_location_id=location.id)
-        )
-        await self.db_session.flush()
+        await self.location_cluster_mapping_repo.mapping_status(cluster_id, location.id, draft_state, active_state)
         
         await CreateLocation(request_dto=CreateLocationRequestDto(
             name=location.name,

@@ -8,9 +8,9 @@ from app.services.locations.schemas.deactivate_cluster_location import (
     DeactivateClusterLocationRequest,
     DeactivateClusterLocationResponse,
 )
-from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
+from app.services.locations.location_api_router import LocationAPIRouter
 
-router = SeaFclFreightApiRouter()
+router = LocationAPIRouter()
 
 
 @router.patch("/deactivate_cluster_locations", response_model=DeactivateClusterLocationResponse)

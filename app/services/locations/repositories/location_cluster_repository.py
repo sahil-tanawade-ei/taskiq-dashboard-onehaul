@@ -40,6 +40,13 @@ class LocationClusterRepository(BaseRepository):
             return location
         except Exception as e:
             raise e
+
+    async def mark_as_inactive(self, cluster: TenantLocationClusters) -> CreateLocationClusterDetailRequestDto:
+        
+        cluster.state = CreateCluster.INACTIVE.value
+        updated_cluster = await self.update_columns(cluster)
+        
+        return CreateLocationClusterDetailRequestDto.model_validate(updated_cluster)
         
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:

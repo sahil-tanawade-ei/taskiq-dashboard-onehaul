@@ -7,7 +7,7 @@ from app.services.locations.models.tenant_location_mappings import TenantLocatio
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.schemas.create_location_clusters_mappings import (
     CreateLocationClusterMappingRequestDto,
-    CreateLocationClusterDetailResponseDto,
+    CreateLocationClusterMappingResponseDto,
     DirectFilterFields,
     IndirectFilterFields
 )
@@ -21,7 +21,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
         self.request_dto = request_dto
         self.repo = LocationClusterMappingRepository(db_session)
 
-    async def execute(self) -> CreateLocationClusterDetailResponseDto:
+    async def execute(self) -> CreateLocationClusterMappingResponseDto:
         dto = self.request_dto
         filters = self.request_dto.filters
         object_id = int(dto.id)
@@ -57,7 +57,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
             location_ids.add(row)
 
         if not location_ids:
-            return CreateLocationClusterDetailResponseDto(
+            return CreateLocationClusterMappingResponseDto(
                 id=object_id,
                 name="",
                 message="0 mappings created"
@@ -79,7 +79,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
 
         created = await self.repo.bulk_create_mappings(to_create)
 
-        return CreateLocationClusterDetailResponseDto(
+        return CreateLocationClusterMappingResponseDto(
             id=object_id,
             name="",
             message=f"{len(created)} mappings created"
