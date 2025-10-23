@@ -111,14 +111,13 @@ class ValidateRmsCsv2:
 
     def _validate_validity_basis(self, row):
         validity_basis = str((row.get("validity_basis") or {}).get("user_input") or "").lower()
-
         values = list(SeaFclFreightRateValidityBasis._value2member_map_)
 
         if validity_basis not in values:
             validity_basis = FuzzyMatcher(values).get_best_match(validity_basis)
 
         if validity_basis in values:
-            row["validity_basis"] = validity_basis
+            row["validity_basis"] = {"user_input": validity_basis}
         else:
             self._add_row_error(row, 'validity_basis', f"Invalid validity basis: {validity_basis}", values)
 
