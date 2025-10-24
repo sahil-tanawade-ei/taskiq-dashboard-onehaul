@@ -763,7 +763,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         valid_services = [s.value for s in ServiceType]
 
-        is_valid = True
+        is_valid = row.get('is_valid')
 
         for service, data in services.items():
             service_name = ServiceType.SEA_FCL_FREIGHT.value if (
