@@ -3,6 +3,10 @@ from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListR
 from datetime import datetime
 from typing import Optional
 
+from app.services.organization.schemas.organization import OrganizationReadSummary
+from app.services.rms.schemas.rate_detail import RateDetailRead
+from app.services.users.schemas.user_schema import UserReadSummary
+
 
 class DirectFilterFields(BaseSchema):
     rate_addition_mode: RateAdditionMode = RateAdditionMode.MANUAL_BULK_ADD
@@ -28,17 +32,17 @@ class RateDetailSessionRead(BaseSchema):
     updated_at: datetime | None = None
 
 
-class RateDetailWithSessions(BaseSchema):
-    id: int
-    rate_addition_mode: Optional[str] = None
-    sessions: list[RateDetailSessionRead] | None = None
-
+class RateDetailWithSessions(RateDetailRead):
+    session: RateDetailSessionRead | None = None
+    added_by_user: UserReadSummary | None = None
+    organization: OrganizationReadSummary | None = None
 
 class ListSeaFclDraftRateDetailsRequest(BaseListRequestDto):
     filters: AllFilterFields | None = None
     include_sessions: bool = False
+    current_entity_id: int | None = None
     draft_rates: bool = False
 
 
 class ListSeaFclDraftRateDetailsResponse(BaseListResponseDto):
-    data: list[int] | list[RateDetailWithSessions] | None = None
+    data: list[RateDetailWithSessions] | None = None
