@@ -1,0 +1,56 @@
+from sqlalchemy import exists, and_
+from sqlalchemy.future import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from app.constants.enums.rms_enums import RateDetailSessionSessionType
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.models.rate_detail import RateDetail
+from app.services.rms.models.rate_detail_session import RateDetailSession
+from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
+from app.services.rms.sea_fcl_freight.schemas.list_sea_fcl_rate_details_schema import (
+    ListSeaFclDraftRateDetailsResponse, DirectFilterFields, IndirectFilterFields,
+    ListSeaFclDraftRateDetailsRequest)
+
+
+class ListSeaFclFreightRateDetails(AsyncBaseCommand):
+    def __init__(self, request_dto: ListSeaFclDraftRateDetailsRequest, db_session: AsyncSession):
+        super().__init__(db_session=db_session)
+        self.request_dto = request_dto
+        self.rate_detail_repo = RateDetailRepository(db_session=db_session)
+
+    async def execute(self) -> ListSeaFclDraftRateDetailsResponse:
+        filters = self.request_dto.filters or {}
+        page = max(self.request_dto.page, 1)
+        page_limit = self.request_dto.page_limit
+        sort_by = self.request_dto.sort_by
+        sort_order = self.request_dto.sort_order
+
+        query = select(RateDetail).options(selectinload(RateDetail.rate_detail_sessions))
+
+        if self.request_dto.draft_rates:
+            completed_exists = exists().where(
+                and_(
+                    RateDetailSession.rate_detail_id == RateDetail.id,
+                    RateDetailSession.session_type == RateDetailSessionSessionType.COMPLETED.value,
+                )
+            )
+            query = select(RateDetail).where(~completed_exists).options(selectinload(RateDetail.rate_detail_sessions))
+
+        query = self.rate_detail_repo.apply_direct_filter(query, filters, DirectFilterFields.model_fields.keys())
+        query = self.rate_detail_repo.apply_indirect_filter(query, filters, IndirectFilterFields.model_fields.keys())
+
+        total_count = await self.rate_detail_repo.find_total_count_by_query(query)
+
+        query = self.rate_detail_repo.apply_sorting(query, sort_by, sort_order)
+        query = query.offset((page - 1) * page_limit).limit(page_limit)
+
+        data = await self.rate_detail_repo.execute_query(query)
+
+        return ListSeaFclDraftRateDetailsResponse(
+            data=[x.id for x in data],
+            total_count=total_count,
+            page=page,
+            page_limit=page_limit,
+            total_pages=(total_count + page_limit - 1) // page_limit,
+        )

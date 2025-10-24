@@ -224,5 +224,25 @@
         "allowed": true
       }
     }
+  },
+  "list_sea_fcl_rate_details": {
+    "method": "POST",
+    "description": "List Sea Fcl Rate details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "save_rate_detail": {
+    "method": "POST",
+    "description": "Save Rate Detail",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

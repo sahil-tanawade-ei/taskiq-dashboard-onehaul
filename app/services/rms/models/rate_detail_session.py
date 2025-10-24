@@ -1,5 +1,6 @@
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column, validates
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, validates, relationship
 
 from app.constants.enums.rms_enums import (
     RateDetailSessionDataFormat,
@@ -14,11 +15,16 @@ class RateDetailSession(PrimaryDbBaseModel):
     __tablename__ = "rate_detail_sessions"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    rate_detail_id: Mapped[int] = mapped_column(nullable=False, index=True)
+    rate_detail_id: Mapped[int] = mapped_column(ForeignKey("rate_details.id"), nullable=False, index=True)
     session_type: Mapped[str] = mapped_column(nullable=False, index=True)
     state: Mapped[str] = mapped_column(nullable=True, index=True)
     data_format: Mapped[str] = mapped_column(nullable=False)
     content: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+
+
+    # ========== Relationships ==========
+
+    rate_detail: Mapped["RateDetail"] = relationship("RateDetail", back_populates="rate_detail_sessions", foreign_keys=[rate_detail_id])
 
     def __repr__(self):
         return (
