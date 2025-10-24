@@ -65,7 +65,7 @@ class CreateRateDetail(AsyncBaseCommand):
                 "session_type": RateDetailSessionSessionType.INITIAL.value,
                 "data_format": RateDetailSessionDataFormat.CSV.value,
                 "state": RateDetailSessionState.IN_PROGRESS.value,
-                "content": {"data": None}
+                "content": {"data": self.request_dto.csv_url},
             }
         )
 

@@ -74,11 +74,11 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
         if new_df.empty:
             return
 
-        draft_rate_detail = await self.create_rate_details()
+        df_csv_url = self._create_draft_rate_detail_session(new_df)
+
+        draft_rate_detail = await self.create_rate_details(df_csv_url)
 
         await self.create_rate_one_assist_detail(draft_rate_detail)
-
-        await self._create_draft_rate_detail_session(draft_rate_detail.id, new_df)
 
     async def create_rate_one_assist_detail(self, draft_rate_detail):
         one_assist = await self.one_assist_repo.find_by('rate_detail_id', self.request_dto.rate_detail_id)
@@ -90,32 +90,22 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
             return await CreateRateOneAssistDetail(request=self.request, db_session=self.db_session,
                                                    request_dto=dto).run()
 
-    async def create_rate_details(self) -> CreateRateDetailResponse:
+    async def create_rate_details(self, df_csv_url: str) -> CreateRateDetailResponse:
         rate_detail = await self.detail_repo.find_by("id", self.request_dto.rate_detail_id)
-
-        request_dto = CreateRateDetailRequest(**rate_detail.to_dict())
+        rate_detail_dto = rate_detail.to_dict()
+        rate_detail_dto['csv_url'] = df_csv_url
+        request_dto = CreateRateDetailRequest(**rate_detail_dto)
         response = await CreateRateDetail(request=self.request, db_session=self.db_session,
                                           request_dto=request_dto).run()
         return response
 
-    async def _create_draft_rate_detail_session(self, rate_detail_id: int, new_df
-                                                ) -> CreateRateDetailSessionResponse:
+    def _create_draft_rate_detail_session(self, new_df: str) -> str:
 
         csv_manager = CSVManager()
 
         df_csv_url = csv_manager.df_to_csv_url(
             new_df,
-            filename=f"bulk-sea-fcl-freight-rates-validated-{rate_detail_id}.csv"
+            filename=f"bulk-sea-fcl-freight-rates-validated-draft-{self.request_dto.rate_detail_id}.csv"
         )
 
-        create_dto = CreateRateDetailSessionRequest.model_validate(
-            {
-                "rate_detail_id": rate_detail_id,
-                "session_type": RateDetailSessionSessionType.INITIAL,
-                "data_format": "csv",
-                "content": {"data": df_csv_url},
-                "state": RateDetailSessionState.IN_PROGRESS
-            }
-        )
-
-        return await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
+        return df_csv_url

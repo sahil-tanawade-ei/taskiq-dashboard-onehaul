@@ -24,6 +24,7 @@ class CreateRateDetailRequest(BaseSchema):
     remarks: str | None = None
     primary_service: ServiceType
     rate_proofs: list[RateDetailRateProof] | None = None
+    csv_url: str | None = None
 
 
 class CreateRateDetailResponse(BaseSchema):
