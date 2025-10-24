@@ -111,10 +111,10 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
         create_dto = CreateRateDetailSessionRequest.model_validate(
             {
                 "rate_detail_id": rate_detail_id,
-                "session_type": RateDetailSessionSessionType.VALIDATION,
+                "session_type": RateDetailSessionSessionType.INITIAL,
                 "data_format": "csv",
                 "content": {"data": df_csv_url},
-                "state": RateDetailSessionState.ACTIVE
+                "state": RateDetailSessionState.IN_PROGRESS
             }
         )
 
