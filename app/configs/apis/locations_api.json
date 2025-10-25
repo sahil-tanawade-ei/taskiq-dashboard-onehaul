@@ -118,6 +118,16 @@
         "allowed": true
       }
     }
+  },
+  "download_cluster_locations": {
+    "method": "POST",
+    "description": "Download Cluster Locations",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 

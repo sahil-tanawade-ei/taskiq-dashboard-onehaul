@@ -5,22 +5,25 @@ from app.constants.enums.location_enums import CreateCluster
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
-from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
+from app.services.locations.repositories.location_cluster_mapping_repository import (
+    LocationClusterMappingRepository,
+)
 from app.services.locations.schemas.list_cluster_locations import (
     ListClusterLocationsRequestDto,
     ListClusterLocationsResponseDto,
     DirectFilterFields,
     IndirectFilterFields,
-    ListLocationWithMappingRead
+    ListLocationWithMappingRead,
 )
 
 
 class ListClusterLocations(AsyncBaseCommand):
-    def __init__(self, request_dto: ListClusterLocationsRequestDto, db_session: AsyncSession):
+    def __init__(self, request_dto: ListClusterLocationsRequestDto, db_session: AsyncSession, page_download = False):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
         self.db_session = db_session
         self.repo = LocationClusterMappingRepository(db_session)
+        self.page_download = page_download
 
     async def execute(self) -> ListClusterLocationsResponseDto:
         filters = self.request_dto.filters or {}
@@ -36,7 +39,7 @@ class ListClusterLocations(AsyncBaseCommand):
             .where(
                 and_(
                     TenantLocationMapping.object_id == self.request_dto.id,
-                    TenantLocationMapping.state.in_(valid_states)
+                    TenantLocationMapping.state.in_(valid_states),
                 )
             )
             .options(
@@ -46,32 +49,36 @@ class ListClusterLocations(AsyncBaseCommand):
             )
         )
 
-        query = self.repo.apply_direct_filter(query, filters, DirectFilterFields.model_fields.keys())
-        query = self.repo.apply_indirect_filter(query, filters, IndirectFilterFields.model_fields.keys())
-        query = query.offset((page - 1) * page_limit).limit(page_limit)
+        query = self.repo.apply_direct_filter(
+            query, filters, DirectFilterFields.model_fields.keys()
+        )
+        query = self.repo.apply_indirect_filter(
+            query, filters, IndirectFilterFields.model_fields.keys()
+        )
+        total_count = await self.repo.find_total_count_by_query(query)
+        if not self.page_download:
+            query = query.offset((page - 1) * page_limit).limit(page_limit)
         query = self.repo.apply_sorting(query, sort_by, sort_order)
         res = await self.db_session.execute(query)
         rows = res.all()
-        total_count = await self.repo.find_total_count_by_query(query)
-        
+
         data = []
-        
+
         for row in rows:
-    
             loc_obj = row[0]
             mapping_id = row[1]
 
             loc_dict = ListLocationWithMappingRead.model_validate(loc_obj).model_dump()
-            loc_dict['location_mapping_id'] = mapping_id
+            loc_dict["location_mapping_id"] = mapping_id
 
             data.append(ListLocationWithMappingRead.model_validate(loc_dict))
-        
+
         resp = ListClusterLocationsResponseDto(
             data=data,
             total_count=total_count,
             page=page,
-            page_limit=page_limit,
-            total_pages=(total_count + page_limit - 1) // page_limit,
+            page_limit=page_limit if page_limit else total_count,
+            total_pages=(total_count + page_limit - 1) // page_limit if page_limit else 1,
         )
 
         return resp
