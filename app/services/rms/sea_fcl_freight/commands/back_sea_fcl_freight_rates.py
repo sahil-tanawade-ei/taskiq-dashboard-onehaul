@@ -32,8 +32,6 @@ class BackSeaFclFreightRates(AsyncBaseCommand):
             db_session=self.db_session, request_dto=get_request_dto
         ).run()
 
-        csv_url = self.request_dto.csv_url
-
         current_session_type = current_rate_detail_session.session_type
 
         if current_session_type == RateDetailSessionSessionType.INITIAL.value:

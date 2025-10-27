@@ -39,15 +39,22 @@ class RateDetailSessionRepository(BaseRepository):
         except SQLAlchemyError as e:
             raise AppDatabaseError(details={"error": str(e)}) from e
 
-    async def get_session_(self, rate_detail_id: int,
-                           session_type: RateDetailSessionSessionType = RateDetailSessionSessionType.INITIAL.value,
-                           order_by: str = 'asc') -> RateDetailSessionRead | None:
+    async def get_session_with_type(self, rate_detail_id: int,
+                                    session_type: RateDetailSessionSessionType,
+                                    order_by: str = 'asc') -> RateDetailSessionRead | None:
         try:
+            direction = (order_by or 'asc').lower()
+            if direction == 'desc':
+                order_clause = RateDetailSession.created_at.desc()
+            else:
+                order_clause = RateDetailSession.created_at.asc()
+
             query = (
-                select(RateDetailSession).where(RateDetailSession.rate_detail_id == rate_detail_id).where(
-                    RateDetailSession.session_type == session_type.value).order_by(
-                    RateDetailSession.created_at.asc()).limit(
-                    1)
+                select(RateDetailSession)
+                .where(RateDetailSession.rate_detail_id == rate_detail_id)
+                .where(RateDetailSession.session_type == session_type.value)
+                .order_by(order_clause)
+                .limit(1)
             )
 
             rate_detail_sessions = await self.execute_query(query)
@@ -89,9 +96,15 @@ class RateDetailSessionRepository(BaseRepository):
             raise AppDatabaseError(details={"error": str(e)}) from e
 
     async def get_session_with_type(self, rate_detail_id: int,
-                                    session_type: RateDetailSessionSessionType = RateDetailSessionSessionType.INITIAL.value,
+                                    session_type: RateDetailSessionSessionType | str = RateDetailSessionSessionType.INITIAL,
                                     order_by: str = 'asc') -> RateDetailSessionRead | None:
         try:
+            # normalize session_type to string value if enum provided
+            if isinstance(session_type, RateDetailSessionSessionType):
+                session_type_value = session_type.value
+            else:
+                session_type_value = session_type
+
             direction = (order_by or 'asc').lower()
             if direction == 'desc':
                 order_clause = RateDetailSession.created_at.desc()
@@ -101,7 +114,7 @@ class RateDetailSessionRepository(BaseRepository):
             query = (
                 select(RateDetailSession)
                 .where(RateDetailSession.rate_detail_id == rate_detail_id)
-                .where(RateDetailSession.session_type == session_type)
+                .where(RateDetailSession.session_type == session_type_value)
                 .order_by(order_clause)
                 .limit(1)
             )
