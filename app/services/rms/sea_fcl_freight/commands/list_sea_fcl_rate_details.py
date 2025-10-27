@@ -33,24 +33,7 @@ class ListSeaFclFreightRateDetails(AsyncBaseCommand):
                 selectinload(RateDetail.added_by_user),
                 selectinload(RateDetail.organization),
             )
-            .where(
-                and_(
-                    RateDetail.rate_addition_mode == RateAdditionMode.BULK_ADD.value,
-                    RateDetail.state == RateDetailState.DRAFT.value,
-                )
-            )
         )
-
-        if self.request_dto.draft_rates:
-            completed_exists = exists().where(
-                and_(
-                    RateDetailSession.rate_detail_id == RateDetail.id,
-                    RateDetailSession.session_type == RateDetailSessionSessionType.COMPLETED.value,
-                )
-            )
-            query = select(RateDetail).where(~completed_exists).options(selectinload(RateDetail.rate_detail_sessions),
-                                                                        selectinload(RateDetail.added_by_user),
-                                                                        selectinload(RateDetail.organization))
 
         query = self.rate_detail_repo.apply_direct_filter(query, filters, DirectFilterFields.model_fields.keys())
         query = self.rate_detail_repo.apply_indirect_filter(query, filters, IndirectFilterFields.model_fields.keys())
