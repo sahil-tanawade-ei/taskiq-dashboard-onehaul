@@ -1,4 +1,4 @@
-from app.constants.enums.rms_enums import RateAdditionMode, RateDetailSessionSessionType
+from app.constants.enums.rms_enums import RateAdditionMode, RateDetailSessionSessionType, RateDetailState
 from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
 from datetime import datetime
 from typing import Optional
@@ -10,10 +10,11 @@ from app.services.users.schemas.user_schema import UserReadSummary
 
 class DirectFilterFields(BaseSchema):
     rate_addition_mode: RateAdditionMode = RateAdditionMode.MANUAL_BULK_ADD
+    state: RateDetailState | None = None
 
 
 class IndirectFilterFields(BaseSchema):
-    session_type: RateDetailSessionSessionType | None = None
+    pass
 
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):

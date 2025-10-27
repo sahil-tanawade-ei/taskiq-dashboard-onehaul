@@ -28,7 +28,7 @@ class UpdateSeaFclFreightRateDetails(AsyncBaseCommand):
                     RateDetail.rate_addition_mode == RateAdditionMode.BULK_ADD.value)
                 .values(state=RateDetailState.INACTIVE.value)
             )
-        elif isinstance(rate_detail_ids, (list, tuple)) and len(rate_detail_ids) > 0:
+        elif len(rate_detail_ids) > 0:
             stmt = (
                 update(RateDetail)
                 .where(RateDetail.id.in_(rate_detail_ids), RateDetail.state == RateDetailState.DRAFT.value).where(
