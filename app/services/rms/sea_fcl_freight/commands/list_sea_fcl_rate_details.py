@@ -3,7 +3,7 @@ from sqlalchemy.future import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.constants.enums.rms_enums import RateDetailSessionSessionType
+from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateAdditionMode, RateDetailState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.models.rate_detail import RateDetail
 from app.services.rms.models.rate_detail_session import RateDetailSession
@@ -26,9 +26,20 @@ class ListSeaFclFreightRateDetails(AsyncBaseCommand):
         sort_by = self.request_dto.sort_by
         sort_order = self.request_dto.sort_order
 
-        query = select(RateDetail).options(selectinload(RateDetail.rate_detail_sessions),
-                                           selectinload(RateDetail.added_by_user),
-                                           selectinload(RateDetail.organization))
+        query = (
+            select(RateDetail)
+            .options(
+                selectinload(RateDetail.rate_detail_sessions),
+                selectinload(RateDetail.added_by_user),
+                selectinload(RateDetail.organization),
+            )
+            .where(
+                and_(
+                    RateDetail.rate_addition_mode == RateAdditionMode.BULK_ADD.value,
+                    RateDetail.state == RateDetailState.DRAFT.value,
+                )
+            )
+        )
 
         if self.request_dto.draft_rates:
             completed_exists = exists().where(
@@ -61,7 +72,8 @@ class ListSeaFclFreightRateDetails(AsyncBaseCommand):
             total_pages=(total_count + page_limit - 1) // page_limit,
         )
 
-    def arrange_rate_details_with_sessions(self, rate_details) -> list:
+    @staticmethod
+    def arrange_rate_details_with_sessions(rate_details) -> list:
         results = []
         for rate_detail in rate_details:
             result = RateDetailWithSessions.model_validate(rate_detail)
