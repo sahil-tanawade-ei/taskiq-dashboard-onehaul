@@ -32,11 +32,14 @@ class GetCurrentRateDetailSession(AsyncBaseCommand):
 
         response = GetCurrentRateDetailSessionResponse.model_validate(rate_detail_session)
 
-        # if rate_detail_session.state == RateDetailSessionState.IN_PROGRESS.value:
-        #     processing_counts = await redis_cache.get(f"{self.request_dto.rate_detail_id}-rates-validation-counts")
-        #
-        #     if processing_counts:
-        #         processing_counts = json.loads(processing_counts)
+        if rate_detail_session.state == RateDetailSessionState.IN_PROGRESS.value:
+            processing_counts = await redis_cache.get(f"{self.request_dto.rate_detail_id}-rates-validation-counts")
+
+            if processing_counts:
+                processing_counts = json.loads(processing_counts) or {}
+                response.total_rates = processing_counts.get('total_rates')
+                response.processed_rates = processing_counts.get('processed_rates')
+                response.errors_count = processing_counts.get('errors_count')
 
         if self.request_dto.charge_codes_required:
             charge_codes = await self.fetch_charge_codes(rate_detail_session)
