@@ -9,10 +9,13 @@ from app.services.locations.schemas.create_location_clusters_mappings import (
     CreateLocationClusterMappingRequestDto,
     CreateLocationClusterMappingResponseDto,
     DirectFilterFields,
-    IndirectFilterFields
+    IndirectFilterFields, 
+    AllowedFilterFields
 )
 from app.constants.enums.location_enums import CreateCluster
 from utility_app.constants.enums.location_enums import LocationType
+from app.core.error_handler import AppValidationError
+from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
 
 
 class CreateLocationClusterMappings(AsyncBaseCommand):
@@ -20,6 +23,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
         self.repo = LocationClusterMappingRepository(db_session)
+        self.repo_location_cluster = LocationClusterRepository(db_session)
 
     async def execute(self) -> CreateLocationClusterMappingResponseDto:
         dto = self.request_dto
@@ -33,7 +37,27 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
                     location_ids.add(int(loc_id))
                     
         mapping_alias = aliased(TenantLocationMapping)    
-            
+        
+        cluster = await self.repo_location_cluster.find_by_id(object_id)
+        if not cluster:
+            raise AppValidationError(details={"cluster_id": "Cluster not found."})
+        
+        
+        cluster_types = cluster.cluster_location_types or []
+        
+        location_type = None
+        location_facility_type = None
+        
+        for loc_type in cluster_types:
+            location_type = loc_type if loc_type in ["postal_code"] else None
+            location_facility_type = loc_type if loc_type in ["seaport", "icd"] else None
+
+        if filters is None:
+            filters = AllowedFilterFields()
+
+        filters.type = location_type
+        filters.facility_type = location_facility_type
+        
         query = select(TenantLocation.id).select_from(TenantLocation)
         
         valid_states = [CreateCluster.ACTIVE.value, CreateCluster.DRAFT.value]
@@ -48,7 +72,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
         
         if location_ids:
             query = self.apply_location_ids_filter(query,location_ids)
-            
+
         query = self.repo.apply_direct_filter(query, filters, DirectFilterFields.model_fields.keys())
         query = self.repo.apply_indirect_filter(query, filters, IndirectFilterFields.model_fields.keys())
 
