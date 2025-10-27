@@ -822,7 +822,7 @@ class ValidateRmsCsv2:
         value_input = value.get('user_input')
 
         if value_input:
-            value_input = self._add_nested_data_error(row, item.get('value'),
+            value_input = self._add_nested_data_error(row, item.get('value') or {},
                                                       "Already included in freight, value must be empty.",
                                                       suggestions=None)
             item['value'] = value_input
@@ -831,7 +831,7 @@ class ValidateRmsCsv2:
         currency_input = currency.get('user_input')
 
         if currency_input:
-            currency = self._add_nested_data_error(row, item.get('currency'),
+            currency = self._add_nested_data_error(row, item.get('currency') or {},
                                                    "Already included in freight, currency must be empty.",
                                                    suggestions=None)
             item['currency'] = currency
@@ -849,7 +849,7 @@ class ValidateRmsCsv2:
             currency['user_input'] = None
             item['currency'] = currency
         else:
-            currency = self._get_currency_value((item.get('currency') or {}).get('user_input'))
+            currency = self._get_currency_value(str((item.get('currency') or {}).get('user_input')))
 
             if currency["main_currency"]:
                 item["currency"] = currency["main_currency"]
