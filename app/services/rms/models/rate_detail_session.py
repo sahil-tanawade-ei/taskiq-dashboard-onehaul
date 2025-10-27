@@ -20,6 +20,7 @@ class RateDetailSession(PrimaryDbBaseModel):
     state: Mapped[str] = mapped_column(nullable=True, index=True)
     data_format: Mapped[str] = mapped_column(nullable=False)
     content: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    stats: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
 
 
     # ========== Relationships ==========
