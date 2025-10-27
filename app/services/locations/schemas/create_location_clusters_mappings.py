@@ -1,5 +1,6 @@
 from app.constants.enums.location_enums import CreateCluster
 from app.extensions.base_schema import BaseSchema
+from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 
 class DirectFilterFields(BaseSchema):
     pass
@@ -10,6 +11,8 @@ class IndirectFilterFields(BaseSchema):
     except_ids: int | list[int] | None = None
     region_id: int | list[int] | None = None
     country_id: int | list[int] | None = None
+    type: LocationType | list[LocationType] | None = None
+    facility_type: LocationFacilityType | list[LocationFacilityType] | None = None
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
     pass

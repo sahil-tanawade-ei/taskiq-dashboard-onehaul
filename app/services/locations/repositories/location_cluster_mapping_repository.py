@@ -102,3 +102,19 @@ class LocationClusterMappingRepository(BaseRepository):
         )
 
         return query.where(exists(subq))
+    
+    @staticmethod
+    def apply_facility_type_filter(query: Select, facility_type: str) -> Select:
+        return query.where(
+            or_(
+                TenantLocation.facility_type == facility_type
+            )
+        )
+    
+    @staticmethod
+    def apply_type_filter(query: Select, type: str) -> Select:
+        return query.where(
+            or_(
+                TenantLocation.type == type
+            )
+        )
