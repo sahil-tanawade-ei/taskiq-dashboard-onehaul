@@ -11,7 +11,7 @@ from app.services.locations.schemas.list_cluster_locations import (
     ListClusterLocationsResponseDto,
 )
 from app.services.locations.location_api_router import LocationAPIRouter
-
+from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
 router = LocationAPIRouter()
 
 
@@ -46,22 +46,25 @@ async def download_cluster_locations(request: Request, request_dto: ListClusterL
     result_dto: ListClusterLocationsResponseDto = await ListClusterLocations(
         request_dto, db_session, page_download
     ).run()
-
-    selected_fields = ["type", "name", "country_code", "postal_code"]
+    
+    cluster_location = LocationClusterRepository(db_session=db_session)
+    cluster = None
+    
+    try:
+        cluster = await cluster_location.find_by_id(request_dto.id)
+    except Exception:
+        return StreamingResponse(b"Cluster not found", status_code=404)
+    
+    selected_fields = ["type", "name", "country_code", "postal_code", "location_code"]
 
     rows = []
     for item in result_dto.data or []:
-        if hasattr(item, "model_dump"):
-            row = item.model_dump()
-        elif hasattr(item, "dict"):
-            row = item.dict()
-        else:
-            row = dict(item)
-
-        projected = {k: row.get(k, "") for k in selected_fields}
+        row = item.model_dump()
+            
+        projected = {k: row.get(k, "") if k != "type" else cluster.cluster_location_types[0] for k in selected_fields}
         rows.append(projected)
 
-    filename = f"cluster_{request_dto.id}_locations.csv"
+    filename = f"{cluster.name}.csv"
 
     generator = _rows_to_csv_bytes(rows)
 
