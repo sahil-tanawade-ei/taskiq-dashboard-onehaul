@@ -35,7 +35,7 @@ class SaveRateDetail(AsyncBaseCommand):
                 "rate_detail_id": self.request_dto.rate_detail_id,
                 "session_type": current_rate_detail_session.session_type,
                 "data_format": "csv",
-                "content": {"url": self.request_dto.csv_url},
+                "content": {"data": {"url": self.request_dto.csv_url}},
                 "state": RateDetailSessionState.ACTIVE,
             }
         )
