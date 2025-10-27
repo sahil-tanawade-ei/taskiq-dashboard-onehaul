@@ -115,9 +115,10 @@ class ValidateRmsCsv2:
         validity_basis_data = row.get("validity_basis")
 
         if not validity_basis_data:
-            row["validity_basis"] = {"user_input": None}
+            validity_basis_data = {"user_input": None}
+            row["validity_basis"] = validity_basis_data
 
-        if validity_basis_data.get('one_assist'):
+        if row["validity_basis"].get('one_assist'):
             return
 
         validity_basis = validity_basis_data.get("user_input")
@@ -188,7 +189,7 @@ class ValidateRmsCsv2:
                 continue
 
             filters = {
-                "search_query": val,
+                "search_query": str(val),
                 "type": LocationType.FACILITY.value,
                 "facility_type": facility_type
             }
@@ -338,7 +339,7 @@ class ValidateRmsCsv2:
                 continue
 
             filters = {
-                "search_query": val,
+                "search_query": str(val),
                 "type": LocationType.FACILITY.value,
                 "facility_type": facility_type
             }
@@ -492,7 +493,7 @@ class ValidateRmsCsv2:
             return
 
         filters = {
-            "search_query": val,
+            "search_query": str(val),
             "type": LocationType.FACILITY.value,
             "facility_type": [LocationFacilityType.SEAPORT.value]
         }
@@ -537,7 +538,7 @@ class ValidateRmsCsv2:
         elif not isinstance(value, str):
             value = str(value)
 
-        search_dto = schema_cls.model_validate({"filters": {"search_query": value}})
+        search_dto = schema_cls.model_validate({"filters": {"search_query": str(value)}})
 
         result = search_cls(request_dto=search_dto).run()
 
@@ -682,7 +683,7 @@ class ValidateRmsCsv2:
             state = RmsDataMatchingResultState.MATCHED.value
 
         dto = {"entity_type": entity_type,
-               "query": query,
+               "query": str(query),
                "result": result,
                "matching_score": matching_score,
                "entity_sub_type": entity_sub_type,
@@ -879,7 +880,7 @@ class ValidateRmsCsv2:
 
     @staticmethod
     def _get_currency_value(value: str) -> dict[str, Any]:
-        dto = SearchTypeSenseCurrenciesRequest.model_validate({"filters": {"search_query": value}})
+        dto = SearchTypeSenseCurrenciesRequest.model_validate({"filters": {"search_query": str(value)}})
 
         result = SearchTypesenseCurrencies(request_dto=dto).run()
 
