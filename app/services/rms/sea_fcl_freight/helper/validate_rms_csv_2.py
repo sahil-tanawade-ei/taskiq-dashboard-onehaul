@@ -411,6 +411,7 @@ class ValidateRmsCsv2:
                 row['origin_transportation_mode1'] = None
 
             elif not origin_transportation_mode1 and not origin_transportation_mode2:
+
                 self._add_row_error(row, 'origin_transportation_mode1', "Transportation mode is required.",
                                     suggestions=None)
             return
@@ -455,7 +456,7 @@ class ValidateRmsCsv2:
                 )
                 row['origin_transportation_mode1'] = None
             elif not origin_transportation_mode2 and not origin_transportation_mode1:
-                self._add_row_error(row, 'origin_transportation_mode1', "Transportation mode is required.")
+                self._add_row_error(row, 'origin_transportation_mode1', "Transportation mode is required.", suggestions=None)
             return
         # 7
         if not origin_location1 and origin_location2 and not origin_location3:
@@ -526,6 +527,9 @@ class ValidateRmsCsv2:
             return
 
         value = data.get('user_input')
+
+        if not row.get(field):
+            row[field] = {}
 
         if not value:
             row[field]['user_input'] = None
