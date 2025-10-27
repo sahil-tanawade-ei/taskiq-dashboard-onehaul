@@ -12,9 +12,10 @@ from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_reposito
 from app.services.rms.sea_fcl_freight.schemas.back_sea_fcl_freight_rates_schema import BackSeaFclFreightRatesRequest, \
     BackSeaFclFreightRatesResponse
 
-BACK_SEA_FCL_FREIGHT_RATES_STAGES = {RateDetailSessionSessionType.IMPORT.value: RateDetailSessionSessionType.REVIEW.value,
-                                     RateDetailSessionSessionType.REVIEW.value: RateDetailSessionSessionType.VALIDATION.value,
-                                     RateDetailSessionSessionType.VALIDATION.value: RateDetailSessionSessionType.INITIAL.value}
+BACK_SEA_FCL_FREIGHT_RATES_STAGES = {
+    RateDetailSessionSessionType.IMPORT.value: RateDetailSessionSessionType.REVIEW.value,
+    RateDetailSessionSessionType.REVIEW.value: RateDetailSessionSessionType.VALIDATION.value,
+    RateDetailSessionSessionType.VALIDATION.value: RateDetailSessionSessionType.INITIAL.value}
 
 
 class BackSeaFclFreightRates(AsyncBaseCommand):
@@ -45,18 +46,23 @@ class BackSeaFclFreightRates(AsyncBaseCommand):
 
         previous_session_type = BACK_SEA_FCL_FREIGHT_RATES_STAGES[current_session_type]
 
-        previous_session_data = await self.rate_session_repo.get_oldest_session(
-            rate_detail_id=self.request_dto.rate_detail_id,
-            session_type=RateDetailSessionSessionType(previous_session_type))
-
-        if previous_session_data:
-            csv_url = (previous_session_data.content.data or {}).get("url")
+        order_by = 'desc'
 
         if self.request_dto.reset_csv_data:
-            pass
+            order_by = 'asc'
 
-        await self._create_rate_detail_session(csv_url, previous_session_data.session_type
-                                               )
+        previous_session_data = await self.rate_session_repo.get_session_with_type(
+            rate_detail_id=self.request_dto.rate_detail_id,
+            session_type=RateDetailSessionSessionType(previous_session_type), order_by=order_by)
+
+        if not previous_session_data:
+            raise AppValidationError(
+                details={"error": "Something went wrong. Previous session data not found."}
+            )
+
+        csv_url = previous_session_data.content.data.get("url")
+
+        await self._create_rate_detail_session(csv_url, previous_session_data.session_type)
         await self.db_session.commit()
 
         return BackSeaFclFreightRatesResponse(success=True)

@@ -3,8 +3,7 @@ from utility_app.extensions.utils.read_file import ReadFile
 import pandas as pd
 import json
 
-from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionState
-from app.core.error_handler import AppValidationError
+from app.constants.enums.rms_enums import RateDetailSessionState
 from app.core.redis_cache import redis_cache
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate_stats_schema import \
@@ -33,7 +32,6 @@ class GetSeaFclFreightRateStats(AsyncBaseCommand):
 
                 return GetSeaFclFreightRateStatsResponse.model_validate(processing_counts)
 
-
         rate_exists = False
         csv_url = None
 
@@ -55,8 +53,6 @@ class GetSeaFclFreightRateStats(AsyncBaseCommand):
                     0]
         total_rates = len(csv_data)
 
-
-
         added_rates_count = rates_count
 
         error_free_rates = csv_data['is_valid'].apply(lambda x: str(x).strip().upper() == 'TRUE').sum()
@@ -66,7 +62,8 @@ class GetSeaFclFreightRateStats(AsyncBaseCommand):
         remaining_rates = (total_rates - added_rates_count) + skipped_during_ingestion_rates_count
 
         response = GetSeaFclFreightRateStatsResponse(total_rates=total_rates, added_rates_count=added_rates_count,
-                                                     error_free_rates=error_free_rates, skipped_during_ingestion_rates_count=skipped_during_ingestion_rates_count,
+                                                     error_free_rates=error_free_rates,
+                                                     skipped_during_ingestion_rates_count=skipped_during_ingestion_rates_count,
                                                      remaining_rates=remaining_rates)
 
         return response

@@ -11,3 +11,8 @@ class GetCurrentRateDetailSessionRequest(BaseSchema):
 
 class GetCurrentRateDetailSessionResponse(RateDetailSessionRead):
     charge_codes: dict | None = None
+    total_rates: int | None = None
+    processed_rates: int | None = None
+    errors_count: int | None = None
+
+

@@ -3,6 +3,8 @@ from http.client import responses
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.global_enums import MaxPageLimit
+from app.constants.enums.rms_enums import RateDetailSessionState
+from app.core.redis_cache import redis_cache
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.commands.list_tenant_charge_codes import ListTenantChargeCodes
 from app.services.charge_codes.schemas.list_tenant_charge_codes import ListTenantChargeCodesRequestDto, \
@@ -29,6 +31,12 @@ class GetCurrentRateDetailSession(AsyncBaseCommand):
         )
 
         response = GetCurrentRateDetailSessionResponse.model_validate(rate_detail_session)
+
+        # if rate_detail_session.state == RateDetailSessionState.IN_PROGRESS.value:
+        #     processing_counts = await redis_cache.get(f"{self.request_dto.rate_detail_id}-rates-validation-counts")
+        #
+        #     if processing_counts:
+        #         processing_counts = json.loads(processing_counts)
 
         if self.request_dto.charge_codes_required:
             charge_codes = await self.fetch_charge_codes(rate_detail_session)
@@ -65,8 +73,7 @@ class GetCurrentRateDetailSession(AsyncBaseCommand):
 
             for key, value in service_lineitems_map.items():
                 filters = AllowedFilterFields(id=value)
-                request_dto = ListTenantChargeCodesRequestDto(filters=filters,page_limit = MaxPageLimit.MAX.value)
+                request_dto = ListTenantChargeCodesRequestDto(filters=filters, page_limit=MaxPageLimit.MAX.value)
                 result = await ListTenantChargeCodes(request_dto=request_dto, db_session=self.db_session).run()
                 responses[key] = result.data
             return responses
-

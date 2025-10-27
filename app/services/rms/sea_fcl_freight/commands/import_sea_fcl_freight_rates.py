@@ -42,28 +42,6 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
 
         return ImportSeaFclFreightRatesResponse()
 
-    async def save_draft_rates(self, rate_detail_id: int):
-        rate_detail_session = await self.rate_detail_session_repo.get_current_by_rate_detail_id(
-            rate_detail_id=rate_detail_id)
-
-        if rate_detail_session and rate_detail_session.content.data and rate_detail_session.content.data.get(
-                'df_csv_url'):
-            csv_url = rate_detail_session.content.data.get('df_csv_url')
-            csv_data = ReadFile(file_path=csv_url).read_csv()
-
-            filtered = csv_data[
-                (csv_data['sea_fcl_freight_rate_id'].isnull() | (csv_data['sea_fcl_freight_rate_id'] == '')) & (
-                        csv_data['is_valid'].astype(str).str.lower() == 'false')]
-            filtered = filtered.reset_index(drop=True)
-
-            csv_manager = CSVManager()
-
-            df_csv_url = csv_manager.df_to_csv_url(
-                filtered,
-                filename="draft_sea_fcl_freight_rates.csv",
-                tenant=getattr(self.request_dto, 'tenant', None)
-            )
-
     async def _import_rates(self, rate_detail_id: int):
         query = (
             select(SeaFclFreightRate)
