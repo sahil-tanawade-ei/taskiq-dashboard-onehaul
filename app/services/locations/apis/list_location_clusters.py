@@ -16,5 +16,5 @@ router = LocationAPIRouter()
 async def list_location_clusters(request: Request, request_dto: ListLocationClustersRequestDto):
     db_session = request.state.db_session
 
-    command = ListLocationClusters(request_dto=request_dto, db_session=db_session)
+    command = ListLocationClusters(request= request,request_dto=request_dto, db_session=db_session)
     return await command.run()
