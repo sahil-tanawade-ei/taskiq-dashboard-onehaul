@@ -55,7 +55,7 @@ async def download_cluster_locations(request: Request, request_dto: ListClusterL
     except Exception:
         return StreamingResponse(b"Cluster not found", status_code=404)
     
-    selected_fields = ["type", "name", "country_code", "postal_code", "location_code"]
+    selected_fields = ["type", "name", "country_code", "postal_code", "location_code", "unlo_code"]
 
     rows = []
     for item in result_dto.data or []:
