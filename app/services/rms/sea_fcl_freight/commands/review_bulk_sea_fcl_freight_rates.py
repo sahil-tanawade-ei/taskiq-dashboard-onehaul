@@ -102,6 +102,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             )
 
         response_data = {"rate_detail_id": self.request_dto.rate_detail_id}
+
         if self.request_dto.rate_detail_session_id:
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, self.request_dto.csv_url,
                                                    df_csv_url)

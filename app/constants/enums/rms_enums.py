@@ -132,7 +132,8 @@ class RateConflictResourceType(Enum):
 class RateConflictConflictType(Enum):
     OVERLAPPING_VALIDITY = "overlapping_validity"
     AS_VERSION = "as_version"
-    
+
+
 class TripType(Enum):
     ONE_WAY = "one_way"
     ROUND_TRIP = "round_trip"
@@ -141,6 +142,7 @@ class TripType(Enum):
 class RmsDataMatchingResultState(Enum):
     MATCHED = "matched"
     NOT_FOUND = "not_found"
+
 
 class RmsDataMatchingResultEntityType(Enum):
     LOCATION = "location"

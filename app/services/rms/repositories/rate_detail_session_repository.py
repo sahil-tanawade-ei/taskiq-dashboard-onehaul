@@ -2,7 +2,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
-from app.constants.enums.rms_enums import RateDetailSessionState
+from app.constants.enums.rms_enums import RateDetailSessionState, RateDetailSessionSessionType
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.rate_detail_session import RateDetailSession
@@ -33,6 +33,24 @@ class RateDetailSessionRepository(BaseRepository):
             )
 
             rate_detail_sessions = await self.execute_query(query)
+            rate_detail_session = rate_detail_sessions[0] if rate_detail_sessions else None
+
+            return RateDetailSessionRead.model_validate(rate_detail_session) if rate_detail_session else None
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(details={"error": str(e)}) from e
+
+    async def get_oldest_session(self, rate_detail_id: int,
+                                 session_type: RateDetailSessionSessionType = RateDetailSessionSessionType.INITIAL.value) -> RateDetailSessionRead | None:
+        try:
+            query = (
+                select(RateDetailSession).where(RateDetailSession.rate_detail_id == rate_detail_id).where(
+                    RateDetailSession.session_type == session_type.value).order_by(
+                    RateDetailSession.created_at.asc()).limit(
+                    1)
+            )
+
+            rate_detail_sessions = await self.execute_query(query)
+
             rate_detail_session = rate_detail_sessions[0] if rate_detail_sessions else None
 
             return RateDetailSessionRead.model_validate(rate_detail_session) if rate_detail_session else None
