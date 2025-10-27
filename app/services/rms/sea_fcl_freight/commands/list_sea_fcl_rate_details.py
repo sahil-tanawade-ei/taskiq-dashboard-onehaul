@@ -1,12 +1,9 @@
-from sqlalchemy import exists, and_
 from sqlalchemy.future import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateAdditionMode, RateDetailState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.models.rate_detail import RateDetail
-from app.services.rms.models.rate_detail_session import RateDetailSession
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.sea_fcl_freight.schemas.list_sea_fcl_rate_details_schema import (
     ListSeaFclDraftRateDetailsResponse, DirectFilterFields, IndirectFilterFields,

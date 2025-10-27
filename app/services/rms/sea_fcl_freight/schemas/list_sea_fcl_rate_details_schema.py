@@ -12,7 +12,6 @@ class DirectFilterFields(BaseSchema):
     rate_addition_mode: RateAdditionMode = RateAdditionMode.MANUAL_BULK_ADD
 
 
-
 class IndirectFilterFields(BaseSchema):
     session_type: RateDetailSessionSessionType | None = None
 
@@ -26,6 +25,7 @@ class RateDetailSessionRead(BaseSchema):
     rate_detail_id: int
     session_type: str
     state: Optional[str] = None
+    stats: dict[str, int] | None = None
     data_format: Optional[str] = None
     content: dict | None = None
     created_at: datetime | None = None
@@ -36,6 +36,7 @@ class RateDetailWithSessions(RateDetailRead):
     session: RateDetailSessionRead | None = None
     added_by_user: UserReadSummary | None = None
     organization: OrganizationReadSummary | None = None
+
 
 class ListSeaFclDraftRateDetailsRequest(BaseListRequestDto):
     filters: AllFilterFields | None = None

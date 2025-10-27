@@ -69,6 +69,9 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         df = pd.DataFrame()
         all_csv_row_rate_id_mappings = {}
 
+        data = read_file.read_csv()
+        total_rates_count = len(data)
+
         file_data = read_file.read_csv_in_batches(chunksize=5)
 
         for chunk in file_data:
@@ -90,10 +93,12 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     all_csv_row_rate_id_mappings.update(response.csv_row_rate_id_mappings)
 
         df_csv_url = None
-
+        valid_rates = 0
         if not df.empty and all_csv_row_rate_id_mappings:
             df['sea_fcl_freight_rate_id'] = df['row_uniq_id'].map(all_csv_row_rate_id_mappings)
             df['sea_fcl_freight_rate_id'] = df['sea_fcl_freight_rate_id'].astype('Int64')
+
+            valid_rates = df['sea_fcl_freight_rate_id'].notna().sum()
 
             df_csv_url = csv_manager.df_to_csv_url(
                 df,
@@ -103,9 +108,11 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         response_data = {"rate_detail_id": self.request_dto.rate_detail_id}
 
+        stats = {"valid_rates": valid_rates, "total_rates_count": total_rates_count}
+
         if self.request_dto.rate_detail_session_id:
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, self.request_dto.csv_url,
-                                                   df_csv_url)
+                                                   df_csv_url, stats)
 
         return ReviewBulkSeaFclFreightRatesResponse.model_validate(response_data)
 
@@ -141,9 +148,9 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "trade_type": row.get("trade_type", TradeType.BOTH.value),
             "validity_start_date": (row.get("validity_start_date") or {}).get('user_input'),
             "validity_end_date": (row.get("validity_end_date") or {}).get('user_input'),
-            "validity_basis": (row.get("validity_basis")  or {}).get('user_input'),
-            "origin_free_days": (row.get("origin_free_days")  or {}).get('user_input'),
-            "destination_free_days": (row.get("destination_free_days")  or {}).get('user_input'),
+            "validity_basis": (row.get("validity_basis") or {}).get('user_input'),
+            "origin_free_days": (row.get("origin_free_days") or {}).get('user_input'),
+            "destination_free_days": (row.get("destination_free_days") or {}).get('user_input'),
             "remarks": (row.get("remarks") or {}).get('user_input'),
             "services": self._build_services(row.get("services", {}))
         }
@@ -180,7 +187,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     BulkSeaFclFreightRateService(
                         service_type=definition["service_type"],
                         applicable_at=SeaFclFreightRateServiceApplicableAt(definition["applicable_at"]),
-                        payment_term= (service_data.get("payment_term")or {}).get('user_input') ,
+                        payment_term=(service_data.get("payment_term") or {}).get('user_input'),
                         rate_source_type=rate_source_type,
                     )
                 )
@@ -214,7 +221,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     service_type=definition["service_type"],
                     applicable_at=SeaFclFreightRateServiceApplicableAt(definition["applicable_at"]),
                     payment_term=service_data.get("payment_term"),
-                    rate_source_type = rate_source_type,
+                    rate_source_type=rate_source_type,
                     charges=charges,
                 )
             )
@@ -233,12 +240,14 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         )
         return await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
 
-    async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str, df_csv_url: str) -> None:
+    async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str, df_csv_url: str,
+                                          stats: dict[str, int]) -> None:
         update_dto = UpdateRateDetailSessionRequest.model_validate(
             {
                 "id": rate_detail_session_id,
                 "state": RateDetailSessionState.ACTIVE,
                 "content": {"data": {"url": csv_url, "df_csv_url": df_csv_url}},
+                "stats": stats
             }
         )
 
@@ -248,8 +257,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
     def _get_rate_source_type(service_name, data):
         if service_name != ServiceType.SEA_FCL_FREIGHT.value:
             return data.get("source").get('user_input')
-
-
 
     @staticmethod
     def _get_id(obj: dict[str, Any] | None) -> int | None:

@@ -37,7 +37,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         self.mandatory_service_charge_codes = None
         self.redis_cache = redis_cache
 
-
     async def execute(self) -> BulkValidateSeaFclFreightRatesResponse:
         rate_detail = await self._get_rate_detail()
 
@@ -73,19 +72,24 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 if row_copy.get('is_valid') is False:
                     errors_count += 1
 
-            #await self.set_redis_counts(total_rates_count, processed_count, errors_count)
+            # await self.set_redis_counts(total_rates_count, processed_count, errors_count)
 
         csv_url = csv_manager.df_to_csv_url(
             new_df,
             f"bulk-sea-fcl-freight-rates-validated-{rate_detail.id}.csv"
         )
 
+        stats = {
+            "total_rates_count": total_rates_count,
+            "valid_rates": int(new_df['is_valid'].sum())
+        }
+
         if self.request_dto.rate_detail_session_id:
-            await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, csv_url)
+            await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, csv_url, stats)
 
         await self.db_session.commit()
 
-        #await self.flush_redis_counts()
+        # await self.flush_redis_counts()
 
         return BulkValidateSeaFclFreightRatesResponse.model_validate({
             "rate_detail_id": rate_detail.id,
@@ -244,12 +248,14 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 out[k] = BulkValidateSeaFclFreightRates._safe_json_dumps(v)
         return out
 
-    async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str) -> None:
+    async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str,
+                                          stats: dict[str, int]) -> None:
         update_dto = UpdateRateDetailSessionRequest.model_validate(
             {
                 "id": rate_detail_session_id,
                 "state": RateDetailSessionState.ACTIVE,
                 "content": {"data": {"url": csv_url}},
+                "stats": stats
             }
         )
 

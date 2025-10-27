@@ -17,6 +17,7 @@ class BaseRateDetailSession(BaseSchema):
     session_type: RateDetailSessionSessionType
     data_format: RateDetailSessionDataFormat
     content: RateDetailSessionContent
+    stats: dict[str, int] | None = None
 
 
 class RateDetailSessionCreate(BaseRateDetailSession):
@@ -33,6 +34,8 @@ class RateDetailSessionUpdate(BaseSchema):
     state: RateDetailSessionState | None = None
     data_format: RateDetailSessionDataFormat | None = None
     content: RateDetailSessionContent | None = None
+    stats: dict[str, int] | None = None
+
 
 class RateCsvProcessingCount(BaseSchema):
     errors_count: int
