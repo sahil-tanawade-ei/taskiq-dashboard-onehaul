@@ -30,6 +30,7 @@ class RateDetailCreate(BaseRateDetail):
 class RateDetailRead(BaseRateDetail):
     id: int
     state: str
+    created_at: datetime | None = None
 
 
 class RateDetailReadSummary(BaseSchema):
