@@ -43,6 +43,7 @@ class GetCurrentRateDetailSession(AsyncBaseCommand):
 
     async def fetch_charge_codes(self, rate_detail_session):
         csv_url = None
+
         if rate_detail_session and rate_detail_session.content.data and rate_detail_session.content.data.get(
                 'url'):
             csv_url = rate_detail_session.content.data.get('url')

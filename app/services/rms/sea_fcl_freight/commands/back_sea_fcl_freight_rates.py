@@ -71,7 +71,7 @@ class BackSeaFclFreightRates(AsyncBaseCommand):
                 "rate_detail_id": self.request_dto.rate_detail_id,
                 "session_type": session_type,
                 "data_format": "csv",
-                "content": {"data": csv_url},
+                "content": {"data": {"url": csv_url}},
                 "state": RateDetailSessionState.ACTIVE,
             }
         )
