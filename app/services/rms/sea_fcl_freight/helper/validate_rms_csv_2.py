@@ -102,11 +102,13 @@ class ValidateRmsCsv2:
         if not movement_type_data:
             row["movement_type"] = {"user_input": None}
 
-        movement_type = str(movement_type_data.get("user_input"))
+        movement_type_input = str(movement_type_data.get("user_input"))
 
-        movement_type = self.clean_user_input(movement_type)
+        movement_type_input = self.clean_user_input(movement_type_input)
 
         values = list(SeaFclFreightRateMovementType._value2member_map_)
+
+        movement_type = movement_type_input
 
         if movement_type not in values:
             movement_type = FuzzyMatcher(values).get_best_match(movement_type)
@@ -114,7 +116,7 @@ class ValidateRmsCsv2:
         if movement_type in values:
             row["movement_type"] = {"user_input": movement_type}
         else:
-            self._add_row_error(row=row, key='movement_type', value=movement_type,
+            self._add_row_error(row=row, key='movement_type', value=movement_type_input,
                                 message=f"Invalid movement type: {movement_type}",
                                 suggestions=values)
 
@@ -128,17 +130,17 @@ class ValidateRmsCsv2:
         if str(row["validity_basis"].get('one_assist') or "").lower() == "true":
             return
 
-        validity_basis = self.clean_user_input(validity_basis_data.get("user_input"))
+        validity_basis_input = self.clean_user_input(validity_basis_data.get("user_input"))
 
         values = list(SeaFclFreightRateValidityBasis._value2member_map_)
-
+        validity_basis = validity_basis_input
         if validity_basis not in values:
             validity_basis = FuzzyMatcher(values).get_best_match(validity_basis)
 
         if validity_basis in values:
             row["validity_basis"] = {"user_input": validity_basis}
         else:
-            self._add_row_error(row=row, key='validity_basis', value=validity_basis,
+            self._add_row_error(row=row, key='validity_basis', value=validity_basis_input,
                                 message=f"Invalid validity basis: {validity_basis}", suggestions=values)
 
     async def _validate_free_days(self, row: dict[str, Any], key: str) -> None:
@@ -188,14 +190,17 @@ class ValidateRmsCsv2:
             "destination_location2": [LocationFacilityType.ICD.value],
             "destination_location3": [LocationFacilityType.SEAPORT.value],
         }
-        destination_location1 = row.get("destination_location1")
-        destination_location2 = row.get("destination_location2")
-        destination_location3 = row.get("destination_location3")
+        user_input_mappings = {
+            "destination_location1": None,
+            "destination_location2": None,
+            "destination_location3": None,
+        }
 
         for key, facility_type in key_mappings.items():
             val = (row.get(key) or {}).get('user_input')
 
             val = self.clean_user_input(val)
+            user_input_mappings[key] = val
 
             if not val or (row.get(key) or {}).get('is_auto_detected'):
                 continue
@@ -220,14 +225,15 @@ class ValidateRmsCsv2:
                 self._add_row_error(row=row, key=key, value=val, message=f"location {val} is not found",
                                     suggestions=loc["suggestions"])
 
-        if not destination_location3:
+        if not user_input_mappings['destination_location3']:
             self._add_row_error(row=row, key='destination_location3', value=None, message=f"Seaport name is required",
                                 suggestions=None)
 
         destination_transportation_mode1 = row.get("destination_transportation_mode1")
         destination_transportation_mode2 = row.get("destination_transportation_mode2")
         # 1
-        if destination_location1 and destination_location2 and destination_location3:
+        if user_input_mappings['destination_location1'] and user_input_mappings['destination_location2'] and \
+                user_input_mappings['destination_location3']:
             self._validate_transportation_mode(
                 row, "destination_transportation_mode1",
             )
@@ -238,7 +244,8 @@ class ValidateRmsCsv2:
             return
 
         # 2
-        if not destination_location1 and destination_location2 and destination_location3:
+        if not user_input_mappings['destination_location1'] and user_input_mappings['destination_location2'] and \
+                user_input_mappings['destination_location3']:
             if destination_transportation_mode1:
                 self._validate_transportation_mode(
                     row, f"destination_transportation_mode1",
@@ -257,7 +264,8 @@ class ValidateRmsCsv2:
             return
 
         # 3
-        if destination_location1 and not destination_location2 and destination_location3:
+        if user_input_mappings['destination_location1'] and not user_input_mappings['destination_location2'] and \
+                user_input_mappings['destination_location3']:
             if destination_transportation_mode1:
                 self._validate_transportation_mode(
                     row, f"destination_transportation_mode1",
@@ -276,7 +284,8 @@ class ValidateRmsCsv2:
                                     suggestions=None)
             return
 
-        if not destination_location1 and not destination_location2 and destination_location3:
+        if not user_input_mappings['destination_location1'] and not user_input_mappings['destination_location2'] and \
+                user_input_mappings['destination_location3']:
             row['destination_transportation_mode1'] = None
             row['destination_transportation_mode2'] = None
             return
@@ -284,7 +293,8 @@ class ValidateRmsCsv2:
         # 4
 
         # 5
-        if destination_location1 and not destination_location2 and destination_location3:
+        if user_input_mappings['destination_location1'] and not user_input_mappings['destination_location2'] and \
+                user_input_mappings['destination_location3']:
             if destination_transportation_mode1:
                 self._validate_transportation_mode(
                     row, f"destination_transportation_mode1",
@@ -304,7 +314,8 @@ class ValidateRmsCsv2:
             return
 
         # 6
-        if destination_location1 and not destination_location2 and not destination_location3:
+        if user_input_mappings['destination_location1'] and not user_input_mappings['destination_location2'] and not \
+                user_input_mappings['destination_location3']:
             if destination_transportation_mode1:
                 self._validate_transportation_mode(
                     row, f"destination_transportation_mode1",
@@ -317,12 +328,13 @@ class ValidateRmsCsv2:
                 )
                 row['destination_transportation_mode1'] = None
             elif not destination_transportation_mode2 and not destination_transportation_mode1:
-                self._add_row_error(row=row, key='destination_transportation_mode1', value=value,
+                self._add_row_error(row=row, key='destination_transportation_mode1', value=None,
                                     message="Transportation mode is required.",
                                     suggestions=None)
             return
         # 7
-        if not destination_location1 and destination_location2 and not destination_location3:
+        if not user_input_mappings['destination_location1'] and user_input_mappings['destination_location2'] and not \
+                user_input_mappings['destination_location3']:
             if destination_transportation_mode1:
                 self._validate_transportation_mode(
                     row, f"destination_transportation_mode1",
@@ -345,14 +357,17 @@ class ValidateRmsCsv2:
             "origin_location2": [LocationFacilityType.ICD.value],
             "origin_location3": [LocationFacilityType.SEAPORT.value],
         }
-        origin_location1 = row.get("origin_location1")
-        origin_location2 = row.get("origin_location2")
-        origin_location3 = row.get("origin_location3")
 
+        user_input_mappings = {
+            "origin_location1": None,
+            "origin_location2": None,
+            "origin_location3": None,
+        }
         for key, facility_type in key_mappings.items():
             val = (row.get(key) or {}).get('user_input')
-
             val = self.clean_user_input(val)
+
+            user_input_mappings[key] = val
 
             if not val or (row.get(key) or {}).get('is_auto_detected'):
                 continue
@@ -379,7 +394,7 @@ class ValidateRmsCsv2:
                                     suggestions=loc["suggestions"])
                 row[key] = row[key]
 
-        if not origin_location3:
+        if not user_input_mappings['origin_location3']:
             self._add_row_error(row=row, key='origin_location3', value=None, message=f"Seaport name is required",
                                 suggestions=None)
 
@@ -387,7 +402,8 @@ class ValidateRmsCsv2:
         origin_transportation_mode2 = row.get("origin_transportation_mode2")
         # 1
 
-        if origin_location1 and origin_location2 and origin_location3:
+        if user_input_mappings['origin_location1'] and user_input_mappings['origin_location2'] and user_input_mappings[
+            'origin_location3']:
             self._validate_transportation_mode(
                 row, "origin_transportation_mode1",
             )
@@ -398,7 +414,8 @@ class ValidateRmsCsv2:
             return
 
         # 2
-        if not origin_location1 and origin_location2 and origin_location3:
+        if not user_input_mappings['origin_location1'] and user_input_mappings['origin_location2'] and \
+                user_input_mappings['origin_location3']:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
                     row, f"origin_transportation_mode1",
@@ -417,7 +434,8 @@ class ValidateRmsCsv2:
             return
 
         # 3
-        if origin_location1 and not origin_location2 and origin_location3:
+        if user_input_mappings['origin_location1'] and not user_input_mappings['origin_location2'] and \
+                user_input_mappings['origin_location3']:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
                     row, f"origin_transportation_mode1",
@@ -437,7 +455,8 @@ class ValidateRmsCsv2:
                                     suggestions=None)
             return
 
-        if not origin_location1 and not origin_location2 and origin_location3:
+        if not user_input_mappings['origin_location1'] and not user_input_mappings['origin_location2'] and \
+                user_input_mappings['origin_location3']:
             row['origin_transportation_mode1'] = None
             row['origin_transportation_mode2'] = None
             return
@@ -445,7 +464,8 @@ class ValidateRmsCsv2:
         # 4
 
         # 5
-        if origin_location1 and not origin_location2 and origin_location3:
+        if user_input_mappings['origin_location1'] and not user_input_mappings['origin_location2'] and \
+                user_input_mappings['origin_location3']:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
                     row, f"origin_transportation_mode1",
@@ -465,7 +485,8 @@ class ValidateRmsCsv2:
             return
 
         # 6
-        if origin_location1 and not origin_location2 and not origin_location3:
+        if user_input_mappings['origin_location1'] and not user_input_mappings['origin_location2'] and not \
+                user_input_mappings['origin_location3']:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
                     row, f"origin_transportation_mode1",
@@ -483,7 +504,8 @@ class ValidateRmsCsv2:
                                     suggestions=None)
             return
         # 7
-        if not origin_location1 and origin_location2 and not origin_location3:
+        if not user_input_mappings['origin_location1'] and user_input_mappings['origin_location2'] and not \
+                user_input_mappings['origin_location3']:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
                     row, f"origin_transportation_mode1",
@@ -607,23 +629,29 @@ class ValidateRmsCsv2:
         start_date = None
 
         if start_date_input:
-            start_date = FuzzyMatcher().get_valid_date(start_date)
+            start_date = FuzzyMatcher().get_valid_date(start_date_input)
 
-        if start_date:
-            row['validity_start_date'] = {"user_input": start_date}
+            if start_date:
+                row['validity_start_date'] = {"user_input": start_date}
+            else:
+                self._add_row_error(row=row, key='validity_start_date', value=start_date_input, message=
+                "Invalid validity start date format.", suggestions=None)
         else:
-            self._add_row_error(row=row, key='validity_start_date', value=start_date_input, message=
+            self._add_row_error(row=row, key='validity_start_date', value=None, message=
             "Validity start date is required.", suggestions=None)
 
         end_date_input = end_date_data.get("user_input")
         end_date = None
-        if end_date_input:
-            end_date = FuzzyMatcher().get_valid_date(end_date)
 
-        if end_date:
-            row['validity_end_date'] = end_date
+        if end_date_input:
+            end_date = FuzzyMatcher().get_valid_date(end_date_input)
+            if end_date:
+                row['validity_end_date'] = {"user_input": end_date}
+            else:
+                self._add_row_error(row=row, key='validity_end_date', value=end_date_input, message=
+                "Invalid validity end date format.", suggestions=None)
         else:
-            self._add_row_error(row=row, key='validity_end_date', value=end_date_input, message=
+            self._add_row_error(row=row, key='validity_end_date', value=None, message=
             "Validity end date is required.", suggestions=None)
 
         if start_date and end_date and start_date >= end_date:
@@ -744,21 +772,30 @@ class ValidateRmsCsv2:
         CreateRmsDataMatchingResult.delay(request_dto.to_dict())
 
     def _validate_transportation_mode(self, row: dict[str, Any], key: str):
-        mode = (row.get(key) or {}).get("user_input", None)
+        mode_data = row.get(key)
 
-        mode = self.clean_user_input(mode)
+        if not mode_data:
+            mode_data = {"user_input": None}
+            row[key] = mode_data
 
-        if not mode:
+        mode_input = row[key].get("user_input")
+
+        mode_input = self.clean_user_input(mode_input)
+
+        if not mode_input:
             self._add_row_error(row=row, key=key, value=None, message="Transportation mode is required.",
                                 suggestions=None)
+            return None
 
         possible_modes = [e.value for e in SeaFclFreightRateTransportationMode]
 
-        if mode not in possible_modes:
+        mode = mode_input
+
+        if mode_input not in possible_modes:
             mode = FuzzyMatcher(possible_modes).get_best_match(mode)
 
         if mode not in possible_modes:
-            self._add_row_error(row=row, key=key, value=mode,
+            self._add_row_error(row=row, key=key, value=mode_input,
                                 message=f"Invalid transportation mode {(row.get(key) or {}).get("user_input", {})}",
                                 suggestions=None)
         else:
