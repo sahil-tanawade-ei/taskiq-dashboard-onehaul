@@ -1,6 +1,6 @@
 import json
-from enum import Enum
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
@@ -97,19 +97,26 @@ class ValidateRmsCsv2:
         return row
 
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
-        movement_type = row.get("movement_type") or {}
-        movement_type = str(movement_type.get("user_input") or "").lower()
+        movement_type_data = row.get("movement_type")
+
+        if not movement_type_data:
+            row["movement_type"] = {"user_input": None}
+
+        movement_type = str(movement_type_data.get("user_input"))
+
+        movement_type = self.clean_user_input(movement_type)
 
         values = list(SeaFclFreightRateMovementType._value2member_map_)
 
         if movement_type not in values:
             movement_type = FuzzyMatcher(values).get_best_match(movement_type)
+
         if movement_type in values:
             row["movement_type"] = {"user_input": movement_type}
         else:
-            self._add_row_error(row, 'movement_type', f"Invalid movement type: {movement_type}", values)
-
-        row['movement_type'] = row["movement_type"]
+            self._add_row_error(row=row, key='movement_type', value=movement_type,
+                                message=f"Invalid movement type: {movement_type}",
+                                suggestions=values)
 
     def _validate_validity_basis(self, row):
         validity_basis_data = row.get("validity_basis")
@@ -118,10 +125,10 @@ class ValidateRmsCsv2:
             validity_basis_data = {"user_input": None}
             row["validity_basis"] = validity_basis_data
 
-        if row["validity_basis"].get('one_assist'):
+        if str(row["validity_basis"].get('one_assist') or "").lower() == "true":
             return
 
-        validity_basis = validity_basis_data.get("user_input")
+        validity_basis = self.clean_user_input(validity_basis_data.get("user_input"))
 
         values = list(SeaFclFreightRateValidityBasis._value2member_map_)
 
@@ -131,19 +138,25 @@ class ValidateRmsCsv2:
         if validity_basis in values:
             row["validity_basis"] = {"user_input": validity_basis}
         else:
-            self._add_row_error(row, 'validity_basis', f"Invalid validity basis: {validity_basis}", values)
-        row['validity_basis'] = row["validity_basis"]
+            self._add_row_error(row=row, key='validity_basis', value=validity_basis,
+                                message=f"Invalid validity basis: {validity_basis}", suggestions=values)
 
     async def _validate_free_days(self, row: dict[str, Any], key: str) -> None:
-        free_days = row[key]
+        free_days = row[key] or {}
 
         if not free_days:
-            return
+            free_days = {"type": {"user_input": None}}
+            row[key] = free_days
 
-        free_day_type = free_days.get("type") or {}
-        user_input = free_days.get("user_input")
+        free_day_type_data = row[key].get("type")
 
-        user_input = str(user_input.lower()) if user_input else ""
+        if not free_day_type_data:
+            free_day_type_data = {"user_input": None}
+            row[key]["type"] = free_day_type_data
+
+        user_input = row[key].get("type").get("user_input")
+
+        user_input = self.clean_user_input(user_input)
 
         possible_types = list(SeaFclFreightRateFreeDaysType._value2member_map_)
 
@@ -151,16 +164,15 @@ class ValidateRmsCsv2:
             user_input = FuzzyMatcher(possible_types).get_best_match(user_input)
 
         if user_input not in possible_types:
-            free_day_type = self._add_nested_data_error(row, data=free_day_type, message=f"Invalid free days type",
+            free_day_type = self._add_nested_data_error(data=row[key].get("type"), value=user_input,
+                                                        message=f"Invalid free days type",
                                                         suggestions=possible_types)
-
             row[key]['type'] = free_day_type
 
-        if user_input == SeaFclFreightRateFreeDaysType.COMBINED.value:
-            free_days.setdefault("detention_free_days", {"user_input": 0})
-            free_days.setdefault("demurrage_free_days", {"user_input": 0})
-        elif user_input == SeaFclFreightRateFreeDaysType.SPLIT.value:
-            free_days.setdefault("total_free_days", {"user_input": 0})
+        # if user_input == SeaFclFreightRateFreeDaysType.COMBINED.value:
+        #
+        # elif user_input == SeaFclFreightRateFreeDaysType.SPLIT.value:
+
 
         row[key] = free_days
 
@@ -184,8 +196,9 @@ class ValidateRmsCsv2:
         for key, facility_type in key_mappings.items():
             val = (row.get(key) or {}).get('user_input')
 
-            if not val:
-                row[key] = None
+            val = self.clean_user_input(val)
+
+            if not val or (row.get(key) or {}).get('is_auto_detected'):
                 continue
 
             filters = {
@@ -205,12 +218,13 @@ class ValidateRmsCsv2:
 
             if not loc["main_location"]:
                 row[key] = row.get(key)
-                self._add_row_error(row, key, f"location {val} is not found", suggestions=loc["suggestions"])
+                self._add_row_error(row=row, key=key, value=val, message=f"location {val} is not found",
+                                    suggestions=loc["suggestions"])
 
         if not destination_location3:
-            self._add_row_error(row, 'destination_location3', f"Seaport name is required", suggestions=None)
+            self._add_row_error(row=row, key='destination_location3', value=None, message=f"Seaport name is required",
+                                suggestions=None)
 
-        # validate transportation modes
         destination_transportation_mode1 = row.get("destination_transportation_mode1")
         destination_transportation_mode2 = row.get("destination_transportation_mode2")
         # 1
@@ -238,7 +252,8 @@ class ValidateRmsCsv2:
                 )
                 row['destination_transportation_mode1'] = None
             elif not destination_transportation_mode1 and not destination_transportation_mode2:
-                self._add_row_error(row, 'destination_transportation_mode2', "Transportation mode is required.",
+                self._add_row_error(row=row, key='destination_transportation_mode2', value=None,
+                                    message="Transportation mode is required.",
                                     suggestions=None)
             return
 
@@ -257,7 +272,8 @@ class ValidateRmsCsv2:
                 row['destination_transportation_mode1'] = None
 
             elif not destination_transportation_mode1 and not destination_transportation_mode2:
-                self._add_row_error(row, 'destination_transportation_mode1', "Transportation mode is required.",
+                self._add_row_error(row=row, key='destination_transportation_mode1', value=None,
+                                    message="Transportation mode is required.",
                                     suggestions=None)
             return
 
@@ -283,7 +299,8 @@ class ValidateRmsCsv2:
                 row['destination_transportation_mode1'] = None
 
             elif not destination_transportation_mode1 and not destination_transportation_mode2:
-                self._add_row_error(row, 'destination_transportation_mode1', "Transportation mode is required.",
+                self._add_row_error(row=row, key='destination_transportation_mode1', value=None,
+                                    message="Transportation mode is required.",
                                     suggestions=None)
             return
 
@@ -301,7 +318,8 @@ class ValidateRmsCsv2:
                 )
                 row['destination_transportation_mode1'] = None
             elif not destination_transportation_mode2 and not destination_transportation_mode1:
-                self._add_row_error(row, 'destination_transportation_mode1', "Transportation mode is required.",
+                self._add_row_error(row=row, key='destination_transportation_mode1', value=value,
+                                    message="Transportation mode is required.",
                                     suggestions=None)
             return
         # 7
@@ -317,7 +335,8 @@ class ValidateRmsCsv2:
                 )
                 row['destination_transportation_mode1'] = None
             elif not destination_transportation_mode2 and not destination_transportation_mode1:
-                self._add_row_error(row, 'destination_transportation_mode2', "Transportation mode is required.",
+                self._add_row_error(row=row, key='destination_transportation_mode2', value=None,
+                                    message="Transportation mode is required.",
                                     suggestions=None)
             return
 
@@ -334,8 +353,9 @@ class ValidateRmsCsv2:
         for key, facility_type in key_mappings.items():
             val = (row.get(key) or {}).get('user_input')
 
+            val = self.clean_user_input(val)
+
             if not val or (row.get(key) or {}).get('is_auto_detected'):
-                row[key] = None
                 continue
 
             filters = {
@@ -356,14 +376,14 @@ class ValidateRmsCsv2:
                 row[key] = loc["main_location"]
 
             if not loc["main_location"]:
-                row[key] = row.get(key)
-                self._add_row_error(row, key, f"location {val} is not found", loc["suggestions"])
+                self._add_row_error(row=row, key=key, value=val, message=f"location {val} is not found",
+                                    suggestions=loc["suggestions"])
                 row[key] = row[key]
 
         if not origin_location3:
-            self._add_row_error(row, 'origin_location3', f"Seaport name is required", suggestions=None)
+            self._add_row_error(row=row, key='origin_location3', value=None, message=f"Seaport name is required",
+                                suggestions=None)
 
-        # validate transportation modes
         origin_transportation_mode1 = row.get("origin_transportation_mode1")
         origin_transportation_mode2 = row.get("origin_transportation_mode2")
         # 1
@@ -392,7 +412,8 @@ class ValidateRmsCsv2:
                 )
                 row['origin_transportation_mode1'] = None
             elif not origin_transportation_mode1 and not origin_transportation_mode2:
-                self._add_row_error(row, 'origin_transportation_mode2', "Transportation mode is required.",
+                self._add_row_error(row=row, key='origin_transportation_mode2', value=None,
+                                    message="Transportation mode is required.",
                                     suggestions=None)
             return
 
@@ -412,7 +433,8 @@ class ValidateRmsCsv2:
 
             elif not origin_transportation_mode1 and not origin_transportation_mode2:
 
-                self._add_row_error(row, 'origin_transportation_mode1', "Transportation mode is required.",
+                self._add_row_error(row=row, key='origin_transportation_mode1', value=None,
+                                    message="Transportation mode is required.",
                                     suggestions=None)
             return
 
@@ -438,7 +460,8 @@ class ValidateRmsCsv2:
                 row['origin_transportation_mode1'] = None
 
             elif not origin_transportation_mode1 and not origin_transportation_mode2:
-                self._add_row_error(row, 'origin_transportation_mode1', "Transportation mode is required.",
+                self._add_row_error(row=row, key='origin_transportation_mode1', value=None,
+                                    message="Transportation mode is required.",
                                     suggestions=None)
             return
 
@@ -456,7 +479,9 @@ class ValidateRmsCsv2:
                 )
                 row['origin_transportation_mode1'] = None
             elif not origin_transportation_mode2 and not origin_transportation_mode1:
-                self._add_row_error(row, 'origin_transportation_mode1', "Transportation mode is required.", suggestions=None)
+                self._add_row_error(row=row, key='origin_transportation_mode1', value=None,
+                                    message="Transportation mode is required.",
+                                    suggestions=None)
             return
         # 7
         if not origin_location1 and origin_location2 and not origin_location3:
@@ -471,25 +496,36 @@ class ValidateRmsCsv2:
                 )
                 row['origin_transportation_mode1'] = None
             elif not origin_transportation_mode2 and not origin_transportation_mode1:
-                self._add_row_error(row, 'origin_transportation_mode2', "Transportation mode is required.", suggestions=None)
+                self._add_row_error(row=row, key='origin_transportation_mode2', value=None,
+                                    message="Transportation mode is required.",
+                                    suggestions=None)
             return
 
     async def _validate_movement_via_location(self, row: dict[str, Any]) -> None:
         key = "movement_via_location"
 
-        val = (row.get(key) or {}).get('user_input')
+        val = row.get(key)
+
+        if not val:
+            row[key] = {'user_input': None}
+
+        val = row[key].get('user_input')
+
+        val = self.clean_user_input(val)
 
         movement_type = (row.get("movement_type") or {}).get('user_input')
 
         if not val:
             if movement_type == SeaFclFreightRateMovementType.TRANS.value:
-                self._add_row_error(row, key, "Movement via ports is required in case of trans shipment.",
+                self._add_row_error(row=row, key=key, value=val,
+                                    message="Movement via ports is required in case of trans shipment.",
                                     suggestions=None)
             return
 
         if movement_type == SeaFclFreightRateMovementType.DIRECT.value and val:
-            self._add_row_error(row, key,
-                                "Movement via ports should be empty in case of direct shipment.", suggestions=None)
+            self._add_row_error(row=row, key=key, value=val,
+                                message="Movement via ports should be empty in case of direct shipment.",
+                                suggestions=None)
 
             return
 
@@ -512,29 +548,31 @@ class ValidateRmsCsv2:
             row[key] = loc["main_location"]
 
             if country_id in country_ids:
-                self._add_row_error(row, key,
-                                    "Movement via port country should be different from origin/destination country.",
+                self._add_row_error(row=row, key=key, value=val,
+                                    message="Movement via port country should be different from origin/destination country.",
                                     suggestions=None)
 
         else:
-            self._add_row_error(row, key,
-                                "Invalid location.", suggestions=loc["suggestions"])
+            self._add_row_error(row=row, key=key, value=val, message=
+            "Invalid location.", suggestions=loc["suggestions"])
 
     async def _validate_entity(self, row, field, search_cls, schema_cls, min_conf: float, suggest_conf: float):
         data = row.get(field) or {}
+
+        if not data:
+            data['user_input'] = None
+            row[field] = data
 
         if data.get('one_assist'):
             return
 
         value = data.get('user_input')
 
-        if not row.get(field):
-            row[field] = {}
+        value = self.clean_user_input(value)
 
         if not value:
-            row[field]['user_input'] = None
-            self._add_row_error(row, field,
-                                f"{field.capitalize()} is required.", suggestions=None)
+            self._add_row_error(row=row, key=field, value=value, message=
+            f"{field.capitalize()} is required.", suggestions=None)
             return
 
         if value is None:
@@ -554,43 +592,44 @@ class ValidateRmsCsv2:
         suggestions = [i for i in result.data if i.get("confidence_score", 0) >= suggest_conf] if not main else []
 
         if not main:
-            self._add_row_error(row, field,
-                                f"Invalid {field}.", suggestions=suggestions)
-            row[field] = value
+            self._add_row_error(row=row, key=field, value=value, message=
+            f"Invalid {field}.", suggestions=suggestions)
         else:
             main = await self.set_tenant_entity_id(field, main)
             main['is_auto_detected'] = True
             row[field] = main
 
     async def _validate_validities(self, row: dict[str, Any]) -> None:
-        start_date = row.get("validity_start_date") or {}
-        end_date = row.get("validity_end_date") or {}
+        start_date_data = row.get("validity_start_date") or {}
+        end_date_data = row.get("validity_end_date") or {}
 
-        start_date_input = start_date.get("user_input")
+        start_date_input = start_date_data.get("user_input")
+        start_date_input = self.clean_user_input(start_date_input)
+        start_date = None
 
         if start_date_input:
-            start_date_input = FuzzyMatcher().get_valid_date(start_date)
+            start_date = FuzzyMatcher().get_valid_date(start_date)
 
-        if start_date_input:
-            row['validity_start_date'] = {"user_input": start_date_input}
+        if start_date:
+            row['validity_start_date'] = {"user_input": start_date}
         else:
-            self._add_row_error(row, 'validity_start_date',
-                                "Validity start date is required.", suggestions=None)
+            self._add_row_error(row=row, key='validity_start_date', value=start_date_input, message=
+            "Validity start date is required.", suggestions=None)
 
-        end_date_input = end_date.get("user_input")
-
+        end_date_input = end_date_data.get("user_input")
+        end_date = None
         if end_date_input:
-            end_date_input = FuzzyMatcher().get_valid_date(end_date)
+            end_date = FuzzyMatcher().get_valid_date(end_date)
 
-        if end_date_input:
-            row['validity_end_date'] = end_date_input
+        if end_date:
+            row['validity_end_date'] = end_date
         else:
-            self._add_row_error(row, 'validity_end_date',
-                                "Validity end date is required.", suggestions=None)
+            self._add_row_error(row=row, key='validity_end_date', value=end_date_input, message=
+            "Validity end date is required.", suggestions=None)
 
-        if start_date_input and end_date_input and start_date_input >= end_date_input:
-            self._add_row_error(row, 'validity_start_date',
-                                "Start date must be before the end date.", suggestions=None)
+        if start_date and end_date and start_date >= end_date:
+            self._add_row_error(row=row, key='validity_end_date', value=end_date, message=
+            "Validity End date must be after the Validity start date.", suggestions=None)
 
     async def _validate_services(self, row: dict[str, Any]) -> None:
         services = row.get("services")
@@ -612,7 +651,8 @@ class ValidateRmsCsv2:
                 self._set_rate_source_type(data, mandatory_codes)
 
             if service_name not in valid_services:
-                self._add_nested_data_error(row, data, f"Invalid service '{service_name}'", suggestions=valid_services)
+                self._add_nested_data_error(data=data, value = service_name, message=f"Invalid service '{service_name}'",
+                                            suggestions=valid_services)
                 continue
 
             for code, item in (data.get("line_items") or {}).items():
@@ -623,21 +663,30 @@ class ValidateRmsCsv2:
                     continue
 
                 if service != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
-                    self.validate_included_line_items(row, item)
+                    self.validate_included_line_items(item)
                 else:
-                    await self.validate_mandatory_line_items(row, item)
+                    await self.validate_mandatory_line_items(item)
 
-            payment_term = (data.get("payment_term") or {}).get('user_input')
+            payment_term_data = data.get("payment_term")
+
+            if not payment_term_data:
+                payment_term_data = {"user_input": None}
+
+            payment_term_input = payment_term_data.get('user_input')
+
+            payment_term_input = self.clean_user_input(payment_term_input)
 
             valid_terms = [t.value for t in SeaFclFreightRateServicePaymentTerm]
 
-            if not payment_term:
-                terms = self._add_nested_data_error(row, data['payment_term'], f"payment term is required",
+            if not payment_term_input:
+                terms = self._add_nested_data_error(data['payment_term'], value=payment_term_input,
+                                                    message=f"payment term is required",
                                                     suggestions=valid_terms)
                 data['payment_term'] = terms
 
-            elif payment_term not in valid_terms:
-                terms = self._add_nested_data_error(row, data['payment_term'], f"invalid payment term",
+            elif payment_term_input not in valid_terms:
+                terms = self._add_nested_data_error(data=data['payment_term'], value=payment_term_input,
+                                                    message=f"invalid payment term",
                                                     suggestions=valid_terms)
                 data['payment_term'] = terms
             else:
@@ -658,7 +707,6 @@ class ValidateRmsCsv2:
                 return obj
 
         cleaned_services = safe_copy(row['services'])
-        json_str = json.dumps(cleaned_services, indent=2)
         row['services'] = cleaned_services
 
     @staticmethod
@@ -699,17 +747,20 @@ class ValidateRmsCsv2:
     def _validate_transportation_mode(self, row: dict[str, Any], key: str):
         mode = (row.get(key) or {}).get("user_input", None)
 
+        mode = self.clean_user_input(mode)
+
         if not mode:
-            self._add_row_error(row, key, "Transportation mode is required.", suggestions=None)
-            row[key] = {"user_input": mode}
-            return
+            self._add_row_error(row=row, key=key, value=None, message="Transportation mode is required.",
+                                suggestions=None)
 
         possible_modes = [e.value for e in SeaFclFreightRateTransportationMode]
 
         if mode not in possible_modes:
             mode = FuzzyMatcher(possible_modes).get_best_match(mode)
+
         if mode not in possible_modes:
-            self._add_row_error(row, key, f"Invalid transportation mode {(row.get(key) or {}).get("user_input", {})}",
+            self._add_row_error(row=row, key=key, value=mode,
+                                message=f"Invalid transportation mode {(row.get(key) or {}).get("user_input", {})}",
                                 suggestions=None)
         else:
             row[key] = {"user_input": mode}
@@ -822,64 +873,104 @@ class ValidateRmsCsv2:
             data["source"]['rate_source_type'][
                 'user_input'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value if is_manual_source else SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
 
-    def validate_included_line_items(self, row, item) -> None:
-        value = item.get('value') or {}
-        value_input = value.get('user_input')
+    def validate_included_line_items(self, item) -> None:
+        value_data = item.get('value')
+
+        if not value_data:
+            value_data = {'user_input': None}
+            item['value'] = value_data
+
+        value_input = value_data.get('user_input')
+
+        value_input = self.clean_user_input(value_input)
 
         if value_input:
-            value_input = self._add_nested_data_error(row, item.get('value') or {},
-                                                      "Already included in freight, value must be empty.",
+            value_input = self._add_nested_data_error(data=item.get('value'), value=value_input, message=
+            "Already included in freight, value must be empty.",
                                                       suggestions=None)
             item['value'] = value_input
 
-        currency = item.get('value') or {}
-        currency_input = currency.get('user_input')
+        currency_data = item.get('value')
+
+        if not currency_data:
+            currency_data = {'user_input': None}
+            item['currency'] = currency_data
+
+        currency_input = currency_data.get('user_input')
+
+        currency_input = self.clean_user_input(currency_input)
 
         if currency_input:
-            currency = self._add_nested_data_error(row, item.get('currency') or {},
-                                                   "Already included in freight, currency must be empty.",
+            currency = self._add_nested_data_error(data=item.get('currency'), value=currency_input,
+                                                   message="Already included in freight, currency must be empty.",
                                                    suggestions=None)
             item['currency'] = currency
 
-    async def validate_mandatory_line_items(self, row, item) -> None:
-        if not (item.get('unit') or {}).get('user_input'):
-            unit = self._add_nested_data_error(row, {}, "unit is required.", suggestions=None)
-            unit['user_input'] = None
+    async def validate_mandatory_line_items(self, item) -> None:
+        unit_data = item.get('unit')
+
+        if not unit_data:
+            unit_data = {'user_input': None}
+            item['unit'] = unit_data
+
+        unit_user_input = unit_data.get('user_input')
+        unit_user_input = self.clean_user_input(unit_user_input)
+
+        if not unit_user_input:
+            unit = self._add_nested_data_error(data=unit_data, value= "", message="unit is required.",
+                                               suggestions=None)
             item['unit'] = unit
 
-        if (item.get('currency') or {}).get('id'):
+        currency_data = item.get('currency')
+
+        if not currency_data:
+            currency_data = {'user_input': None}
+            item['currency'] = currency_data
+
+        currency_user_input = currency_data.get('user_input')
+
+        currency_user_input = self.clean_user_input(currency_user_input)
+
+        if item.get('currency').get('id'):
             pass
-        elif not (item.get('currency') or {}).get('user_input'):
-            currency = self._add_nested_data_error(row, {}, "currency is required.", suggestions=None)
-            currency['user_input'] = None
+
+        elif not currency_user_input:
+            currency = self._add_nested_data_error(data={}, value= "", message="currency is required.",
+                                                   suggestions=None)
             item['currency'] = currency
         else:
-            currency = self._get_currency_value(str((item.get('currency') or {}).get('user_input')))
+            currency = self._get_currency_value(str(currency_user_input))
 
             if currency["main_currency"]:
                 item["currency"] = currency["main_currency"]
             else:
-                currency = self._add_nested_data_error(row, item["currency"], message="Invalid currency.",
+                currency = self._add_nested_data_error(data=item["currency"], value=currency_user_input,
+                                                       message="Invalid currency.",
                                                        suggestions=currency["suggestions"])
 
                 item['currency'] = currency
 
-        value = (item.get("value") or {}).get("user_input")
+        value_data = item.get("value")
 
-        if value:
-            if not get_int_value(value):
-                value = self._add_nested_data_error(row, data=item.get("value"),
+        if not value_data:
+            value_data = {'user_input': None}
+            item['value'] = value_data
+
+        value_user_input = value_data.get('user_input')
+
+        value_user_input = self.clean_user_input(value_user_input)
+
+        if value_user_input:
+            if not get_int_value(value_user_input):
+                value = self._add_nested_data_error(data=item.get("value"), value=value_user_input,
                                                     message="Amount must be a Number.",
-                                                    suggestions=currency["suggestions"])
-                value['user_input'] = None
+                                                    suggestions=None)
                 item['value'] = value
 
         else:
-            value = self._add_nested_data_error(row, data={},
+            value = self._add_nested_data_error(data={}, value="",
                                                 message="Amount is required",
-                                                suggestions=currency["suggestions"])
-            value['user_input'] = value
-
+                                                suggestions=None)
             item['value'] = value
 
     @staticmethod
@@ -897,19 +988,32 @@ class ValidateRmsCsv2:
 
         return {"main_currency": main, "suggestions": suggestions}
 
-    def _add_row_error(self, row: dict[str, Any], field: str, message: str, suggestions: list | None) -> None:
-        data = row.get(field) or {}
-
+    def _add_row_error(self, row: dict[str, Any], key: str, value: str | None, message: str,
+                       suggestions: list | None) -> None:
+        data = row.get(key) or {}
+        data['user_input'] = value
+        data['suggestions'] = {"values": suggestions}
         data['error_message'] = message
-        row[field] = data
-        row['suggestions'] = {"values": suggestions}
-        row['is_valid'] = False
+        row[key] = data
         self.errors_count += 1
 
-    def _add_nested_data_error(self, row, data: dict[str, Any], message: str, suggestions: list | None) -> dict[
-        str, Any]:
+    def _add_nested_data_error(self, data: dict[str, Any], value: str, message: str, suggestions: list | None) -> \
+            dict[
+                str, Any]:
         data['error_message'] = message
-        row['is_valid'] = False
+        data['user_input'] = value
         data['suggestions'] = {"values": suggestions}
         self.errors_count += 1
         return data
+
+    @staticmethod
+    def clean_user_input(value):
+        if value:
+            value = str(value)
+
+            if value.lower() in ("null", "nil", "none"):
+                return None
+            else:
+                return value.strip().lower()
+
+        return None

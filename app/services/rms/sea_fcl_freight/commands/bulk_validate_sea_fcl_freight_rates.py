@@ -63,12 +63,14 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 row_copy = copy.deepcopy(row)
 
                 row_copy = await rms_csv_validator._validate_row(row_copy)
+
                 row_copy = BulkValidateSeaFclFreightRates._stringify_row_json(row_copy)
 
                 new_df = pd.concat([new_df, pd.DataFrame([row_copy])], ignore_index=True)
 
                 processed_count += 1
-                if row_copy.get('is_valid') is False:
+
+                if int(row_copy.get('errors_count')) > 0:
                     errors_count += 1
 
             await self.set_redis_counts(total_rates_count, processed_count, errors_count)
@@ -80,7 +82,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         stats = {
             "total_rates_count": total_rates_count,
-            "valid_rates": int(new_df['is_valid'].sum())
+            "valid_rates": len(new_df.query("errors_count == 0"))
         }
 
         if self.request_dto.rate_detail_session_id:
@@ -103,7 +105,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     @staticmethod
     def _deep_parse_json_safe(obj: Any, _seen: set | None = None) -> Any:
-        """Recursively parse strings containing JSON or Python literals and protect against circular refs."""
         if _seen is None:
             _seen = set()
         obj_id = id(obj)
@@ -111,12 +112,10 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             return obj
         _seen.add(obj_id)
 
-        # Strings: try json then ast.literal_eval
         if isinstance(obj, str):
             s = obj.strip()
             if not s:
                 return obj
-            # try JSON
             try:
                 parsed = json.loads(s)
             except Exception:
@@ -130,7 +129,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         if isinstance(obj, dict):
             return {k: BulkValidateSeaFclFreightRates._deep_parse_json_safe(v, _seen) for k, v in obj.items()}
 
-        # list/tuple/set
         if isinstance(obj, (list, tuple, set)):
             container_type = type(obj)
             parsed_list = [BulkValidateSeaFclFreightRates._deep_parse_json_safe(v, _seen) for v in obj]
@@ -140,13 +138,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     @staticmethod
     def _prepare_row(row) -> dict:
-        """Sanitize and deep-parse a pandas Series/row into native Python types.
-
-        - Normalize empty-like tokens to None (case-insensitive)
-        - Attempt to deep-parse nested JSON/Python-literal strings using project helper
-          and always post-process with a safe parser to ensure nested stringified objects are converted.
-        """
-        # convert pandas Series -> dict if needed
         if hasattr(row, "to_dict"):
             row = row.to_dict()
 
@@ -162,23 +153,17 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 row[k] = None
                 continue
 
-        # First try the project's deep parser (may partially parse). Then always run a full recursive safe parser
-        # to convert any remaining stringified literals into native objects and prevent circular-ref errors.
         try:
             parsed = deep_parse_json(row)
         except Exception:
             parsed = row
 
-        # Always post-process with safe recursive parser to convert stringified dicts/lists remaining.
         parsed = BulkValidateSeaFclFreightRates._deep_parse_json_safe(parsed)
 
         return parsed
 
     @staticmethod
     def _prepare_batch(batch):
-        # initialize columns in a pandas-friendly way
-        batch["error"] = [{} for _ in range(len(batch))]
-        batch["is_valid"] = [True for _ in range(len(batch))]
         batch['row_uniq_id'] = [str(uuid.uuid4()) for _ in range(len(batch))]
         return batch
 
@@ -197,6 +182,14 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         if oid in _seen:
             return str(obj)
         _seen.add(oid)
+
+        # Normalize common textual null tokens to actual None so JSON has null not the string "None"
+        if isinstance(obj, str):
+            s = obj.strip()
+            if s == "":
+                return obj
+            if s.lower() in ("none", "null", "nil", "nan"):
+                return None
 
         if obj is None or isinstance(obj, (str, int, float, bool)):
             return obj
