@@ -173,7 +173,6 @@ class ValidateRmsCsv2:
         #
         # elif user_input == SeaFclFreightRateFreeDaysType.SPLIT.value:
 
-
         row[key] = free_days
 
     async def _validate_added_services(self, row: dict[str, Any]) -> None:
@@ -651,7 +650,7 @@ class ValidateRmsCsv2:
                 self._set_rate_source_type(data, mandatory_codes)
 
             if service_name not in valid_services:
-                self._add_nested_data_error(data=data, value = service_name, message=f"Invalid service '{service_name}'",
+                self._add_nested_data_error(data=data, value=service_name, message=f"Invalid service '{service_name}'",
                                             suggestions=valid_services)
                 continue
 
@@ -917,7 +916,7 @@ class ValidateRmsCsv2:
         unit_user_input = self.clean_user_input(unit_user_input)
 
         if not unit_user_input:
-            unit = self._add_nested_data_error(data=unit_data, value= "", message="unit is required.",
+            unit = self._add_nested_data_error(data=unit_data, value="", message="unit is required.",
                                                suggestions=None)
             item['unit'] = unit
 
@@ -935,7 +934,7 @@ class ValidateRmsCsv2:
             pass
 
         elif not currency_user_input:
-            currency = self._add_nested_data_error(data={}, value= "", message="currency is required.",
+            currency = self._add_nested_data_error(data={}, value="", message="currency is required.",
                                                    suggestions=None)
             item['currency'] = currency
         else:

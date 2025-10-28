@@ -169,13 +169,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     @staticmethod
     def _clean_for_json(obj: Any, _seen: set | None = None) -> Any:
-        """Return a JSON-serializable structure by converting non-primitive objects to strings and breaking cycles.
-
-        - Primitives kept as-is: (str, int, float, bool, None)
-        - dict/list/tuple recursively cleaned (tuples -> lists)
-        - other objects converted to str(obj)
-        - cycles detected via _seen (id set) are replaced by str(obj)
-        """
         if _seen is None:
             _seen = set()
         oid = id(obj)
