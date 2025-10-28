@@ -47,6 +47,8 @@ class TenantLocation(PrimaryDbBaseModel):
     ascii_name: Mapped[str | None] = mapped_column(String, nullable=True)
     tenant_id: Mapped[int | None] = mapped_column(ForeignKey("tenants.id"), nullable=True, index=True)
     tenant_entity_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
+    cluster_type: Mapped[str | None] = mapped_column(String, nullable=True)
+    cluster_location_types: Mapped[list[str] | None] = mapped_column(ARRAY(String), nullable=True)
 
     # =========================== Relationships =========================
 
