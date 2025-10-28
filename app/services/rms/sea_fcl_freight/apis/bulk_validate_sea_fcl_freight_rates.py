@@ -48,7 +48,8 @@ async def bulk_validate_sea_fcl_freight_rates(request: Request, request_dto: Bul
 
         await UpdateRateDetailSession(db_session=db_session, request_dto=update_dto).run()
 
-        rate_detail_session = await _create_rate_detail_session(db_session=db_session, rate_detail_id=request_dto.rate_detail_id)
+        rate_detail_session = await _create_rate_detail_session(db_session=db_session,
+                                                                rate_detail_id=request_dto.rate_detail_id)
 
         request_dto.rate_detail_session_id = rate_detail_session.id
 

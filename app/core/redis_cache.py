@@ -16,7 +16,6 @@ class RedisCache:
         return f"{self.namespace}:{key}"
 
     async def connect(self) -> None:
-        # create client instance (connection will be established when commands run)
         self.redis = redis.from_url(self.redis_url)
 
     async def disconnect(self) -> None:
@@ -26,7 +25,6 @@ class RedisCache:
 
     async def get(self, key: str) -> str | None:
         if not self.redis:
-            # attempt to connect lazily
             try:
                 await self.connect()
             except Exception as e:

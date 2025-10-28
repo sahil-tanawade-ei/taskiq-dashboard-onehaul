@@ -471,7 +471,7 @@ class ValidateRmsCsv2:
                 )
                 row['origin_transportation_mode1'] = None
             elif not origin_transportation_mode2 and not origin_transportation_mode1:
-                self._add_row_error(row, 'origin_transportation_mode2', "Transportation mode is required.")
+                self._add_row_error(row, 'origin_transportation_mode2', "Transportation mode is required.", suggestions=None)
             return
 
     async def _validate_movement_via_location(self, row: dict[str, Any]) -> None:
