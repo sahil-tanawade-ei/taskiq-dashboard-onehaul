@@ -79,7 +79,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         file_data = read_file.read_csv_in_batches(chunksize=5)
         processed_count = 0
-        errors_count = 0
         added_rates_count = 0
 
         for chunk in file_data:

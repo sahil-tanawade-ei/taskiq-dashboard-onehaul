@@ -59,8 +59,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             batch = self._prepare_batch(chunk)
 
             for idx, row in batch.iterrows():
-                print(f"proceesed_rows:: {processed_count}")
-
                 row = self._prepare_row(row)
                 row_copy = copy.deepcopy(row)
 

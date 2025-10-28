@@ -3,16 +3,17 @@ from http.client import responses
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.global_enums import MaxPageLimit
-from app.constants.enums.rms_enums import RateDetailSessionState
+from app.constants.enums.rms_enums import RateDetailSessionState, RateProcessingRedisKeys
 from app.core.redis_cache import redis_cache
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.commands.list_tenant_charge_codes import ListTenantChargeCodes
 from app.services.charge_codes.schemas.list_tenant_charge_codes import ListTenantChargeCodesRequestDto, \
     AllowedFilterFields
+from app.services.rms.repositories.helper.rms_redis_helper import RmsRedisHelper
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.schemas.get_current_rate_detail_session import (
     GetCurrentRateDetailSessionRequest,
-    GetCurrentRateDetailSessionResponse,
+    GetCurrentRateDetailSessionResponse, LiveRatesStats,
 )
 from utility_app.extensions.utils.read_file import ReadFile
 import json
@@ -33,13 +34,7 @@ class GetCurrentRateDetailSession(AsyncBaseCommand):
         response = GetCurrentRateDetailSessionResponse.model_validate(rate_detail_session)
 
         if rate_detail_session.state == RateDetailSessionState.IN_PROGRESS.value:
-            processing_counts = await redis_cache.get(f"{self.request_dto.rate_detail_id}-rates-validation-counts")
-
-            if processing_counts:
-                processing_counts = json.loads(processing_counts) or {}
-                response.total_rates = processing_counts.get('total_rates')
-                response.processed_rates = processing_counts.get('processed_rates')
-                response.errors_count = processing_counts.get('errors_count')
+            await self.set_live_rates_stats(response)
 
         if self.request_dto.charge_codes_required:
             charge_codes = await self.fetch_charge_codes(rate_detail_session)
@@ -80,3 +75,22 @@ class GetCurrentRateDetailSession(AsyncBaseCommand):
                 result = await ListTenantChargeCodes(request_dto=request_dto, db_session=self.db_session).run()
                 responses[key] = result.data
             return responses
+
+    async def set_live_rates_stats(self, response: GetCurrentRateDetailSessionResponse):
+        rms_redis_helper = RmsRedisHelper(rate_detail_id=self.request_dto.rate_detail_id,
+                                          key=RateProcessingRedisKeys.RATES_PROCESSING_COUNT.value)
+
+        key = rms_redis_helper.get_rates_processing_count_key()
+
+        processing_counts = await redis_cache.get(key)
+
+        if processing_counts:
+            processing_counts = json.loads(processing_counts) or {}
+
+            total_rates = processing_counts.get('total_rates')
+            processed_rates = processing_counts.get('processed_rates')
+            errors_count = processing_counts.get('errors_count')
+
+            live_stats = LiveRatesStats(total_rates=total_rates, processed_rates=processed_rates,
+                                        errors_count=errors_count)
+            response.live_rates_stats = live_stats

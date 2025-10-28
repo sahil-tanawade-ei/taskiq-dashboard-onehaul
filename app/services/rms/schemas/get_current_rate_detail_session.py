@@ -9,10 +9,13 @@ class GetCurrentRateDetailSessionRequest(BaseSchema):
     charge_codes_required: bool = False
 
 
-class GetCurrentRateDetailSessionResponse(RateDetailSessionRead):
-    charge_codes: dict | None = None
+class LiveRatesStats(BaseSchema):
     total_rates: int | None = None
     processed_rates: int | None = None
     errors_count: int | None = None
 
 
+class GetCurrentRateDetailSessionResponse(RateDetailSessionRead):
+    charge_codes: dict | None = None
+
+    live_rates_stats: LiveRatesStats | None = None
