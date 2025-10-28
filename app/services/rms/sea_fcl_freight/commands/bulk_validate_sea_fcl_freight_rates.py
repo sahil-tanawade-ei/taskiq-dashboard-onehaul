@@ -9,15 +9,17 @@ import ast
 import uuid
 from typing import Any
 from app.constants.enums.rms_enums import (
-    RateDetailSessionState
+    RateDetailSessionState, RateProcessingRedisKeys
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 
 from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
+from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount
 
 from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
+from app.services.rms.repositories.helper.rms_redis_helper import RmsRedisHelper
 from app.services.rms.sea_fcl_freight.helper.validate_rms_csv_2 import ValidateRmsCsv2
 from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
     BulkValidateSeaFclFreightRatesRequest,
@@ -25,7 +27,6 @@ from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rate
 )
 from app.utils.csv_manager import CSVManager
 from app.core.redis_cache import redis_cache
-from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount
 from app.utils.json_helper import deep_parse_json
 
 
@@ -36,6 +37,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
         self.mandatory_service_charge_codes = None
         self.redis_cache = redis_cache
+        self.rms_redis_helper = RmsRedisHelper(rate_detail_id=self.request_dto.rate_detail_id,
+                                               key=RateProcessingRedisKeys.RATES_PROCESSING_COUNT.value)
 
     async def execute(self) -> BulkValidateSeaFclFreightRatesResponse:
         rate_detail = await self._get_rate_detail()
@@ -87,7 +90,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         await self.db_session.commit()
 
-        await self.flush_redis_counts()
+        await self.rms_redis_helper.flush_redis_counts()
 
         return BulkValidateSeaFclFreightRatesResponse.model_validate({
             "rate_detail_id": rate_detail.id,
@@ -219,7 +222,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     @staticmethod
     def _safe_json_dumps(obj: Any) -> str:
-        """Safely dumps `obj` to a JSON string, cleaning non-serializable values and handling cycles."""
         cleaned = BulkValidateSeaFclFreightRates._clean_for_json(obj)
         try:
             return json.dumps(cleaned, ensure_ascii=False)
@@ -229,11 +231,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
     @staticmethod
     def _stringify_row_json(row: dict, keys: list | None = None) -> dict:
-        """Return a shallow copy of `row` where selected keys (or all dict/list values) are replaced by JSON strings.
-
-        - If `keys` is provided, only those keys are stringified (if present).
-        - Otherwise, every value which is a dict/list/tuple/set will be JSON-dumped.
-        """
         out = dict(row)
         if keys:
             for k in keys:
@@ -265,10 +262,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         return str(uuid.uuid4())
 
     async def set_redis_counts(self, total_rates_count, processed_count, errors_count):
-        value = RateCsvProcessingCount(total_rates=total_rates_count, errors_count=errors_count,
-                                       processed_rates=processed_count)
-        value = json.dumps(value.to_dict())
-        await self.redis_cache.set(f"{self.request_dto.rate_detail_id}-rates-validation-counts", value)
+        dto = RateCsvProcessingCount(total_rates=total_rates_count,
+                                     processed_rates=processed_count,
+                                     errors_count=errors_count)
 
-    async def flush_redis_counts(self):
-        await redis_cache.delete(f"{self.request_dto.rate_detail_id}-rates-validation-counts")
+        await self.rms_redis_helper.set_redis_counts(dto)

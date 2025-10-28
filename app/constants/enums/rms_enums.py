@@ -148,3 +148,7 @@ class RmsDataMatchingResultEntityType(Enum):
     LOCATION = "location"
     CONTAINER = "container"
     CURRENCY = "currency"
+
+
+class RateProcessingRedisKeys(Enum):
+    RATES_PROCESSING_COUNT = "rates_processing_count"

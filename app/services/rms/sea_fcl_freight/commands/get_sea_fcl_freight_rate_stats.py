@@ -61,8 +61,9 @@ class GetSeaFclFreightRateStats(AsyncBaseCommand):
 
         remaining_rates = (total_rates - added_rates_count) + skipped_during_ingestion_rates_count
 
-        response = GetSeaFclFreightRateStatsResponse(total_rates=total_rates, added_rates_count=added_rates_count,
+        response = GetSeaFclFreightRateStatsResponse(total_rates=total_rates,
                                                      error_free_rates=error_free_rates,
+                                                     added_rates_count=added_rates_count,
                                                      skipped_during_ingestion_rates_count=skipped_during_ingestion_rates_count,
                                                      remaining_rates=remaining_rates)
 

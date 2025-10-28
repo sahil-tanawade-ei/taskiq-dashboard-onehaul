@@ -38,6 +38,7 @@ class RateDetailSessionUpdate(BaseSchema):
 
 
 class RateCsvProcessingCount(BaseSchema):
-    errors_count: int
+    errors_count: int | None = None
     total_rates: int | None = None
-    processed_rates: int
+    processed_rates: int | None = None
+    added_rates_count: int | None = None
