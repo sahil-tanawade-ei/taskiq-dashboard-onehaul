@@ -21,3 +21,21 @@ class ClusterMapping(enum.Enum):
     INACTIVE = "inactive"
     DRAFT = "draft"
     DRAFT_DELETE = "draft_delete"
+    
+class ClusterMappingSessionType(enum.Enum):
+    INITIAL = "initial"
+    VALIDATION = "in_validation"
+    REVIEW = "in_review"
+    IMPORT = "in_import"
+    COMPLETED = "completed"
+    
+class ClusterMappingSessionDataFormat(enum.Enum):
+    JSON = "json"
+    CSV = "csv"
+    
+class ClusterMappingSessionState(enum.Enum):
+    INACTIVE = "inactive"
+    ACTIVE = "active"
+    IN_PROGRESS = "in_progress"
+    FAILED = "failed"
+
