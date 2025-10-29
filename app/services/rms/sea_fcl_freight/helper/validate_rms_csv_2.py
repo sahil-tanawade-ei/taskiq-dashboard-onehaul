@@ -546,7 +546,7 @@ class ValidateRmsCsv2:
         if not val:
             row[key] = {'user_input': None}
 
-        if val.get('id') or val.get('is_auto_detected'):
+        if row[key].get('id') or row[key].get('is_auto_detected'):
             location_data = self._clean_error_keys_data(row[key])
             row[key] = location_data
             return
