@@ -197,6 +197,14 @@ class ValidateRmsCsv2:
         }
 
         for key, facility_type in key_mappings.items():
+            location_input_data = row.get(key) or {}
+
+            if location_input_data.get('id') or location_input_data.get('is_auto_detected'):
+                location_data = self._clean_location_data(location_input_data)
+                row[key] = location_data
+                user_input_mappings[key] = location_data
+                continue
+
             val = (row.get(key) or {}).get('user_input')
 
             val = self.clean_user_input(val)
@@ -364,7 +372,16 @@ class ValidateRmsCsv2:
             "origin_location3": None,
         }
         for key, facility_type in key_mappings.items():
+            location_input_data = row.get(key) or {}
+
+            if location_input_data.get('id') or location_input_data.get('is_auto_detected'):
+                location_data = self._clean_location_data(location_input_data)
+                row[key] = location_data
+                user_input_mappings[key] = location_data
+                continue
+
             val = (row.get(key) or {}).get('user_input')
+
             val = self.clean_user_input(val)
 
             user_input_mappings[key] = val
@@ -717,7 +734,7 @@ class ValidateRmsCsv2:
                                                     suggestions=valid_terms)
                 data['payment_term'] = terms
             else:
-                continue
+                data['payment_term'] = {'user_input': payment_term_input}
 
         def safe_copy(obj, _seen=None):
             if _seen is None:
@@ -1053,3 +1070,12 @@ class ValidateRmsCsv2:
                 return value.strip().lower()
 
         return None
+
+    @staticmethod
+    def _clean_location_data(location_input_data) -> dict[str, Any]:
+        transient_keys = {"error_message", "user_input"}
+
+        for key in transient_keys:
+            if key in location_input_data:
+                location_input_data.pop(key)
+        return location_input_data
