@@ -101,7 +101,7 @@ class ValidateRmsCsv2:
         if not movement_type_data:
             row["movement_type"] = {"user_input": None}
 
-        movement_type_input = str(movement_type_data.get("user_input"))
+        movement_type_input = str(row["movement_type"].get("user_input"))
 
         movement_type_input = self.clean_user_input(movement_type_input)
 
@@ -235,6 +235,7 @@ class ValidateRmsCsv2:
         if not user_input_mappings['destination_location3']:
             self._add_row_error(row=row, key='destination_location3', value=None, message=f"Seaport name is required",
                                 suggestions=None)
+            user_input_mappings['destination_location3'] = row['destination_location3']
 
         destination_transportation_mode1 = row.get("destination_transportation_mode1")
         destination_transportation_mode2 = row.get("destination_transportation_mode2")
@@ -413,6 +414,7 @@ class ValidateRmsCsv2:
         if not user_input_mappings['origin_location3']:
             self._add_row_error(row=row, key='origin_location3', value=None, message=f"Seaport name is required",
                                 suggestions=None)
+            user_input_mappings['origin_location3'] = row['origin_location3']
 
         origin_transportation_mode1 = row.get("origin_transportation_mode1")
         origin_transportation_mode2 = row.get("origin_transportation_mode2")
@@ -705,7 +707,8 @@ class ValidateRmsCsv2:
             for code, item in (data.get("line_items") or {}).items():
                 rate_source_type = (data.get('source', {}).get('rate_source_type') or {}).get('user_input')
 
-                is_currency = item.get('currency', {}).get('id') or self.clean_user_input(item.get('currency', {}).get('user_input'))
+                is_currency = item.get('currency', {}).get('id') or self.clean_user_input(
+                    item.get('currency', {}).get('user_input'))
                 is_value = item.get('value', {}).get('user_input')
 
                 if not is_currency and not is_value and code not in mandatory_codes:
@@ -758,7 +761,6 @@ class ValidateRmsCsv2:
         #         return obj
         #
         # cleaned_services = safe_copy(row['services'])
-
 
     @staticmethod
     def _search_location(filters) -> dict[str, Any]:
@@ -925,7 +927,8 @@ class ValidateRmsCsv2:
             is_manual_source = False
             for charge, val in line_items.items():
 
-                is_currency = val.get('currency', {}).get('id') or self.clean_user_input(val.get('currency', {}).get('user_input'))
+                is_currency = val.get('currency', {}).get('id') or self.clean_user_input(
+                    val.get('currency', {}).get('user_input'))
                 is_value = val.get('value', {}).get('user_input')
 
                 if charge in mandatory_codes and is_currency or is_value:
@@ -1033,8 +1036,6 @@ class ValidateRmsCsv2:
                                                 message="Amount is required",
                                                 suggestions=None)
             item['value'] = value
-
-
 
     @staticmethod
     def _get_currency_value(value: str) -> dict[str, Any]:
