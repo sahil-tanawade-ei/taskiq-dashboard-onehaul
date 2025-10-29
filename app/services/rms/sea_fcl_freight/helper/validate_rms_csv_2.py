@@ -564,7 +564,6 @@ class ValidateRmsCsv2:
             self._add_row_error(row=row, key=key, value=val,
                                 message="Movement via ports should be empty in case of direct shipment.",
                                 suggestions=None)
-
             return
 
         filters = {

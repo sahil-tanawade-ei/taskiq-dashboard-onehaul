@@ -77,7 +77,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
                 row = deep_parse_json(row)
                 batch_rows.append(row)
-                if str(row.get("is_valid", "")).lower() == "true":
+
+                if int(row.get("errors_count")) == 0:
                     prepared_rows.append(self._remove_empty_fields(row))
 
             if batch_rows:
@@ -141,12 +142,12 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "commodity_id": self._get_id(row.get("commodity")),
             "container_id": self._get_id(row.get("container")),
             "trade_type": row.get("trade_type", TradeType.BOTH.value),
-            "validity_start_date": row.get("validity_start_date"),
-            "validity_end_date": row.get("validity_end_date"),
-            "validity_basis": row.get("validity_basis"),
-            "origin_free_days": row.get("origin_free_days"),
-            "destination_free_days": row.get("destination_free_days"),
-            "remarks": row.get("remarks"),
+            "validity_start_date": row.get("validity_start_date").get("user_input"),
+            "validity_end_date": row.get("validity_end_date").get("user_input"),
+            "validity_basis": row.get("validity_basis").get("user_input"),
+            "origin_free_days": self._get_freedays_dto(row, key="origin_free_days"),
+            "destination_free_days": self._get_freedays_dto(row, key="destination_free_days"),
+            "remarks": (row.get("remarks") or {}).get("user_input"),
             "services": self._build_services(row.get("services", {}))
         }
         origin_location_ids = self._get_origin_location_ids(row)
@@ -177,7 +178,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
             skip_service = False
             line_items = service_data.get('line_items', {}).items()
-
+            bre
             if len(line_items) == 1 and (service_name == 'origin_sea_fcl_local') or (
                     service_name == 'destination_sea_fcl_local'):
                 for key, val in line_items:
@@ -201,8 +202,11 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     currency = currency_val
                 else:
                     currency = charge.get("currency", {}).get('alphabetic_code')
-                unit = charge.get("unit")
-                value = float(charge["value"]) if charge.get("value") else None
+                unit = (charge.get("unit") or {}).get("user_input")
+
+                value = charge.get("value", {}).get("user_input")
+
+                value = float(value) if value else None
 
                 charges.append(
                     RequestSeaFclFreightRateServiceCharge(
@@ -212,11 +216,12 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                         value=value,
                     )
                 )
+
             services.append(
                 BulkSeaFclFreightRateService(
                     service_type=definition["service_type"],
                     applicable_at=SeaFclFreightRateServiceApplicableAt(definition["applicable_at"]),
-                    payment_term=service_data.get("payment_term"),
+                    payment_term=service_data.get("payment_term", {}).get("user_input"),
                     rate_source_type=self._validate_rate_source_type(service_name, service_data),
                     charges=charges,
                 )
@@ -350,3 +355,13 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         return {"destination_transportation_mode1": destination_transportation_mode1,
                 "destination_transportation_mode2": destination_transportation_mode2}
+
+    @staticmethod
+    def _get_freedays_dto(row, key: str) -> dict[str, Any]:
+        data = row.get(key)
+
+        return {
+            "type": (data.get("type") or {}).get("user_input"),
+            "total_free_days": int((data.get("total_free_days") or {}).get("user_input") or 0),
+
+        }
