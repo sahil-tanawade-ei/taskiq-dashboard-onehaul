@@ -55,7 +55,7 @@ class GetSeaFclFreightRateStats(AsyncBaseCommand):
 
         added_rates_count = rates_count
 
-        error_free_rates = csv_data['is_valid'].apply(lambda x: str(x).strip().upper() == 'TRUE').sum()
+        error_free_rates = csv_data['errors_count'].apply(lambda x: str(x).strip() == '0').sum()
 
         skipped_during_ingestion_rates_count = error_free_rates - added_rates_count
 
