@@ -5,7 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType, TradeType
 import pandas as pd
 from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, RateDetailSessionSessionType, \
-    RateDetailSessionState, SeaFclFreightRateMovementType, SeaFclFreightRateServiceRateSourceType
+    RateDetailSessionState, SeaFclFreightRateMovementType, SeaFclFreightRateServiceRateSourceType, \
+    SeaFclFreightRateServicePaymentTerm
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
@@ -121,7 +122,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
                 rate_dtos.append(validated_rate)
             except Exception as e:
-
                 continue
 
         bulk_request = BulkCreateSeaFclFreightRateRequest(
@@ -176,23 +176,11 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             if not definition:
                 raise AppValidationError(details={"service_name": service_name})
 
-            skip_service = False
-            line_items = service_data.get('line_items', {}).items()
-            bre
-            if len(line_items) == 1 and (service_name == 'origin_sea_fcl_local') or (
-                    service_name == 'destination_sea_fcl_local'):
-                for key, val in line_items:
-                    if not val:
-                        skip_service = True
-
-            if skip_service:
-                continue
-
             charges = []
 
             for code, charge in service_data.get("line_items", {}).items():
-                if service_data.get('source', {}).get(
-                        'rate_source_type') == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+                rate_source_type = service_data.get('source', {}).get('rate_source_type', {}).get('user_input')
+                if rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                     continue
 
                 charge_code_id = int(code.split("_")[-1])
@@ -202,6 +190,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     currency = currency_val
                 else:
                     currency = charge.get("currency", {}).get('alphabetic_code')
+
                 unit = (charge.get("unit") or {}).get("user_input")
 
                 value = charge.get("value", {}).get("user_input")
@@ -221,7 +210,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 BulkSeaFclFreightRateService(
                     service_type=definition["service_type"],
                     applicable_at=SeaFclFreightRateServiceApplicableAt(definition["applicable_at"]),
-                    payment_term=service_data.get("payment_term", {}).get("user_input"),
+                    payment_term=self._validate_payment_term(service_data),
                     rate_source_type=self._validate_rate_source_type(service_name, service_data),
                     charges=charges,
                 )
@@ -253,9 +242,19 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         await UpdateRateDetailSession(db_session=self.db_session, request_dto=update_dto).run()
 
     @staticmethod
+    def _validate_payment_term(service_data):
+        payment_term = service_data.get("payment_term", {}).get("user_input")
+        if payment_term:
+            payment_term = str(payment_term).lower()
+        if payment_term in list(SeaFclFreightRateServicePaymentTerm._value2member_map_):
+            return payment_term
+        else:
+            return None
+
+    @staticmethod
     def _validate_rate_source_type(service_name, data):
         if service_name != ServiceType.SEA_FCL_FREIGHT.value:
-            return data.get("source").get('rate_source_type')
+            return (data.get("source").get('rate_source_type') or {}).get("user_input")
 
     @staticmethod
     def _get_id(obj: dict[str, Any] | None) -> int | None:
@@ -267,7 +266,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         movement_via_location_id = movement_via_location.get('id') if movement_via_location else None
 
-        movement_type = row.get("movement_type")
+        movement_type = row.get("movement_type", {}).get("user_input")
 
         if movement_type == SeaFclFreightRateMovementType.DIRECT.value or not movement_via_location_id:
             return {"movement_via_location_ids": None, "movement_type": movement_type}
