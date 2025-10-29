@@ -1,21 +1,17 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update
 from app.extensions.base_command import AsyncBaseCommand
-from utility_app.services.locations.models.location import Location
 from utility_app.services.locations.commands.create_location import CreateLocation
-from utility_app.services.locations.repositories.location_repository import LocationRepository
-from utility_app.services.locations.schemas.create_location import CreateLocationRequestDto, CreateLocationResponseDto
+from utility_app.services.locations.schemas.create_location import CreateLocationRequestDto
+from utility_app.constants.enums.location_enums import LocationType
+from utility_app.services.locations.commands.index_typesense_location import IndexTypeSenseLocation
 from app.constants.enums.location_enums import CreateCluster
-from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
 from app.services.locations.models.tenant_location import TenantLocation
-from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.locations.schemas.create_tenant_location import CreateLocationRequestDto
 from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
 from app.services.locations.repositories.tenant_location_repository import TenantLocationRepository
 from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
 from app.services.locations.schemas.create_location_clusters import CreateClusterTenantLocationRequestDto, CreateClusterTenantLocationResponseDto
 from app.core.error_handler import AppValidationError
-from utility_app.constants.enums.location_enums import LocationType
 
 
 DEFAULT_LOCATION_TYPE = LocationType.CLUSTER.value
@@ -39,8 +35,10 @@ class CreateClusterTenantLocation(AsyncBaseCommand):
                 name = cluster.name,
                 display_name = cluster.name,
                 type = DEFAULT_LOCATION_TYPE,
-                facility_type = cluster.cluster_location_types[0]
+                cluster_location_types = cluster.cluster_location_types,
+                cluster_type= cluster.cluster_type
         )
+        
         location = await self.location_repo.add_and_flush(location_cluster_request_dto)
 
         cluster.tenant_location_id = location.id
@@ -53,11 +51,17 @@ class CreateClusterTenantLocation(AsyncBaseCommand):
 
         await self.location_cluster_mapping_repo.mapping_status(cluster_id, location.id, draft_state, active_state)
         
-        await CreateLocation(request_dto=CreateLocationRequestDto(
+        utility_location = await CreateLocation(request_dto=CreateLocationRequestDto(
             name=location.name,
             display_name=location.display_name,
-            type=location.type,
-            facility_type=location.facility_type)).run()
+            ascii_name= location.name,
+            type = DEFAULT_LOCATION_TYPE,
+            cluster_location_types = cluster.cluster_location_types,
+            cluster_type= cluster.cluster_type
+            )
+        ).run()
+        
+        location_typesense = await IndexTypeSenseLocation(utility_location.id).run()
 
         return CreateClusterTenantLocationResponseDto(
             cluster_id=cluster_id,
