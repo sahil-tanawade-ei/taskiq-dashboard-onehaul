@@ -11,7 +11,7 @@ from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
 class ClusterMappingSessions(PrimaryDbBaseModel):
-    __tablename__ = "cluster_mapping_sessions"
+    __tablename__ = "tenant_location_cluster_mapping_sessions"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     cluster_id: Mapped[int] = mapped_column(nullable=False, index=True)
