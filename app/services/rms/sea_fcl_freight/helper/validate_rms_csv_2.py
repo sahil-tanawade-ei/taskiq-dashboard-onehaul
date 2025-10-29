@@ -90,7 +90,6 @@ class ValidateRmsCsv2:
         )
 
         await self._validate_validities(row)
-
         await self._validate_services(row)
 
         row['errors_count'] = self.errors_count
@@ -200,7 +199,7 @@ class ValidateRmsCsv2:
             location_input_data = row.get(key) or {}
 
             if location_input_data.get('id') or location_input_data.get('is_auto_detected'):
-                location_data = self._clean_location_data(location_input_data)
+                location_data = self._clean_error_keys_data(location_input_data)
                 row[key] = location_data
                 user_input_mappings[key] = location_data
                 continue
@@ -375,7 +374,7 @@ class ValidateRmsCsv2:
             location_input_data = row.get(key) or {}
 
             if location_input_data.get('id') or location_input_data.get('is_auto_detected'):
-                location_data = self._clean_location_data(location_input_data)
+                location_data = self._clean_error_keys_data(location_input_data)
                 row[key] = location_data
                 user_input_mappings[key] = location_data
                 continue
@@ -987,7 +986,6 @@ class ValidateRmsCsv2:
 
         if item.get('currency').get('id'):
             pass
-
         elif not currency_user_input:
             currency = self._add_nested_data_error(data={}, value="", message="currency is required.",
                                                    suggestions=None)
@@ -1013,7 +1011,6 @@ class ValidateRmsCsv2:
         value_user_input = value_data.get('user_input')
 
         value_user_input = self.clean_user_input(value_user_input)
-
         if value_user_input:
             if not get_int_value(value_user_input):
                 value = self._add_nested_data_error(data=item.get("value"), value=value_user_input,
@@ -1022,7 +1019,7 @@ class ValidateRmsCsv2:
                 item['value'] = value
 
         else:
-            value = self._add_nested_data_error(data={}, value="",
+            value = self._add_nested_data_error(data={}, value=None,
                                                 message="Amount is required",
                                                 suggestions=None)
             item['value'] = value
@@ -1051,7 +1048,7 @@ class ValidateRmsCsv2:
         row[key] = data
         self.errors_count += 1
 
-    def _add_nested_data_error(self, data: dict[str, Any], value: str, message: str, suggestions: list | None) -> \
+    def _add_nested_data_error(self, data: dict[str, Any], value: str | None, message: str, suggestions: list | None) -> \
             dict[
                 str, Any]:
         data['error_message'] = message
@@ -1073,7 +1070,7 @@ class ValidateRmsCsv2:
         return None
 
     @staticmethod
-    def _clean_location_data(location_input_data) -> dict[str, Any]:
+    def _clean_error_keys_data(location_input_data) -> dict[str, Any]:
         transient_keys = {"error_message", "user_input"}
 
         for key in transient_keys:

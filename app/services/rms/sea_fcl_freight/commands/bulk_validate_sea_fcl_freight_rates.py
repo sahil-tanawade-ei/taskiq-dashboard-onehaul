@@ -61,12 +61,14 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             for idx, row in batch.iterrows():
                 row = self._prepare_row(row)
                 row_copy = copy.deepcopy(row)
-
                 row_copy = await rms_csv_validator._validate_row(row_copy)
 
-                row_copy = BulkValidateSeaFclFreightRates._stringify_row_json(row_copy)
+                keys = row_copy.keys()
+                new_row = {}
+                for key in keys:
+                    new_row[key] = json.dumps(row_copy[key])
 
-                new_df = pd.concat([new_df, pd.DataFrame([row_copy])], ignore_index=True)
+                new_df = pd.concat([new_df, pd.DataFrame([new_row])], ignore_index=True)
 
                 processed_count += 1
 
@@ -213,19 +215,6 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             # As a last resort, dump using str on objects
             return json.dumps(cleaned, default=str, ensure_ascii=False)
 
-    @staticmethod
-    def _stringify_row_json(row: dict, keys: list | None = None) -> dict:
-        out = dict(row)
-        if keys:
-            for k in keys:
-                if k in out and out[k] is not None:
-                    out[k] = BulkValidateSeaFclFreightRates._safe_json_dumps(out[k])
-            return out
-
-        for k, v in list(out.items()):
-            if isinstance(v, (dict, list, tuple, set)):
-                out[k] = BulkValidateSeaFclFreightRates._safe_json_dumps(v)
-        return out
 
     async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str,
                                           stats: dict[str, int]) -> None:
