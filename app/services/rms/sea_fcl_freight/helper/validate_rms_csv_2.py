@@ -698,7 +698,7 @@ class ValidateRmsCsv2:
                 self._add_nested_data_error(data=data, value=service_name, message=f"Invalid service '{service_name}'",
                                             suggestions=valid_services)
                 continue
-
+            rate_source_type = None
             for code, item in (data.get("line_items") or {}).items():
                 rate_source_type = (data.get('source', {}).get('rate_source_type') or {}).get('user_input')
                 keys = list(item.keys())
@@ -707,34 +707,36 @@ class ValidateRmsCsv2:
                     continue
 
                 if service != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+                    data['payment_term'] = {'user_input': None}
                     self.validate_included_line_items(item)
                 else:
                     await self.validate_mandatory_line_items(item)
 
-            payment_term_data = data.get("payment_term")
+            if rate_source_type != SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+                payment_term_data = data.get("payment_term")
 
-            if not payment_term_data:
-                payment_term_data = {"user_input": None}
+                if not payment_term_data:
+                    payment_term_data = {"user_input": None}
 
-            payment_term_input = payment_term_data.get('user_input')
+                payment_term_input = payment_term_data.get('user_input')
 
-            payment_term_input = self.clean_user_input(payment_term_input)
+                payment_term_input = self.clean_user_input(payment_term_input)
 
-            valid_terms = [t.value for t in SeaFclFreightRateServicePaymentTerm]
+                valid_terms = [t.value for t in SeaFclFreightRateServicePaymentTerm]
 
-            if not payment_term_input:
-                terms = self._add_nested_data_error(data['payment_term'], value=payment_term_input,
-                                                    message=f"payment term is required",
-                                                    suggestions=valid_terms)
-                data['payment_term'] = terms
+                if not payment_term_input:
+                    terms = self._add_nested_data_error(data['payment_term'], value=payment_term_input,
+                                                        message=f"payment term is required",
+                                                        suggestions=valid_terms)
+                    data['payment_term'] = terms
 
-            elif payment_term_input not in valid_terms:
-                terms = self._add_nested_data_error(data=data['payment_term'], value=payment_term_input,
-                                                    message=f"invalid payment term",
-                                                    suggestions=valid_terms)
-                data['payment_term'] = terms
-            else:
-                data['payment_term'] = {'user_input': payment_term_input}
+                elif payment_term_input not in valid_terms:
+                    terms = self._add_nested_data_error(data=data['payment_term'], value=payment_term_input,
+                                                        message=f"invalid payment term",
+                                                        suggestions=valid_terms)
+                    data['payment_term'] = terms
+                else:
+                    data['payment_term'] = {'user_input': payment_term_input}
 
         def safe_copy(obj, _seen=None):
             if _seen is None:
