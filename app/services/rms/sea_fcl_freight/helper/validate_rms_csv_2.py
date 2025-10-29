@@ -202,7 +202,7 @@ class ValidateRmsCsv2:
             val = self.clean_user_input(val)
             user_input_mappings[key] = val
 
-            if not val or (row.get(key) or {}).get('is_auto_detected'):
+            if not val or (row.get(key) or {}).get('is_auto_detected') or (row.get(key) or {}).get('id'):
                 continue
 
             filters = {
@@ -369,7 +369,7 @@ class ValidateRmsCsv2:
 
             user_input_mappings[key] = val
 
-            if not val or (row.get(key) or {}).get('is_auto_detected'):
+            if not val or (row.get(key) or {}).get('is_auto_detected') or (row.get(key) or {}).get('id'):
                 continue
 
             filters = {
@@ -584,7 +584,7 @@ class ValidateRmsCsv2:
             data['user_input'] = None
             row[field] = data
 
-        if data.get('one_assist'):
+        if data.get('one_assist') or data.get('id'):
             return
 
         value = data.get('user_input')
@@ -926,7 +926,7 @@ class ValidateRmsCsv2:
                                                       suggestions=None)
             item['value'] = value_input
 
-        currency_data = item.get('value')
+        currency_data = item.get('currency')
 
         if not currency_data:
             currency_data = {'user_input': None}
