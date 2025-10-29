@@ -704,16 +704,18 @@ class ValidateRmsCsv2:
             rate_source_type = None
             for code, item in (data.get("line_items") or {}).items():
                 rate_source_type = (data.get('source', {}).get('rate_source_type') or {}).get('user_input')
-                keys = list(item.keys())
 
-                if ('currency' not in keys) and ('value' not in keys) and code not in mandatory_codes:
+                is_currency = item.get('currency', {}).get('id') or self.clean_user_input(item.get('currency', {}).get('user_input'))
+                is_value = item.get('value', {}).get('user_input')
+
+                if not is_currency and not is_value and code not in mandatory_codes:
                     continue
 
                 if service != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                     data['payment_term'] = {'user_input': None}
-                    self.validate_included_line_items(item)
+                    self.validate_included_line_items(code, item)
                 else:
-                    await self.validate_mandatory_line_items(item)
+                    await self.validate_mandatory_line_items(code, item)
 
             if rate_source_type != SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                 payment_term_data = data.get("payment_term")
@@ -741,22 +743,22 @@ class ValidateRmsCsv2:
                 else:
                     data['payment_term'] = {'user_input': payment_term_input}
 
-        def safe_copy(obj, _seen=None):
-            if _seen is None:
-                _seen = set()
-            obj_id = id(obj)
-            if obj_id in _seen:
-                return None
-            _seen.add(obj_id)
-            if isinstance(obj, dict):
-                return {k: safe_copy(v, _seen) for k, v in obj.items()}
-            elif isinstance(obj, list):
-                return [safe_copy(v, _seen) for v in obj]
-            else:
-                return obj
+        # def safe_copy(obj, _seen=None):
+        #     if _seen is None:
+        #         _seen = set()
+        #     obj_id = id(obj)
+        #     if obj_id in _seen:
+        #         return None
+        #     _seen.add(obj_id)
+        #     if isinstance(obj, dict):
+        #         return {k: safe_copy(v, _seen) for k, v in obj.items()}
+        #     elif isinstance(obj, list):
+        #         return [safe_copy(v, _seen) for v in obj]
+        #     else:
+        #         return obj
+        #
+        # cleaned_services = safe_copy(row['services'])
 
-        cleaned_services = safe_copy(row['services'])
-        row['services'] = cleaned_services
 
     @staticmethod
     def _search_location(filters) -> dict[str, Any]:
@@ -897,8 +899,7 @@ class ValidateRmsCsv2:
         command = GetMandatoryServiceChargeCodes(db_session=self.db_session)
         self.mandatory_service_charge_codes = await command.execute()
 
-    @staticmethod
-    def _set_rate_source_type(data, mandatory_codes):
+    def _set_rate_source_type(self, data, mandatory_codes):
         rate_source_data = data.get("source")
 
         if not rate_source_data:
@@ -908,30 +909,33 @@ class ValidateRmsCsv2:
         if not data['source'].get('rate_source_type'):
             data['source']['rate_source_type'] = {}
 
-        query = (data.get('source').get('rate_source_type') or {}).get('user_input')
+        query_input = data.get('source').get('rate_source_type').get('user_input')
+        query = self.clean_user_input(query_input)
 
         values = list(SeaFclFreightRateServiceRateSourceType._value2member_map_)
 
-        if query not in values:
+        if query:
             rate_source_type = FuzzyMatcher(values).get_best_match(query)
-        else:
-            rate_source_type = query
-
-        if rate_source_type in values:
-            data["source"]['rate_source_type']['user_input'] = rate_source_type
+            if rate_source_type:
+                if rate_source_type in values:
+                    data["source"]['rate_source_type']['user_input'] = rate_source_type
+                    return
         else:
             line_items = data.get("line_items")
             is_manual_source = False
             for charge, val in line_items.items():
-                keys = val.keys()
-                if charge in mandatory_codes and ('currency' in keys) or ('value' in keys):
+
+                is_currency = val.get('currency', {}).get('id') or self.clean_user_input(val.get('currency', {}).get('user_input'))
+                is_value = val.get('value', {}).get('user_input')
+
+                if charge in mandatory_codes and is_currency or is_value:
                     is_manual_source = True
                     break
 
             data["source"]['rate_source_type'][
                 'user_input'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value if is_manual_source else SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
 
-    def validate_included_line_items(self, item) -> None:
+    def validate_included_line_items(self, code, item) -> None:
         value_data = item.get('value')
 
         if not value_data:
@@ -964,7 +968,7 @@ class ValidateRmsCsv2:
                                                    suggestions=None)
             item['currency'] = currency
 
-    async def validate_mandatory_line_items(self, item) -> None:
+    async def validate_mandatory_line_items(self, code, item) -> None:
         unit_data = item.get('unit')
 
         if not unit_data:
@@ -980,7 +984,6 @@ class ValidateRmsCsv2:
             item['unit'] = unit
 
         currency_data = item.get('currency')
-
         if not currency_data:
             currency_data = {'user_input': None}
             item['currency'] = currency_data
@@ -992,8 +995,9 @@ class ValidateRmsCsv2:
         if item.get('currency').get('id'):
             pass
         elif not currency_user_input:
-            currency = self._add_nested_data_error(data={}, value="", message="currency is required.",
+            currency = self._add_nested_data_error(data={}, value=None, message="currency is required.",
                                                    suggestions=None)
+
             item['currency'] = currency
         else:
             currency = self._get_currency_value(str(currency_user_input))
@@ -1013,9 +1017,10 @@ class ValidateRmsCsv2:
             value_data = {'user_input': None}
             item['value'] = value_data
 
-        value_user_input = value_data.get('user_input')
+        value_user_input = item.get("value").get('user_input')
 
         value_user_input = self.clean_user_input(value_user_input)
+
         if value_user_input:
             if not get_int_value(value_user_input):
                 value = self._add_nested_data_error(data=item.get("value"), value=value_user_input,
@@ -1028,6 +1033,8 @@ class ValidateRmsCsv2:
                                                 message="Amount is required",
                                                 suggestions=None)
             item['value'] = value
+
+
 
     @staticmethod
     def _get_currency_value(value: str) -> dict[str, Any]:
@@ -1067,7 +1074,7 @@ class ValidateRmsCsv2:
         if value:
             value = str(value)
 
-            if value.lower() in ("null", "nil", "none"):
+            if value.lower() in ("null", "nil", "none", ""):
                 return None
             else:
                 return value.strip().lower()

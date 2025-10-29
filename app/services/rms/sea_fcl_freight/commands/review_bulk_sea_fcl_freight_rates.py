@@ -144,7 +144,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "trade_type": row.get("trade_type", TradeType.BOTH.value),
             "validity_start_date": row.get("validity_start_date").get("user_input"),
             "validity_end_date": row.get("validity_end_date").get("user_input"),
-            "validity_basis": row.get("validity_basis").get("user_input"),
+            "validity_basis": 'sailing',
             "origin_free_days": self._get_freedays_dto(row, key="origin_free_days"),
             "destination_free_days": self._get_freedays_dto(row, key="destination_free_days"),
             "remarks": (row.get("remarks") or {}).get("user_input"),
