@@ -19,17 +19,17 @@ router = SeaFclFreightApiRouter()
 async def import_sea_fcl_freight_rates(request: Request, request_dto: ImportSeaFclFreightRatesRequest):
     db_session = request.state.db_session
 
-
     rate_detail_session = await _create_rate_detail_session(db_session=db_session,
                                                             request_dto=request_dto)
+
     request_dto.rate_detail_session_id = rate_detail_session.id
-    command = ImportSeaFclFreightRates(request_dto, db_session)
+    request_dto.stats = rate_detail_session.stats
+    command = ImportSeaFclFreightRates(request_dto=request_dto, db_session = db_session)
     return await command.run()
 
 
 async def _create_rate_detail_session(request_dto, db_session: AsyncSession,
-                                     ) -> CreateRateDetailSessionResponse:
-
+                                      ) -> CreateRateDetailSessionResponse:
     get_request_dto = GetCurrentRateDetailSessionRequest(rate_detail_id=request_dto.rate_detail_id)
     get_request_dto.session_type = RateDetailSessionSessionType.REVIEW
 
@@ -51,8 +51,9 @@ async def _create_rate_detail_session(request_dto, db_session: AsyncSession,
             "rate_detail_id": request_dto.rate_detail_id,
             "session_type": RateDetailSessionSessionType.IMPORT,
             "data_format": "csv",
-            "content": {"data": {"df_csv_url": csv_url, "url": csv_url} },
+            "content": {"data": {"df_csv_url": csv_url, "url": csv_url}},
             "state": RateDetailSessionState.IN_PROGRESS,
+            "stats": current_rate_detail_session.stats
         }
     )
     return await CreateRateDetailSession(db_session=db_session, request_dto=create_dto).run()

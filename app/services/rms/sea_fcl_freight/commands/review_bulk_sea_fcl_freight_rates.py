@@ -71,20 +71,20 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         read_file = ReadFile(self.request_dto.csv_url)
 
         data = read_file.read_csv()
-        total_rates_count = len(data)
+        total_records = len(data)
 
         df = pd.DataFrame()
         all_csv_row_rate_id_mappings = {}
 
         file_data = read_file.read_csv_in_batches(chunksize=5)
-        processed_count = 0
+        processed_records = 0
         added_rates_count = 0
 
         for chunk in file_data:
             prepared_rows = []
             batch_rows = []
             for row in chunk.to_dict('records'):
-                processed_count += 1
+                processed_records += 1
                 row = deep_parse_json(row)
                 batch_rows.append(row)
 
@@ -100,7 +100,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     added_rates_count += len(response.csv_row_rate_id_mappings)
                     all_csv_row_rate_id_mappings.update(response.csv_row_rate_id_mappings)
 
-            await self.set_redis_counts(total_rates_count, processed_count, added_rates_count)
+            await self.set_redis_counts(total_records, processed_records, added_rates_count)
 
         df_csv_url = None
 
@@ -116,8 +116,13 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         response_data = {"rate_detail_id": self.request_dto.rate_detail_id}
         if self.request_dto.rate_detail_session_id:
+            errors_count = total_records - added_rates_count
+
+            stats = RateCsvProcessingCount(total_records=total_records, processed_records=processed_records,
+                                           added_rates_count=added_rates_count, errors_count=errors_count)
+
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, self.request_dto.csv_url,
-                                                   df_csv_url)
+                                                   df_csv_url, stats)
 
         return ReviewBulkSeaFclFreightRatesResponse.model_validate(response_data)
 
@@ -242,12 +247,14 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         )
         return await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
 
-    async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str, df_csv_url: str) -> None:
+    async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str, df_csv_url: str,
+                                          stats: RateCsvProcessingCount) -> None:
         update_dto = UpdateRateDetailSessionRequest.model_validate(
             {
                 "id": rate_detail_session_id,
                 "state": RateDetailSessionState.ACTIVE,
                 "content": {"data": {"url": csv_url, "df_csv_url": df_csv_url}},
+                "stats": stats.to_dict(),
             }
         )
 
@@ -377,10 +384,10 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         }
 
-    async def set_redis_counts(self, total_rates_count, processed_count, added_rates_count):
-        errors_count = processed_count - added_rates_count
-        dto = RateCsvProcessingCount(total_rates=total_rates_count,
-                                     processed_rates=processed_count,
+    async def set_redis_counts(self, total_records, processed_records, added_rates_count):
+        errors_count = processed_records - added_rates_count
+        dto = RateCsvProcessingCount(total_records=total_records,
+                                     processed_records=processed_records,
                                      errors_count=errors_count,
                                      added_rates_count=added_rates_count)
 

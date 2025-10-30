@@ -19,17 +19,16 @@ router = SeaFclFreightApiRouter()
 async def review_bulk_sea_fcl_freight_rates(request: Request, request_dto: ReviewBulkSeaFclFreightRatesRequest):
     db_session = request.state.db_session
 
-
     async with transaction(db_session):
-        rate_detail_session = await _create_rate_detail_session(db_session=db_session, rate_detail_id=request_dto.rate_detail_id)
+        rate_detail_session = await _create_rate_detail_session(db_session=db_session,
+                                                                rate_detail_id=request_dto.rate_detail_id)
         request_dto.rate_detail_session_id = rate_detail_session.id
 
         request_dto.current_tenant = request.state.current_tenant
 
-        #command = ReviewBulkSeaFclFreightRates.delay(request_dto.to_dict())
+        command = ReviewBulkSeaFclFreightRates.delay(request_dto.to_dict())
 
-
-        command = await ReviewBulkSeaFclFreightRates(request_dto=request_dto, db_session=db_session).run()
+        # command = await ReviewBulkSeaFclFreightRates(request_dto=request_dto, db_session=db_session).run()
 
         return ReviewBulkSeaFclFreightRatesResponse(rate_detail_id=request_dto.rate_detail_id)
 

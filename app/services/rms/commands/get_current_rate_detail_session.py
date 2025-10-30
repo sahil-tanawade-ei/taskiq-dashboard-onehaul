@@ -13,8 +13,10 @@ from app.services.rms.repositories.helper.rms_redis_helper import RmsRedisHelper
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.schemas.get_current_rate_detail_session import (
     GetCurrentRateDetailSessionRequest,
-    GetCurrentRateDetailSessionResponse, LiveRatesStats,
+    GetCurrentRateDetailSessionResponse,
 )
+from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount
+
 from utility_app.extensions.utils.read_file import ReadFile
 import json
 from collections import defaultdict
@@ -88,10 +90,13 @@ class GetCurrentRateDetailSession(AsyncBaseCommand):
         if processing_counts:
             processing_counts = json.loads(processing_counts) or {}
 
-            total_rates = processing_counts.get('total_rates')
-            processed_rates = processing_counts.get('processed_rates')
+            total_records = processing_counts.get('total_records')
+            processed_records = processing_counts.get('processed_records')
             errors_count = processing_counts.get('errors_count')
             added_rates_count = processing_counts.get('added_rates_count')
-            live_stats = LiveRatesStats(total_rates=total_rates, processed_rates=processed_rates,
-                                        errors_count=errors_count, added_rates_count=added_rates_count)
+            valid_records = processing_counts.get('valid_records')
+
+            live_stats = RateCsvProcessingCount(total_records=total_records, processed_records=processed_records,
+                                                errors_count=errors_count, added_rates_count=added_rates_count,
+                                                valid_records=valid_records)
             response.live_rates_stats = live_stats

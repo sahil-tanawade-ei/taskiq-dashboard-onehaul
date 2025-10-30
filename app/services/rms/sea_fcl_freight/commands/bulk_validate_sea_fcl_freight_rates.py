@@ -47,12 +47,13 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         read_file = ReadFile(self.request_dto.csv_url)
         data = read_file.read_csv()
-        total_rates_count = len(data)
+        total_records = len(data)
         new_df = pd.DataFrame()
 
         file_data = read_file.read_csv_in_batches(chunksize=5)
-        processed_count = 0
+        processed_records = 0
         errors_count = 0
+        valid_records = 0
         rms_csv_validator = ValidateRmsCsv2(db_session=self.db_session)
 
         for chunk in file_data:
@@ -70,29 +71,31 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
                 new_df = pd.concat([new_df, pd.DataFrame([new_row])], ignore_index=True)
 
-                processed_count += 1
+                processed_records += 1
 
                 if int(row_copy.get('errors_count')) > 0:
                     errors_count += 1
+                else:
+                    valid_records += 1
 
-            await self.set_redis_counts(total_rates_count, processed_count, errors_count)
+            await self.set_redis_counts(total_records, processed_records, errors_count, valid_records)
 
         csv_url = csv_manager.df_to_csv_url(
             new_df,
             f"bulk-sea-fcl-freight-rates-validated-{rate_detail.id}.csv"
         )
 
-        stats = {
-            "total_rates_count": total_rates_count,
-            "valid_rates": len(new_df.query("errors_count == 0"))
-        }
+        valid_records = total_records - errors_count
+
+        stats = RateCsvProcessingCount(total_records=total_records, errors_count=errors_count,
+                                       valid_records=valid_records)
 
         if self.request_dto.rate_detail_session_id:
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, csv_url, stats)
 
         await self.db_session.commit()
 
-        await self.rms_redis_helper.flush_redis_counts()
+        # await self.rms_redis_helper.flush_redis_counts()
 
         return BulkValidateSeaFclFreightRatesResponse.model_validate({
             "rate_detail_id": rate_detail.id,
@@ -212,18 +215,17 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         try:
             return json.dumps(cleaned, ensure_ascii=False)
         except Exception:
-            # As a last resort, dump using str on objects
             return json.dumps(cleaned, default=str, ensure_ascii=False)
 
-
     async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str,
-                                          stats: dict[str, int]) -> None:
+                                          stats: RateCsvProcessingCount) -> None:
+
         update_dto = UpdateRateDetailSessionRequest.model_validate(
             {
                 "id": rate_detail_session_id,
                 "state": RateDetailSessionState.ACTIVE,
                 "content": {"data": {"url": csv_url}},
-                "stats": stats
+                "stats": stats.to_dict(),
             }
         )
 
@@ -234,9 +236,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         import uuid
         return str(uuid.uuid4())
 
-    async def set_redis_counts(self, total_rates_count, processed_count, errors_count):
-        dto = RateCsvProcessingCount(total_rates=total_rates_count,
-                                     processed_rates=processed_count,
-                                     errors_count=errors_count)
+    async def set_redis_counts(self, total_records, processed_records, errors_count, valid_records):
+        dto = RateCsvProcessingCount(total_records=total_records,
+                                     processed_records=processed_records,
+                                     errors_count=errors_count, valid_records=valid_records)
 
         await self.rms_redis_helper.set_redis_counts(dto)
