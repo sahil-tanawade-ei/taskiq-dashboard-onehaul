@@ -58,7 +58,6 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
 
         await self.db_session.commit()
 
-        breakpoint()
         return CompleteSeaFclFreightRateDetailResponse.model_validate(rate_detail_session)
 
     async def _create_rate_detail_session(self
