@@ -89,17 +89,5 @@ class GetCurrentRateDetailSession(AsyncBaseCommand):
 
         if processing_counts:
             processing_counts = json.loads(processing_counts) or {}
-
-            total_records = processing_counts.get('total_records')
-            processed_records = processing_counts.get('processed_records')
-            errors_count = processing_counts.get('errors_count')
-            added_rates_count = processing_counts.get('added_rates_count')
-            valid_records = processing_counts.get('valid_records')
-            total_errors_count = processing_counts.get('total_errors_count')
-            total_auto_detections_count = processing_counts.get('total_auto_detections_count')
-
-            live_stats = RateCsvProcessingCount(total_records=total_records, processed_records=processed_records,
-                                                errors_count=errors_count, added_rates_count=added_rates_count,
-                                                valid_records=valid_records, total_errors_count=total_errors_count,
-                                                total_auto_detections_count=total_auto_detections_count)
+            live_stats = RateCsvProcessingCount(**processing_counts)
             response.live_rates_stats = live_stats

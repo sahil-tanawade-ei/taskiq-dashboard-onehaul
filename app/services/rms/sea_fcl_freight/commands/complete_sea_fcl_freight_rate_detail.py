@@ -12,14 +12,17 @@ from app.services.rms.commands.create_rate_detail import CreateRateDetail
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
 from app.services.rms.commands.create_rate_one_assist_detail import CreateRateOneAssistDetail
 from app.services.rms.commands.get_current_rate_detail_session import GetCurrentRateDetailSession
+from app.services.rms.models.rate_detail import RateDetail
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.repositories.rate_one_assist_detail_repository import RateOneAssistDetailRepository
-from app.services.rms.schemas.create_rate_detail import CreateRateDetailRequest, CreateRateDetailResponse
+from app.services.rms.schemas.create_rate_detail import CreateRateDetailRequest, CreateRateDetailResponse, \
+    CreateRateDetailSessionInternalRequest
 from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionResponse, \
     CreateRateDetailSessionRequest
 from app.services.rms.schemas.create_rate_one_assist_detail import CreateRateOneAssistDetailRequest
 from app.services.rms.schemas.get_current_rate_detail_session import GetCurrentRateDetailSessionRequest
+from app.services.rms.schemas.rate_detail_session import RateDetailSessionStats
 from app.services.rms.sea_fcl_freight.commands.bulk_validate_sea_fcl_freight_rates import BulkValidateSeaFclFreightRates
 from app.services.rms.sea_fcl_freight.helper.json_cleaner import JsonCleaner
 from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import \
@@ -29,7 +32,6 @@ from app.services.rms.sea_fcl_freight.schemas.complete_sea_fcl_freight_rate_deta
 from starlette.requests import Request
 
 from app.utils.csv_manager import CSVManager
-from app.utils.json_helper import deep_parse_json
 
 
 class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
@@ -51,7 +53,18 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
         if current_rate_detail_session.session_type != RateDetailSessionSessionType.IMPORT.value:
             raise AppValidationError(details={"error": "invalid rate session"})
 
-        rate_detail_session = await self._create_rate_detail_session()
+        create_dto = CreateRateDetailSessionRequest.model_validate(
+            {
+                "rate_detail_id": self.request_dto.rate_detail_id,
+                "session_type": RateDetailSessionSessionType.COMPLETED,
+                "data_format": "csv",
+                "content": {"data": {"url": current_rate_detail_session.content.data.get('url')}},
+                "state": RateDetailSessionState.ACTIVE,
+                "stats": current_rate_detail_session.stats
+            }
+        )
+
+        rate_detail_session = await self._create_rate_detail_session(create_dto)
 
         if self.request_dto.save_as_draft:
             await self._draft_rates(current_rate_detail_session)
@@ -60,31 +73,39 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
 
         return CompleteSeaFclFreightRateDetailResponse.model_validate(rate_detail_session)
 
-    async def _create_rate_detail_session(self
+    async def _create_rate_detail_session(self, create_session_dto: CreateRateDetailSessionRequest
                                           ) -> CreateRateDetailSessionResponse:
-        create_dto = CreateRateDetailSessionRequest.model_validate(
-            {
-                "rate_detail_id": self.request_dto.rate_detail_id,
-                "session_type": RateDetailSessionSessionType.COMPLETED,
-                "data_format": "csv",
-                "content": {"data": None},
-                "state": RateDetailSessionState.ACTIVE
-            }
-        )
 
-        return await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
+        return await CreateRateDetailSession(db_session=self.db_session, request_dto=create_session_dto).run()
 
-    async def _draft_rates(self, current_rate_detail_session):
-        df_csv_url = self._create_draft_rate_detail_session(current_rate_detail_session)
+    async def _draft_rates(self, current_rate_detail_session)-> dict:
+        new_csv_data = self._create_draft_rate_detail_session(current_rate_detail_session)
+        df_csv_url = new_csv_data.get('df_csv_url')
 
         if not df_csv_url:
             return
 
-        draft_rate_detail = await self.create_rate_details(df_csv_url)
+        draft_rate_detail = await self.create_rate_details(new_csv_data)
 
         await self.create_rate_one_assist_detail(draft_rate_detail)
 
+        create_dto = CreateRateDetailSessionRequest.model_validate(
+            {
+                "rate_detail_id": draft_rate_detail.id,
+                "session_type": RateDetailSessionSessionType.VALIDATION,
+                "data_format": "csv",
+                "content": {"data": {"url": df_csv_url}},
+                "state": RateDetailSessionState.IN_PROGRESS
+            }
+        )
+
+        rate_detail_session = await self._create_rate_detail_session(create_dto)
+
+        draft_rate_detail.rate_detail_session_id = rate_detail_session.id
+
         await self.validate_draft_rates(draft_rate_detail, df_csv_url)
+
+        return { }
 
     async def create_rate_one_assist_detail(self, draft_rate_detail):
         one_assist = await self.one_assist_repo.find_by('rate_detail_id', self.request_dto.rate_detail_id)
@@ -96,18 +117,28 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
             return await CreateRateOneAssistDetail(request=self.request, db_session=self.db_session,
                                                    request_dto=dto).run()
 
-    async def create_rate_details(self, df_csv_url: str) -> CreateRateDetailResponse:
+    async def create_rate_details(self, new_csv_data: dict) -> CreateRateDetailResponse:
         rate_detail = await self.detail_repo.find_by("id", self.request_dto.rate_detail_id)
         rate_detail_dto = rate_detail.to_dict()
-        rate_detail_dto['csv_url'] = df_csv_url
+
         request_dto = CreateRateDetailRequest(**rate_detail_dto)
+
+        stats = RateDetailSessionStats(total_records=new_csv_data.get('total_records'))
+
+        request_dto.rate_detail_session_request = CreateRateDetailSessionInternalRequest(
+            state=RateDetailSessionState.ACTIVE, stats=stats.to_dict(),
+            content= {
+                "data": {
+                    "url": new_csv_data.get(
+                        'df_csv_url')}})
+
 
         response = await CreateRateDetail(request=self.request, db_session=self.db_session,
                                           request_dto=request_dto).run()
 
         return response
 
-    def _create_draft_rate_detail_session(self, current_rate_detail_session) -> str | None:
+    def _create_draft_rate_detail_session(self, current_rate_detail_session) -> dict | None:
         csv_url = current_rate_detail_session.content.data.get('url')
         csv_data = ReadFile(file_path=csv_url).read_csv()
 
@@ -134,10 +165,12 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
             new_df,
             filename=f"bulk-sea-fcl-freight-rates-validated-draft-{self.request_dto.rate_detail_id}.csv"
         )
-        return df_csv_url
+        return {"df_csv_url": df_csv_url, "total_records": len(records)}
 
     async def validate_draft_rates(self, draft_rate_detail, csv_url):
         dto = BulkValidateSeaFclFreightRatesRequest(rate_detail_session_id=draft_rate_detail.rate_detail_session_id,
-                                                    rate_detail_id=draft_rate_detail.rate_detail_id, csv_url=csv_url)
+                                                    rate_detail_id=draft_rate_detail.id, csv_url=csv_url)
 
         BulkValidateSeaFclFreightRates.delay(dto.to_dict())
+
+        # await BulkValidateSeaFclFreightRates(db_session=self.db_session, request_dto=dto).run()

@@ -62,13 +62,24 @@ class CreateRateDetail(AsyncBaseCommand):
         ):
             return
 
+        rate_detail_session_request = self.request_dto.rate_detail_session_request
+
+        content = {"data": {"url": None}}
+        stats = {}
+        state = RateDetailSessionState.IN_PROGRESS.value
+        if rate_detail_session_request:
+            content = rate_detail_session_request.content
+            stats = rate_detail_session_request.stats
+            state = rate_detail_session_request.state
+
         request_dto = CreateRateDetailSessionRequest.model_validate(
             {
                 "rate_detail_id": rate_detail_id,
                 "session_type": RateDetailSessionSessionType.INITIAL.value,
                 "data_format": RateDetailSessionDataFormat.CSV.value,
-                "state": RateDetailSessionState.IN_PROGRESS.value,
-                "content": {"data": {"url": self.request_dto.csv_url}},
+                "state": state,
+                "content": content,
+                "stats": stats
             }
         )
 

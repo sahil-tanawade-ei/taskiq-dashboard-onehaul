@@ -2,13 +2,20 @@ from datetime import datetime
 
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import RateAdditionMode, RateDocumentType, RateSource
+from app.constants.enums.rms_enums import RateAdditionMode, RateDocumentType, RateSource, RateDetailSessionState
 from app.extensions.base_schema import BaseSchema
+from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest
 
 
 class RateDetailRateProof(BaseSchema):
     document_type: RateDocumentType
     document_url: str
+
+
+class CreateRateDetailSessionInternalRequest(BaseSchema):
+    stats: dict[str, int] | None = None
+    content: dict | None = None
+    state: RateDetailSessionState | None = None
 
 
 class CreateRateDetailRequest(BaseSchema):
@@ -24,7 +31,7 @@ class CreateRateDetailRequest(BaseSchema):
     remarks: str | None = None
     primary_service: ServiceType
     rate_proofs: list[RateDetailRateProof] | None = None
-    csv_url: str | None = None
+    rate_detail_session_request: CreateRateDetailSessionInternalRequest | None = None
 
 
 class CreateRateDetailResponse(BaseSchema):
