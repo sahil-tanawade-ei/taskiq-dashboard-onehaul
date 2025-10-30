@@ -30,7 +30,8 @@ class ListLocationClusters(AsyncBaseCommand):
         valid_states = [CreateCluster.ACTIVE.value, CreateCluster.DRAFT.value]
         
         base_conditions = [
-            TenantLocationClusters.tenant_entity_id == int(self.current_entity_id)
+            TenantLocationClusters.tenant_entity_id == int(self.current_entity_id),
+            TenantLocationClusters.is_deleted == False
         ]
         
         query = (

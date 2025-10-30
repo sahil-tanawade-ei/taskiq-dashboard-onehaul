@@ -16,8 +16,8 @@ class TenantLocationMapping(PrimaryDbBaseModel):
     parent_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=True, index=True)
     child_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
 
-    state: Mapped[str] = mapped_column(String, nullable=False)
-
+    state: Mapped[str] = mapped_column(String, nullable=True)
+    edit_state: Mapped[str] = mapped_column(String, nullable=True)
     # =========================== Relationships =========================
 
     object: Mapped["TenantLocationClusters"] = relationship(foreign_keys=[object_id])
@@ -28,5 +28,5 @@ class TenantLocationMapping(PrimaryDbBaseModel):
     def __repr__(self) -> str:
         return (
             f"<TenantLocationMapping(id={self.id}, object_id={self.object_id}, object_type={self.object_type}, "
-            f"parent_location_id={self.parent_location_id}, child_location_id={self.child_location_id})>"
+            f"parent_location_id={self.parent_location_id}, child_location_id={self.child_location_id}), state={self.state}, edit_state={self.edit_state}>"
         )

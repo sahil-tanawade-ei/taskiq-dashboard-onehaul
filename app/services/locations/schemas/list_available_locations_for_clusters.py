@@ -20,6 +20,8 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
     id: int = Field(default=None, alias="cluster_id")
 class ListAvailableClusterLocationRequestDto(BaseListRequestDto):
     id: int
+    sort_by: str | None = None
+    sort_order: str | None = None
     filters: AllowedFilterFields | None = None
 
 class ListLocationWithMappingRead(ListLocationRead):

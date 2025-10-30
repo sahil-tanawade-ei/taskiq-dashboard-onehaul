@@ -30,37 +30,35 @@ class CreateClusterTenantLocation(AsyncBaseCommand):
         cluster_id = int(dto.cluster_id)
 
         cluster = await self.location_cluster_repo.find_by_id(cluster_id)
-
-        location_cluster_request_dto = TenantLocation(
-                name = cluster.name,
-                display_name = cluster.name,
-                type = DEFAULT_LOCATION_TYPE,
-                cluster_location_types = cluster.cluster_location_types,
-                cluster_type= cluster.cluster_type
-        )
-        
-        location = await self.location_repo.add_and_flush(location_cluster_request_dto)
-
-        cluster.tenant_location_id = location.id
-        cluster.state = CreateCluster.ACTIVE.value
-        
-        await self.location_cluster_repo.update_and_flush(cluster)
-
-        draft_state = CreateCluster.DRAFT.value
-        active_state = CreateCluster.ACTIVE.value
-
-        await self.location_cluster_mapping_repo.mapping_status(cluster_id, location.id, draft_state, active_state)
         
         utility_location = await CreateLocation(request_dto=CreateLocationRequestDto(
-            name=location.name,
-            display_name=location.display_name,
-            ascii_name= location.name,
+            name=cluster.name,
+            display_name=cluster.name,
+            ascii_name= cluster.name,
             type = DEFAULT_LOCATION_TYPE,
             cluster_location_types = cluster.cluster_location_types,
             cluster_type= cluster.cluster_type
             )
         ).run()
         
+        location_cluster_request_dto = TenantLocation(
+                name = cluster.name,
+                display_name = cluster.name,
+                type = DEFAULT_LOCATION_TYPE,
+                cluster_location_types = cluster.cluster_location_types,
+                cluster_type= cluster.cluster_type,
+                tenant_entity_ids = [cluster.tenant_entity_id],
+                utility_location_id = utility_location.id
+        )
+
+        location = await self.location_repo.add_and_flush(location_cluster_request_dto)
+
+        cluster.tenant_location_id = location.id
+        
+        await self.location_cluster_repo.update_and_flush(cluster)
+
+        await self.location_cluster_mapping_repo.mapping_status(cluster_id, location.id)
+
         location_typesense = await IndexTypeSenseLocation(utility_location.id).run()
 
         return CreateClusterTenantLocationResponseDto(

@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
 from app.extensions.base_command import AsyncBaseCommand
+from app.constants.enums.location_enums import ClusterMapping
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
 from app.services.locations.schemas.deactivate_cluster_location import (
@@ -33,6 +34,10 @@ class DeactivateClusterLocation(AsyncBaseCommand):
         location_mappings = result.scalars().all()
 
         for mappings in location_mappings:
+            if mappings and mappings.state == ClusterMapping.ACTIVE.value:
+                state = ClusterMapping.DRAFT_DELETE.value
+            else:
+                state = ClusterMapping.INACTIVE.value
             await self.repo.mark_as_inactive(mappings ,state)
             
         return DeactivateClusterLocationResponse.model_validate(self.request_dto)

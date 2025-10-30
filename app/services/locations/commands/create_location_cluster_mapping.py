@@ -97,7 +97,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
                 object_type=object_type,
                 parent_location_id=None,
                 child_location_id= child_id,
-                state=draft_state,
+                edit_state=draft_state
             )
             to_create.append(mapping)
 

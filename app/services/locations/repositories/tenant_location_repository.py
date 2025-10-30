@@ -11,7 +11,7 @@ from app.services.locations.schemas.tenant_location import (
 
 class TenantLocationRepository(BaseRepository):
     def __init__(self, db_session):
-        super().__init__(db_session, model='TenantLocation')
+        super().__init__(db_session, model=TenantLocation)
 
     async def create_tenant_location(self, dto: TenantLocationCreate) -> TenantLocation:
         try:
