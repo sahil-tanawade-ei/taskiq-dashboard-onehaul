@@ -13,6 +13,7 @@ class LiveRatesStats(BaseSchema):
     total_rates: int | None = None
     processed_rates: int | None = None
     errors_count: int | None = None
+    added_rates_count: int | None = None
 
 
 class GetCurrentRateDetailSessionResponse(RateDetailSessionRead):

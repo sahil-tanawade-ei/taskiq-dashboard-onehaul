@@ -91,7 +91,7 @@ class GetCurrentRateDetailSession(AsyncBaseCommand):
             total_rates = processing_counts.get('total_rates')
             processed_rates = processing_counts.get('processed_rates')
             errors_count = processing_counts.get('errors_count')
-
+            added_rates_count = processing_counts.get('added_rates_count')
             live_stats = LiveRatesStats(total_rates=total_rates, processed_rates=processed_rates,
-                                        errors_count=errors_count)
+                                        errors_count=errors_count, added_rates_count=added_rates_count)
             response.live_rates_stats = live_stats
