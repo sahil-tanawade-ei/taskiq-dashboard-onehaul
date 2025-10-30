@@ -1,4 +1,4 @@
-from sqlalchemy import select, and_, or_, Select
+from sqlalchemy import select, and_, or_, Select, update
 from sqlalchemy.orm import aliased
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.extensions.base_command import AsyncBaseCommand
@@ -87,26 +87,60 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
                 message="0 mappings created"
             )
 
-        to_create: list[TenantLocationMapping] = []
-        object_type = LocationType.CLUSTER.value
-        draft_state = CreateCluster.DRAFT.value
+        existing_q = (
+            select(TenantLocationMapping)
+            .where(
+                TenantLocationMapping.object_id == object_id,
+                TenantLocationMapping.child_location_id.in_(list(location_ids))
+            )
+        )
+        existing_mappings = await self.repo.execute_query(existing_q)
+        existing_child_ids = {m.child_location_id for m in existing_mappings}
 
-        for child_id in location_ids:
+        draft_state = CreateCluster.DRAFT.value
+        to_update_child_ids = list(existing_child_ids)
+        updated_count = 0
+        
+        if to_update_child_ids:
+            await self.db_session.execute(
+                update(TenantLocationMapping)
+                .where(
+                    TenantLocationMapping.object_id == object_id,
+                    TenantLocationMapping.child_location_id.in_(to_update_child_ids)
+                )
+                .values(edit_state=draft_state)
+            )
+            await self.db_session.flush()
+            updated_count = len(to_update_child_ids)
+
+        missing_child_ids = set(location_ids) - existing_child_ids
+        to_create: list[TenantLocationMapping] = []
+        
+        object_type = LocationType.CLUSTER.value
+
+        for child_id in missing_child_ids:
             mapping = TenantLocationMapping(
                 object_id=object_id,
                 object_type=object_type,
                 parent_location_id=None,
-                child_location_id= child_id,
-                edit_state=draft_state
+                child_location_id=child_id,
+                edit_state=draft_state,
             )
             to_create.append(mapping)
 
-        created = await self.repo.bulk_create_mappings(to_create)
+        created = []
+        if to_create:
+            self.db_session.add_all(to_create)
+            await self.db_session.flush()
+            created = to_create
+
+        total_created = len(created)
+        total_updated = updated_count
 
         return CreateLocationClusterMappingResponseDto(
             id=object_id,
             name="",
-            message=f"{len(created)} mappings created"
+            message=f"{total_created} mappings created, {total_updated} mappings reactivated"
         )
     
     @staticmethod

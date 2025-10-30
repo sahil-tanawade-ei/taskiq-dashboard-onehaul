@@ -1,9 +1,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
+from sqlalchemy import select, func
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
 from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
 from app.services.locations.schemas.create_location_cluster_details import CreateLocationClusterDetailRequestDto, CreateLocationClusterDetailResponseDto
-
+from app.core.error_handler import (
+    AppValidationError,
+)
 
 class CreateLocationClusterDetails(AsyncBaseCommand):
     def __init__(self,request: Request, request_dto: CreateLocationClusterDetailRequestDto, db_session: AsyncSession):
@@ -27,7 +31,15 @@ class CreateLocationClusterDetails(AsyncBaseCommand):
                 "tenant_entity_id": self.current_tenant_entity_id,
             }
         )
+        query = select(TenantLocationClusters).where(
+            func.lower(TenantLocationClusters.name) == func.lower(location_cluster_request_dto.name),
+            TenantLocationClusters.tenant_entity_id == location_cluster_request_dto.tenant_entity_id
+        )
+        result = await self.location_cluster_repo.execute_query(query)
 
+        if result:
+            raise AppValidationError("Cluster name already exists")
+        
         location_cluster = await self.location_cluster_repo.create_location_cluster(
             location_cluster_request_dto
         )
