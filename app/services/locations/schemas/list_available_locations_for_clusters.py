@@ -1,7 +1,7 @@
 from pydantic import computed_field, Field
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 from utility_app.services.locations.schemas.list_locations import ListLocationRead
-from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes
+from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes, ClusterViewMode
 from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
 
 class DirectFilterFields(BaseSchema):
@@ -23,6 +23,7 @@ class ListAvailableClusterLocationRequestDto(BaseListRequestDto):
     sort_by: str | None = None
     sort_order: str | None = None
     filters: AllowedFilterFields | None = None
+    mode: ClusterViewMode | None = ClusterViewMode.VIEW.value
 
 class ListLocationWithMappingRead(ListLocationRead):
     location_mapping_id: int | None = None

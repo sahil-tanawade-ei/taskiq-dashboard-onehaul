@@ -39,3 +39,7 @@ class ClusterMappingSessionState(enum.Enum):
     IN_PROGRESS = "in_progress"
     FAILED = "failed"
 
+class ClusterViewMode(enum.Enum):
+    VIEW = "view"
+    EDIT = "edit"
+

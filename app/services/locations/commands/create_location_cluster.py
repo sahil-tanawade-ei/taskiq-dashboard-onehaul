@@ -54,6 +54,7 @@ class CreateClusterTenantLocation(AsyncBaseCommand):
         location = await self.location_repo.add_and_flush(location_cluster_request_dto)
 
         cluster.tenant_location_id = location.id
+        cluster.state = CreateCluster.ACTIVE.value
         
         await self.location_cluster_repo.update_and_flush(cluster)
 

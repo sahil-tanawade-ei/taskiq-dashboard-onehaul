@@ -4,8 +4,8 @@ from utility_app.services.locations.schemas.list_locations import (
     ListLocationsRequestDto,
 )
 from sqlalchemy.future import select
-from sqlalchemy import func
-from app.constants.enums.location_enums import CreateCluster
+from sqlalchemy import func, or_, and_
+from app.constants.enums.location_enums import CreateCluster, ClusterViewMode
 from app.services.locations.commands.list_available_locations_for_clusters import ListAvailableLocationsForClusters
 from app.services.locations.location_api_router import LocationAPIRouter
 from app.services.locations.schemas.list_available_locations_for_clusters import ListAvailableClusterLocationRequestDto, ListAvailableClusterLocationResponseDto
@@ -18,6 +18,7 @@ router = LocationAPIRouter()
 async def list_available_locations_for_clusters(request: Request, request_dto: ListAvailableClusterLocationRequestDto):
     db_session = request.state.db_session
     cluster_id = request_dto.id
+    mode = request_dto.mode
     if request_dto.filters and request_dto.filters.id:
         locations = await ListAvailableLocationsForClusters(request_dto, db_session).run()
     else:
@@ -25,32 +26,49 @@ async def list_available_locations_for_clusters(request: Request, request_dto: L
         request_dto = list_location_helper(request_dto)
         locations = await ListLocations(request_dto).run()
 
-    locations = await location_mapping_helper(cluster_id,locations, db_session)
+    locations = await location_mapping_helper(cluster_id, locations, mode, db_session)
     return ListAvailableClusterLocationResponseDto.model_validate(locations)
 
-async def location_mapping_helper(cluster_id, locations, db_session) -> ListAvailableClusterLocationResponseDto:
-    valid_states = [CreateCluster.ACTIVE.value, CreateCluster.DRAFT.value]  
+async def location_mapping_helper(cluster_id, locations, mode,  db_session) -> ListAvailableClusterLocationResponseDto:
+    valid_states = [CreateCluster.ACTIVE.value, CreateCluster.DRAFT.value, CreateCluster.DRAFT_DELETE.value]  
     
     locations_data = locations.data
     cluster_id = cluster_id
     location_ids = []
     location_ids: list[int] = [int(loc.id) for loc in locations_data if loc.id]
+
+    if mode == ClusterViewMode.EDIT.value:
+        base_condition = [
+            and_(
+                TenantLocationMapping.object_id == cluster_id,
+                or_(
+                    TenantLocationMapping.edit_state.in_(valid_states),
+                    TenantLocationMapping.state.in_(valid_states),
+                ),
+            )
+        ]
+    elif mode == ClusterViewMode.VIEW.value:
+        base_condition = [
+            and_(
+                TenantLocationMapping.object_id == cluster_id,
+                TenantLocationMapping.state.in_(valid_states),
+            )
+        ]
+    else:
+        base_condition = []
+
     count_q = (
         select(func.count())
         .select_from(TenantLocationMapping)
-        .where(
-            TenantLocationMapping.object_id == cluster_id,
-            TenantLocationMapping.state.in_(valid_states),
-        )
+        .where(*base_condition)
     )
     count_res = await db_session.execute(count_q)
     total_selected_count = int(count_res.scalar() or 0)
     q = (
         select(TenantLocationMapping.child_location_id, TenantLocationMapping.id)
         .where(
-            TenantLocationMapping.object_id == int(cluster_id),
             TenantLocationMapping.child_location_id.in_(location_ids),
-            TenantLocationMapping.state.in_(valid_states),
+            *base_condition
         )
     )
 

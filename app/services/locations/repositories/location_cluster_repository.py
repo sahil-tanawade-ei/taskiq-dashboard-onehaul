@@ -43,6 +43,8 @@ class LocationClusterRepository(BaseRepository):
 
     async def mark_as_inactive(self, cluster: TenantLocationClusters) -> CreateLocationClusterDetailRequestDto:
         
+        if cluster.state == CreateCluster.DRAFT.value:
+            cluster.is_deleted = True
         cluster.state = CreateCluster.INACTIVE.value
         updated_cluster = await self.update_columns(cluster)
         

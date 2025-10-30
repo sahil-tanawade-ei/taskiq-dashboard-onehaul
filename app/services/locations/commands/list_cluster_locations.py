@@ -1,7 +1,7 @@
-from sqlalchemy import select, and_
+from sqlalchemy import select, and_, or_
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.constants.enums.location_enums import CreateCluster
+from app.constants.enums.location_enums import CreateCluster, ClusterViewMode
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
@@ -27,21 +27,38 @@ class ListClusterLocations(AsyncBaseCommand):
 
     async def execute(self) -> ListClusterLocationsResponseDto:
         filters = self.request_dto.filters or {}
+        mode = self.request_dto.mode 
         page = max(self.request_dto.page, 1)
         page_limit = self.request_dto.page_limit
         sort_by = self.request_dto.sort_by
         sort_order = self.request_dto.sort_order
         valid_states = [CreateCluster.ACTIVE.value, CreateCluster.DRAFT.value]
         base_join_condition = TenantLocationMapping.child_location_id == TenantLocation.id
-        query = (
-            select(TenantLocation, TenantLocationMapping.id.label("location_mapping_id"))
-            .join(TenantLocationMapping, base_join_condition)
-            .where(
+
+        if mode == ClusterViewMode.EDIT.value:
+            base_condition = [
+                and_(
+                    TenantLocationMapping.object_id == self.request_dto.id,
+                    or_(
+                        TenantLocationMapping.edit_state.in_(valid_states),
+                        TenantLocationMapping.state.in_(valid_states),
+                    ),
+                )
+            ]
+        elif mode == ClusterViewMode.VIEW.value:
+            base_condition = [
                 and_(
                     TenantLocationMapping.object_id == self.request_dto.id,
                     TenantLocationMapping.state.in_(valid_states),
                 )
-            )
+            ]
+        else:
+            base_condition = []
+            
+        query = (
+            select(TenantLocation,TenantLocationMapping)
+            .join(TenantLocationMapping, base_join_condition)
+            .where(*base_condition)
             .options(
                 selectinload(TenantLocation.region),
                 selectinload(TenantLocation.sub_region),
@@ -67,9 +84,10 @@ class ListClusterLocations(AsyncBaseCommand):
         for row in rows:
             loc_obj = row[0]
             mapping_id = row[1]
-
             loc_dict = ListLocationWithMappingRead.model_validate(loc_obj).model_dump()
-            loc_dict["location_mapping_id"] = mapping_id
+            loc_dict["location_mapping_id"] = mapping_id.id
+            loc_dict["state"] = mapping_id.state
+            loc_dict["edit_state"] = mapping_id.edit_state
 
             data.append(ListLocationWithMappingRead.model_validate(loc_dict))
 
