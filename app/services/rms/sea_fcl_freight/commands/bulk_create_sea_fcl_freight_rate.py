@@ -127,6 +127,7 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
             services=list(services),
             origin_free_days=bulk_rate_dto.origin_free_days,
             destination_free_days=bulk_rate_dto.destination_free_days,
+            current_tenant_id=bulk_rate_dto.current_tenant.id
         )
 
         await CreateSeaFclFreightRateAttributes(

@@ -74,7 +74,6 @@ class ValidateRmsCsv2:
         await self._validate_added_services(row)
         await self._validate_origin_location(row)
         await self._validate_destination_location(row)
-        await self._validate_movement_via_location(row)
 
         await self._validate_entity(
             row, "container", SearchTypesenseContainers, SearchTypeSenseContainersRequest,
@@ -91,6 +90,7 @@ class ValidateRmsCsv2:
 
         await self._validate_validities(row)
         await self._validate_services(row)
+        await self._validate_movement_via_location(row)
 
         row['errors_count'] = self.errors_count
         return row
@@ -225,6 +225,13 @@ class ValidateRmsCsv2:
 
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
+                country_ids = self._get_location_country_ids(row, location_type='origin')
+                country_id = int(loc["main_location"].get('country_id'))
+
+                if country_id in country_ids:
+                    self._add_row_error(row=row, key=key, value=None,
+                                        message="Destination port country should be different from origin country.",
+                                        suggestions=None)
                 row[key] = loc["main_location"]
 
             if not loc["main_location"]:
@@ -585,7 +592,7 @@ class ValidateRmsCsv2:
                                                 result=loc["main_location"])
 
         if loc["main_location"]:
-            country_ids = self._get_location_country_ids(row)
+            country_ids = self._get_location_country_ids(row, location_type=None)
             country_id = int(loc["main_location"].get('country_id'))
 
             row[key] = loc["main_location"]
@@ -830,20 +837,23 @@ class ValidateRmsCsv2:
         return row
 
     @staticmethod
-    def _get_location_country_ids(row) -> set[int]:
-        location_keys = ['origin_location1', 'origin_location2', 'origin_location3', 'destination_location1',
-                         'destination_location2', 'destination_location3']
+    def _get_location_country_ids(row, location_type: str | None) -> set[int]:
+        origin_location_keys = ['origin_location1', 'origin_location2', 'origin_location3']
+        destination_location_keys = ['destination_location1', 'destination_location2', 'destination_location3']
+
+        if location_type == 'origin':
+            location_keys = origin_location_keys
+        elif location_type == 'destination':
+            location_keys = destination_location_keys
+        else:
+            location_keys = origin_location_keys + destination_location_keys
 
         country_ids = set()
 
         for key in location_keys:
             location = row.get(key)
-            if location:
-                try:
-                    location_data = json.loads(location)
-                except:
-                    continue
-                country_id = location_data.get('country_id')
+            if location and isinstance(location, dict):
+                country_id = location.get('country_id')
                 if country_id:
                     country_ids.add(int(country_id))
         return country_ids

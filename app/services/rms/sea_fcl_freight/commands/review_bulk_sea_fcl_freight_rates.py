@@ -321,8 +321,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         origin_location_id2 = origin_location_ids.get("origin_location_id2")
         origin_location_id3 = origin_location_ids.get("origin_location_id3")
 
-        origin_transportation_mode1 = row.get("origin_transportation_mode1")
-        origin_transportation_mode2 = row.get("origin_transportation_mode2")
+        origin_transportation_mode1 = (row.get("origin_transportation_mode1") or {}).get("user_input")
+        origin_transportation_mode2 = (row.get("origin_transportation_mode2") or {}).get("user_input")
 
         if not origin_location_id3:
             origin_transportation_mode1 = origin_transportation_mode1 or origin_transportation_mode2
@@ -341,8 +341,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         destination_location_id2 = destination_location_ids.get("destination_location_id2")
         destination_location_id3 = destination_location_ids.get("destination_location_id3")
 
-        destination_transportation_mode1 = row.get("destination_transportation_mode1")
-        destination_transportation_mode2 = row.get("destination_transportation_mode2")
+        destination_transportation_mode1 = (row.get("destination_transportation_mode1") or {}).get("user_input")
+        destination_transportation_mode2 = (row.get("destination_transportation_mode2") or {}).get("user_input")
 
         if not destination_location_id3:
             origin_transportation_mode1 = destination_transportation_mode1 or destination_transportation_mode2
