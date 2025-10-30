@@ -242,7 +242,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         import uuid
         return str(uuid.uuid4())
 
-    async def set_redis_counts(self, total_records, processed_records, errors_count, valid_records, total_errors_count, total_auto_detections_count):
+    async def set_redis_counts(self, total_records, processed_records, errors_count, valid_records, total_errors_count,
+                               total_auto_detections_count):
         dto = RateCsvProcessingCount(total_records=total_records,
                                      processed_records=processed_records,
                                      errors_count=errors_count, valid_records=valid_records,

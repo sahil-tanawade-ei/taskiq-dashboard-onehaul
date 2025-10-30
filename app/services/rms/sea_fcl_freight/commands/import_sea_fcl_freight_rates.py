@@ -1,9 +1,10 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.rms_enums import SeaFclFreightRateState, RateDetailSessionState
+from app.constants.enums.rms_enums import SeaFclFreightRateState, RateDetailSessionState, RateProcessingRedisKeys
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
+from app.services.rms.repositories.helper.rms_redis_helper import RmsRedisHelper
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount, RateDetailSessionStats
@@ -23,6 +24,8 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
         self.rate_detail_session_repo = RateDetailSessionRepository(db_session=db_session)
         self.rate_repo = SeaFclFreightRateRepository(db_session=db_session)
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
+        self.rms_redis_helper = RmsRedisHelper(rate_detail_id=self.request_dto.rate_detail_id,
+                                               key=RateProcessingRedisKeys.RATES_PROCESSING_COUNT.value)
 
     async def execute(self) -> ImportSeaFclFreightRatesResponse:
         rate_detail_id = int(self.request_dto.rate_detail_id)
@@ -37,6 +40,7 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, import_rates_response)
 
         await self.db_session.commit()
+        #await self.rms_redis_helper.flush_redis_counts()
 
         return ImportSeaFclFreightRatesResponse()
 
@@ -54,9 +58,21 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
 
         rate = await self.db_session.execute(query)
         rates = rate.scalars().all()
+        added_rates_count = 0
+
+        stats = self.request_dto.stats or {}
+
+        total_records = stats.get('total_records', 0)
+
         for rate in rates:
             dto = SeaFclFreightRateUpdateState(state=SeaFclFreightRateState.ACTIVE, id=rate.id)
+
             await self.rate_repo.update_sea_fcl_freight_rate_state(update_dto=dto)
+
+            added_rates_count += 1
+
+            await self.set_redis_counts(total_records, added_rates_count)
+
         return {'added_rates_count': len(rates)}
 
     async def _update_rate_detail_session(self, rate_detail_session_id: int, import_rates_response: dict) -> None:
@@ -82,3 +98,9 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
         )
 
         await UpdateRateDetailSession(db_session=self.db_session, request_dto=update_dto).run()
+
+    async def set_redis_counts(self, total_records, added_rates_count):
+        dto = RateCsvProcessingCount(total_records=total_records,
+                                     processed_records=added_rates_count)
+
+        await self.rms_redis_helper.set_redis_counts(dto)
