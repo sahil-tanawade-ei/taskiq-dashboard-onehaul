@@ -56,6 +56,8 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         valid_records = 0
         rms_csv_validator = ValidateRmsCsv2(db_session=self.db_session)
 
+        total_errors_count = 0
+        total_auto_detections_count = 0
         for chunk in file_data:
             batch = self._prepare_batch(chunk)
 
@@ -74,11 +76,15 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
                 processed_records += 1
 
                 if int(row_copy.get('errors_count')) > 0:
+                    total_errors_count += int(row_copy.get('errors_count'))
                     errors_count += 1
                 else:
                     valid_records += 1
 
-            await self.set_redis_counts(total_records, processed_records, errors_count, valid_records)
+                total_auto_detections_count += int(row_copy.get('auto_detections_count', 0))
+
+            await self.set_redis_counts(total_records, processed_records, errors_count, valid_records,
+                                        total_errors_count, total_auto_detections_count)
 
         csv_url = csv_manager.df_to_csv_url(
             new_df,
@@ -236,9 +242,11 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         import uuid
         return str(uuid.uuid4())
 
-    async def set_redis_counts(self, total_records, processed_records, errors_count, valid_records):
+    async def set_redis_counts(self, total_records, processed_records, errors_count, valid_records, total_errors_count, total_auto_detections_count):
         dto = RateCsvProcessingCount(total_records=total_records,
                                      processed_records=processed_records,
-                                     errors_count=errors_count, valid_records=valid_records)
+                                     errors_count=errors_count, valid_records=valid_records,
+                                     total_errors_count=total_errors_count,
+                                     total_auto_detections_count=total_auto_detections_count)
 
         await self.rms_redis_helper.set_redis_counts(dto)

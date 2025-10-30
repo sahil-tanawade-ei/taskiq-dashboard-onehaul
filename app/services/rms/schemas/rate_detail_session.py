@@ -43,3 +43,5 @@ class RateCsvProcessingCount(BaseSchema):
     errors_count: int = None
     added_rates_count: int | None = None
     valid_records: int | None = None
+    total_errors_count: int | None = None
+    total_auto_detections_count: int | None = None

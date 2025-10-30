@@ -64,6 +64,7 @@ class ValidateRmsCsv2:
 
     async def _validate_row(self, row: dict[str, Any]) -> dict[str, Any]:
         self.errors_count = 0
+        self.total_auto_detections_count = 0
 
         await self.set_mandatory_service_charge_codes()
         self._validate_movement_type(row)
@@ -93,6 +94,7 @@ class ValidateRmsCsv2:
         await self._validate_movement_via_location(row)
 
         row['errors_count'] = self.errors_count
+        row['total_auto_detections_count'] = self.total_auto_detections_count
         return row
 
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
@@ -225,6 +227,7 @@ class ValidateRmsCsv2:
 
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
+                self.total_auto_detections_count += 1
                 country_ids = self._get_location_country_ids(row, location_type='origin')
                 country_id = int(loc["main_location"].get('country_id'))
 
@@ -410,7 +413,7 @@ class ValidateRmsCsv2:
 
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
-
+                self.total_auto_detections_count += 1
                 row[key] = loc["main_location"]
 
             if not loc["main_location"]:
@@ -647,6 +650,7 @@ class ValidateRmsCsv2:
         else:
             main = await self.set_tenant_entity_id(field, main)
             main['is_auto_detected'] = True
+            self.total_auto_detections_count += 1
             row[field] = main
 
     async def _validate_validities(self, row: dict[str, Any]) -> None:
