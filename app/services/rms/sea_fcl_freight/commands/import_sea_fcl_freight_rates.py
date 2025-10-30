@@ -40,7 +40,8 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, import_rates_response)
 
         await self.db_session.commit()
-        #await self.rms_redis_helper.flush_redis_counts()
+
+        await self.rms_redis_helper.flush_redis_counts()
 
         return ImportSeaFclFreightRatesResponse()
 

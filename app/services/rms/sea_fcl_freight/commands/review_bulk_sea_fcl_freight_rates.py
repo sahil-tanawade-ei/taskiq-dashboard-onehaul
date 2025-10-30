@@ -124,6 +124,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, self.request_dto.csv_url,
                                                    df_csv_url, stats)
 
+        await self.rms_redis_helper.flush_redis_counts()
+
         return ReviewBulkSeaFclFreightRatesResponse.model_validate(response_data)
 
     async def _create_sea_fcl_freight_rates(self, rows: list[dict[str, Any]]) -> None:

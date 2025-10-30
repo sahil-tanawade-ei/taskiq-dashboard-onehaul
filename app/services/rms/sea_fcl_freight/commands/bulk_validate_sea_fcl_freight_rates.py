@@ -100,7 +100,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         await self.db_session.commit()
 
-        # await self.rms_redis_helper.flush_redis_counts()
+        await self.rms_redis_helper.flush_redis_counts()
 
         return BulkValidateSeaFclFreightRatesResponse.model_validate({
             "rate_detail_id": rate_detail.id,
