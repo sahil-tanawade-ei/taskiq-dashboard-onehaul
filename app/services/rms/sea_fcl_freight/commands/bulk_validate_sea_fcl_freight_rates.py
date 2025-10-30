@@ -5,9 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.extensions.utils.read_file import ReadFile
 
 import json
-import ast
+
 import uuid
-from typing import Any
 from app.constants.enums.rms_enums import (
     RateDetailSessionState, RateProcessingRedisKeys
 )
@@ -20,6 +19,7 @@ from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount,
 
 from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
 from app.services.rms.repositories.helper.rms_redis_helper import RmsRedisHelper
+from app.services.rms.sea_fcl_freight.helper.json_cleaner import JsonCleaner
 from app.services.rms.sea_fcl_freight.helper.validate_rms_csv_2 import ValidateRmsCsv2
 from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
     BulkValidateSeaFclFreightRatesRequest,
@@ -27,7 +27,6 @@ from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rate
 )
 from app.utils.csv_manager import CSVManager
 from app.core.redis_cache import redis_cache
-from app.utils.json_helper import deep_parse_json
 
 
 class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
@@ -62,7 +61,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             batch = self._prepare_batch(chunk)
 
             for idx, row in batch.iterrows():
-                row = self._prepare_row(row)
+                row = JsonCleaner._prepare_row(row)
                 row_copy = copy.deepcopy(row)
                 row_copy = await rms_csv_validator._validate_row(row_copy)
 
@@ -115,113 +114,9 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
         return rate_detail
 
     @staticmethod
-    def _deep_parse_json_safe(obj: Any, _seen: set | None = None) -> Any:
-        if _seen is None:
-            _seen = set()
-        obj_id = id(obj)
-        if obj_id in _seen:
-            return obj
-        _seen.add(obj_id)
-
-        if isinstance(obj, str):
-            s = obj.strip()
-            if not s:
-                return obj
-            try:
-                parsed = json.loads(s)
-            except Exception:
-                try:
-                    parsed = ast.literal_eval(s)
-                except Exception:
-                    return obj
-            return BulkValidateSeaFclFreightRates._deep_parse_json_safe(parsed, _seen)
-
-        # dict
-        if isinstance(obj, dict):
-            return {k: BulkValidateSeaFclFreightRates._deep_parse_json_safe(v, _seen) for k, v in obj.items()}
-
-        if isinstance(obj, (list, tuple, set)):
-            container_type = type(obj)
-            parsed_list = [BulkValidateSeaFclFreightRates._deep_parse_json_safe(v, _seen) for v in obj]
-            return container_type(parsed_list)
-
-        return obj
-
-    @staticmethod
-    def _prepare_row(row) -> dict:
-        if hasattr(row, "to_dict"):
-            row = row.to_dict()
-
-        empty_tokens = {"", "null", "[]", "{}", "na", "n/a", "none", "nil", "nullptr"}
-
-        for k, v in list(row.items()):
-            # normalize string-like empties (case-insensitive)
-            if isinstance(v, str) and v.strip().lower() in empty_tokens:
-                row[k] = None
-                continue
-            # catch pandas NA / NaN (covers numpy.nan as well)
-            if pd.isna(v):
-                row[k] = None
-                continue
-
-        try:
-            parsed = deep_parse_json(row)
-        except Exception:
-            parsed = row
-
-        parsed = BulkValidateSeaFclFreightRates._deep_parse_json_safe(parsed)
-
-        return parsed
-
-    @staticmethod
     def _prepare_batch(batch):
         batch['row_uniq_id'] = [str(uuid.uuid4()) for _ in range(len(batch))]
         return batch
-
-    @staticmethod
-    def _clean_for_json(obj: Any, _seen: set | None = None) -> Any:
-        if _seen is None:
-            _seen = set()
-        oid = id(obj)
-        if oid in _seen:
-            return str(obj)
-        _seen.add(oid)
-
-        # Normalize common textual null tokens to actual None so JSON has null not the string "None"
-        if isinstance(obj, str):
-            s = obj.strip()
-            if s == "":
-                return obj
-            if s.lower() in ("none", "null", "nil", "nan"):
-                return None
-
-        if obj is None or isinstance(obj, (str, int, float, bool)):
-            return obj
-        if isinstance(obj, dict):
-            out = {}
-            for k, v in obj.items():
-                # ensure keys are strings
-                try:
-                    key = str(k)
-                except Exception:
-                    key = repr(k)
-                out[key] = BulkValidateSeaFclFreightRates._clean_for_json(v, _seen)
-            return out
-        if isinstance(obj, (list, tuple, set)):
-            return [BulkValidateSeaFclFreightRates._clean_for_json(v, _seen) for v in obj]
-        # fallback for other types (e.g., pydantic models, datetimes)
-        try:
-            return str(obj)
-        except Exception:
-            return repr(obj)
-
-    @staticmethod
-    def _safe_json_dumps(obj: Any) -> str:
-        cleaned = BulkValidateSeaFclFreightRates._clean_for_json(obj)
-        try:
-            return json.dumps(cleaned, ensure_ascii=False)
-        except Exception:
-            return json.dumps(cleaned, default=str, ensure_ascii=False)
 
     async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str,
                                           stats: RateDetailSessionStats) -> None:

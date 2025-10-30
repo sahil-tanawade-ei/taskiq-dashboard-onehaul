@@ -39,7 +39,7 @@ class RateDetailSessionUpdate(BaseSchema):
 
 class RateDetailSessionStats(BaseSchema):
     total_records: int | None = None
-    errors_count: int = None
+    errors_count: int | None = None
     added_rates_count: int | None = None
     valid_records: int | None = None
 

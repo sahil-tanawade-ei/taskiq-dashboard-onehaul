@@ -1,6 +1,9 @@
+import copy
+import json
+
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.extensions.utils.read_file import ReadFile
-
+import pandas as pd
 from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -17,11 +20,16 @@ from app.services.rms.schemas.create_rate_detail_session import CreateRateDetail
     CreateRateDetailSessionRequest
 from app.services.rms.schemas.create_rate_one_assist_detail import CreateRateOneAssistDetailRequest
 from app.services.rms.schemas.get_current_rate_detail_session import GetCurrentRateDetailSessionRequest
+from app.services.rms.sea_fcl_freight.commands.bulk_validate_sea_fcl_freight_rates import BulkValidateSeaFclFreightRates
+from app.services.rms.sea_fcl_freight.helper.json_cleaner import JsonCleaner
+from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import \
+    BulkValidateSeaFclFreightRatesResponse, BulkValidateSeaFclFreightRatesRequest
 from app.services.rms.sea_fcl_freight.schemas.complete_sea_fcl_freight_rate_detail_schema import \
     CompleteSeaFclFreightRateDetailRequest, CompleteSeaFclFreightRateDetailResponse
 from starlette.requests import Request
 
 from app.utils.csv_manager import CSVManager
+from app.utils.json_helper import deep_parse_json
 
 
 class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
@@ -50,6 +58,7 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
 
         await self.db_session.commit()
 
+        breakpoint()
         return CompleteSeaFclFreightRateDetailResponse.model_validate(rate_detail_session)
 
     async def _create_rate_detail_session(self
@@ -67,18 +76,16 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
         return await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
 
     async def _draft_rates(self, current_rate_detail_session):
-        csv_url = current_rate_detail_session.content.data.get('url')
-        csv_data = ReadFile(csv_url).read_csv()
-        new_df = csv_data[csv_data['sea_fcl_freight_rate_id'].isnull() | (csv_data['sea_fcl_freight_rate_id'] == '')]
+        df_csv_url = self._create_draft_rate_detail_session(current_rate_detail_session)
 
-        if new_df.empty:
+        if not df_csv_url:
             return
-
-        df_csv_url = self._create_draft_rate_detail_session(new_df)
 
         draft_rate_detail = await self.create_rate_details(df_csv_url)
 
         await self.create_rate_one_assist_detail(draft_rate_detail)
+
+        await self.validate_draft_rates(draft_rate_detail, df_csv_url)
 
     async def create_rate_one_assist_detail(self, draft_rate_detail):
         one_assist = await self.one_assist_repo.find_by('rate_detail_id', self.request_dto.rate_detail_id)
@@ -95,11 +102,32 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
         rate_detail_dto = rate_detail.to_dict()
         rate_detail_dto['csv_url'] = df_csv_url
         request_dto = CreateRateDetailRequest(**rate_detail_dto)
+
         response = await CreateRateDetail(request=self.request, db_session=self.db_session,
                                           request_dto=request_dto).run()
+
         return response
 
-    def _create_draft_rate_detail_session(self, new_df: str) -> str:
+    def _create_draft_rate_detail_session(self, current_rate_detail_session) -> str | None:
+        csv_url = current_rate_detail_session.content.data.get('url')
+        csv_data = ReadFile(file_path=csv_url).read_csv()
+
+        new_df = csv_data[csv_data['sea_fcl_freight_rate_id'].isnull() | (csv_data['sea_fcl_freight_rate_id'] == '')]
+        records = new_df.to_dict(orient="records")
+        new_df = pd.DataFrame()
+
+        for row in records:
+            row = JsonCleaner._prepare_row(row)
+            row_copy = copy.deepcopy(row)
+
+            keys = row_copy.keys()
+            new_row = {}
+            for key in keys:
+                new_row[key] = json.dumps(row_copy[key])
+            new_df = pd.concat([new_df, pd.DataFrame([new_row])], ignore_index=True)
+
+        if new_df.empty:
+            return
 
         csv_manager = CSVManager()
 
@@ -107,5 +135,10 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
             new_df,
             filename=f"bulk-sea-fcl-freight-rates-validated-draft-{self.request_dto.rate_detail_id}.csv"
         )
-
         return df_csv_url
+
+    async def validate_draft_rates(self, draft_rate_detail, csv_url):
+        dto = BulkValidateSeaFclFreightRatesRequest(rate_detail_session_id=draft_rate_detail.rate_detail_session_id,
+                                                    rate_detail_id=draft_rate_detail.rate_detail_id, csv_url=csv_url)
+
+        BulkValidateSeaFclFreightRates.delay(dto.to_dict())

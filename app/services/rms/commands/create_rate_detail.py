@@ -14,7 +14,8 @@ from app.services.rms.schemas.create_rate_detail import (
     CreateRateDetailRequest,
     CreateRateDetailResponse,
 )
-from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest
+from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest, \
+    CreateRateDetailSessionResponse
 from app.services.rms.schemas.create_rate_document import CreateRateDocumentRequest
 from app.services.rms.schemas.rate_detail import RateDetailCreate
 
@@ -39,9 +40,11 @@ class CreateRateDetail(AsyncBaseCommand):
         rate_detail = await self.rate_detail_repo.create_rate_detail(create_dto)
 
         await self._create_rate_document(rate_detail.id)
-        await self._create_rate_detail_session(rate_detail.id)
+        rate_detail_session = await self._create_rate_detail_session(rate_detail.id)
 
-        return CreateRateDetailResponse.model_validate(rate_detail)
+        response = CreateRateDetailResponse.model_validate(rate_detail)
+        response.rate_detail_session_id = rate_detail_session.id
+        return response
 
     async def _create_rate_document(self, rate_detail_id: int):
         if not self.request_dto.rate_proofs:
@@ -53,7 +56,7 @@ class CreateRateDetail(AsyncBaseCommand):
             )
             await CreatRateDocument(request_dto=create_document_request, db_session=self.db_session).run()
 
-    async def _create_rate_detail_session(self, rate_detail_id: int):
+    async def _create_rate_detail_session(self, rate_detail_id: int) -> CreateRateDetailSessionResponse:
         if self.request_dto.rate_addition_mode not in (
                 RateAdditionMode.BULK_ADD.value, RateAdditionMode.MANUAL_BULK_ADD.value
         ):
@@ -65,10 +68,10 @@ class CreateRateDetail(AsyncBaseCommand):
                 "session_type": RateDetailSessionSessionType.INITIAL.value,
                 "data_format": RateDetailSessionDataFormat.CSV.value,
                 "state": RateDetailSessionState.IN_PROGRESS.value,
-                "content": {"data": self.request_dto.csv_url},
+                "content": {"data": {"url": self.request_dto.csv_url}},
             }
         )
 
-        await CreateRateDetailSession(
+        return await CreateRateDetailSession(
             db_session=self.db_session, request_dto=request_dto
         ).run()

@@ -27,6 +27,7 @@ async def import_sea_fcl_freight_rates(request: Request, request_dto: ImportSeaF
 
     ImportSeaFclFreightRates.delay(request_dto.to_dict())
 
+    await db_session.commit()
     return ImportSeaFclFreightRatesResponse.model_validate({})
 
 

@@ -30,3 +30,4 @@ class CreateRateDetailRequest(BaseSchema):
 class CreateRateDetailResponse(BaseSchema):
     id: int
     primary_service: str
+    rate_detail_session_id: int | None = None
