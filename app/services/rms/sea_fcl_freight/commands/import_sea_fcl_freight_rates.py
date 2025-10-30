@@ -6,7 +6,7 @@ from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
-from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount
+from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount, RateDetailSessionStats
 from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
@@ -68,7 +68,7 @@ class ImportSeaFclFreightRates(AsyncBaseCommand):
 
         errors_count = total_records - import_rates_response.get('added_rates_count', 0)
 
-        stats = RateCsvProcessingCount(total_records=total_records,
+        stats = RateDetailSessionStats(total_records=total_records,
                                        added_rates_count=import_rates_response.get('added_rates_count'),
                                        errors_count=errors_count, valid_records=valid_records)
 

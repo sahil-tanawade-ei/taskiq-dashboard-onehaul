@@ -16,7 +16,7 @@ from app.extensions.base_command import AsyncBaseCommand
 
 from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
-from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount
+from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount, RateDetailSessionStats
 
 from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
 from app.services.rms.repositories.helper.rms_redis_helper import RmsRedisHelper
@@ -93,7 +93,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
 
         valid_records = total_records - errors_count
 
-        stats = RateCsvProcessingCount(total_records=total_records, errors_count=errors_count,
+        stats = RateDetailSessionStats(total_records=total_records, errors_count=errors_count,
                                        valid_records=valid_records)
 
         if self.request_dto.rate_detail_session_id:
@@ -224,7 +224,7 @@ class BulkValidateSeaFclFreightRates(AsyncBaseCommand):
             return json.dumps(cleaned, default=str, ensure_ascii=False)
 
     async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str,
-                                          stats: RateCsvProcessingCount) -> None:
+                                          stats: RateDetailSessionStats) -> None:
 
         update_dto = UpdateRateDetailSessionRequest.model_validate(
             {

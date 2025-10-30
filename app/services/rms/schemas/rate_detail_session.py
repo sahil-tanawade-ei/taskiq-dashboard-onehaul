@@ -37,11 +37,14 @@ class RateDetailSessionUpdate(BaseSchema):
     stats: dict[str, int] | None = None
 
 
-class RateCsvProcessingCount(BaseSchema):
+class RateDetailSessionStats(BaseSchema):
     total_records: int | None = None
-    processed_records: int | None = None
     errors_count: int = None
     added_rates_count: int | None = None
     valid_records: int | None = None
+
+
+class RateCsvProcessingCount(RateDetailSessionStats):
+    processed_records: int | None = None
     total_errors_count: int | None = None
     total_auto_detections_count: int | None = None

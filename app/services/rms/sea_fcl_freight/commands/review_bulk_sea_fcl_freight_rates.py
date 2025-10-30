@@ -15,7 +15,7 @@ from app.services.rms.repositories.helper.rms_redis_helper import RmsRedisHelper
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest, \
     CreateRateDetailSessionResponse
-from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount
+from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount, RateDetailSessionStats
 from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
 from app.services.rms.sea_fcl_freight.commands.bulk_create_sea_fcl_freight_rate import BulkCreateSeaFclFreightRate
 from app.services.rms.sea_fcl_freight.schemas.bulk_create_sea_fcl_freight_rate import (
@@ -118,7 +118,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         if self.request_dto.rate_detail_session_id:
             errors_count = total_records - added_rates_count
 
-            stats = RateCsvProcessingCount(total_records=total_records, processed_records=processed_records,
+            stats = RateDetailSessionStats(total_records=total_records,
                                            added_rates_count=added_rates_count, errors_count=errors_count)
 
             await self._update_rate_detail_session(self.request_dto.rate_detail_session_id, self.request_dto.csv_url,
@@ -248,7 +248,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         return await CreateRateDetailSession(db_session=self.db_session, request_dto=create_dto).run()
 
     async def _update_rate_detail_session(self, rate_detail_session_id: int, csv_url: str, df_csv_url: str,
-                                          stats: RateCsvProcessingCount) -> None:
+                                          stats: RateDetailSessionStats) -> None:
         update_dto = UpdateRateDetailSessionRequest.model_validate(
             {
                 "id": rate_detail_session_id,
