@@ -11,7 +11,7 @@ from app.services.locations.location_api_router import LocationAPIRouter
 router = LocationAPIRouter()
 
 @router.get("/get_location_cluster_details", response_model=GetLocationClusterDetailsResponse)
-async def get_location_cluster_details(request: Request, location_cluster_id: int = Query(), mode: ClusterViewMode = Query()):
+async def get_location_cluster_details(request: Request, location_cluster_id: int = Query(), mode: ClusterViewMode = Query(ClusterViewMode.VIEW)):
     request_dto = GetLocationClusterDetailsRequest(id=location_cluster_id, mode=mode)
     command = GetLocationClusterDetails(request=request,request_dto=request_dto, db_session=request.state.db_session)
 

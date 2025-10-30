@@ -71,7 +71,6 @@ class GetLocationClusterDetails(AsyncBaseCommand):
                 )
             )
             draft_delete_count_res = await self.location_cluster_mapping_repo.execute_query(draft_delete_count_q)
-            breakpoint()
 
             resp_dict["added_draft"] = draft_count_res[0]
             resp_dict["deleted_draft"] = draft_delete_count_res[0]
