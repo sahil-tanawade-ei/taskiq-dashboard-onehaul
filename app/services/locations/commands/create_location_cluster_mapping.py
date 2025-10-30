@@ -1,6 +1,7 @@
 from sqlalchemy import select, and_, or_, Select, update
 from sqlalchemy.orm import aliased
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
@@ -9,13 +10,16 @@ from app.services.locations.schemas.create_location_clusters_mappings import (
     CreateLocationClusterMappingRequestDto,
     CreateLocationClusterMappingResponseDto,
     DirectFilterFields,
-    IndirectFilterFields, 
-    AllowedFilterFields
+    IndirectFilterFields,
+    AllowedFilterFields,
 )
 from app.constants.enums.location_enums import CreateCluster
 from utility_app.constants.enums.location_enums import LocationType
 from app.core.error_handler import AppValidationError
 from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
+
+from app.services.locations.commands.find_or_create_tenant_location import FindOrCreateTenantLocation
+from app.services.locations.schemas.find_or_create_location import FindOrCreateLocationRequestDto
 
 
 class CreateLocationClusterMappings(AsyncBaseCommand):
@@ -35,31 +39,39 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
             for loc_id in dto.location_ids:
                 if loc_id is not None:
                     location_ids.add(int(loc_id))
-                    
-        mapping_alias = aliased(TenantLocationMapping)    
-        
+
+        mapping_alias = aliased(TenantLocationMapping)
+
         cluster = await self.repo_location_cluster.find_by_id(object_id)
         if not cluster:
             raise AppValidationError(details={"cluster_id": "Cluster not found."})
-        
-        
+
         cluster_types = cluster.cluster_location_types or []
-        
+
         location_type = None
         location_facility_type = None
-        
+
         for loc_type in cluster_types:
-            location_type = loc_type if loc_type in ["postal_code"] else None
-            location_facility_type = loc_type if loc_type in ["seaport", "icd"] else None
+            location_type = loc_type if loc_type in ["postal_code"] else location_type
+            location_facility_type = loc_type if loc_type in ["seaport", "icd"] else location_facility_type
 
         if filters is None:
             filters = AllowedFilterFields()
+        else:
 
-        filters.type = location_type
-        filters.facility_type = location_facility_type
-        
+            try:
+                existing = filters.model_dump() if hasattr(filters, "model_dump") else filters.to_dict()
+                filters = AllowedFilterFields.model_validate(existing)
+            except Exception:
+                filters = AllowedFilterFields() if filters is None else AllowedFilterFields.model_validate(filters.model_dump() if hasattr(filters, "model_dump") else filters)
+
+        if getattr(filters, "type", None) in (None, ""):
+            filters.type = location_type
+        if getattr(filters, "facility_type", None) in (None, ""):
+            filters.facility_type = location_facility_type
+
         query = select(TenantLocation.id).select_from(TenantLocation)
-        
+
         valid_states = [CreateCluster.ACTIVE.value, CreateCluster.DRAFT.value]
 
         join_cond = and_(
@@ -68,10 +80,9 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
             mapping_alias.state.in_(valid_states),
         )
         query = query.outerjoin(mapping_alias, join_cond).where(mapping_alias.id.is_(None))
-        
-        
+
         if location_ids:
-            query = self.apply_location_ids_filter(query,location_ids)
+            query = self.apply_location_ids_filter(query, location_ids)
 
         query = self.repo.apply_direct_filter(query, filters, DirectFilterFields.model_fields.keys())
         query = self.repo.apply_indirect_filter(query, filters, IndirectFilterFields.model_fields.keys())
@@ -100,7 +111,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
         draft_state = CreateCluster.DRAFT.value
         to_update_child_ids = list(existing_child_ids)
         updated_count = 0
-        
+
         if to_update_child_ids:
             await self.db_session.execute(
                 update(TenantLocationMapping)
@@ -114,8 +125,25 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
             updated_count = len(to_update_child_ids)
 
         missing_child_ids = set(location_ids) - existing_child_ids
+
+        if missing_child_ids:
+            exist_in_tenant_q = select(TenantLocation.id).where(TenantLocation.id.in_(list(missing_child_ids)))
+            exist_in_tenant_res = await self.db_session.execute(exist_in_tenant_q)
+            exist_in_tenant_ids = {r for r, in exist_in_tenant_res.all()}
+
+            utility_ids_to_create = list(missing_child_ids - exist_in_tenant_ids)
+
+            if utility_ids_to_create:
+                find_or_create_dto = FindOrCreateLocationRequestDto(
+                    utility_location_ids=utility_ids_to_create,
+                    tenant_id=cluster.tenant_id
+                )
+                created_map = await FindOrCreateTenantLocation(request_dto=find_or_create_dto, db_session=self.db_session).run()
+                mapping_util_to_tenant = {m.utility_location_id: m.tenant_location_id for m in created_map.locations}
+                replaced_tenant_ids = {mapping_util_to_tenant[u] for u in mapping_util_to_tenant if mapping_util_to_tenant[u]}
+                missing_child_ids = (missing_child_ids - set(mapping_util_to_tenant.keys())) | replaced_tenant_ids
+
         to_create: list[TenantLocationMapping] = []
-        
         object_type = LocationType.CLUSTER.value
 
         for child_id in missing_child_ids:
@@ -142,7 +170,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
             name="",
             message=f"{total_created} mappings created, {total_updated} mappings reactivated"
         )
-    
+
     @staticmethod
     def apply_location_ids_filter(query: Select, location_ids: list[int]) -> Select:
         if location_ids is None:
