@@ -131,3 +131,9 @@ class LocationClusterMappingRepository(BaseRepository):
     @staticmethod
     def apply_type_filter(query: Select, type: str) -> Select:
         return query.where(or_(TenantLocation.type == type))
+
+    @staticmethod
+    def apply_except_ids_filter(query: Select, except_ids: list[int]) -> Select:
+        if except_ids:
+            return query.where(~TenantLocation.id.in_(except_ids))
+        return query
