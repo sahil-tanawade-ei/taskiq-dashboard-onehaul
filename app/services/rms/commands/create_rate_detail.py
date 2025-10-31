@@ -40,10 +40,12 @@ class CreateRateDetail(AsyncBaseCommand):
         rate_detail = await self.rate_detail_repo.create_rate_detail(create_dto)
 
         await self._create_rate_document(rate_detail.id)
+
         rate_detail_session = await self._create_rate_detail_session(rate_detail.id)
 
         response = CreateRateDetailResponse.model_validate(rate_detail)
-        response.rate_detail_session_id = rate_detail_session.id
+        if rate_detail_session:
+            response.rate_detail_session_id = rate_detail_session.id
         return response
 
     async def _create_rate_document(self, rate_detail_id: int):
