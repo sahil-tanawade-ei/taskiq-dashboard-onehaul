@@ -101,8 +101,10 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
         existing_q = (
             select(TenantLocationMapping)
             .where(
+                and_(
                 TenantLocationMapping.object_id == object_id,
                 TenantLocationMapping.child_location_id.in_(list(location_ids))
+                )
             )
         )
         existing_mappings = await self.repo.execute_query(existing_q)

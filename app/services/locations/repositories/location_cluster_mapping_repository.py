@@ -86,7 +86,7 @@ class LocationClusterMappingRepository(BaseRepository):
         self, cluster_location: TenantLocationMapping
     ) -> CreateLocationClusterMappingRequestDto:
         cluster_location.edit_state = None
-        cluster_location.state = ClusterMapping.INACTIVE.value if cluster_location.state is None else cluster_location.state
+        cluster_location.state = None if cluster_location.state is None else cluster_location.state
         updated_cluster_location = await self.update_columns(cluster_location)
 
         return CreateLocationClusterMappingRequestDto.model_validate(updated_cluster_location)
