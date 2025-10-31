@@ -15,7 +15,8 @@ from app.services.rms.sea_fcl_freight.schemas.back_sea_fcl_freight_rates_schema 
 BACK_SEA_FCL_FREIGHT_RATES_STAGES = {
     RateDetailSessionSessionType.IMPORT.value: RateDetailSessionSessionType.REVIEW.value,
     RateDetailSessionSessionType.REVIEW.value: RateDetailSessionSessionType.VALIDATION.value,
-    RateDetailSessionSessionType.VALIDATION.value: RateDetailSessionSessionType.INITIAL.value}
+    RateDetailSessionSessionType.VALIDATION.value: RateDetailSessionSessionType.INITIAL.value,
+    RateDetailSessionSessionType.INITIAL.value: RateDetailSessionSessionType.INITIAL.value}
 
 
 class BackSeaFclFreightRates(AsyncBaseCommand):
