@@ -12,7 +12,7 @@ from utility_app.services.locations.schemas.search_typesense_locations import (
 )
 
 
-def list_location_helper(request_dto):
+def list_location_helper(request_dto, mode = "cluster"):
     request_dto_rename = request_dto.model_copy(deep=True)
     request_filter_keys = list(request_dto_rename.filters.to_dict(exclude_unset=True).keys()) if request_dto_rename.filters else []
     typesense_filter_keys = list(SearchTypeSenseLocationsFilters.model_fields.keys())
@@ -32,6 +32,9 @@ def list_location_helper(request_dto):
                     k: v for k, v in payload["filters"].items()
                     if k in SearchTypeSenseLocationsFilters.model_fields
                 }
+
+                payload["filters"]["include_cluster_types"] = True if mode == "cluster" else False
+                
             payload.pop("sort_by", None)
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseLocationsRequest.model_validate(payload)
