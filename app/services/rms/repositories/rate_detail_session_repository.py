@@ -29,7 +29,7 @@ class RateDetailSessionRepository(BaseRepository):
         try:
             query = (
                 select(RateDetailSession).where(RateDetailSession.rate_detail_id == rate_detail_id).
-                order_by(RateDetailSession.created_at.desc(), RateDetailSession.updated_at.desc()).limit(1)
+                order_by(RateDetailSession.created_at.desc(), RateDetailSession.updated_at.desc())
             )
 
             rate_detail_sessions = await self.execute_query(query)
