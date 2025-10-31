@@ -44,11 +44,10 @@ class ListAvailableLocationsForClusters(AsyncBaseCommand):
         )
         query = self.repo.apply_direct_filter(query, filters, DirectFilterFields.model_fields.keys())
         query = self.repo.apply_indirect_filter(query, filters, IndirectFilterFields.model_fields.keys())
+        total_count = await self.repo.find_total_count_by_query(query)
         query = query.offset((page - 1) * page_limit).limit(page_limit)
         query = self.repo.apply_sorting(query, sort_by, sort_order)
-
         location = await self.repo.execute_query(query)
-        total_count = await self.repo.find_total_count_by_query(query)
         
         data = [ListLocationWithMappingRead.model_validate(l) for l in location]
         resp = ListAvailableClusterLocationResponseDto(

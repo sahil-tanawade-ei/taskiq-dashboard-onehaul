@@ -44,6 +44,7 @@ class ListLocationClusters(AsyncBaseCommand):
         )
         query = self.repo.apply_direct_filter(query, filters, DirectFilterFields.model_fields.keys())
         query = self.repo.apply_indirect_filter(query, filters, IndirectFilterFields.model_fields.keys())
+        total_count = await self.repo.find_total_count_by_query(query)
         query = query.offset((page - 1) * page_limit).limit(page_limit)
         query = self.repo.apply_sorting(query, sort_by, sort_order)
         locations = await self.repo.execute_query(query)
@@ -72,7 +73,6 @@ class ListLocationClusters(AsyncBaseCommand):
             loc_dict["total_location_count"] = mapping_counts.get(loc.id, 0)
             data.append(ListLocationWithMappingRead.model_validate(loc_dict))
             
-        total_count = await self.repo.find_total_count_by_query(query)
 
         return ListLocationClustersResponseDto(
             data=data,
