@@ -29,14 +29,13 @@ class RateDetailSessionRepository(BaseRepository):
         try:
             query = (
                 select(RateDetailSession).where(RateDetailSession.rate_detail_id == rate_detail_id).
-                order_by(RateDetailSession.created_at.desc(), RateDetailSession.updated_at.desc())
+                order_by(RateDetailSession.created_at.desc(), RateDetailSession.updated_at.desc()).limit(1)
             )
 
             rate_detail_sessions = await self.execute_query(query)
 
             if rate_detail_sessions:
                 rate_detail_session = rate_detail_sessions[0]
-                rate_detail_session.is_validated = any(s.is_validated for s in rate_detail_sessions)
             else:
                 rate_detail_session = None
 
@@ -101,5 +100,20 @@ class RateDetailSessionRepository(BaseRepository):
             await self.update_and_flush(rate_detail_session)
 
             return RateDetailSessionRead.model_validate(rate_detail_session)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(details={"error": str(e)}) from e
+
+    async def is_any_rate_validated(self, rate_detail_id: int) -> bool:
+        try:
+            query = (
+                select(RateDetailSession)
+                .where(RateDetailSession.rate_detail_id == rate_detail_id)
+                .where(RateDetailSession.is_validated == True)
+                .limit(1)
+            )
+
+            results = await self.execute_query(query)
+            return len(results) > 0
+
         except SQLAlchemyError as e:
             raise AppDatabaseError(details={"error": str(e)}) from e

@@ -8,6 +8,7 @@ from app.services.rms.commands.get_current_rate_detail_session import GetCurrent
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest
 from app.services.rms.schemas.get_current_rate_detail_session import GetCurrentRateDetailSessionRequest
+from app.services.rms.schemas.rate_detail_session import RateDetailSessionStats
 from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
 from app.services.rms.sea_fcl_freight.schemas.back_sea_fcl_freight_rates_schema import BackSeaFclFreightRatesRequest, \
     BackSeaFclFreightRatesResponse
@@ -64,19 +65,28 @@ class BackSeaFclFreightRates(AsyncBaseCommand):
         else:
             csv_url = previous_session_data.content.data.get("url")
 
-        await self._create_rate_detail_session(csv_url, previous_session_data.session_type)
+        await self._create_rate_detail_session(csv_url, previous_session_data, current_rate_detail_session)
+
         await self.db_session.commit()
 
         return BackSeaFclFreightRatesResponse(success=True)
 
-    async def _create_rate_detail_session(self, csv_url: str, session_type: RateDetailSessionSessionType) -> None:
+    async def _create_rate_detail_session(self, csv_url: str, previous_session_data,
+                                          current_rate_detail_session) -> None:
+        stats = RateDetailSessionStats()
+
+        if previous_session_data.session_type == RateDetailSessionSessionType.INITIAL.value:
+            stats_data = current_rate_detail_session.stats
+            stats.total_records = stats_data.get('total_records', 0)
+
         create_dto = CreateRateDetailSessionRequest.model_validate(
             {
                 "rate_detail_id": self.request_dto.rate_detail_id,
-                "session_type": session_type,
+                "session_type": previous_session_data.session_type,
                 "data_format": "csv",
                 "content": {"data": {"url": csv_url}},
                 "state": RateDetailSessionState.ACTIVE,
+                "stats": stats.to_dict(),
                 "is_validated": False
             }
         )

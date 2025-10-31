@@ -35,6 +35,9 @@ class GetCurrentRateDetailSession(AsyncBaseCommand):
 
         response = GetCurrentRateDetailSessionResponse.model_validate(rate_detail_session)
 
+        response.is_validated = await self.rate_detail_session_repo.is_any_rate_validated(
+            rate_detail_id=self.request_dto.rate_detail_id)
+
         if rate_detail_session.state == RateDetailSessionState.IN_PROGRESS.value:
             await self.set_live_rates_stats(response)
 
