@@ -45,14 +45,14 @@ class BackSeaFclFreightRates(AsyncBaseCommand):
 
         previous_session_type = BACK_SEA_FCL_FREIGHT_RATES_STAGES[current_session_type]
 
-        order_by = 'desc'
+        is_validated = False
 
-        if self.request_dto.reset_csv_data:
-            order_by = 'asc'
+        if self.request_dto.reset_csv_data and previous_session_type == RateDetailSessionSessionType.INITIAL.value:
+            is_validated = True
 
         previous_session_data = await self.rate_session_repo.get_session_with_type(
             rate_detail_id=self.request_dto.rate_detail_id,
-            session_type=RateDetailSessionSessionType(previous_session_type), order_by=order_by)
+            session_type=RateDetailSessionSessionType(previous_session_type), is_validated=is_validated)
 
         if not previous_session_data:
             raise AppValidationError(

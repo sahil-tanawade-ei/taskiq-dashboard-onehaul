@@ -46,19 +46,14 @@ class RateDetailSessionRepository(BaseRepository):
 
     async def get_session_with_type(self, rate_detail_id: int,
                                     session_type: RateDetailSessionSessionType,
-                                    order_by: str = 'asc') -> RateDetailSessionRead | None:
+                                    is_validated: bool = False) -> RateDetailSessionRead | None:
         try:
-            direction = (order_by or 'asc').lower()
-            if direction == 'desc':
-                order_clause = RateDetailSession.created_at.desc()
-            else:
-                order_clause = RateDetailSession.created_at.asc()
 
             query = (
-                select(RateDetailSession)
-                .where(RateDetailSession.rate_detail_id == rate_detail_id)
-                .where(RateDetailSession.session_type == session_type.value)
-                .order_by(order_clause)
+                select(RateDetailSession).where(RateDetailSession.rate_detail_id == rate_detail_id).where(
+                    RateDetailSession.session_type == session_type.value).where(
+                    RateDetailSession.is_validated == is_validated)
+                .order_by(RateDetailSession.created_at.desc())
                 .limit(1)
             )
 
@@ -97,37 +92,5 @@ class RateDetailSessionRepository(BaseRepository):
             await self.update_and_flush(rate_detail_session)
 
             return RateDetailSessionRead.model_validate(rate_detail_session)
-        except SQLAlchemyError as e:
-            raise AppDatabaseError(details={"error": str(e)}) from e
-
-    async def get_session_with_type(self, rate_detail_id: int,
-                                    session_type: RateDetailSessionSessionType | str = RateDetailSessionSessionType.INITIAL,
-                                    order_by: str = 'asc') -> RateDetailSessionRead | None:
-        try:
-            # normalize session_type to string value if enum provided
-            if isinstance(session_type, RateDetailSessionSessionType):
-                session_type_value = session_type.value
-            else:
-                session_type_value = session_type
-
-            direction = (order_by or 'asc').lower()
-            if direction == 'desc':
-                order_clause = RateDetailSession.created_at.desc()
-            else:
-                order_clause = RateDetailSession.created_at.asc()
-
-            query = (
-                select(RateDetailSession)
-                .where(RateDetailSession.rate_detail_id == rate_detail_id)
-                .where(RateDetailSession.session_type == session_type_value)
-                .order_by(order_clause)
-                .limit(1)
-            )
-
-            rate_detail_sessions = await self.execute_query(query)
-
-            rate_detail_session = rate_detail_sessions[0] if rate_detail_sessions else None
-
-            return RateDetailSessionRead.model_validate(rate_detail_session) if rate_detail_session else None
         except SQLAlchemyError as e:
             raise AppDatabaseError(details={"error": str(e)}) from e
