@@ -16,6 +16,7 @@ class CreateRateDetailSessionInternalRequest(BaseSchema):
     stats: dict[str, int] | None = None
     content: dict | None = None
     state: RateDetailSessionState | None = None
+    is_validated: bool | None = None
 
 
 class CreateRateDetailRequest(BaseSchema):

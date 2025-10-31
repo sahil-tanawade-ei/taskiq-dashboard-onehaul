@@ -78,7 +78,7 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
 
         return await CreateRateDetailSession(db_session=self.db_session, request_dto=create_session_dto).run()
 
-    async def _draft_rates(self, current_rate_detail_session)-> dict:
+    async def _draft_rates(self, current_rate_detail_session) -> dict:
         new_csv_data = self._create_draft_rate_detail_session(current_rate_detail_session)
         df_csv_url = new_csv_data.get('df_csv_url')
 
@@ -105,7 +105,7 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
 
         await self.validate_draft_rates(draft_rate_detail, df_csv_url)
 
-        return { }
+        return {}
 
     async def create_rate_one_assist_detail(self, draft_rate_detail):
         one_assist = await self.one_assist_repo.find_by('rate_detail_id', self.request_dto.rate_detail_id)
@@ -126,12 +126,11 @@ class CompleteSeaFclFreightRateDetail(AsyncBaseCommand):
         stats = RateDetailSessionStats(total_records=new_csv_data.get('total_records'))
 
         request_dto.rate_detail_session_request = CreateRateDetailSessionInternalRequest(
-            state=RateDetailSessionState.ACTIVE, stats=stats.to_dict(),
-            content= {
+            state=RateDetailSessionState.ACTIVE, stats=stats.to_dict(), is_validated=True,
+            content={
                 "data": {
                     "url": new_csv_data.get(
                         'df_csv_url')}})
-
 
         response = await CreateRateDetail(request=self.request, db_session=self.db_session,
                                           request_dto=request_dto).run()

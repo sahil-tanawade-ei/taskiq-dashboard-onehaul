@@ -67,10 +67,13 @@ class CreateRateDetail(AsyncBaseCommand):
         content = {"data": {"url": None}}
         stats = {}
         state = RateDetailSessionState.IN_PROGRESS.value
+        is_validated = False
+
         if rate_detail_session_request:
             content = rate_detail_session_request.content
             stats = rate_detail_session_request.stats
             state = rate_detail_session_request.state
+            is_validated = rate_detail_session_request.state
 
         request_dto = CreateRateDetailSessionRequest.model_validate(
             {
@@ -79,7 +82,8 @@ class CreateRateDetail(AsyncBaseCommand):
                 "data_format": RateDetailSessionDataFormat.CSV.value,
                 "state": state,
                 "content": content,
-                "stats": stats
+                "stats": stats,
+                is_validated: is_validated
             }
         )
 

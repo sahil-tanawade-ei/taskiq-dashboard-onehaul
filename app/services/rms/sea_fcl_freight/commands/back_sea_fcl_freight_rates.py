@@ -77,6 +77,7 @@ class BackSeaFclFreightRates(AsyncBaseCommand):
                 "data_format": "csv",
                 "content": {"data": {"url": csv_url}},
                 "state": RateDetailSessionState.ACTIVE,
+                "is_validated": False
             }
         )
 
