@@ -15,8 +15,7 @@ from app.services.rms.sea_fcl_freight.schemas.back_sea_fcl_freight_rates_schema 
 BACK_SEA_FCL_FREIGHT_RATES_STAGES = {
     RateDetailSessionSessionType.IMPORT.value: RateDetailSessionSessionType.REVIEW.value,
     RateDetailSessionSessionType.REVIEW.value: RateDetailSessionSessionType.VALIDATION.value,
-    RateDetailSessionSessionType.VALIDATION.value: RateDetailSessionSessionType.INITIAL.value,
-    RateDetailSessionSessionType.INITIAL.value: RateDetailSessionSessionType.INITIAL.value}
+    RateDetailSessionSessionType.VALIDATION.value: RateDetailSessionSessionType.INITIAL.value}
 
 
 class BackSeaFclFreightRates(AsyncBaseCommand):
@@ -35,7 +34,7 @@ class BackSeaFclFreightRates(AsyncBaseCommand):
 
         current_session_type = current_rate_detail_session.session_type
 
-        if current_session_type == RateDetailSessionSessionType.INITIAL.value and not self.request_dto.reset_csv_data:
+        if current_session_type == RateDetailSessionSessionType.INITIAL.value:
             raise AppValidationError(
                 details={"error": "Cannot go back from the initial state."}
             )
@@ -59,10 +58,10 @@ class BackSeaFclFreightRates(AsyncBaseCommand):
                 details={"error": "Something went wrong. Previous session data not found."}
             )
 
+        csv_url = previous_session_data.content.data.get("url")
+
         if current_session_type == RateDetailSessionSessionType.VALIDATION.value and self.request_dto.csv_url:
             csv_url = self.request_dto.csv_url
-        else:
-            csv_url = previous_session_data.content.data.get("url")
 
         await self._create_rate_detail_session(csv_url, previous_session_data.session_type)
         await self.db_session.commit()
