@@ -70,7 +70,8 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
         if getattr(filters, "facility_type", None) in (None, ""):
             filters.facility_type = location_facility_type
 
-        query = select(TenantLocation.id).select_from(TenantLocation)
+        query = select(TenantLocation.id).select_from(TenantLocation).where(
+            TenantLocation.type != LocationType.CLUSTER.value)
 
         valid_states = [CreateCluster.ACTIVE.value, CreateCluster.DRAFT.value]
 
