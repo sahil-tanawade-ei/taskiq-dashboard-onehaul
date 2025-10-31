@@ -38,11 +38,14 @@ async def bulk_validate_sea_fcl_freight_rates(request: Request, request_dto: Bul
             db_session=db_session, request_dto=get_request_dto
         ).run()
 
+        is_validated = current_rate_detail_session.is_validated if current_rate_detail_session else False
+
         update_dto = UpdateRateDetailSessionRequest.model_validate(
             {
                 "id": current_rate_detail_session.id,
                 "state": RateDetailSessionState.ACTIVE,
                 "content": {"data": {"url": request_dto.csv_url}},
+                "is_validated": is_validated,
             }
         )
 

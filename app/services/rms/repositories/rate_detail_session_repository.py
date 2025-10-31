@@ -33,7 +33,12 @@ class RateDetailSessionRepository(BaseRepository):
             )
 
             rate_detail_sessions = await self.execute_query(query)
-            rate_detail_session = rate_detail_sessions[0] if rate_detail_sessions else None
+
+            if rate_detail_sessions:
+                rate_detail_session = rate_detail_sessions[0]
+                rate_detail_session.is_validated = any(s.is_validated for s in rate_detail_sessions)
+            else:
+                rate_detail_session = None
 
             return RateDetailSessionRead.model_validate(rate_detail_session) if rate_detail_session else None
         except SQLAlchemyError as e:

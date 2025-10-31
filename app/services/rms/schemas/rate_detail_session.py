@@ -18,6 +18,7 @@ class BaseRateDetailSession(BaseSchema):
     data_format: RateDetailSessionDataFormat
     content: RateDetailSessionContent
     stats: dict[str, int] | None = None
+    is_validated: bool | None = None
 
 
 class RateDetailSessionCreate(BaseRateDetailSession):
@@ -34,6 +35,7 @@ class RateDetailSessionUpdate(BaseSchema):
     state: RateDetailSessionState | None = None
     data_format: RateDetailSessionDataFormat | None = None
     content: RateDetailSessionContent | None = None
+    is_validated: bool | None = None
     stats: dict[str, int] | None = None
 
 

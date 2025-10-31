@@ -64,12 +64,11 @@ class CreateRateDetail(AsyncBaseCommand):
 
         rate_detail_session_request = self.request_dto.rate_detail_session_request
 
-        content = {"data": {"url": None}, "is_primary": True}
+        content = {"data": {"url": None}}
         stats = {}
         state = RateDetailSessionState.IN_PROGRESS.value
         if rate_detail_session_request:
-            content = rate_detail_session_request.content or content
-            content['is_primary'] = True
+            content = rate_detail_session_request.content
             stats = rate_detail_session_request.stats
             state = rate_detail_session_request.state
 
