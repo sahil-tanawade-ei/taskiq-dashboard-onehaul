@@ -26,3 +26,4 @@ class CreateLocationRequestDto(BaseSchema):
     location_icon: str | None = None
     cluster_location_types: list[str] | None = None
     cluster_type: str | None = None
+    tags: str | list[str] | None = None

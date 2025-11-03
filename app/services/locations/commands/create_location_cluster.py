@@ -1,7 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.extensions.base_command import AsyncBaseCommand
 from utility_app.services.locations.commands.create_location import CreateLocation
-from utility_app.services.locations.schemas.create_location import CreateLocationRequestDto
 from utility_app.constants.enums.location_enums import LocationType
 from utility_app.services.locations.commands.index_typesense_location import IndexTypeSenseLocation
 from app.constants.enums.location_enums import CreateCluster
@@ -37,7 +36,8 @@ class CreateClusterTenantLocation(AsyncBaseCommand):
             ascii_name= cluster.name,
             type = DEFAULT_LOCATION_TYPE,
             cluster_location_types = cluster.cluster_location_types,
-            cluster_type= cluster.cluster_type
+            cluster_type= cluster.cluster_type,
+            tags= cluster.tags
             )
         ).run()
         
@@ -48,7 +48,8 @@ class CreateClusterTenantLocation(AsyncBaseCommand):
                 cluster_location_types = cluster.cluster_location_types,
                 cluster_type= cluster.cluster_type,
                 tenant_entity_ids = [cluster.tenant_entity_id],
-                utility_location_id = utility_location.id
+                utility_location_id = utility_location.id,
+                tags= cluster.tags
         )
 
         location = await self.location_repo.add_and_flush(location_cluster_request_dto)
