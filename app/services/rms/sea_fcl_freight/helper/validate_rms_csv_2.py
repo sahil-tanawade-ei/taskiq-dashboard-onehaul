@@ -943,7 +943,7 @@ class ValidateRmsCsv2:
                     data["source"]['rate_source_type']['user_input'] = rate_source_type
                     return
         else:
-            line_items = data.get("line_items")
+            line_items = data.get("line_items") or {}
             is_manual_source = False
             for charge, val in line_items.items():
 
