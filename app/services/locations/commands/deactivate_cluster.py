@@ -11,21 +11,31 @@ from app.services.locations.schemas.deactivate_cluster import (
     DeactivateClusterRequest,
     DeactivateClusterResponse,
 )
+from app.core.error_handler import AppValidationError
 
 
 class DeactivateCluster(AsyncBaseCommand):
     def __init__(self, request_dto: DeactivateClusterRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
-        self.repo = LocationClusterRepository(db_session=db_session)
+        self.cluster_repo = LocationClusterRepository(db_session=db_session)
         self.location_repo = TenantLocationRepository(db_session=db_session)
 
     async def execute(self) -> DeactivateClusterResponse:
+        cluster_id = self.request_dto.cluster_id
+
+        cluster = await self.cluster_repo.find_by_id(cluster_id)
+        if not cluster:
+            raise AppValidationError("Cluster not found.")
+
+        deleted_cluster = await self.cluster_repo.mark_as_inactive(cluster)
+
+        tenant_location_id = deleted_cluster.tenant_location_id
         
-        id = self.request_dto.cluster_id    
-        query = await self.repo.find_by_id(id)
-        result = await self.repo.mark_as_inactive(query)
-        location = await self.location_repo.find_by_id(query.tenant_location_id)
-        location_typesense = await DeleteTypesenseLocationCommand(location.utility_location_id).run()
-            
-        return DeactivateClusterResponse.model_validate({"cluster_id": result.id}) 
+        if tenant_location_id:
+            tenant_location = await self.location_repo.find_by_id(tenant_location_id)
+            utility_location_id = tenant_location.utility_location_id
+            if utility_location_id:
+                await DeleteTypesenseLocationCommand(utility_location_id).run()
+
+        return DeactivateClusterResponse.model_validate({"cluster_id": deleted_cluster.id})
