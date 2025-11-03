@@ -132,7 +132,7 @@ class SeaFclFreightRateRepository(BaseRepository):
         stmt = (
             update(SeaFclFreightRate)
             .where(SeaFclFreightRate.rate_detail_id == rate_detail_id)
-            .values(state=SeaFclFreightRateState.INACTIVE.value)
+            .values(state=SeaFclFreightRateState.DRAFT_INACTIVE.value)
         )
 
         await self.db_session.execute(stmt)
