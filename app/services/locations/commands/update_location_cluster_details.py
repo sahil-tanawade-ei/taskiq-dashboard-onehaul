@@ -35,6 +35,7 @@ class UpdateLocationClusterDetails(AsyncBaseCommand):
         location_cluster_request_dto.name = location_cluster.name if self.request_dto.name else location_cluster_request_dto.name
         location_cluster_request_dto.display_name = location_cluster.name if self.request_dto.name else location_cluster_request_dto.display_name
         location_cluster_request_dto.cluster_type = location_cluster.cluster_type if self.request_dto.cluster_type else location_cluster_request_dto.cluster_type
+        location_cluster_request_dto.tags = location_cluster.tags if self.request_dto.tags else location_cluster_request_dto.tags
 
         await self.location_cluster_mapping_repo.mapping_status(location_cluster_id, location_cluster.tenant_location_id)
 
@@ -45,7 +46,8 @@ class UpdateLocationClusterDetails(AsyncBaseCommand):
             name=location_cluster.name,
             display_name=location_cluster.name,
             ascii_name= location_cluster.name,
-            cluster_type= location_cluster.cluster_type
+            cluster_type= location_cluster.cluster_type,
+            tags=location_cluster.tags
             )
         ).run()
         
