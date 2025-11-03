@@ -1,4 +1,3 @@
-import json
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -44,7 +43,7 @@ from app.constants.enums.rms_enums import (
     RmsDataMatchingResultState
 )
 
-from app.services.charge_codes.commands.get_mandatory_service_charge_codes import GetMandatoryServiceChargeCodes
+from app.services.charge_codes.repositories.tenant_charge_code_repository import TenantChargeCodeRepository
 from app.services.commodities.commands.list_tenant_commodities import ListTenantCommodities
 from app.services.commodities.schemas.list_tenant_commodities import ListTenantCommoditiesRequestDto
 from app.services.containers.commands.list_tenant_containers import ListTenantContainers
@@ -692,44 +691,43 @@ class ValidateRmsCsv2:
             "Validity End date must be after the Validity start date.", suggestions=None)
 
     async def _validate_services(self, row: dict[str, Any]) -> None:
-        services = row.get("services")
+        services = self._set_added_services_default_values(row)
 
         if not services:
             return
 
-        valid_services = [s.value for s in ServiceType]
+        valid_services = [s.value for s in ServiceType] + ['origin_sea_fcl_local', 'destination_sea_fcl_local']
+        for service_name, data in services.items():
+            mandatory_code_data = self.mandatory_service_charge_codes.get(service_name, [])
+            mandatory_codes = []
 
-        for service, data in services.items():
+            if mandatory_code_data:
+                mandatory_codes = [code_item.get('mandatory_codes') for code_item in mandatory_code_data]
 
-            service_name = ServiceType.SEA_FCL_FREIGHT.value if (
-                    service == ServiceType.SEA_FCL_FREIGHT.value
-            ) else service.split("_", 1)[-1]
-
-            mandatory_codes = self.mandatory_service_charge_codes.get(service_name, [])
-
-            if service != ServiceType.SEA_FCL_FREIGHT.value:
+            if service_name != ServiceType.SEA_FCL_FREIGHT.value:
                 self._set_rate_source_type(data, mandatory_codes)
 
             if service_name not in valid_services:
                 self._add_nested_data_error(data=data, value=service_name, message=f"Invalid service '{service_name}'",
                                             suggestions=valid_services)
+
                 continue
             rate_source_type = None
+
             for code, item in (data.get("line_items") or {}).items():
                 rate_source_type = (data.get('source', {}).get('rate_source_type') or {}).get('user_input')
 
                 is_currency = item.get('currency', {}).get('id') or self.clean_user_input(
                     item.get('currency', {}).get('user_input'))
                 is_value = item.get('value', {}).get('user_input')
-
                 if not is_currency and not is_value and code not in mandatory_codes:
                     continue
 
-                if service != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+                if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                     data['payment_term'] = {'user_input': None}
-                    self.validate_included_line_items(code, item)
+                    self.validate_included_line_items(item)
                 else:
-                    await self.validate_mandatory_line_items(code, item)
+                    await self.validate_mandatory_line_items(item)
 
             if rate_source_type != SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                 payment_term_data = data.get("payment_term")
@@ -744,7 +742,7 @@ class ValidateRmsCsv2:
                 valid_terms = [t.value for t in SeaFclFreightRateServicePaymentTerm]
 
                 if not payment_term_input:
-                    terms = self._add_nested_data_error(data['payment_term'], value=payment_term_input,
+                    terms = self._add_nested_data_error({}, value=None,
                                                         message=f"payment term is required",
                                                         suggestions=valid_terms)
                     data['payment_term'] = terms
@@ -757,21 +755,7 @@ class ValidateRmsCsv2:
                 else:
                     data['payment_term'] = {'user_input': payment_term_input}
 
-        # def safe_copy(obj, _seen=None):
-        #     if _seen is None:
-        #         _seen = set()
-        #     obj_id = id(obj)
-        #     if obj_id in _seen:
-        #         return None
-        #     _seen.add(obj_id)
-        #     if isinstance(obj, dict):
-        #         return {k: safe_copy(v, _seen) for k, v in obj.items()}
-        #     elif isinstance(obj, list):
-        #         return [safe_copy(v, _seen) for v in obj]
-        #     else:
-        #         return obj
-        #
-        # cleaned_services = safe_copy(row['services'])
+        row['services'] = services
 
     @staticmethod
     def _search_location(filters) -> dict[str, Any]:
@@ -912,8 +896,30 @@ class ValidateRmsCsv2:
             return main
 
     async def set_mandatory_service_charge_codes(self):
-        command = GetMandatoryServiceChargeCodes(db_session=self.db_session)
-        self.mandatory_service_charge_codes = await command.execute()
+        charge_code_repo = TenantChargeCodeRepository(db_session=self.db_session)
+        response = await charge_code_repo.fetch_mandatory_service_charge_codes()
+        service_charge_code_mappings = {}
+
+        for charge_code_data in response:
+            service = charge_code_data.get('service_type')
+
+            if service == ServiceType.SEA_FCL_LOCAL.value:
+                service = f"{charge_code_data.get('applied_at')}_{ServiceType.SEA_FCL_LOCAL.value}"
+
+            code = charge_code_data.get('code')
+            code_id = charge_code_data.get('id')
+            key = f"{code}_{code_id}"
+
+            if service not in service_charge_code_mappings:
+                codes_data = {"mandatory_codes": key, "default_unit": charge_code_data.get('default_unit')}
+                service_charge_code_mappings[service] = [codes_data]
+            else:
+                service_data = service_charge_code_mappings[service]
+                codes_data = {"mandatory_codes": key, "default_unit": charge_code_data.get('default_unit')}
+                service_data.append(codes_data)
+                service_charge_code_mappings[service] = service_data
+
+        self.mandatory_service_charge_codes = service_charge_code_mappings
 
     def _set_rate_source_type(self, data, mandatory_codes):
         rate_source_data = data.get("source")
@@ -952,7 +958,7 @@ class ValidateRmsCsv2:
             data["source"]['rate_source_type'][
                 'user_input'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value if is_manual_source else SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
 
-    def validate_included_line_items(self, code, item) -> None:
+    def validate_included_line_items(self, item) -> None:
         value_data = item.get('value')
 
         if not value_data:
@@ -985,7 +991,7 @@ class ValidateRmsCsv2:
                                                    suggestions=None)
             item['currency'] = currency
 
-    async def validate_mandatory_line_items(self, code, item) -> None:
+    async def validate_mandatory_line_items(self, item) -> None:
         unit_data = item.get('unit')
 
         if not unit_data:
@@ -1104,3 +1110,22 @@ class ValidateRmsCsv2:
             if key in location_input_data:
                 location_input_data.pop(key)
         return location_input_data
+
+    def _set_added_services_default_values(self, row) -> None:
+        services = row.get("services")
+        added_services = row.get("added_services")
+        mandatory_codes = self.mandatory_service_charge_codes
+
+        for added_service in added_services:
+            if added_service not in services or not services[added_service].get('line_items'):
+                services.setdefault(added_service, {"line_items": {}})
+                line_items = {}
+                service_mandatory_codes = mandatory_codes.get(added_service, [])
+                if service_mandatory_codes:
+                    for code_data in service_mandatory_codes:
+                        line_items[code_data.get('mandatory_codes')] = {
+                            'unit': {'user_input': code_data.get('default_unit')}}
+
+                    services[added_service]["line_items"] = line_items
+
+        return services
