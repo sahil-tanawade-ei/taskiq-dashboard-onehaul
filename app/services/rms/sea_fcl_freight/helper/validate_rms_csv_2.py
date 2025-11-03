@@ -2,7 +2,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
-from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
+from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType, TypesenseLocationPreset
 from utility_app.services.commodities.commands.search_typesense_commodities import (
     SearchTypesenseCommodities,
 )
@@ -216,7 +216,8 @@ class ValidateRmsCsv2:
             filters = {
                 "search_query": str(val),
                 "type": LocationType.FACILITY.value,
-                "facility_type": facility_type
+                "facility_type": facility_type,
+                "typesense_preset": TypesenseLocationPreset.LOCATION_VALIDATION
             }
 
             loc = self._search_location(filters)
@@ -401,7 +402,8 @@ class ValidateRmsCsv2:
             filters = {
                 "search_query": str(val),
                 "type": LocationType.FACILITY.value,
-                "facility_type": facility_type
+                "facility_type": facility_type,
+                "typesense_preset": TypesenseLocationPreset.LOCATION_VALIDATION
             }
 
             loc = self._search_location(filters)
@@ -584,7 +586,8 @@ class ValidateRmsCsv2:
         filters = {
             "search_query": str(val),
             "type": LocationType.FACILITY.value,
-            "facility_type": [LocationFacilityType.SEAPORT.value]
+            "facility_type": [LocationFacilityType.SEAPORT.value],
+            "typesense_preset": TypesenseLocationPreset.LOCATION_VALIDATION
         }
 
         loc = self._search_location(filters)
@@ -762,7 +765,6 @@ class ValidateRmsCsv2:
         search_dto = SearchTypeSenseLocationsRequest.model_validate({"filters": filters})
 
         result = SearchTypesenseLocations(request_dto=search_dto).run()
-
         for loc in result.data:
             loc.pop("highlights", None)
 
