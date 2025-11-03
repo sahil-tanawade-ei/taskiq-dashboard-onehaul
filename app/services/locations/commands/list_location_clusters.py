@@ -76,7 +76,7 @@ class ListLocationClusters(AsyncBaseCommand):
                     or_(
                         TenantLocationMapping.state.in_(valid_states),
                         and_(
-                            TenantLocationMapping.parent_location_id.isnot(None),
+                            TenantLocationMapping.parent_location_id.is_(None),
                             TenantLocationMapping.edit_state.in_(valid_states),
                         ),
                     ),
