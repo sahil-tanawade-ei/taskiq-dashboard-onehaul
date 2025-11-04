@@ -40,7 +40,18 @@ class LocationClusterRepository(BaseRepository):
             return location
         except Exception as e:
             raise e
-
+    
+    async def duplicate_name_check(self, location_cluster_request_dto: CreateLocationClusterDetailRequestDto) -> bool:
+        query = select(TenantLocationClusters).where(
+            func.lower(TenantLocationClusters.name) == func.lower(location_cluster_request_dto.name),
+            TenantLocationClusters.tenant_entity_id == location_cluster_request_dto.tenant_entity_id
+        )
+        breakpoint()
+        result = await self.execute_query(query)
+        breakpoint()
+        return bool(result)
+        
+        
     async def mark_as_inactive(self, cluster: TenantLocationClusters) -> CreateLocationClusterDetailRequestDto:
         
         if cluster.state == CreateCluster.DRAFT.value:

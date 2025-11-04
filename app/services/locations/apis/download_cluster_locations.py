@@ -1,10 +1,9 @@
-from typing import AsyncGenerator
 from io import StringIO
 import csv
 
 from fastapi.responses import StreamingResponse
 from starlette.requests import Request
-
+from app.utils.csv_manager import CSVManager
 from app.services.locations.commands.list_cluster_locations import ListClusterLocations
 from app.services.locations.schemas.list_cluster_locations import (
     ListClusterLocationsRequestDto,
@@ -14,32 +13,9 @@ from app.services.locations.location_api_router import LocationAPIRouter
 from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
 router = LocationAPIRouter()
 
-
-async def _rows_to_csv_bytes(rows: list[dict]) -> AsyncGenerator[bytes, None]:
-    if not rows:
-        yield b""
-        return
-
-    header = list(rows[0].keys())
-
-    buf = StringIO()
-    writer = csv.DictWriter(buf, fieldnames=header, extrasaction="ignore")
-    writer.writeheader()
-    yield buf.getvalue().encode("utf-8")
-    buf.seek(0)
-    buf.truncate(0)
-
-    for r in rows:
-        safe_row = {k: ("" if v is None else v) for k, v in r.items()}
-        writer.writerow(safe_row)
-        yield buf.getvalue().encode("utf-8")
-        buf.seek(0)
-        buf.truncate(0)
-
-
 @router.post("/download_cluster_locations")
 async def download_cluster_locations(request: Request, request_dto: ListClusterLocationsRequestDto):
-    
+    csv_manager = CSVManager()
     db_session = request.state.db_session
     page_download = True
     
@@ -66,7 +42,7 @@ async def download_cluster_locations(request: Request, request_dto: ListClusterL
 
     filename = f"{cluster.name}.csv"
 
-    generator = _rows_to_csv_bytes(rows)
+    generator = csv_manager._rows_to_csv_bytes(rows)
 
     headers = {
         "Content-Disposition": f'attachment; filename="{filename}"',

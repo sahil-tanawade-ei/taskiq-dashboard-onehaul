@@ -31,12 +31,8 @@ class CreateLocationClusterDetails(AsyncBaseCommand):
                 "tenant_entity_id": self.current_tenant_entity_id,
             }
         )
-        query = select(TenantLocationClusters).where(
-            func.lower(TenantLocationClusters.name) == func.lower(location_cluster_request_dto.name),
-            TenantLocationClusters.tenant_entity_id == location_cluster_request_dto.tenant_entity_id
-        )
-        result = await self.location_cluster_repo.execute_query(query)
 
+        result = await self.location_cluster_repo.duplicate_name_check(location_cluster_request_dto=location_cluster_request_dto)
         if result:
             raise AppValidationError("Cluster name already exists")
         
