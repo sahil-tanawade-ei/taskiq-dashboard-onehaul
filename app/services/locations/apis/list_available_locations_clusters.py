@@ -23,7 +23,9 @@ async def list_available_locations_for_clusters(request: Request, request_dto: L
         locations = await ListAvailableLocationsForClusters(request_dto, db_session).run()
     else:
         request_dto = ListLocationsRequestDto.model_validate(request_dto.model_dump())
-        request_dto = list_location_helper(request_dto, mode = "omit_cluster")
+        if request_dto.filters:
+            request_dto.filters.omit_clusters = True
+        request_dto = list_location_helper(request_dto)
         locations = await ListLocations(request_dto).run()
 
     locations = await location_mapping_helper(cluster_id, locations, mode, db_session)

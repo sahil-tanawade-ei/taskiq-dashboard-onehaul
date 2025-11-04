@@ -343,6 +343,9 @@ class ListTenantLocationRead(TenantLocationIdSchema):
     region: TenantLocationReadSummary | None = Field(default=None, exclude=True)
     sub_region: TenantLocationReadSummary | None = Field(default=None, exclude=True)
     country: TenantLocationReadSummary | None = None
+    cluster_location_types: str | list[str] | None = None
+    cluster_type: str | list[str] | None = None
+    tags: str | list[str] | None = None
 
     @computed_field
     @property
