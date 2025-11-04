@@ -34,16 +34,16 @@ class DeactivateCluster(AsyncBaseCommand):
         deleted_cluster = await self.cluster_repo.mark_as_inactive(cluster)
 
         tenant_location_id = deleted_cluster.tenant_location_id
-        
+
         if tenant_location_id:
             tenant_location = await self.location_repo.find_by_id(tenant_location_id)
             utility_location_id = tenant_location.utility_location_id
             utility_location = await UpdateLocation(request_dto=UpdateLocationRequest(
-                id = tenant_location.utility_location_id,
-                state = LocationState.INACTIVE.value
-                )
+                id=tenant_location.utility_location_id,
+                state=LocationState.INACTIVE
+            )
             ).run()
-            breakpoint()
+
             if utility_location:
                 await DeleteTypesenseLocationCommand(utility_location_id).run()
 
