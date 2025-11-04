@@ -42,4 +42,8 @@ class ClusterMappingSessionState(enum.Enum):
 class ClusterViewMode(enum.Enum):
     VIEW = "view"
     EDIT = "edit"
+    
+class LocationState(enum.Enum):
+    INACTIVE = "inactive"
+    ACTIVE = "active"
 
