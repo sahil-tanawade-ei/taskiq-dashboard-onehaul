@@ -32,6 +32,9 @@ class BaseTenantLocation(BaseSchema):
     location_icon: str | None = None
     cluster_location_types: list[str] | None = None
     cluster_type: str | None = None
+    utility_location_id: int | None = None
+    tags: list[str] | None = None
+    tenant_entity_ids: list[int] | None = None
 
 
 class TenantLocationCreate(BaseTenantLocation):

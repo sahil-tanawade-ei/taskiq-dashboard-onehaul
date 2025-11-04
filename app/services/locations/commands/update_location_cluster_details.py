@@ -37,7 +37,7 @@ class UpdateLocationClusterDetails(AsyncBaseCommand):
         location_cluster_request_dto.cluster_type = location_cluster.cluster_type if self.request_dto.cluster_type else location_cluster_request_dto.cluster_type
         location_cluster_request_dto.tags = location_cluster.tags if self.request_dto.tags else location_cluster_request_dto.tags
 
-        await self.location_cluster_mapping_repo.mapping_status(location_cluster_id, location_cluster.tenant_location_id)
+        await self.location_cluster_mapping_repo.update_mapping_status(location_cluster_id, location_cluster.tenant_location_id)
 
         location = await self.location_repo.update_and_flush(location_cluster_request_dto)
         

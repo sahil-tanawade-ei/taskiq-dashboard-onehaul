@@ -9,11 +9,13 @@ from app.services.locations.schemas.create_tenant_location import CreateLocation
 from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
 from app.services.locations.repositories.tenant_location_repository import TenantLocationRepository
 from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
-from app.services.locations.schemas.create_location_clusters import CreateClusterTenantLocationRequestDto, CreateClusterTenantLocationResponseDto
+from app.services.locations.schemas.create_location_clusters import CreateClusterTenantLocationRequestDto, \
+    CreateClusterTenantLocationResponseDto
 from app.core.error_handler import AppValidationError
+from app.services.locations.schemas.tenant_location import TenantLocationCreate
 
+DEFAULT_LOCATION_TYPE = LocationType.CLUSTER
 
-DEFAULT_LOCATION_TYPE = LocationType.CLUSTER.value
 
 class CreateClusterTenantLocation(AsyncBaseCommand):
     def __init__(self, request_dto: CreateClusterTenantLocationRequestDto, db_session: AsyncSession):
@@ -29,39 +31,39 @@ class CreateClusterTenantLocation(AsyncBaseCommand):
         cluster_id = int(dto.cluster_id)
 
         cluster = await self.location_cluster_repo.find_by_id(cluster_id)
-        
-        utility_location = await CreateLocation(request_dto=CreateLocationRequestDto(
+
+        request_dto = CreateLocationRequestDto(
             name=cluster.name,
             display_name=cluster.name,
-            ascii_name= cluster.name,
-            type = DEFAULT_LOCATION_TYPE,
-            cluster_location_types = cluster.cluster_location_types,
-            cluster_type= cluster.cluster_type,
-            tags= cluster.tags
-            )
-        ).run()
-        
-        location_cluster_request_dto = TenantLocation(
-                name = cluster.name,
-                display_name = cluster.name,
-                type = DEFAULT_LOCATION_TYPE,
-                cluster_location_types = cluster.cluster_location_types,
-                cluster_type= cluster.cluster_type,
-                tenant_entity_ids = [cluster.tenant_entity_id],
-                utility_location_id = utility_location.id,
-                tags= cluster.tags
+            ascii_name=cluster.name,
+            type=DEFAULT_LOCATION_TYPE,
+            cluster_location_types=cluster.cluster_location_types,
+            cluster_type=cluster.cluster_type,
+            tags=cluster.tags)
+
+        utility_location = await CreateLocation(request_dto=request_dto).run()
+
+        location_cluster_request_dto = TenantLocationCreate(
+            name=cluster.name,
+            display_name=cluster.name,
+            type=DEFAULT_LOCATION_TYPE,
+            cluster_location_types=cluster.cluster_location_types,
+            cluster_type=cluster.cluster_type,
+            tenant_entity_ids=[cluster.tenant_entity_id],
+            utility_location_id=utility_location.id,
+            tags=cluster.tags
         )
 
-        location = await self.location_repo.add_and_flush(location_cluster_request_dto)
+        location = await self.location_repo.create_tenant_location(dto=location_cluster_request_dto)
 
         cluster.tenant_location_id = location.id
         cluster.state = CreateCluster.ACTIVE.value
-        
+
         await self.location_cluster_repo.update_and_flush(cluster)
 
-        await self.location_cluster_mapping_repo.mapping_status(cluster_id, location.id)
+        await self.location_cluster_mapping_repo.update_mapping_status(cluster_id, location.id)
 
-        location_typesense = await IndexTypeSenseLocation(utility_location.id).run()
+        await IndexTypeSenseLocation(utility_location.id).run()
 
         return CreateClusterTenantLocationResponseDto(
             cluster_id=cluster_id,

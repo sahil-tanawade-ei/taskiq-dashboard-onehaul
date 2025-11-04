@@ -29,7 +29,7 @@ class LocationClusterMappingRepository(BaseRepository):
         await self.db_session.flush()
         return mappings
 
-    async def mapping_status(self, cluster_id, location_id):
+    async def update_mapping_status(self, cluster_id, location_id):
         await self.db_session.execute(
             update(TenantLocationMapping)
             .where(
