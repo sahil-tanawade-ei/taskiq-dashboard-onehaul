@@ -36,9 +36,11 @@ async def location_mapping_helper(cluster_id, locations, mode,db_session ,filter
     locations_data = locations.data
     cluster_id = cluster_id
     location_ids = []
+        
     location_ids: list[int] = [int(loc.id) for loc in locations_data if loc.id]
     country_id = filters.country_id if filters and filters.country_id else None
     region_id = filters.region_id if filters and filters.region_id else None
+    filter_cluster_id = filters.id if filters and filters.id else None
 
     if mode == ClusterViewMode.EDIT.value:
         base_condition = [
@@ -62,13 +64,24 @@ async def location_mapping_helper(cluster_id, locations, mode,db_session ,filter
         
     country_filter_cond = []
     region_filter_cond = []
+    cluster_cond = []
     
     if country_id or region_id:
         if country_id:
             country_filter_cond = [TenantLocation.country_id == country_id]
         if region_id:
             region_filter_cond = [TenantLocation.region_id == region_id]
-            
+  
+    if filter_cluster_id:
+        subq = (
+            select(TenantLocationMapping.child_location_id)
+            .where(
+                TenantLocationMapping.object_id == filter_cluster_id,
+                TenantLocationMapping.state.in_(valid_states)
+            )
+        ).subquery()
+        cluster_cond = [TenantLocationMapping.child_location_id.in_(select(subq))]
+        
     count_q = (
         select(func.count())
         .select_from(TenantLocationMapping)
@@ -76,7 +89,8 @@ async def location_mapping_helper(cluster_id, locations, mode,db_session ,filter
         .where(
             *base_condition,
             *country_filter_cond,
-            *region_filter_cond
+            *region_filter_cond,
+            *cluster_cond
         )
     )
     count_res = await db_session.execute(count_q)

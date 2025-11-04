@@ -23,8 +23,8 @@ class ListAvailableLocationsForClusters(AsyncBaseCommand):
         filters = self.request_dto.filters or {}
         page = max(self.request_dto.page, 1)
         page_limit = self.request_dto.page_limit
-        sort_by = self.request_dto.sort_by
-        sort_order = self.request_dto.sort_order
+        sort_by = self.request_dto.sort_by or "desc"
+        sort_order = self.request_dto.sort_order or "created_at"
         valid_states = [CreateCluster.ACTIVE.value]
         base_join_condition = TenantLocationMapping.child_location_id == TenantLocation.id
         query = (
@@ -44,9 +44,9 @@ class ListAvailableLocationsForClusters(AsyncBaseCommand):
         )
         query = self.repo.apply_direct_filter(query, filters, DirectFilterFields.model_fields.keys())
         query = self.repo.apply_indirect_filter(query, filters, IndirectFilterFields.model_fields.keys())
+        query = self.repo.apply_sorting(query, sort_by, sort_order)
         total_count = await self.repo.find_total_count_by_query(query)
         query = query.offset((page - 1) * page_limit).limit(page_limit)
-        query = self.repo.apply_sorting(query, sort_by, sort_order)
         location = await self.repo.execute_query(query)
         
         data = [ListLocationWithMappingRead.model_validate(l) for l in location]
