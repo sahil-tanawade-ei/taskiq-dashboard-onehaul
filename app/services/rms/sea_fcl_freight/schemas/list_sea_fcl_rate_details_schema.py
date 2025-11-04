@@ -13,6 +13,7 @@ class DirectFilterFields(BaseSchema):
 
 
 class IndirectFilterFields(BaseSchema):
+    search_query: str | None = None
     pass
 
 
