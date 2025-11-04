@@ -30,6 +30,8 @@ class BaseTenantLocation(BaseSchema):
     iata_code: str | None = None
     time_zone: str | None = None
     location_icon: str | None = None
+    cluster_location_types: list[str] | None = None
+    cluster_type: str | None = None
 
 
 class TenantLocationCreate(BaseTenantLocation):
@@ -362,6 +364,8 @@ class TenantLocationWithCountryRead(BaseSchema):
     type: LocationType
     facility_type: LocationFacilityType | None = None
     country: TenantLocationReadSummary | None = None
+    cluster_location_types: str | list[str] | None = None
+    cluster_type: str | list[str] | None = None
     
 class TenantLocationRequestDto(ListLocationsRequestDto):
     utility_location_id: int | None = None
