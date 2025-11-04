@@ -18,6 +18,7 @@ class IndirectFilterFields(BaseSchema):
     
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
     id: int = Field(default=None, alias="cluster_id")
+    omit_clusters: bool | None = False
 class ListAvailableClusterLocationRequestDto(BaseListRequestDto):
     id: int
     sort_by: str | None = None

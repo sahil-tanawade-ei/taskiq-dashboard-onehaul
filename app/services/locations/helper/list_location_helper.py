@@ -33,7 +33,6 @@ def list_location_helper(request_dto):
                     if k in SearchTypeSenseLocationsFilters.model_fields
                 }
 
-            breakpoint()
             payload.pop("sort_by", None)
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseLocationsRequest.model_validate(payload)
