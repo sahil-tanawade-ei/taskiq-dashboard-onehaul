@@ -1,36 +1,48 @@
 import copy
 import json
 
-from sqlalchemy.ext.asyncio import AsyncSession
-from utility_app.extensions.utils.read_file import ReadFile
 import pandas as pd
+from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
+from utility_app.extensions.utils.read_file import ReadFile
+
 from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-
 from app.services.rms.commands.create_rate_detail import CreateRateDetail
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
 from app.services.rms.commands.create_rate_one_assist_detail import CreateRateOneAssistDetail
 from app.services.rms.commands.get_current_rate_detail_session import GetCurrentRateDetailSession
-from app.services.rms.models.rate_detail import RateDetail
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
-from app.services.rms.repositories.rate_one_assist_detail_repository import RateOneAssistDetailRepository
-from app.services.rms.schemas.create_rate_detail import CreateRateDetailRequest, CreateRateDetailResponse, \
-    CreateRateDetailSessionInternalRequest
-from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionResponse, \
-    CreateRateDetailSessionRequest
+from app.services.rms.repositories.rate_one_assist_detail_repository import (
+    RateOneAssistDetailRepository,
+)
+from app.services.rms.schemas.create_rate_detail import (
+    CreateRateDetailRequest,
+    CreateRateDetailResponse,
+    CreateRateDetailSessionInternalRequest,
+)
+from app.services.rms.schemas.create_rate_detail_session import (
+    CreateRateDetailSessionRequest,
+    CreateRateDetailSessionResponse,
+)
 from app.services.rms.schemas.create_rate_one_assist_detail import CreateRateOneAssistDetailRequest
-from app.services.rms.schemas.get_current_rate_detail_session import GetCurrentRateDetailSessionRequest
+from app.services.rms.schemas.get_current_rate_detail_session import (
+    GetCurrentRateDetailSessionRequest,
+)
 from app.services.rms.schemas.rate_detail_session import RateDetailSessionStats
-from app.services.rms.sea_fcl_freight.commands.bulk_validate_sea_fcl_freight_rates import BulkValidateSeaFclFreightRates
+from app.services.rms.sea_fcl_freight.commands.bulk_validate_sea_fcl_freight_rates import (
+    BulkValidateSeaFclFreightRates,
+)
 from app.services.rms.sea_fcl_freight.helper.json_cleaner import JsonCleaner
-from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import \
-    BulkValidateSeaFclFreightRatesResponse, BulkValidateSeaFclFreightRatesRequest
-from app.services.rms.sea_fcl_freight.schemas.complete_sea_fcl_freight_rate_detail_schema import \
-    CompleteSeaFclFreightRateDetailRequest, CompleteSeaFclFreightRateDetailResponse
-from starlette.requests import Request
-
+from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
+    BulkValidateSeaFclFreightRatesRequest,
+)
+from app.services.rms.sea_fcl_freight.schemas.complete_sea_fcl_freight_rate_detail_schema import (
+    CompleteSeaFclFreightRateDetailRequest,
+    CompleteSeaFclFreightRateDetailResponse,
+)
 from app.utils.csv_manager import CSVManager
 
 

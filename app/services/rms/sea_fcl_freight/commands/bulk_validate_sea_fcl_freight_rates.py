@@ -1,24 +1,23 @@
 import copy
+import json
+import uuid
+
 import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from utility_app.extensions.utils.read_file import ReadFile
 
-import json
-
-import uuid
-from app.constants.enums.rms_enums import (
-    RateDetailSessionState, RateProcessingRedisKeys
-)
+from app.constants.enums.rms_enums import RateDetailSessionState, RateProcessingRedisKeys
 from app.core.error_handler import AppValidationError
+from app.core.redis_cache import redis_cache
 from app.extensions.base_command import AsyncBaseCommand
-
 from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
-from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
-from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount, RateDetailSessionStats
-
-from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
 from app.services.rms.repositories.helper.rms_redis_helper import RmsRedisHelper
+from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
+from app.services.rms.schemas.rate_detail_session import (
+    RateCsvProcessingCount,
+    RateDetailSessionStats,
+)
+from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
 from app.services.rms.sea_fcl_freight.helper.json_cleaner import JsonCleaner
 from app.services.rms.sea_fcl_freight.helper.validate_rms_csv_2 import ValidateRmsCsv2
 from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
@@ -26,7 +25,6 @@ from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rate
     BulkValidateSeaFclFreightRatesResponse,
 )
 from app.utils.csv_manager import CSVManager
-from app.core.redis_cache import redis_cache
 
 
 class BulkValidateSeaFclFreightRates(AsyncBaseCommand):

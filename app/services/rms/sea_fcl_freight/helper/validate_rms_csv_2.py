@@ -2,7 +2,11 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
-from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType, TypesenseLocationPreset
+from utility_app.constants.enums.location_enums import (
+    LocationFacilityType,
+    LocationType,
+    TypesenseLocationPreset,
+)
 from utility_app.services.commodities.commands.search_typesense_commodities import (
     SearchTypesenseCommodities,
 )
@@ -35,15 +39,18 @@ from utility_app.services.operators.schemas.search_typesense_operators import (
 )
 
 from app.constants.enums.rms_enums import (
+    RmsDataMatchingResultEntityType,
+    RmsDataMatchingResultState,
     SeaFclFreightRateFreeDaysType,
     SeaFclFreightRateMovementType,
     SeaFclFreightRateServicePaymentTerm,
+    SeaFclFreightRateServiceRateSourceType,
     SeaFclFreightRateTransportationMode,
-    SeaFclFreightRateValidityBasis, SeaFclFreightRateServiceRateSourceType, RmsDataMatchingResultEntityType,
-    RmsDataMatchingResultState
+    SeaFclFreightRateValidityBasis,
 )
-
-from app.services.charge_codes.repositories.tenant_charge_code_repository import TenantChargeCodeRepository
+from app.services.charge_codes.repositories.tenant_charge_code_repository import (
+    TenantChargeCodeRepository,
+)
 from app.services.commodities.commands.list_tenant_commodities import ListTenantCommodities
 from app.services.commodities.schemas.list_tenant_commodities import ListTenantCommoditiesRequestDto
 from app.services.containers.commands.list_tenant_containers import ListTenantContainers
@@ -52,9 +59,8 @@ from app.services.operators.commands.list_tenant_operators import ListTenantOper
 from app.services.operators.schemas.list_tenant_operators import ListTenantOperatorsRequestDto
 from app.services.rms.commands.create_rms_data_matching_result import CreateRmsDataMatchingResult
 from app.services.rms.schemas.rms_data_matching_result_schema import RmsDataMatchingResultCreate
-
 from app.utils.fuzzy_matcher import FuzzyMatcher
-from app.utils.json_helper import get_int_value, deep_parse_json
+from app.utils.json_helper import get_int_value
 
 
 class ValidateRmsCsv2:
@@ -167,7 +173,7 @@ class ValidateRmsCsv2:
 
         if user_input not in possible_types:
             free_day_type = self._add_nested_data_error(data=row[key].get("type"), value=user_input,
-                                                        message=f"Invalid free days type",
+                                                        message="Invalid free days type",
                                                         suggestions=possible_types)
             row[key]['type'] = free_day_type
 
@@ -243,7 +249,7 @@ class ValidateRmsCsv2:
                                     suggestions=loc["suggestions"])
 
         if not user_input_mappings['destination_location3']:
-            self._add_row_error(row=row, key='destination_location3', value=None, message=f"Seaport name is required",
+            self._add_row_error(row=row, key='destination_location3', value=None, message="Seaport name is required",
                                 suggestions=None)
             user_input_mappings['destination_location3'] = row['destination_location3']
 
@@ -266,13 +272,13 @@ class ValidateRmsCsv2:
                 user_input_mappings['destination_location3']:
             if destination_transportation_mode1:
                 self._validate_transportation_mode(
-                    row, f"destination_transportation_mode1",
+                    row, "destination_transportation_mode1",
                 )
                 row['destination_transportation_mode2'] = None
 
             elif destination_transportation_mode2:
                 self._validate_transportation_mode(
-                    row, f"destination_transportation_mode2",
+                    row, "destination_transportation_mode2",
                 )
                 row['destination_transportation_mode1'] = None
             elif not destination_transportation_mode1 and not destination_transportation_mode2:
@@ -286,13 +292,13 @@ class ValidateRmsCsv2:
                 user_input_mappings['destination_location3']:
             if destination_transportation_mode1:
                 self._validate_transportation_mode(
-                    row, f"destination_transportation_mode1",
+                    row, "destination_transportation_mode1",
                 )
                 row['destination_transportation_mode2'] = None
 
             elif destination_transportation_mode2:
                 self._validate_transportation_mode(
-                    row, f"destination_transportation_mode2",
+                    row, "destination_transportation_mode2",
                 )
                 row['destination_transportation_mode1'] = None
 
@@ -315,13 +321,13 @@ class ValidateRmsCsv2:
                 user_input_mappings['destination_location3']:
             if destination_transportation_mode1:
                 self._validate_transportation_mode(
-                    row, f"destination_transportation_mode1",
+                    row, "destination_transportation_mode1",
                 )
                 row['destination_transportation_mode2'] = None
 
             elif destination_transportation_mode2:
                 self._validate_transportation_mode(
-                    row, f"destination_transportation_mode2",
+                    row, "destination_transportation_mode2",
                 )
                 row['destination_transportation_mode1'] = None
 
@@ -336,13 +342,13 @@ class ValidateRmsCsv2:
                 user_input_mappings['destination_location3']:
             if destination_transportation_mode1:
                 self._validate_transportation_mode(
-                    row, f"destination_transportation_mode1",
+                    row, "destination_transportation_mode1",
                 )
                 row['destination_transportation_mode2'] = None
 
             elif destination_transportation_mode2:
                 self._validate_transportation_mode(
-                    row, f"destination_transportation_mode2",
+                    row, "destination_transportation_mode2",
                 )
                 row['destination_transportation_mode1'] = None
             elif not destination_transportation_mode2 and not destination_transportation_mode1:
@@ -355,12 +361,12 @@ class ValidateRmsCsv2:
                 user_input_mappings['destination_location3']:
             if destination_transportation_mode1:
                 self._validate_transportation_mode(
-                    row, f"destination_transportation_mode1",
+                    row, "destination_transportation_mode1",
                 )
                 row['destination_transportation_mode2'] = None
             elif destination_transportation_mode2:
                 self._validate_transportation_mode(
-                    row, f"destination_transportation_mode2",
+                    row, "destination_transportation_mode2",
                 )
                 row['destination_transportation_mode1'] = None
             elif not destination_transportation_mode2 and not destination_transportation_mode1:
@@ -423,7 +429,7 @@ class ValidateRmsCsv2:
                 row[key] = row[key]
 
         if not user_input_mappings['origin_location3']:
-            self._add_row_error(row=row, key='origin_location3', value=None, message=f"Seaport name is required",
+            self._add_row_error(row=row, key='origin_location3', value=None, message="Seaport name is required",
                                 suggestions=None)
             user_input_mappings['origin_location3'] = row['origin_location3']
 
@@ -447,13 +453,13 @@ class ValidateRmsCsv2:
                 user_input_mappings['origin_location3']:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
-                    row, f"origin_transportation_mode1",
+                    row, "origin_transportation_mode1",
                 )
                 row['origin_transportation_mode2'] = None
 
             elif origin_transportation_mode2:
                 self._validate_transportation_mode(
-                    row, f"origin_transportation_mode2",
+                    row, "origin_transportation_mode2",
                 )
                 row['origin_transportation_mode1'] = None
             elif not origin_transportation_mode1 and not origin_transportation_mode2:
@@ -467,13 +473,13 @@ class ValidateRmsCsv2:
                 user_input_mappings['origin_location3']:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
-                    row, f"origin_transportation_mode1",
+                    row, "origin_transportation_mode1",
                 )
                 row['origin_transportation_mode2'] = None
 
             elif origin_transportation_mode2:
                 self._validate_transportation_mode(
-                    row, f"origin_transportation_mode2",
+                    row, "origin_transportation_mode2",
                 )
                 row['origin_transportation_mode1'] = None
 
@@ -497,13 +503,13 @@ class ValidateRmsCsv2:
                 user_input_mappings['origin_location3']:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
-                    row, f"origin_transportation_mode1",
+                    row, "origin_transportation_mode1",
                 )
                 row['origin_transportation_mode2'] = None
 
             elif origin_transportation_mode2:
                 self._validate_transportation_mode(
-                    row, f"origin_transportation_mode2",
+                    row, "origin_transportation_mode2",
                 )
                 row['origin_transportation_mode1'] = None
 
@@ -518,13 +524,13 @@ class ValidateRmsCsv2:
                 user_input_mappings['origin_location3']:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
-                    row, f"origin_transportation_mode1",
+                    row, "origin_transportation_mode1",
                 )
                 row['origin_transportation_mode2'] = None
 
             elif origin_transportation_mode2:
                 self._validate_transportation_mode(
-                    row, f"origin_transportation_mode2",
+                    row, "origin_transportation_mode2",
                 )
                 row['origin_transportation_mode1'] = None
             elif not origin_transportation_mode2 and not origin_transportation_mode1:
@@ -537,12 +543,12 @@ class ValidateRmsCsv2:
                 user_input_mappings['origin_location3']:
             if origin_transportation_mode1:
                 self._validate_transportation_mode(
-                    row, f"origin_transportation_mode1",
+                    row, "origin_transportation_mode1",
                 )
                 row['origin_transportation_mode2'] = None
             elif origin_transportation_mode2:
                 self._validate_transportation_mode(
-                    row, f"origin_transportation_mode2",
+                    row, "origin_transportation_mode2",
                 )
                 row['origin_transportation_mode1'] = None
             elif not origin_transportation_mode2 and not origin_transportation_mode1:
@@ -746,13 +752,13 @@ class ValidateRmsCsv2:
 
                 if not payment_term_input:
                     terms = self._add_nested_data_error({}, value=None,
-                                                        message=f"payment term is required",
+                                                        message="payment term is required",
                                                         suggestions=valid_terms)
                     data['payment_term'] = terms
 
                 elif payment_term_input not in valid_terms:
                     terms = self._add_nested_data_error(data=data['payment_term'], value=payment_term_input,
-                                                        message=f"invalid payment term",
+                                                        message="invalid payment term",
                                                         suggestions=valid_terms)
                     data['payment_term'] = terms
                 else:
@@ -953,7 +959,7 @@ class ValidateRmsCsv2:
                     val.get('currency', {}).get('user_input'))
                 is_value = val.get('value', {}).get('user_input')
 
-                if charge in mandatory_codes and is_currency or is_value:
+                if (charge in mandatory_codes and is_currency) or is_value:
                     is_manual_source = True
                     break
 

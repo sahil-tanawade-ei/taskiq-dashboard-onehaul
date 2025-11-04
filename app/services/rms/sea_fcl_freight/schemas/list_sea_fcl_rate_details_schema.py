@@ -1,8 +1,7 @@
-from app.constants.enums.rms_enums import RateAdditionMode, RateDetailSessionSessionType, RateDetailState
-from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
 from datetime import datetime
-from typing import Optional
 
+from app.constants.enums.rms_enums import RateAdditionMode, RateDetailState
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.organization.schemas.organization import OrganizationReadSummary
 from app.services.rms.schemas.rate_detail import RateDetailRead
 from app.services.users.schemas.user_schema import UserReadSummary
@@ -25,9 +24,9 @@ class RateDetailSessionRead(BaseSchema):
     id: int
     rate_detail_id: int
     session_type: str
-    state: Optional[str] = None
+    state: str | None = None
     stats: dict[str, int] | None = None
-    data_format: Optional[str] = None
+    data_format: str | None = None
     content: dict | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None

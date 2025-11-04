@@ -2,9 +2,13 @@ from datetime import datetime
 
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import RateAdditionMode, RateDocumentType, RateSource, RateDetailSessionState
+from app.constants.enums.rms_enums import (
+    RateAdditionMode,
+    RateDetailSessionState,
+    RateDocumentType,
+    RateSource,
+)
 from app.extensions.base_schema import BaseSchema
-from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest
 
 
 class RateDetailRateProof(BaseSchema):

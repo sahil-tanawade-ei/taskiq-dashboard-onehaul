@@ -1,23 +1,37 @@
 from typing import Any
 
-from requests import Request
+import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType, TradeType
-import pandas as pd
-from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, RateDetailSessionSessionType, \
-    RateDetailSessionState, SeaFclFreightRateMovementType, SeaFclFreightRateServiceRateSourceType, \
-    SeaFclFreightRateServicePaymentTerm, RateProcessingRedisKeys
+from utility_app.extensions.utils.read_file import ReadFile
+
+from app.constants.enums.rms_enums import (
+    RateDetailSessionSessionType,
+    RateDetailSessionState,
+    RateProcessingRedisKeys,
+    SeaFclFreightRateMovementType,
+    SeaFclFreightRateServiceApplicableAt,
+    SeaFclFreightRateServicePaymentTerm,
+    SeaFclFreightRateServiceRateSourceType,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
 from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
 from app.services.rms.repositories.helper.rms_redis_helper import RmsRedisHelper
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
-from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest, \
-    CreateRateDetailSessionResponse
-from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount, RateDetailSessionStats
+from app.services.rms.schemas.create_rate_detail_session import (
+    CreateRateDetailSessionRequest,
+    CreateRateDetailSessionResponse,
+)
+from app.services.rms.schemas.rate_detail_session import (
+    RateCsvProcessingCount,
+    RateDetailSessionStats,
+)
 from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
-from app.services.rms.sea_fcl_freight.commands.bulk_create_sea_fcl_freight_rate import BulkCreateSeaFclFreightRate
+from app.services.rms.sea_fcl_freight.commands.bulk_create_sea_fcl_freight_rate import (
+    BulkCreateSeaFclFreightRate,
+)
 from app.services.rms.sea_fcl_freight.schemas.bulk_create_sea_fcl_freight_rate import (
     BulkCreateSeaFclFreightRateRequest,
     BulkSeaFclFreightRateAttributes,
@@ -32,8 +46,6 @@ from app.services.rms.sea_fcl_freight.schemas.review_bulk_sea_fcl_freight_rates 
 )
 from app.utils.csv_manager import CSVManager
 from app.utils.json_helper import deep_parse_json
-from utility_app.extensions.utils.read_file import ReadFile
-
 
 # sample = https://cdn.onehaul.dev/uploads/fe82971ec615c254a45f38192768cb19/raw_rates-1rate.csv
 # after validation = https://cdn.onehaul.dev/uploads/b9ef301536c1950e5c9a05abea22643f/bulk-sea-fcl-freight-rates-validated-212.csv
@@ -140,7 +152,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 dto_dict['current_tenant'] = self.request_dto.current_tenant
                 validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
                 rate_dtos.append(validated_rate)
-            except Exception as e:
+            except Exception:
                 continue
 
         bulk_request = BulkCreateSeaFclFreightRateRequest(

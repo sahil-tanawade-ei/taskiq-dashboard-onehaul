@@ -1,15 +1,17 @@
+import json
+
+import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.extensions.utils.read_file import ReadFile
-import pandas as pd
-import json
 
 from app.constants.enums.rms_enums import RateDetailSessionState
 from app.core.redis_cache import redis_cache
-from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
-from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate_stats_schema import \
-    GetSeaFclFreightRateStatsRequest, GetSeaFclFreightRateStatsResponse
-
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
+from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate_stats_schema import (
+    GetSeaFclFreightRateStatsRequest,
+    GetSeaFclFreightRateStatsResponse,
+)
 
 
 class GetSeaFclFreightRateStats(AsyncBaseCommand):

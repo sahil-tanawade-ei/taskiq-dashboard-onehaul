@@ -1,17 +1,23 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.rms_enums import RateDetailSessionState, RateDetailSessionSessionType
+from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
 from app.services.rms.commands.get_current_rate_detail_session import GetCurrentRateDetailSession
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest
-from app.services.rms.schemas.get_current_rate_detail_session import GetCurrentRateDetailSessionRequest
+from app.services.rms.schemas.get_current_rate_detail_session import (
+    GetCurrentRateDetailSessionRequest,
+)
 from app.services.rms.schemas.rate_detail_session import RateDetailSessionStats
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.sea_fcl_freight.schemas.back_sea_fcl_freight_rates_schema import BackSeaFclFreightRatesRequest, \
-    BackSeaFclFreightRatesResponse
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.back_sea_fcl_freight_rates_schema import (
+    BackSeaFclFreightRatesRequest,
+    BackSeaFclFreightRatesResponse,
+)
 
 BACK_SEA_FCL_FREIGHT_RATES_STAGES = {
     RateDetailSessionSessionType.IMPORT.value: RateDetailSessionSessionType.REVIEW.value,

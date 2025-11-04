@@ -1,16 +1,24 @@
-from starlette.requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
 from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionState
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
 from app.services.rms.commands.get_current_rate_detail_session import GetCurrentRateDetailSession
-from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest, \
-    CreateRateDetailSessionResponse
-from app.services.rms.schemas.get_current_rate_detail_session import GetCurrentRateDetailSessionRequest
-from app.services.rms.sea_fcl_freight.schemas.import_sea_fcl_freight_rates_schema import \
-    ImportSeaFclFreightRatesRequest, ImportSeaFclFreightRatesResponse
+from app.services.rms.schemas.create_rate_detail_session import (
+    CreateRateDetailSessionRequest,
+    CreateRateDetailSessionResponse,
+)
+from app.services.rms.schemas.get_current_rate_detail_session import (
+    GetCurrentRateDetailSessionRequest,
+)
+from app.services.rms.sea_fcl_freight.commands.import_sea_fcl_freight_rates import (
+    ImportSeaFclFreightRates,
+)
+from app.services.rms.sea_fcl_freight.schemas.import_sea_fcl_freight_rates_schema import (
+    ImportSeaFclFreightRatesRequest,
+    ImportSeaFclFreightRatesResponse,
+)
 from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
-from app.services.rms.sea_fcl_freight.commands.import_sea_fcl_freight_rates import ImportSeaFclFreightRates
 
 router = SeaFclFreightApiRouter()
 

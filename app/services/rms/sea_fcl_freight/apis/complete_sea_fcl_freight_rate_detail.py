@@ -1,7 +1,12 @@
 from starlette.requests import Request
 
-from app.services.rms.sea_fcl_freight.schemas.complete_sea_fcl_freight_rate_detail_schema import CompleteSeaFclFreightRateDetailRequest, CompleteSeaFclFreightRateDetailResponse
-from app.services.rms.sea_fcl_freight.commands.complete_sea_fcl_freight_rate_detail import CompleteSeaFclFreightRateDetail
+from app.services.rms.sea_fcl_freight.commands.complete_sea_fcl_freight_rate_detail import (
+    CompleteSeaFclFreightRateDetail,
+)
+from app.services.rms.sea_fcl_freight.schemas.complete_sea_fcl_freight_rate_detail_schema import (
+    CompleteSeaFclFreightRateDetailRequest,
+    CompleteSeaFclFreightRateDetailResponse,
+)
 from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
 
 router = SeaFclFreightApiRouter()

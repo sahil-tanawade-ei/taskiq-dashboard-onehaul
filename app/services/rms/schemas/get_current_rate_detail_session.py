@@ -1,6 +1,9 @@
-from app.constants.enums.rms_enums import RateDetailSessionState, RateDetailSessionSessionType
+from app.constants.enums.rms_enums import RateDetailSessionSessionType
 from app.extensions.base_schema import BaseSchema
-from app.services.rms.schemas.rate_detail_session import RateDetailSessionRead, RateCsvProcessingCount
+from app.services.rms.schemas.rate_detail_session import (
+    RateCsvProcessingCount,
+    RateDetailSessionRead,
+)
 
 
 class GetCurrentRateDetailSessionRequest(BaseSchema):

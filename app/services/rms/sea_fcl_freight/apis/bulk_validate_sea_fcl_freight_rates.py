@@ -2,14 +2,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.constants.enums.rms_enums import (
-    RateDetailSessionState, RateDetailSessionSessionType,
+    RateDetailSessionSessionType,
+    RateDetailSessionState,
 )
 from app.db.transaction import transaction
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
 from app.services.rms.commands.get_current_rate_detail_session import GetCurrentRateDetailSession
 from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
-from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest, \
-    CreateRateDetailSessionResponse
+from app.services.rms.schemas.create_rate_detail_session import (
+    CreateRateDetailSessionRequest,
+    CreateRateDetailSessionResponse,
+)
 from app.services.rms.schemas.get_current_rate_detail_session import (
     GetCurrentRateDetailSessionRequest,
 )

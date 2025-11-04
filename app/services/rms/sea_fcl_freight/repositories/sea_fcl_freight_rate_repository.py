@@ -1,36 +1,41 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Date, Select, String, and_, cast, or_, func, Sequence
+from sqlalchemy import Date, Select, String, and_, cast, or_, update
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
-from sqlalchemy import update
 from utility_app.services.locations.schemas.list_locations import ListLocationsRequestDto
-from app.constants.enums.rms_enums import SeaFclFreightRateState, SeaFclFreightRateServiceRateSourceType
+
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateServiceRateSourceType,
+    SeaFclFreightRateState,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
 from app.services.commodities.models.tenant_commodity import TenantCommodity
 from app.services.containers.models.tenant_container import TenantContainer
+from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.operators.models.tenant_operator import TenantOperator
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import SeaFclFreightRateCharge
-from app.services.rms.models.rate_one_assist_detail import RateOneAssistDetail
+from app.services.rms.models.rate_detail import RateDetail
 from app.services.rms.sea_fcl_freight.hooks.sea_fcl_freight_rate_hook import SeaFclFreightRateHook
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
-from app.services.rms.models.rate_detail import RateDetail
-from app.services.users.models.user import User
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
-    SeaFclFreightRateVersion,
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import (
+    SeaFclFreightRateCharge,
 )
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import (
     SeaFclFreightRateService,
 )
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
+    SeaFclFreightRateVersion,
+)
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import (
     SeaFclFreightRateCreate,
     SeaFclFreightRateRead,
-    SeaFclFreightRateUpdate, SeaFclFreightRateUpdateState,
+    SeaFclFreightRateUpdate,
+    SeaFclFreightRateUpdateState,
 )
-from app.services.locations.commands.list_tenant_locations import ListTenantLocations
+from app.services.users.models.user import User
 
 
 class SeaFclFreightRateRepository(BaseRepository):

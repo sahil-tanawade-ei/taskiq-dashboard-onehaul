@@ -1,9 +1,12 @@
+from starlette.requests import Request
+
 from app.db.transaction import transaction
 from app.services.rms.sea_fcl_freight.commands.save_rate_detail import SaveRateDetail
-from app.services.rms.sea_fcl_freight.schemas.save_rate_details_schema import SaveRateDetailsResponse, \
-    SaveRateDetailsRequest
+from app.services.rms.sea_fcl_freight.schemas.save_rate_details_schema import (
+    SaveRateDetailsRequest,
+    SaveRateDetailsResponse,
+)
 from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
-from starlette.requests import Request
 
 router = SeaFclFreightApiRouter()
 

@@ -1,14 +1,19 @@
-from http.client import responses
+
+import json
+from collections import defaultdict
 
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.extensions.utils.read_file import ReadFile
 
 from app.constants.enums.global_enums import MaxPageLimit
 from app.constants.enums.rms_enums import RateDetailSessionState, RateProcessingRedisKeys
 from app.core.redis_cache import redis_cache
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.commands.list_tenant_charge_codes import ListTenantChargeCodes
-from app.services.charge_codes.schemas.list_tenant_charge_codes import ListTenantChargeCodesRequestDto, \
-    AllowedFilterFields
+from app.services.charge_codes.schemas.list_tenant_charge_codes import (
+    AllowedFilterFields,
+    ListTenantChargeCodesRequestDto,
+)
 from app.services.rms.repositories.helper.rms_redis_helper import RmsRedisHelper
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.schemas.get_current_rate_detail_session import (
@@ -16,10 +21,6 @@ from app.services.rms.schemas.get_current_rate_detail_session import (
     GetCurrentRateDetailSessionResponse,
 )
 from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount
-
-from utility_app.extensions.utils.read_file import ReadFile
-import json
-from collections import defaultdict
 
 
 class GetCurrentRateDetailSession(AsyncBaseCommand):
@@ -68,7 +69,7 @@ class GetCurrentRateDetailSession(AsyncBaseCommand):
                         for key in line_items.keys():
                             numeric_id = int(key.split('_')[-1])
                             service_lineitems_map[service_name].add(numeric_id)
-                except Exception as e:
+                except Exception:
                     pass
 
             service_lineitems_map = {k: sorted(v) for k, v in service_lineitems_map.items()}

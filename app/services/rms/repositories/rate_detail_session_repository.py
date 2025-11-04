@@ -2,7 +2,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
-from app.constants.enums.rms_enums import RateDetailSessionState, RateDetailSessionSessionType
+from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.rms.models.rate_detail_session import RateDetailSession

@@ -12,7 +12,6 @@ from app.services.tenant.schemas.update_tenant_user_nav_preference_schema import
 from app.services.users.repositories.user_session_repository import UserSessionRepository
 
 
-
 class UpdateTenantUserPreference(AsyncBaseCommand):
     def __init__(self, request_dto: UpdateTenantUserNavigationPreferenceRequest, db_session: AsyncSession):
         super().__init__(db_session)

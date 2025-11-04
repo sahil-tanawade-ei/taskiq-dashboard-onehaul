@@ -1,16 +1,21 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
-from app.constants.enums.rms_enums import RateDetailSessionState, RateDetailSessionSessionType
+from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionState
 from app.db.transaction import transaction
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
-from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionResponse, \
-    CreateRateDetailSessionRequest
-
-from app.services.rms.sea_fcl_freight.schemas.review_bulk_sea_fcl_freight_rates import \
-    ReviewBulkSeaFclFreightRatesResponse, ReviewBulkSeaFclFreightRatesRequest
+from app.services.rms.schemas.create_rate_detail_session import (
+    CreateRateDetailSessionRequest,
+    CreateRateDetailSessionResponse,
+)
+from app.services.rms.sea_fcl_freight.commands.review_bulk_sea_fcl_freight_rates import (
+    ReviewBulkSeaFclFreightRates,
+)
+from app.services.rms.sea_fcl_freight.schemas.review_bulk_sea_fcl_freight_rates import (
+    ReviewBulkSeaFclFreightRatesRequest,
+    ReviewBulkSeaFclFreightRatesResponse,
+)
 from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
-from starlette.requests import Request
-from app.services.rms.sea_fcl_freight.commands.review_bulk_sea_fcl_freight_rates import ReviewBulkSeaFclFreightRates
 
 router = SeaFclFreightApiRouter()
 

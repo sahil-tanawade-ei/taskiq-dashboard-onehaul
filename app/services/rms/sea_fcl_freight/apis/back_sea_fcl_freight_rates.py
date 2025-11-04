@@ -1,9 +1,14 @@
-from app.services.rms.sea_fcl_freight.schemas.back_sea_fcl_freight_rates_schema import BackSeaFclFreightRatesRequest, \
-    BackSeaFclFreightRatesResponse
-from app.db.transaction import transaction
-from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
 from starlette.requests import Request
-from app.services.rms.sea_fcl_freight.commands.back_sea_fcl_freight_rates import BackSeaFclFreightRates
+
+from app.db.transaction import transaction
+from app.services.rms.sea_fcl_freight.commands.back_sea_fcl_freight_rates import (
+    BackSeaFclFreightRates,
+)
+from app.services.rms.sea_fcl_freight.schemas.back_sea_fcl_freight_rates_schema import (
+    BackSeaFclFreightRatesRequest,
+    BackSeaFclFreightRatesResponse,
+)
+from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
 
 router = SeaFclFreightApiRouter()
 

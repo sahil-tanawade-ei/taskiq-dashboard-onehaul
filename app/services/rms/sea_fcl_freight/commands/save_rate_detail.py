@@ -1,20 +1,28 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.extensions.utils.read_file import ReadFile
 
-from app.constants.enums.rms_enums import RateDetailSessionState, RateDetailSessionSessionType
+from app.constants.enums.rms_enums import RateDetailSessionSessionType, RateDetailSessionState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
 from app.services.rms.commands.get_current_rate_detail_session import GetCurrentRateDetailSession
-from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest, \
-    CreateRateDetailSessionResponse
-from app.services.rms.schemas.get_current_rate_detail_session import GetCurrentRateDetailSessionRequest
+from app.services.rms.schemas.create_rate_detail_session import (
+    CreateRateDetailSessionRequest,
+    CreateRateDetailSessionResponse,
+)
+from app.services.rms.schemas.get_current_rate_detail_session import (
+    GetCurrentRateDetailSessionRequest,
+)
 from app.services.rms.schemas.rate_detail_session import RateDetailSessionStats
-from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
-from app.services.rms.sea_fcl_freight.commands.bulk_validate_sea_fcl_freight_rates import BulkValidateSeaFclFreightRates
-from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import \
-    BulkValidateSeaFclFreightRatesRequest
-from app.services.rms.sea_fcl_freight.schemas.save_rate_details_schema import SaveRateDetailsRequest, \
-    SaveRateDetailsResponse
+from app.services.rms.sea_fcl_freight.commands.bulk_validate_sea_fcl_freight_rates import (
+    BulkValidateSeaFclFreightRates,
+)
+from app.services.rms.sea_fcl_freight.schemas.bulk_validate_sea_fcl_freight_rates import (
+    BulkValidateSeaFclFreightRatesRequest,
+)
+from app.services.rms.sea_fcl_freight.schemas.save_rate_details_schema import (
+    SaveRateDetailsRequest,
+    SaveRateDetailsResponse,
+)
 
 
 class SaveRateDetail(AsyncBaseCommand):

@@ -2,8 +2,9 @@ import ast
 import json
 from typing import Any
 
-from app.utils.json_helper import deep_parse_json
 import pandas as pd
+
+from app.utils.json_helper import deep_parse_json
 
 
 class JsonCleaner:

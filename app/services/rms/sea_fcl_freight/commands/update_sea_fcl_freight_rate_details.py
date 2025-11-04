@@ -1,14 +1,13 @@
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import update
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.rms_enums import RateAdditionMode, RateDetailState
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.models.rate_detail import RateDetail
 from app.services.rms.sea_fcl_freight.schemas.update_sea_fcl_freight_rate_details_schema import (
     UpdateSeaFclFreightRateDetailRequest,
     UpdateSeaFclFreightRateDetailResponse,
 )
-from app.constants.enums.rms_enums import RateAdditionMode
-from app.services.rms.models.rate_detail import RateDetail
-from app.constants.enums.rms_enums import RateDetailState
 
 
 class UpdateSeaFclFreightRateDetails(AsyncBaseCommand):

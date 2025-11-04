@@ -1,6 +1,6 @@
-from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy import ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column, validates, relationship
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.rms_enums import (
     RateDetailSessionDataFormat,

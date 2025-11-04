@@ -1,20 +1,32 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.rms_enums import SeaFclFreightRateState, RateDetailSessionState, RateProcessingRedisKeys
+from app.constants.enums.rms_enums import (
+    RateDetailSessionState,
+    RateProcessingRedisKeys,
+    SeaFclFreightRateState,
+)
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
 from app.services.rms.repositories.helper.rms_redis_helper import RmsRedisHelper
 from app.services.rms.repositories.rate_detail_repository import RateDetailRepository
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
-from app.services.rms.schemas.rate_detail_session import RateCsvProcessingCount, RateDetailSessionStats
+from app.services.rms.schemas.rate_detail_session import (
+    RateCsvProcessingCount,
+    RateDetailSessionStats,
+)
 from app.services.rms.schemas.update_rate_detail_session import UpdateRateDetailSessionRequest
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.sea_fcl_freight.schemas.import_sea_fcl_freight_rates_schema import \
-    ImportSeaFclFreightRatesRequest, ImportSeaFclFreightRatesResponse
-
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import SeaFclFreightRateUpdateState
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.import_sea_fcl_freight_rates_schema import (
+    ImportSeaFclFreightRatesRequest,
+    ImportSeaFclFreightRatesResponse,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import (
+    SeaFclFreightRateUpdateState,
+)
 
 
 class ImportSeaFclFreightRates(AsyncBaseCommand):

@@ -1,6 +1,5 @@
-from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
-from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes
 from app.extensions.base_schema import BaseSchema
+
 
 class DirectFilterFields(BaseSchema):
     reqion_ids: int | list[int] | None = None
