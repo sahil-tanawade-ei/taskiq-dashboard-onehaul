@@ -999,6 +999,20 @@ class ValidateRmsCsv2:
                                                    suggestions=None)
             item['currency'] = currency
 
+        unit_data = item.get('unit')
+
+        if not unit_data:
+            unit_data = {'user_input': None}
+            item['unit'] = unit_data
+
+        unit_user_input = unit_data.get('user_input')
+        unit_user_input = self.clean_user_input(unit_user_input)
+
+        if not unit_user_input:
+            unit = self._add_nested_data_error(data=unit_data, value="", message="unit is required.",
+                                               suggestions=None)
+            item['unit'] = unit
+
     async def validate_mandatory_line_items(self, item) -> None:
         unit_data = item.get('unit')
 
