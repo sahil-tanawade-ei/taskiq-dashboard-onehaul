@@ -179,7 +179,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "origin_free_days": self._get_freedays_dto(row, key="origin_free_days"),
             "destination_free_days": self._get_freedays_dto(row, key="destination_free_days"),
             "remarks": (row.get("remarks") or {}).get("user_input"),
-            "services": self._build_services(row.get("services", {}))
+            "services": self._build_services(row)
         }
         origin_location_ids = self._get_origin_location_ids(row)
         response.update(origin_location_ids)
@@ -198,11 +198,15 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         return response
 
-    def _build_services(self, services_data: dict[str, Any]) -> list[BulkSeaFclFreightRateService]:
+    def _build_services(self, row: dict[str, Any]) -> list[BulkSeaFclFreightRateService]:
         services: list[BulkSeaFclFreightRateService] = []
+        services_data = row.get("services", {})
+        added_services = row.get("added_services") or []
 
         for service_name, service_data in services_data.items():
             definition = self.SERVICE_DEFINITIONS.get(service_name.lower())
+            if not service_name in added_services:
+                continue
 
             if not definition:
                 raise AppValidationError(details={"service_name": service_name})
