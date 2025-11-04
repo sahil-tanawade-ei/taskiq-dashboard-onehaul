@@ -6,6 +6,7 @@ from utility_app.services.locations.schemas.list_locations import (
 from sqlalchemy.future import select
 from sqlalchemy import func, or_, and_
 from app.constants.enums.location_enums import CreateCluster, ClusterViewMode
+from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.commands.list_available_locations_for_clusters import ListAvailableLocationsForClusters
 from app.services.locations.location_api_router import LocationAPIRouter
 from app.services.locations.schemas.list_available_locations_for_clusters import ListAvailableClusterLocationRequestDto, ListAvailableClusterLocationResponseDto
@@ -26,16 +27,18 @@ async def list_available_locations_for_clusters(request: Request, request_dto: L
         request_dto = list_location_helper(request_dto)
         locations = await ListLocations(request_dto).run()
 
-    locations = await location_mapping_helper(cluster_id, locations, mode, db_session)
+    locations = await location_mapping_helper(cluster_id, locations, mode, db_session, request_dto.filters)
     return ListAvailableClusterLocationResponseDto.model_validate(locations)
 
-async def location_mapping_helper(cluster_id, locations, mode,  db_session) -> ListAvailableClusterLocationResponseDto:
+async def location_mapping_helper(cluster_id, locations, mode,db_session ,filters=None) -> ListAvailableClusterLocationResponseDto:
     valid_states = [CreateCluster.ACTIVE.value, CreateCluster.DRAFT.value, CreateCluster.DRAFT_DELETE.value]  
     
     locations_data = locations.data
     cluster_id = cluster_id
     location_ids = []
     location_ids: list[int] = [int(loc.id) for loc in locations_data if loc.id]
+    country_id = filters.country_id if filters and filters.country_id else None
+    region_id = filters.region_id if filters and filters.region_id else None
 
     if mode == ClusterViewMode.EDIT.value:
         base_condition = [
@@ -56,11 +59,25 @@ async def location_mapping_helper(cluster_id, locations, mode,  db_session) -> L
         ]
     else:
         base_condition = []
-
+        
+    country_filter_cond = []
+    region_filter_cond = []
+    
+    if country_id or region_id:
+        if country_id:
+            country_filter_cond = [TenantLocation.country_id == country_id]
+        if region_id:
+            region_filter_cond = [TenantLocation.region_id == region_id]
+            
     count_q = (
         select(func.count())
         .select_from(TenantLocationMapping)
-        .where(*base_condition)
+        .join(TenantLocation, TenantLocation.id == TenantLocationMapping.child_location_id)
+        .where(
+            *base_condition,
+            *country_filter_cond,
+            *region_filter_cond
+        )
     )
     count_res = await db_session.execute(count_q)
     total_selected_count = int(count_res.scalar() or 0)
