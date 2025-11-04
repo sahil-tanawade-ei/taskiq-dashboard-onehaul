@@ -212,7 +212,6 @@ class SeaFclFreightRateHook(BaseHooks):
         country_ids = set()
         for loc_id in locations:
             if loc_id is not None and loc_id in location_dict:
-                breakpoint()
                 country_ids.add(location_dict[loc_id].country_id)
                 if location_dict[loc_id].type == LocationType.CLUSTER.value:
                     country_ids.add(location_dict[loc_id].id)
