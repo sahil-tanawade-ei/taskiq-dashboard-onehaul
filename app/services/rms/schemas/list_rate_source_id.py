@@ -1,5 +1,7 @@
-from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from utility_app.constants.enums.global_enums import ServiceType
+
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
+
 
 class DirectFilterFields(BaseSchema):
     rate_source_id: int | None = None

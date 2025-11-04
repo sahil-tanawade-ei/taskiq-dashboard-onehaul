@@ -1,6 +1,7 @@
-from app.constants.enums.rms_enums import RmsDataMatchingResultState
-from app.extensions.base_schema import BaseSchema
 from typing import Any
+
+from app.extensions.base_schema import BaseSchema
+
 
 class RmsDataMatchingResultRead(BaseSchema):
     id: int

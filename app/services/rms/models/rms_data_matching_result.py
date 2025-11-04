@@ -1,5 +1,4 @@
-from typing import Union
-from sqlalchemy import Integer, String, Float, JSON
+from sqlalchemy import JSON, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions.base_model_mixin import PrimaryDbBaseModel

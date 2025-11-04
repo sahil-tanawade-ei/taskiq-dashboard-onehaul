@@ -1,7 +1,13 @@
-from email.encoders import encode_noop
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.tenant_enums import (
+    TenantEntityBranchState,
+    TenantEntityState,
+    TenantProductSeatMappingState,
+    TenantProductUnitState,
+    TenantUserFunctionalMappingState,
+)
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.models.tenant import Tenant
@@ -21,8 +27,6 @@ from app.services.tenant.schemas.get_tenant_details_schema import (
 from app.services.tenant.schemas.tenant_entity import TenantEntityWithBranches
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchWithProductUnits
 from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsWithDetails
-from app.constants.enums.tenant_enums import TenantEntityBranchState, TenantProductSeatMappingState, TenantEntityState, \
-    TenantProductUnitState, TenantState, TenantUserFunctionalMappingState
 
 
 class GetTenantDetails(AsyncBaseCommand):

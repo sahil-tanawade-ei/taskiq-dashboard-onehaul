@@ -1,9 +1,12 @@
-from sqlalchemy.future import select
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
 from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
-from app.services.locations.schemas.create_location_cluster_details import CreateLocationClusterDetailRequestDto
-from app.services.locations.schemas.update_location_cluster import UpdateLocationClusterDetailRequestDto
+from app.services.locations.schemas.create_location_cluster_details import (
+    CreateLocationClusterDetailRequestDto,
+)
+from app.services.locations.schemas.update_location_cluster import (
+    UpdateLocationClusterDetailRequestDto,
+)
 
 
 class LocationClusterRepository(BaseRepository):

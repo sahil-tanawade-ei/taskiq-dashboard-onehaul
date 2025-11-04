@@ -4,15 +4,14 @@ from pydantic import Field, computed_field
 from utility_app.constants.enums.global_enums import ServiceType, TradeType
 
 from app.constants.enums.rms_enums import (
+    RateAdditionMode,
+    RateSource,
     SeaFclFreightRateChargeState,
     SeaFclFreightRateMovementType,
+    SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateState,
     SeaFclFreightRateTransportationMode,
-    RateAdditionMode,
-    SeaFclFreightRateMovementType,
-    SeaFclFreightRateServiceApplicableAt,
-    RateSource,
-    SeaFclFreightRateValidityBasis
+    SeaFclFreightRateValidityBasis,
 )
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary
@@ -110,6 +109,7 @@ class AllFilterFields(DirectFilterFields, IndirectFilterFields):
 class ListSeaFclFreightRateRequest(BaseListRequestDto):
     page_limit: int = 10
     filters: AllFilterFields | None = None
+    current_entity_id: int | None = None
 
 
 class ListSeaFclFreightRateTotalPriceRead(BaseSchema):

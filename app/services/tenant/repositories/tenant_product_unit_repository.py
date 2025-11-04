@@ -1,9 +1,9 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.tenant_enums import TenantProductUnitState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.constants.enums.tenant_enums import TenantProductUnitState
 from app.services.tenant.models.tenant_product_unit import TenantProductUnit
 from app.services.tenant.schemas.tenant_product_units_schema import (
     TenantProductUnitsCreate,
@@ -53,8 +53,11 @@ class TenantProductUnitsRepository(BaseRepository):
     async def is_functional_mapping_exists(self, tenant_id, tenant_entity_id, tenant_product_seat_ids: list[int]) -> bool:
         try:
             from sqlalchemy import select
-            from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
+
             from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
+            from app.services.tenant.models.tenant_user_functional_mapping import (
+                TenantUserFunctionalMapping,
+            )
             stmt = (
                 select(TenantUserFunctionalMapping.id)
                 .join(

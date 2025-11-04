@@ -39,7 +39,7 @@ class SetupTotpAuthConfiguration(AsyncBaseCommand):
 
         if auth_setting:
             if auth_setting.totp_state == TenantUserAuthSettingTotpState.COMPLETED.value:
-                raise AppValidationError(f"TOTP is already set for the user")
+                raise AppValidationError("TOTP is already set for the user")
 
             update_dto = TenantUserAuthSettingUpdate(
                 id=auth_setting.id, totp_state=TenantUserAuthSettingTotpState.INITIALIZED)

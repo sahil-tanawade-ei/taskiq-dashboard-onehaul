@@ -1,8 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.requests import Request
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, RateAdditionMode
+from app.constants.enums.rms_enums import RateAdditionMode, SeaFclFreightRateServiceApplicableAt
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.find_or_create_tenant_location import (
@@ -33,9 +32,8 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import SeaFcl
 
 
 class CreateSeaFclFreightRate(AsyncBaseCommand):
-    def __init__(self, request: Request, request_dto: CreateSeaFreightRateRequest, db_session: AsyncSession, commit_transaction =  True):
+    def __init__(self, request_dto: CreateSeaFreightRateRequest, db_session: AsyncSession, commit_transaction =  True):
         super().__init__(db_session=db_session)
-        self.request = request
         self.request_dto = request_dto
         self.sea_fcl_freight_rate_repo = SeaFclFreightRateRepository(db_session=db_session)
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
@@ -76,7 +74,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         if self.request_dto.movement_via_location_ids:
             utility_location_ids = utility_location_ids + self.request_dto.movement_via_location_ids
 
-        current_tenant = self.request.state.current_tenant
+        current_tenant = self.request_dto.current_tenant
 
         find_location_dto = FindOrCreateLocationRequestDto.model_validate(
             {'tenant_id': current_tenant.id, 'utility_location_ids': utility_location_ids}

@@ -1,4 +1,4 @@
-from sqlalchemy import Float, ForeignKey, String, Boolean, Integer, ARRAY
+from sqlalchemy import ARRAY, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 

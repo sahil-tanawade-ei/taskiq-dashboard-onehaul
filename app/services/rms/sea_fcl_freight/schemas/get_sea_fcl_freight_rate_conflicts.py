@@ -1,6 +1,8 @@
 from app.constants.enums.rms_enums import RateConflictConflictType
 from app.extensions.base_schema import BaseSchema
-from app.services.rms.sea_fcl_freight.schemas.list_sea_fcl_freight_rates import ListSeaFclFreightRateRead
+from app.services.rms.sea_fcl_freight.schemas.list_sea_fcl_freight_rates import (
+    ListSeaFclFreightRateRead,
+)
 
 
 class GetSeaFclFreightRateConflictRequest(BaseSchema):

@@ -224,5 +224,46 @@
         "allowed": true
       }
     }
+  },
+  "list_sea_fcl_rate_details": {
+    "method": "POST",
+    "description": "List Sea Fcl Rate details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "save_rate_detail": {
+    "method": "POST",
+    "description": "Save Rate Detail",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "back_sea_fcl_freight_rates": {
+    "method": "POST",
+    "description": "Back Sea Fcl Freight Rates",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "update_sea_fcl_freight_rate_details": {
+    "method": "PUT",
+    "description": "Update Sea Fcl Freight Rate Details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
+

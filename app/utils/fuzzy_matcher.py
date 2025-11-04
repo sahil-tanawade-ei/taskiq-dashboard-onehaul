@@ -1,6 +1,8 @@
-from rapidfuzz import process, fuzz
-from dateutil import parser
 import datetime
+
+from dateutil import parser
+from rapidfuzz import fuzz, process
+
 
 class FuzzyMatcher:
     def __init__(self, choices=None):
