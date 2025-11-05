@@ -729,10 +729,14 @@ class ValidateRmsCsv2:
                 is_currency = item.get('currency', {}).get('id') or self.clean_user_input(
                     item.get('currency', {}).get('user_input'))
                 is_value = item.get('value', {}).get('user_input')
+
                 if not is_currency and not is_value and code not in mandatory_codes:
                     continue
 
                 if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+                    return
+
+                if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value:
                     data['payment_term'] = {'user_input': None}
                     self.validate_included_line_items(item)
                 else:
