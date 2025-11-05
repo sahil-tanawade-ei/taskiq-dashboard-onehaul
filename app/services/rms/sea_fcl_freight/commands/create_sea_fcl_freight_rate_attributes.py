@@ -1,7 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
-from starlette.requests import Request
 
 from app.constants.enums.rms_enums import RateAdditionMode
 from app.core.error_handler import AppValidationError
@@ -42,11 +41,11 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version impor
 
 
 class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
-    def __init__(self, request: Request, request_dto: CreateSeaFclFreightRateAttributesRequest,
+    def __init__(self, request_dto: CreateSeaFclFreightRateAttributesRequest,
                  db_session: AsyncSession):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
-        self.request = request
+        self.current_tenant_id = request_dto.current_tenant_id
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
         self.fcl_freight_rate_repo = SeaFclFreightRateRepository(db_session=db_session)
         self.fcl_freight_rate_version_repo = SeaFclFreightRateVersionRepository(db_session=db_session)
@@ -119,7 +118,7 @@ class CreateSeaFclFreightRateAttributes(AsyncBaseCommand):
         conflict_command = CheckSeaFclFreightRateConflict(
             sea_fcl_freight_rate_id=fcl_freight_rate.id,
             db_session=self.db_session,
-            request=self.request
+            current_tenant_id= self.current_tenant_id
         )
 
         conflict_response = await conflict_command.run()

@@ -2,14 +2,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.constants.enums.rms_enums import (
-    RateDetailSessionState, RateDetailSessionSessionType,
+    RateDetailSessionSessionType,
+    RateDetailSessionState,
 )
 from app.db.transaction import transaction
 from app.services.rms.commands.create_rate_detail_session import CreateRateDetailSession
 from app.services.rms.commands.get_current_rate_detail_session import GetCurrentRateDetailSession
 from app.services.rms.commands.update_rate_detail_session import UpdateRateDetailSession
-from app.services.rms.schemas.create_rate_detail_session import CreateRateDetailSessionRequest, \
-    CreateRateDetailSessionResponse
+from app.services.rms.schemas.create_rate_detail_session import (
+    CreateRateDetailSessionRequest,
+    CreateRateDetailSessionResponse,
+)
 from app.services.rms.schemas.get_current_rate_detail_session import (
     GetCurrentRateDetailSessionRequest,
 )
@@ -38,23 +41,25 @@ async def bulk_validate_sea_fcl_freight_rates(request: Request, request_dto: Bul
             db_session=db_session, request_dto=get_request_dto
         ).run()
 
+        is_validated = False if current_rate_detail_session.is_validated else True
+
         update_dto = UpdateRateDetailSessionRequest.model_validate(
             {
                 "id": current_rate_detail_session.id,
                 "state": RateDetailSessionState.ACTIVE,
                 "content": {"data": {"url": request_dto.csv_url}},
+                "is_validated": is_validated,
             }
         )
 
         await UpdateRateDetailSession(db_session=db_session, request_dto=update_dto).run()
 
-        rate_detail_session = await _create_rate_detail_session(db_session=db_session, rate_detail_id=request_dto.rate_detail_id)
+        rate_detail_session = await _create_rate_detail_session(db_session=db_session,
+                                                                rate_detail_id=request_dto.rate_detail_id)
 
         request_dto.rate_detail_session_id = rate_detail_session.id
 
-        #BulkValidateSeaFclFreightRates.delay(request_dto.to_dict())
-
-        await BulkValidateSeaFclFreightRates(db_session=db_session, request_dto=request_dto).run()
+        BulkValidateSeaFclFreightRates.delay(request_dto.to_dict())
 
         return BulkValidateSeaFclFreightRatesResponse.model_validate(request_dto)
 

@@ -8,10 +8,14 @@ class GetSeaFclFreightRateStatsRequest(BaseSchema):
 class GetSeaFclFreightRateStatsResponse(BaseSchema):
     total_rates: int
 
-    added_rates_count: int
+    added_rates_count: int | None = None
 
-    error_free_rates: int
+    error_free_rates: int | None = None
 
-    skipped_during_ingestion_rates_count: int
+    processed_rates: int | None = None
 
-    remaining_rates: int
+    skipped_during_ingestion_rates_count: int | None = None
+
+    errors_count: int | None = None
+
+    remaining_rates: int | None = None

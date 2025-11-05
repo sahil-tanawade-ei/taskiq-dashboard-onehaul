@@ -1,9 +1,14 @@
 from starlette.requests import Request
 
-from app.services.rms.sea_fcl_freight.schemas.fetch_sea_fcl_sample_rates_schema import FetchSeaFclSampleRatesRequest, \
-    FetchSeaFclSampleRatesResponse
+from app.services.rms.sea_fcl_freight.commands.fetch_sea_fcl_sample_rates import (
+    FetchSeaFclSampleRates,
+)
+from app.services.rms.sea_fcl_freight.schemas.fetch_sea_fcl_sample_rates_schema import (
+    FetchSeaFclSampleRatesRequest,
+    FetchSeaFclSampleRatesResponse,
+)
 from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
-from app.services.rms.sea_fcl_freight.commands.fetch_sea_fcl_sample_rates import FetchSeaFclSampleRates
+
 router = SeaFclFreightApiRouter()
 
 

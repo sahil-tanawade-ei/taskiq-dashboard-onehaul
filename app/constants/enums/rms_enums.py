@@ -47,6 +47,7 @@ class SeaFclFreightRateState(Enum):
     DRAFT = "draft"
     ACTIVE = "active"
     INACTIVE = "inactive"
+    DRAFT_INACTIVE = "draft_inactive"
     REVIEWED = "reviewed"
 
 
@@ -132,7 +133,8 @@ class RateConflictResourceType(Enum):
 class RateConflictConflictType(Enum):
     OVERLAPPING_VALIDITY = "overlapping_validity"
     AS_VERSION = "as_version"
-    
+
+
 class TripType(Enum):
     ONE_WAY = "one_way"
     ROUND_TRIP = "round_trip"
@@ -142,7 +144,12 @@ class RmsDataMatchingResultState(Enum):
     MATCHED = "matched"
     NOT_FOUND = "not_found"
 
+
 class RmsDataMatchingResultEntityType(Enum):
     LOCATION = "location"
     CONTAINER = "container"
     CURRENCY = "currency"
+
+
+class RateProcessingRedisKeys(Enum):
+    RATES_PROCESSING_COUNT = "rates_processing_count"

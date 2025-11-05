@@ -1,19 +1,28 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.tenant_enums import TenantProductSeatHierarchyType, TenantProductSeatMappingState
-from app.extensions.base_command import AsyncBaseCommand
+from app.constants.enums.tenant_enums import (
+    TenantProductSeatHierarchyType,
+    TenantProductSeatMappingState,
+)
 from app.core.error_handler import AppDatabaseError
+from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
-from app.services.tenant.repositories.tenant_product_seat_mapping_repository import TenantProductSeatMappingRepository
-from app.services.tenant.repositories.tenant_product_unit_repository import TenantProductUnitsRepository
-
-from app.services.tenant.schemas.tenant_product_seat_mapping_schema import TenantProductSeatMappingCreate, \
-    TenantProductSeatMappingUpdate
+from app.services.tenant.repositories.tenant_product_seat_mapping_repository import (
+    TenantProductSeatMappingRepository,
+)
+from app.services.tenant.repositories.tenant_product_unit_repository import (
+    TenantProductUnitsRepository,
+)
+from app.services.tenant.schemas.tenant_product_seat_mapping_schema import (
+    TenantProductSeatMappingCreate,
+    TenantProductSeatMappingUpdate,
+)
 from app.services.tenant.schemas.update_tenant_entity_schema import (
     UpdateTenantEntityRequest,
     UpdateTenantEntityResponse,
 )
+
 
 class UpdateTenantEntity(AsyncBaseCommand):
     def __init__(self, request_dto: UpdateTenantEntityRequest, db_session: AsyncSession):
@@ -55,7 +64,7 @@ class UpdateTenantEntity(AsyncBaseCommand):
                                                                                 tenant_product_seat_ids=removed_ids)
 
             if results:
-                raise AppDatabaseError(f"Product seat cannot be removed as functional mapping exists")
+                raise AppDatabaseError("Product seat cannot be removed as functional mapping exists")
 
         for product_seat_data in self.request_dto.product_seats:
             if product_seat_data.tenant_product_seat_id not in existing_ids:

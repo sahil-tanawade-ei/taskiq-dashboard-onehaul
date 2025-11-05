@@ -2,7 +2,7 @@ from datetime import datetime
 
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import RateSource, RateAdditionMode, RateDetailState
+from app.constants.enums.rms_enums import RateAdditionMode, RateDetailState, RateSource
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization import OrganizationReadSummary
 from app.services.organization.schemas.organization_user import OrganizationUserReadSummary

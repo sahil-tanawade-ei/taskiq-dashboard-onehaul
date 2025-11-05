@@ -1,12 +1,14 @@
 from starlette.requests import Request
 
 from app.db.transaction import transaction
-from app.services.locations.commands.create_location_cluster_details import CreateLocationClusterDetails
+from app.services.locations.commands.create_location_cluster_details import (
+    CreateLocationClusterDetails,
+)
+from app.services.locations.location_api_router import LocationAPIRouter
 from app.services.locations.schemas.create_location_cluster_details import (
     CreateLocationClusterDetailRequestDto,
     CreateLocationClusterDetailResponseDto,
 )
-from app.services.locations.location_api_router import LocationAPIRouter
 
 router = LocationAPIRouter()
 
