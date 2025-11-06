@@ -1,5 +1,5 @@
 
-from sqlalchemy import Boolean, Index, Integer, String, text
+from sqlalchemy import Boolean, Index, Integer, String, text, ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
 from app.constants.enums.commodity_enums import TenantCommodityState
@@ -26,7 +26,8 @@ class TenantCommodity(PrimaryDbBaseModel):
     packing_type: Mapped[str | None] = mapped_column(String, nullable=True)
     cargo_type: Mapped[str | None] = mapped_column(String, nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
-
+    level: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    tags: Mapped[list[str]] = mapped_column(ARRAY(String), default=[])
     utility_commodity_id: Mapped[int | None] = mapped_column(Integer, index=True)
 
     __table_args__ = (
