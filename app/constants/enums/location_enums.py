@@ -25,8 +25,7 @@ class ClusterMapping(enum.Enum):
 class ClusterMappingSessionType(enum.Enum):
     INITIAL = "initial"
     VALIDATION = "in_validation"
-    REVIEW = "in_review"
-    IMPORT = "in_import"
+    CREATION = "creation"
     COMPLETED = "completed"
     
 class ClusterMappingSessionDataFormat(enum.Enum):
