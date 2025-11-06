@@ -10,6 +10,7 @@ class DirectFilterFields(BaseSchema):
     heading: str | None = None
     sub_heading: str | None = None
     utility_commodity_id: int | list[int] | None = None
+    section: str | None = None
     level: int | None = None
 
 AllowedGroupTypes = Literal[
