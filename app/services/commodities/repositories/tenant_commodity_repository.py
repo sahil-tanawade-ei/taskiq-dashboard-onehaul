@@ -50,25 +50,14 @@ class TenantCommodityRepository(BaseRepository):
         if not group_type:
             return query
 
-        filters = {
-            "chapter": [
-                TenantCommodity.chapter.is_not(None),
-                TenantCommodity.heading.is_(None),
-                TenantCommodity.sub_heading.is_(None)
-            ],
-            "heading": [
-                TenantCommodity.chapter.is_not(None),
-                TenantCommodity.heading.is_not(None),
-                TenantCommodity.sub_heading.is_(None)
-            ],
-            "sub_heading": [
-                TenantCommodity.chapter.is_not(None),
-                TenantCommodity.heading.is_not(None),
-                TenantCommodity.sub_heading.is_not(None)
-            ]
+        level_mappings = {
+            "section": 0,
+            "chapter": 1,
+            "heading": 2,
+            "sub_heading": 3,
         }
-
-        if group_type in filters:
-            return query.where(*filters[group_type])
+        query = query.where(
+            TenantCommodity.level == level_mappings[group_type],
+        )
 
         return query
