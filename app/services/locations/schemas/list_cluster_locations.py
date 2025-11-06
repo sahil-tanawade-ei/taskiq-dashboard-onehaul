@@ -1,7 +1,7 @@
 from pydantic import computed_field, Field
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 from utility_app.services.locations.schemas.list_locations import ListLocationRead
-from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes, ClusterViewMode
+from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes, ClusterViewMode, CreateClusterMethod
 from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
 
 class DirectFilterFields(BaseSchema):

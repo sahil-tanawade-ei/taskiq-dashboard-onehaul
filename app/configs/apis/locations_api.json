@@ -138,6 +138,46 @@
         "allowed": true
       }
     }
+  },
+  "bulk_create_location_cluster_mappings": {
+    "method": "POST",
+    "description": "Bulk create location cluster mappings",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "bulk_validate_location_cluster_mappings": {
+    "method": "POST",
+    "description": "Bulk validate location cluster mappings",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "get_current_cluster_mapping_session": {
+    "method": "GET",
+    "description": "Get current location cluster mapping session",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "download_cluster_locations_template": {
+    "method": "POST",
+    "description": "Download Cluster Locations Template",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 

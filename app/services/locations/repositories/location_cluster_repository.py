@@ -10,13 +10,13 @@ from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.users.models.user import User
-from app.services.locations.schemas.create_location_cluster_details import CreateLocationClusterDetailRequestDto
+from app.services.locations.schemas.create_location_cluster_details import CreateLocationClusterDetailRequestDto, CreateLocationClusterDetailRead
 from app.services.locations.schemas.update_location_cluster import UpdateLocationClusterDetailRequestDto
 class LocationClusterRepository(BaseRepository):
     def __init__(self, db_session):
         super().__init__(db_session, model=TenantLocationClusters)
 
-    async def create_location_cluster(self, dto: CreateLocationClusterDetailRequestDto) -> TenantLocationClusters:
+    async def create_location_cluster(self, dto: CreateLocationClusterDetailRead) -> TenantLocationClusters:
         try:
             location = TenantLocationClusters(**dto.to_dict())
             await self.add_and_flush(location)
@@ -41,7 +41,7 @@ class LocationClusterRepository(BaseRepository):
         except Exception as e:
             raise e
     
-    async def duplicate_name_check(self, location_cluster_request_dto: CreateLocationClusterDetailRequestDto) -> bool:
+    async def duplicate_name_check(self, location_cluster_request_dto: CreateLocationClusterDetailRead) -> bool:
         query = select(TenantLocationClusters).where(
             func.lower(TenantLocationClusters.name) == func.lower(location_cluster_request_dto.name),
             TenantLocationClusters.tenant_entity_id == location_cluster_request_dto.tenant_entity_id

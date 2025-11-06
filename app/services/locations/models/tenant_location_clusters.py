@@ -1,5 +1,5 @@
-from sqlalchemy import ARRAY, ForeignKey, String
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import ForeignKey, String, ARRAY
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
@@ -18,6 +18,7 @@ class TenantLocationClusters(PrimaryDbBaseModel):
     tenant_id: Mapped[int | None] = mapped_column(ForeignKey("tenants.id"), nullable=True, index=True)
     tenant_entity_id: Mapped[int] = mapped_column(ForeignKey("tenant_entities.id"), nullable=True, index=True)
     state: Mapped[str] = mapped_column(String, nullable=False)
+    addition_mode: Mapped[str] = mapped_column(String, nullable=True)
     
     # =========================== Relationships =========================
 

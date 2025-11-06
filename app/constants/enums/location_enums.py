@@ -42,5 +42,24 @@ class ClusterMappingSessionState(enum.Enum):
 class ClusterViewMode(enum.Enum):
     VIEW = "view"
     EDIT = "edit"
+    
+class CreateClusterMethod(enum.Enum):
+    BULK = "bulk"
+    MANUAL = "manual"
+    
+class PostalCodeHeaders(enum.Enum):
+    PLACE_NAME = "place name"
+    UNLO_CODE = "unlo code"
+    POSTAL_CODE = "postal code"
+    
+class SeaportHeaders(enum.Enum):
+    PLACE_NAME = "place name"
+    UNLO_CODE = "unlo code"
+    POSTAL_CODE = "postal code"
+    
+class ICDHeaders(enum.Enum):
+    PLACE_NAME = "place name"
+    UNLO_CODE = "unlo code"
+    POSTAL_CODE = "postal code"
 
 
