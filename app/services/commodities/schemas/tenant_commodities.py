@@ -20,6 +20,7 @@ class BaseTenantCommodity(BaseSchema):
     cargo_type: str | None = None
     utility_commodity_id: int | list[int] | None = None
     level: int | None = None
+    tags: list[str] | None = None
 
 
 class TenantCommodityCreate(BaseTenantCommodity):
