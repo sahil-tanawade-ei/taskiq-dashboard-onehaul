@@ -1,6 +1,7 @@
 from app.constants.enums.location_enums import CreateCluster
 from app.extensions.base_schema import BaseSchema
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
+from app.constants.enums.location_enums import CreateClusterMethod
 
 class DirectFilterFields(BaseSchema):
     pass
@@ -22,6 +23,7 @@ class CreateLocationClusterMappingRequestDto(BaseSchema):
     location_ids: list[int] | None = None
     state: CreateCluster | None = None
     filters: AllowedFilterFields | None = None
+    # addition_mode: CreateClusterMethod | None = CreateClusterMethod.MANUAL
     
 class CreateLocationClusterMappingResponseDto(BaseSchema):
     id: int
