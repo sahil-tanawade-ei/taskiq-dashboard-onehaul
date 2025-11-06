@@ -45,6 +45,11 @@ class RateDetail(PrimaryDbBaseModel):
         back_populates="rate_detail", cascade="all, delete-orphan"
     )
 
+    # fixed relationship name to match RateDetailSession and provide explicit back_populates
+    rate_detail_sessions: Mapped[list["RateDetailSession"]] = relationship(
+        "RateDetailSession", back_populates="rate_detail", cascade="all, delete-orphan"
+    )
+
     def __repr__(self) -> str:
         return (
             f"<RateDetails(id={self.id}, "

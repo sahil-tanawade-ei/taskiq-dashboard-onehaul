@@ -6,11 +6,13 @@ from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.models.rate_conflict import RateConflict
 from app.services.rms.repositories.rate_conflict_repository import RateConflictRepository
-from app.services.rms.sea_fcl_freight.commands.list_sea_fcl_freight_rates import ListSeaFclFreightRates
+from app.services.rms.sea_fcl_freight.commands.list_sea_fcl_freight_rates import (
+    ListSeaFclFreightRates,
+)
 from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate_conflicts import (
+    GetSeaFclFreightRateConflictDto,
     GetSeaFclFreightRateConflictRequest,
     GetSeaFclFreightRateConflictResponse,
-    GetSeaFclFreightRateConflictDto,
 )
 from app.services.rms.sea_fcl_freight.schemas.list_sea_fcl_freight_rates import (
     ListSeaFclFreightRateRequest,

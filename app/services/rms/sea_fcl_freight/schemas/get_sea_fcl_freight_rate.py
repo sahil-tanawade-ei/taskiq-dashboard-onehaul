@@ -5,7 +5,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateState,
     SeaFclFreightRateTransportationMode,
-    TripType
+    TripType,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary

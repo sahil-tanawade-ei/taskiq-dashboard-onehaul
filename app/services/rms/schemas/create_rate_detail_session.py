@@ -7,6 +7,5 @@ from app.services.rms.schemas.rate_detail_session import (
 class CreateRateDetailSessionRequest(RateDetailSessionCreate):
     pass
 
-
 class CreateRateDetailSessionResponse(RateDetailSessionRead):
     pass

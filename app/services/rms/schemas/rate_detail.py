@@ -30,6 +30,7 @@ class RateDetailCreate(BaseRateDetail):
 class RateDetailRead(BaseRateDetail):
     id: int
     state: str
+    created_at: datetime | None = None
 
 
 class RateDetailReadSummary(BaseSchema):
@@ -49,6 +50,7 @@ class RateDetailUpdate(BaseSchema):
     procured_by_user_id: int | None = None
     remarks: str | None = None
     primary_service: ServiceType | None = None
+    state: RateDetailState | None = None
 
 
 class RateDetailSummary(BaseSchema):

@@ -5,8 +5,8 @@ import uuid
 from collections.abc import Generator
 from io import StringIO
 from typing import Any
+
 import pandas as pd
-import numpy as np
 import requests
 from typing import AsyncGenerator
 from app.core.error_handler import AppValidationError
@@ -82,9 +82,8 @@ class CSVManager:
                 os.rmdir(tmp_dir)
 
     def df_to_csv_url(self, df, filename: str | None = None, tenant: dict | None = None) -> str:
-        import pandas as pd
-        import tempfile
         import os
+        import tempfile
         import uuid
         if not isinstance(df, pd.DataFrame) or df.empty:
             raise AppValidationError("Empty DataFrame cannot be converted to CSV")
