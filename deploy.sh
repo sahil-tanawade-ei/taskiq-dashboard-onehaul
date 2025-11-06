@@ -17,9 +17,7 @@ ENV_FILE=".env.$ENVIRONMENT"
 # ==========================
 if [ -f "$ENV_FILE" ]; then
     echo "📂 Loading environment variables from $ENV_FILE..."
-    # Automatically export variables
     set -a
-    # Strip comments (anything after #) while sourcing
     source <(grep -v '^\s*#' "$ENV_FILE" | sed 's/[[:space:]]*#.*//')
     set +a
 else
@@ -48,61 +46,88 @@ echo "🐍 Activating virtual environment..."
 source venv/bin/activate
 
 # ==========================
-# 3. Pip-tools install
+# 3. Pip-tools
 # ==========================
-if ! pip show pip-tools > /dev/null 2>&1; then
-    echo "📦 Installing pip-tools..."
+if ! pip show pip-tools >/dev/null 2>&1; then
     pip install pip-tools
 fi
 
-# ==========================
-# 4. Dependencies sync
-# ==========================
-echo "📦 Syncing dependencies with pip-tools..."
+echo "📦 Syncing dependencies..."
 pip-sync requirements.txt
 
 # ==========================
-# 5. Alembic migrations
+# 4. Alembic migrations
 # ==========================
 echo "📂 Running database migrations..."
 alembic -c app/alembic/primary.ini upgrade head
 
 # ==========================
-# 6. Logs directory
+# 5. Logs directory
 # ==========================
 mkdir -p logs
 
 # ==========================
-# 7. Kill old processes
+# 6. Stop Old Uvicorn
 # ==========================
-for PORT in 8005 5555; do
-    EXISTING_PID=$(lsof -ti:$PORT || true)
-    if [ -n "$EXISTING_PID" ]; then
-        echo "🛑 Killing existing process on port $PORT (PID: $EXISTING_PID)"
-        kill -9 "$EXISTING_PID"
-    fi
-done
+echo "🛑 Stopping Uvicorn (port 8005)..."
+UV_PID=$(lsof -ti:8005 || true)
+if [ -n "$UV_PID" ]; then
+    kill -9 $UV_PID
+    echo "✅ Stopped Uvicorn (PID: $UV_PID)"
+else
+    echo "ℹ️ No Uvicorn running"
+fi
 
 # ==========================
-# 8. Start FastAPI
+# 7. Stop Old Celery Worker
 # ==========================
-echo "🚀 Starting FastAPI app..."
+echo "🛑 Stopping Celery workers..."
+CELERY_PIDS=$(pgrep -f "celery.*worker" || true)
+
+if [ -n "$CELERY_PIDS" ]; then
+    echo "✅ Killing Celery worker PIDs: $CELERY_PIDS"
+    kill -9 $CELERY_PIDS
+else
+    echo "ℹ️ No Celery worker running"
+fi
+
+# ==========================
+# 8. Stop Old Flower
+# ==========================
+echo "🛑 Stopping Celery Flower..."
+FLOWER_PIDS=$(pgrep -f "celery.*flower" || true)
+
+if [ -n "$FLOWER_PIDS" ]; then
+    echo "✅ Killing Flower PIDs: $FLOWER_PIDS"
+    kill -9 $FLOWER_PIDS
+else
+    echo "ℹ️ No Flower running"
+fi
+
+# ==========================
+# 9. Start FastAPI
+# ==========================
+echo "🚀 Starting FastAPI..."
 nohup uvicorn app.main:app --host 0.0.0.0 --port 8005 > logs/uvicorn.log 2>&1 &
 
 # ==========================
-# 9. Start Celery Worker
+# 10. Start Celery Worker
 # ==========================
 echo "📦 Starting Celery worker..."
-nohup celery -A celery_worker worker --loglevel=info > logs/celery.log 2>&1 &
+nohup celery -A celery_worker worker \
+    --loglevel=info \
+    --concurrency=1 \
+    > logs/celery.log 2>&1 &
 
 # ==========================
-# 10. Start Celery Flower
+# 11. Start Celery Flower
 # ==========================
-echo "🌸 Starting Celery Flower (user: $CELERY_FLOWER_USERNAME)..."
-nohup celery -A celery_worker flower \
-    --port=5555 \
-    --url_prefix=/celery \
-    --basic_auth="${CELERY_FLOWER_USERNAME}:${CELERY_FLOWER_PASSWORD}" \
-    > logs/flower.log 2>&1 &
+# echo "🌸 Starting Celery Flower..."
+# nohup celery -A celery_worker flower \
+#     --port=5555 \
+#     --url_prefix=/celery \
+#     --basic_auth="${CELERY_FLOWER_USERNAME}:${CELERY_FLOWER_PASSWORD}" \
+#     --concurrency=1 \
+#     > logs/flower.log 2>&1 &
 
 echo "✅ Deployment complete for $ENVIRONMENT."
