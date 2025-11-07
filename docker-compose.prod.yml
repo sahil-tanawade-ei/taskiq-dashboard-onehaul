@@ -1,0 +1,39 @@
+services:
+    api:
+        build:
+            context: .
+            args:
+                ENVIRONMENT: production
+        env_file:
+            - .env.production
+        volumes:
+            - .:/app
+            - ./logs:/app/logs
+        ports:
+            - "8005:8005"
+        command: ["api"]
+
+    celery_worker:
+        build:
+            context: .
+            args:
+                ENVIRONMENT: production
+        env_file:
+            - .env.production
+        volumes:
+            - .:/app
+            - ./logs:/app/logs
+        command: ["worker"]
+
+    celery_flower:
+        build:
+            context: .
+            args:
+                ENVIRONMENT: production
+        env_file:
+            - .env.production
+        ports:
+            - "5555:5555"
+        volumes:
+            - ./logs:/app/logs
+        command: ["flower"]

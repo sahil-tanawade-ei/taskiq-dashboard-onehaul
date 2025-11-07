@@ -1,13 +1,14 @@
+from fastapi import Query
 from starlette.requests import Request
-from fastapi import HTTPException, Query
-from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
+
+from app.services.rms.sea_fcl_freight.commands.get_sea_fcl_freight_rate_stats import (
+    GetSeaFclFreightRateStats,
+)
 from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate_stats_schema import (
     GetSeaFclFreightRateStatsRequest,
     GetSeaFclFreightRateStatsResponse,
 )
-from app.services.rms.sea_fcl_freight.commands.get_sea_fcl_freight_rate_stats import (
-    GetSeaFclFreightRateStats,
-)
+from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
 
 router = SeaFclFreightApiRouter()
 

@@ -4,7 +4,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateState,
     SeaFclFreightRateTransportationMode,
-    TripType
+    TripType,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema

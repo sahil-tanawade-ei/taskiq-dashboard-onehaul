@@ -1,13 +1,11 @@
-from sqlalchemy import and_, func, Select
+from sqlalchemy import and_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy.orm import selectinload
 from starlette.requests import Request
 
 from app.constants.enums.rms_enums import RateDetailState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.models.rate_detail import RateDetail
-
 from app.services.rms.repositories.rate_detail_repository import (
     RateDetailRepository,
 )

@@ -14,7 +14,8 @@ from app.services.tenant.schemas.tenant_user_functional_mapping import (
     TenantUserFunctionalMappingCreate,
     TenantUserFunctionalMappingRead,
     TenantUserFunctionalMappingUpdate,
-    TenantUserFunctionalMappingWithEntityRead, TenantUserFunctionalMappingWithEntity,
+    TenantUserFunctionalMappingWithEntity,
+    TenantUserFunctionalMappingWithEntityRead,
 )
 
 

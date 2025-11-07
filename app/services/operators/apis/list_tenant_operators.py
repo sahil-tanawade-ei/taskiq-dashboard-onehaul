@@ -1,19 +1,20 @@
-from starlette.requests import Request
 from loguru import logger
+from starlette.requests import Request
+from utility_app.services.operators.commands.search_typesense_operators import (
+    SearchTypesenseOperatorsShippingLine,
+)
+from utility_app.services.operators.schemas.search_typesense_operators import (
+    SearchTypeSenseOperatorsShippingLineFilters,
+    SearchTypeSenseOperatorsShippingLineRequest,
+)
+
 from app.services.operators.commands.list_tenant_operators import ListTenantOperators
 from app.services.operators.operator_api_router import OperatorApiRouter
 from app.services.operators.schemas.list_tenant_operators import (
+    AllowedFilterFields,
     ListTenantOperatorsRequestDto,
     ListTenantOperatorsResponseDto,
-    AllowedFilterFields,
-    TypesensePagination
-)
-from utility_app.services.operators.commands.search_typesense_operators import (
-    SearchTypesenseOperatorsShippingLine
-)
-from utility_app.services.operators.schemas.search_typesense_operators import (
-    SearchTypeSenseOperatorsShippingLineRequest,
-    SearchTypeSenseOperatorsShippingLineFilters
+    TypesensePagination,
 )
 
 router = OperatorApiRouter()

@@ -4,9 +4,10 @@ from utility_app.constants.enums.global_enums import TradeType
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateTransportationMode,
-    TripType
+    TripType,
 )
 from app.extensions.base_schema import BaseSchema
+from app.services.tenant.schemas.tenant_schema import TenantRead
 
 
 class CreateSeaFreightRateRequest(BaseSchema):
@@ -36,6 +37,7 @@ class CreateSeaFreightRateRequest(BaseSchema):
     trade_type: TradeType
     with_services: bool = True
     remarks: str | None = Field(default=None, exclude=True)
+    current_tenant: TenantRead | None = None
 
     @computed_field
     def origin_location_id(self) -> int:

@@ -1,8 +1,6 @@
-import datetime
-from typing import Any
 
-from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
 from app.constants.enums.rms_enums import SeaFclFreightRateState
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 
 
 class DirectFilterFields(BaseSchema):

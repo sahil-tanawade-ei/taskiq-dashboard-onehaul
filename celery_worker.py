@@ -5,9 +5,11 @@ import time
 from pathlib import Path
 
 from celery import Celery
+from celery.signals import worker_process_init, worker_process_shutdown
 from kombu import Queue
 
 from app.core.config import settings
+from app.core.redis_cache import redis_cache
 
 # Initialize Celery app
 celery_app = Celery("OneHaulBack-App")
@@ -15,6 +17,11 @@ celery_app = Celery("OneHaulBack-App")
 celery_app.conf.update(
     broker_url=settings.redis.url,
     result_backend=settings.redis.url,
+    # Explicitly disable SSL usage for broker/result backend when using plain redis:// URLs.
+    # If you need TLS, set REDIS_URL to rediss:// and remove/adjust these options.
+    broker_use_ssl=False,
+    broker_transport_options={"ssl": False},
+    result_backend_transport_options={"ssl": False},
     task_track_started=True,
     task_time_limit=30 * 60,
     task_default_queue="default",
@@ -82,6 +89,26 @@ def import_primary_db_models():
 def import_utility_db_models():
     from utility_app.core.model_importer import import_all_models
     import_all_models()
+
+
+@worker_process_init.connect
+def _on_worker_process_init(**kwargs):
+    """Called in each worker process when it starts: ensure Redis is connected on the worker."""
+    try:
+        run_async(redis_cache.connect())
+        print("✅ Redis connected in worker process")
+    except Exception as e:
+        print(f"❌ Failed to connect Redis in worker process: {e}")
+
+
+@worker_process_shutdown.connect
+def _on_worker_process_shutdown(**kwargs):
+    """Disconnect Redis when the worker process is shutting down."""
+    try:
+        run_async(redis_cache.disconnect())
+        print("✅ Redis disconnected in worker process")
+    except Exception:
+        pass
 
 
 import_primary_db_models()
