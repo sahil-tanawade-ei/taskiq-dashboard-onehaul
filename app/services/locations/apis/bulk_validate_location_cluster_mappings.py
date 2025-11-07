@@ -48,7 +48,7 @@ async def bulk_validate_location_cluster_mappings(request: Request, request_dto:
         cluster_location_session = await _create_location_cluster_session(db_session=db_session, cluster_id=request_dto.cluster_id, session_type=ClusterMappingSessionType.VALIDATION, session_state=ClusterMappingSessionState.IN_PROGRESS)
 
         request_dto.cluster_session_id = cluster_location_session.id
-        
+
         BulkValidateClusterLocationMappings.delay(request_data=request_dto.to_dict())
         # await BulkValidateClusterLocationMappings(db_session=db_session,request_dto=request_dto).run()
         
