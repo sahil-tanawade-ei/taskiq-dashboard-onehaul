@@ -5,12 +5,8 @@ import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 from utility_app.extensions.utils.read_file import ReadFile
-from utility_app.services.locations.commands.search_typesense_locations import (
-    SearchTypesenseLocations,
-)
-from utility_app.services.locations.schemas.search_typesense_locations import (
-    SearchTypeSenseLocationsRequest,
-)
+from utility_app.services.locations.commands.search_typesense_locations import SearchTypesenseLocations
+from utility_app.services.locations.schemas.search_typesense_locations import SearchTypeSenseLocationsRequest
 from app.constants.enums.location_enums import ClusterMappingSessionState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -36,17 +32,43 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         csv_manager = CSVManager()
         read_file = ReadFile(self.request_dto.csv_url)
         new_df = pd.DataFrame()
-        file_data = read_file.read_csv_in_batches(chunksize=5)
-        count = 0
+
+        total_errors = 0
+        total_auto_detections = 0
+
+        file_data = read_file.read_csv_in_batches(chunksize=50)
+
         for chunk in file_data:
             batch = self._prepare_batch(chunk)
             for idx, row in batch.iterrows():
-                count += 1
                 row = self._prepare_row(row)
+
+                self.errors_count = 0
+                self.total_auto_detections_count = 0
+
                 row_copy = copy.deepcopy(row)
                 row_copy = await self._validate_row(row_copy, new_df)
+
+                row_copy["errors_count"] = self.errors_count
+
+                total_errors += self.errors_count
+                total_auto_detections += self.total_auto_detections_count
+
                 new_df = pd.concat([new_df, pd.DataFrame([row_copy])], ignore_index=True)
-        
+
+        def _to_json(v):
+            if isinstance(v, (dict, list)):
+                return json.dumps(v, ensure_ascii=False)
+            return v
+
+        for col in new_df.columns:
+            new_df[col] = new_df[col].apply(_to_json)
+
+        if "is_valid" in new_df.columns:
+            new_df["is_valid"] = new_df["is_valid"].apply(
+                lambda x: "true" if x is True else "false" if x is False else x
+            )
+
         csv_url = csv_manager.df_to_csv_url(
             new_df,
             f"bulk-cluster-location-validated-{location_cluster.id}.csv"
@@ -54,13 +76,16 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
 
         if self.request_dto.cluster_session_id:
             update_dto = UpdateClusterLocationSessionRequest.model_validate(
-                {"id": self.request_dto.cluster_session_id, "content": {"data": {"url": csv_url}}, "state": ClusterMappingSessionState.ACTIVE}
+                {
+                    "id": self.request_dto.cluster_session_id,
+                    "content": {"data": {"url": csv_url}},
+                    "state": ClusterMappingSessionState.ACTIVE,
+                }
             )
             await UpdateLocationClusterSession(db_session=self.db_session, request_dto=update_dto).run()
 
         await self.db_session.commit()
-        
-        return 
+        return
 
     async def _get_location_cluster(self):
         location_cluster = await self.location_cluster_repo.find_by("id", self.request_dto.cluster_id)
@@ -68,25 +93,23 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
             raise AppValidationError(details={"cluster_id": "Cluster not found."})
         return location_cluster
 
-    @staticmethod
-    def _prepare_row(row) -> dict:
+    def _prepare_row(self, row) -> dict:
         row = row.to_dict()
         for k, v in row.items():
-            if v in ["", "null", "[]", "{}"]:
+            if v in ["", "null", "[]", "{}", None]:
                 row[k] = None
         return deep_parse_json(row)
 
-    @staticmethod
-    def _prepare_batch(batch):
+    def _prepare_batch(self, batch: pd.DataFrame) -> pd.DataFrame:
         batch["error"] = pd.Series([{}] * len(batch), index=batch.index)
         batch["is_valid"] = pd.Series([True] * len(batch), index=batch.index)
-        batch['row_uniq_id'] = batch.apply(lambda _: str(BulkValidateClusterLocationMappings._generate_random_uuid()), axis=1)
+        batch["row_uniq_id"] = batch.apply(lambda _: str(self._generate_random_uuid()), axis=1)
         return batch
 
     async def _validate_row(self, row: dict[str, Any], new_df) -> dict[str, Any]:
+        if "error" not in row or row["error"] is None:
+            row["error"] = {}
         await self.validate_location(row, new_df)
-        if row.get("error"):
-            row["error"] = json.dumps(row["error"])
         return row
 
     async def validate_location(self, row, new_df) -> None:
@@ -96,11 +119,10 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         unlo_code = row.get("unlo_code") or ""
 
         if (not place_name) and (not postal_code) and (not unlo_code):
-            return self._add_error(row, "empty_row", "Empty Row no values")
+            return self._add_row_error(row, "location_error", None, "Empty Row no values", None)
 
         if not place_name:
-            self._add_error(row, "place_name", "Place Name is Mandatory")
-            return
+            return self._add_row_error(row, "location_error", place_name or None, "Place Name is Mandatory", None)
 
         val_parts = []
         if place_name:
@@ -111,13 +133,9 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
             val_parts.append(str(unlo_code))
         val = " ".join(val_parts).strip()
 
-        filters = {
-            "search_query": val,
-            "type": LocationType.FACILITY.value,
-            "facility_type": facility_type
-        }
-
+        filters = {"search_query": val, "type": LocationType.FACILITY.value, "facility_type": facility_type}
         loc = await self._search_location(filters)
+
         if loc.get("main_location"):
             main = loc["main_location"]
             loc_id = main.get("id")
@@ -128,20 +146,21 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
                     existing_ids.add(str(v))
 
             if loc_id is not None and str(loc_id) in existing_ids:
-                self._add_error(row, "duplicate_location", f"Duplicate location {val} found in file")
-                return
+                return self._add_row_error(row, "location_error", val, f"Duplicate location {val} found in file", None)
 
-            row["location_data"] = json.dumps(main)
+            clean_main = self._clean_error_keys_data(main.copy())
+            clean_main["is_auto_detected"] = True
+            self.total_auto_detections_count = getattr(self, "total_auto_detections_count", 0) + 1
+
+            row["location_data"] = clean_main
             row["location_id"] = loc_id
             return
-        else:
-            row["location_data"] = None
-            row["location_id"] = None
-            self._add_error(row, "place_name", f"location {val} is not found", loc.get("suggestions"))
-            return
 
-    @staticmethod
-    async def _search_location(filters) -> dict[str, Any]:
+        row["location_data"] = None
+        row["location_id"] = None
+        return self._add_row_error(row, "location_error", val, f"location {val} is not found", loc.get("suggestions"))
+
+    async def _search_location(self, filters) -> dict[str, Any]:
         ts_payload = {"filters": filters}
         ts_req = SearchTypeSenseLocationsRequest.model_validate(ts_payload)
         ts_resp = SearchTypesenseLocations(ts_req).run()
@@ -151,29 +170,34 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         suggestions = [l for l in ts_resp.data if l.get("confidence_score", 0) >= 0.4] if not main_location else []
         return {"main_location": main_location, "suggestions": suggestions}
 
-    def _add_error(self, row: dict[str, Any], field: str, message: str, suggestions: list | None = None) -> None:
-        row.setdefault("error", {})
-        row["error"].setdefault(field, {})
-        row["error"][field]["message"] = message
-        if suggestions:
-            row["error"][field]["suggestions"] = suggestions
+    def _add_row_error(self, row: dict[str, Any], key: str, value: str | None, message: str, suggestions: list | None) -> None:
+        loc_err = {
+            "user_input": value,
+            "suggestions": {"values": suggestions},
+            "error_message": message,
+        }
+
+        if key == "location_error":
+            row["location_data"] = loc_err
+            row["location_id"] = None
+        else:
+            row[key] = {"user_input": value, "suggestions": {"values": suggestions}, "error_message": message}
+
         row["is_valid"] = False
+        self.errors_count = getattr(self, "errors_count", 0) + 1
+
+    def _add_nested_data_error(self, data: dict[str, Any], value: str | None, message: str, suggestions: list | None) -> dict[str, Any]:
+        data["error_message"] = message
+        data["user_input"] = value
+        data["suggestions"] = {"values": suggestions}
+        self.errors_count = getattr(self, "errors_count", 0) + 1
+        return data
+
+    def _clean_error_keys_data(self, location_input_data) -> dict[str, Any]:
+        transient_keys = {"error_message", "user_input", "suggestions", "is_auto_detected"}
+        return {k: v for k, v in location_input_data.items() if k not in transient_keys}
 
     @staticmethod
     def _generate_random_uuid() -> str:
         import uuid
         return str(uuid.uuid4())
-
-
-    async def _update_cluster_location_session(self, cluster_location_session_id: int, csv_url: str, df_csv_url: str) -> None:
-        update_dto = UpdateClusterLocationSessionRequest.model_validate(
-            {
-                "id": cluster_location_session_id,
-                "state": ClusterMappingSessionState.ACTIVE,
-                "content": {"data": {"url": csv_url, "df_csv_url": df_csv_url}},
-            }
-        )
-
-        await UpdateLocationClusterSession(db_session=self.db_session, request_dto=update_dto).run()
-
-
