@@ -3,7 +3,7 @@ import copy
 from typing import Any
 import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession
-from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
+from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType, TypesenseLocationPreset
 from utility_app.extensions.utils.read_file import ReadFile
 from utility_app.services.locations.commands.search_typesense_locations import SearchTypesenseLocations
 from utility_app.services.locations.schemas.search_typesense_locations import SearchTypeSenseLocationsRequest
@@ -26,9 +26,11 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         super().__init__(db_session=db_session, with_transaction=False)
         self.request_dto = request_dto
         self.location_cluster_repo = LocationClusterRepository(db_session=db_session)
+        self.cluster_location_type = None
 
     async def execute(self) -> BulkValidateLocationMappingResponse:
         location_cluster = await self._get_location_cluster()
+        self.cluster_location_type = location_cluster.cluster_location_types if location_cluster else ''
         csv_manager = CSVManager()
         read_file = ReadFile(self.request_dto.csv_url)
         new_df = pd.DataFrame()
@@ -113,7 +115,8 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         return row
 
     async def validate_location(self, row, new_df) -> None:
-        facility_type = LocationFacilityType.SEAPORT.value
+        type = LocationType.POSTAL_CODE.value if LocationType.POSTAL_CODE.value in self.cluster_location_type else LocationType.FACILITY.value
+        facility_type = self.cluster_location_type if LocationType.POSTAL_CODE.value not in self.cluster_location_type else None
         place_name = row.get("place_name") or ""
         postal_code = row.get("postal_code") or ""
         unlo_code = row.get("unlo_code") or ""
@@ -133,7 +136,7 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
             val_parts.append(str(unlo_code))
         val = " ".join(val_parts).strip()
 
-        filters = {"search_query": val, "type": LocationType.FACILITY.value, "facility_type": facility_type}
+        filters = {"search_query": val, "type": type, "facility_type": facility_type}
         loc = await self._search_location(filters)
 
         if loc.get("main_location"):
@@ -161,7 +164,7 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         return self._add_row_error(row, "location_error", val, f"location {val} is not found", loc.get("suggestions"))
 
     async def _search_location(self, filters) -> dict[str, Any]:
-        ts_payload = {"filters": filters}
+        ts_payload = {"filters": filters, "typesense_preset": TypesenseLocationPreset.LOCATION_VALIDATION}
         ts_req = SearchTypeSenseLocationsRequest.model_validate(ts_payload)
         ts_resp = SearchTypesenseLocations(ts_req).run()
         for loc in ts_resp.data:
