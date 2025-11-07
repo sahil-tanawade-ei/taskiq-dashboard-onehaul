@@ -36,6 +36,66 @@
     "method": "POST",
     "description": "Search commodities using Typesense",
     "access_type": "public"
+  },
+  "create_tenant_commodity_groups_details": {
+    "method": "POST",
+    "description": "Create Commodity Group Details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "update_tenant_commodity_groups_details": {
+    "method": "POST",
+    "description": "Update Commodity Group Details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "get_commodity_group_details": {
+    "method": "GET",
+    "description": "Retrieve Commodity Group details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+    "deactivate_commodity_group": {
+    "method": "PATCH",
+    "description": "Delete a commodity Group",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_commodity_groups": {
+    "method": "POST",
+    "description": "List all Commodity Groups",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_commodity_group_tags": {
+    "method": "POST",
+    "description": "List All Commodity Group Tags",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 
