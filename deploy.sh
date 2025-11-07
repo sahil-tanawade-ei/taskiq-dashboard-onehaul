@@ -27,7 +27,6 @@ else
     exit 1
 fi
 
-
 # ==========================
 # 1. Git checkout
 # ==========================
@@ -41,14 +40,6 @@ echo "🌀 Checking out to branch: $BRANCH"
 git fetch origin
 git checkout "$BRANCH"
 git pull origin "$BRANCH"
-
-
-echo "🧹 Truncating log files..."
-mkdir -p logs
-: > logs/celery.log   2>/dev/null || true
-: > logs/flower.log   2>/dev/null || true
-: > logs/uvicorn.log  2>/dev/null || true
-echo "✅ Logs truncated"
 
 # ==========================
 # 2. Virtualenv
@@ -92,9 +83,6 @@ for PORT in 8005 5555; do
     fi
 done
 
-
-
-
 # ==========================
 # 8. Start FastAPI
 # ==========================
@@ -105,16 +93,18 @@ nohup uvicorn app.main:app --host 0.0.0.0 --port 8005 > logs/uvicorn.log 2>&1 &
 # 9. Start Celery Worker
 # ==========================
 echo "📦 Starting Celery worker..."
-nohup celery -A celery_worker worker --loglevel=info > logs/celery.log 2>&1 &
-
+nohup celery -A celery_worker worker \
+    --loglevel=info \
+    --concurrency=1 \
+    > logs/celery.log 2>&1 &
 # ==========================
 # 10. Start Celery Flower
 # ==========================
-echo "🌸 Starting Celery Flower (user: $CELERY_FLOWER_USERNAME)..."
-nohup celery -A celery_worker flower \
-    --port=5555 \
-    --url_prefix=/celery \
-    --basic_auth="${CELERY_FLOWER_USERNAME}:${CELERY_FLOWER_PASSWORD}" \
-    > logs/flower.log 2>&1 &
+#echo "🌸 Starting Celery Flower (user: $CELERY_FLOWER_USERNAME)..."
+#nohup celery -A celery_worker flower \
+#    --port=5555 \
+#    --url_prefix=/celery \
+#    --basic_auth="${CELERY_FLOWER_USERNAME}:${CELERY_FLOWER_PASSWORD}" \
+#    > logs/flower.log 2>&1 &
 
 echo "✅ Deployment complete for $ENVIRONMENT."
