@@ -38,56 +38,99 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         total_errors = 0
         total_auto_detections = 0
 
-        file_data = read_file.read_csv_in_batches(chunksize=50)
+        try:
+            file_data = read_file.read_csv_in_batches(chunksize=50)
 
-        for chunk in file_data:
-            batch = self._prepare_batch(chunk)
-            for idx, row in batch.iterrows():
-                row = self._prepare_row(row)
+            for chunk in file_data:
+                batch = self._prepare_batch(chunk)
+                for idx, row in batch.iterrows():
+                    row = self._prepare_row(row)
 
-                self.errors_count = 0
-                self.total_auto_detections_count = 0
+                    self.errors_count = 0
+                    self.total_auto_detections_count = 0
 
-                row_copy = copy.deepcopy(row)
-                row_copy = await self._validate_row(row_copy, new_df)
+                    row_copy = copy.deepcopy(row)
+                    row_copy = await self._validate_row(row_copy, new_df)
 
-                row_copy["errors_count"] = self.errors_count
+                    row_copy["errors_count"] = self.errors_count
 
-                total_errors += self.errors_count
-                total_auto_detections += self.total_auto_detections_count
+                    total_errors += self.errors_count
+                    total_auto_detections += self.total_auto_detections_count
 
-                new_df = pd.concat([new_df, pd.DataFrame([row_copy])], ignore_index=True)
+                    new_df = pd.concat([new_df, pd.DataFrame([row_copy])], ignore_index=True)
 
-        def _to_json(v):
-            if isinstance(v, (dict, list)):
-                return json.dumps(v, ensure_ascii=False)
-            return v
+            # If dataframe is empty, update session to FAILED and commit immediately
+            if new_df.empty:
+                if self.request_dto.cluster_session_id:
+                    update_dto = UpdateClusterLocationSessionRequest.model_validate(
+                        {
+                            "id": self.request_dto.cluster_session_id,
+                            "content": {"data": {"error": "Empty DataFrame cannot be converted to CSV"}},
+                            "state": ClusterMappingSessionState.FAILED,
+                        }
+                    )
+                    await UpdateLocationClusterSession(db_session=self.db_session, request_dto=update_dto).run()
+                    await self.db_session.commit()
+                return
 
-        for col in new_df.columns:
-            new_df[col] = new_df[col].apply(_to_json)
+            def _to_json(v):
+                if isinstance(v, (dict, list)):
+                    return json.dumps(v, ensure_ascii=False)
+                return v
 
-        if "is_valid" in new_df.columns:
-            new_df["is_valid"] = new_df["is_valid"].apply(
-                lambda x: "true" if x is True else "false" if x is False else x
-            )
+            for col in new_df.columns:
+                new_df[col] = new_df[col].apply(_to_json)
 
-        csv_url = csv_manager.df_to_csv_url(
-            new_df,
-            f"bulk-cluster-location-validated-{location_cluster.id}.csv"
-        )
+            if "is_valid" in new_df.columns:
+                new_df["is_valid"] = new_df["is_valid"].apply(
+                    lambda x: "true" if x is True else "false" if x is False else x
+                )
 
-        if self.request_dto.cluster_session_id:
-            update_dto = UpdateClusterLocationSessionRequest.model_validate(
-                {
-                    "id": self.request_dto.cluster_session_id,
-                    "content": {"data": {"url": csv_url}},
-                    "state": ClusterMappingSessionState.ACTIVE,
-                }
-            )
-            await UpdateLocationClusterSession(db_session=self.db_session, request_dto=update_dto).run()
+            try:
+                csv_url = csv_manager.df_to_csv_url(
+                    new_df,
+                    f"bulk-cluster-location-validated-{location_cluster.id}.csv"
+                )
+            except Exception as e:
+                if self.request_dto.cluster_session_id:
+                    update_dto = UpdateClusterLocationSessionRequest.model_validate(
+                        {
+                            "id": self.request_dto.cluster_session_id,
+                            "content": {"data": {"error": str(e)}},
+                            "state": ClusterMappingSessionState.FAILED,
+                        }
+                    )
+                    await UpdateLocationClusterSession(db_session=self.db_session, request_dto=update_dto).run()
+                    await self.db_session.commit()
+                raise
 
-        await self.db_session.commit()
-        return
+            if self.request_dto.cluster_session_id:
+                update_dto = UpdateClusterLocationSessionRequest.model_validate(
+                    {
+                        "id": self.request_dto.cluster_session_id,
+                        "content": {"data": {"url": csv_url}},
+                        "state": ClusterMappingSessionState.ACTIVE,
+                    }
+                )
+                await UpdateLocationClusterSession(db_session=self.db_session, request_dto=update_dto).run()
+
+            await self.db_session.commit()
+            return
+        except Exception as e:
+            try:
+                if self.request_dto.cluster_session_id:
+                    update_dto = UpdateClusterLocationSessionRequest.model_validate(
+                        {
+                            "id": self.request_dto.cluster_session_id,
+                            "content": {"data": {"error": str(e)}},
+                            "state": ClusterMappingSessionState.FAILED,
+                        }
+                    )
+                    await UpdateLocationClusterSession(db_session=self.db_session, request_dto=update_dto).run()
+                    await self.db_session.commit()
+            except Exception:
+                pass
+            raise
 
     async def _get_location_cluster(self):
         location_cluster = await self.location_cluster_repo.find_by("id", self.request_dto.cluster_id)
@@ -115,7 +158,7 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         return row
 
     async def validate_location(self, row, new_df) -> None:
-        type = LocationType.POSTAL_CODE.value if LocationType.POSTAL_CODE.value in self.cluster_location_type else LocationType.FACILITY.value
+        search_type = LocationType.POSTAL_CODE.value if LocationType.POSTAL_CODE.value in self.cluster_location_type else LocationType.FACILITY.value
         facility_type = self.cluster_location_type if LocationType.POSTAL_CODE.value not in self.cluster_location_type else None
         place_name = row.get("place_name") or ""
         postal_code = row.get("postal_code") or ""
@@ -136,7 +179,7 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
             val_parts.append(str(unlo_code))
         val = " ".join(val_parts).strip()
 
-        filters = {"search_query": val, "type": type, "facility_type": facility_type}
+        filters = {"search_query": val, "type": search_type, "facility_type": facility_type}
         loc = await self._search_location(filters)
 
         if loc.get("main_location"):
