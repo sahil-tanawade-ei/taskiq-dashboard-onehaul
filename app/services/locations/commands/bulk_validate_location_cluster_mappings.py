@@ -50,12 +50,24 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
                 row_copy = await self._validate_row(row_copy, new_df)
 
                 row_copy["errors_count"] = self.errors_count
-                # row_copy["auto_detections_count"] = self.total_auto_detections_count
 
                 total_errors += self.errors_count
                 total_auto_detections += self.total_auto_detections_count
-                
+
                 new_df = pd.concat([new_df, pd.DataFrame([row_copy])], ignore_index=True)
+
+        def _to_json(v):
+            if isinstance(v, (dict, list)):
+                return json.dumps(v, ensure_ascii=False)
+            return v
+
+        for col in new_df.columns:
+            new_df[col] = new_df[col].apply(_to_json)
+
+        if "is_valid" in new_df.columns:
+            new_df["is_valid"] = new_df["is_valid"].apply(
+                lambda x: "true" if x is True else "false" if x is False else x
+            )
 
         csv_url = csv_manager.df_to_csv_url(
             new_df,
@@ -91,7 +103,7 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
     def _prepare_batch(self, batch: pd.DataFrame) -> pd.DataFrame:
         batch["error"] = pd.Series([{}] * len(batch), index=batch.index)
         batch["is_valid"] = pd.Series([True] * len(batch), index=batch.index)
-        batch['row_uniq_id'] = batch.apply(lambda _: str(self._generate_random_uuid()), axis=1)
+        batch["row_uniq_id"] = batch.apply(lambda _: str(self._generate_random_uuid()), axis=1)
         return batch
 
     async def _validate_row(self, row: dict[str, Any], new_df) -> dict[str, Any]:
@@ -171,19 +183,13 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         else:
             row[key] = {"user_input": value, "suggestions": {"values": suggestions}, "error_message": message}
 
-        # row.setdefault("error", {})
-        # row["error"].setdefault(key, {})
-        # row["error"][key]["message"] = message
-        # if suggestions:
-        #     row["error"][key]["suggestions"] = suggestions
-
         row["is_valid"] = False
         self.errors_count = getattr(self, "errors_count", 0) + 1
 
     def _add_nested_data_error(self, data: dict[str, Any], value: str | None, message: str, suggestions: list | None) -> dict[str, Any]:
-        data['error_message'] = message
-        data['user_input'] = value
-        data['suggestions'] = {"values": suggestions}
+        data["error_message"] = message
+        data["user_input"] = value
+        data["suggestions"] = {"values": suggestions}
         self.errors_count = getattr(self, "errors_count", 0) + 1
         return data
 
