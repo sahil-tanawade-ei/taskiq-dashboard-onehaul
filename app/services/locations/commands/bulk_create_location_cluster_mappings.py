@@ -1,4 +1,3 @@
-import time
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.extensions.utils.read_file import ReadFile
 from app.constants.enums.location_enums import ClusterMappingSessionState
@@ -26,7 +25,6 @@ class BulkCreateClusterLocationMappings(AsyncBaseCommand):
         self.location_cluster_repo = LocationClusterRepository(db_session=db_session)
 
     async def execute(self) -> BulkCreateClusterMappingResponseDto:
-        time.sleep(15)
         location_cluster = await self._get_location_cluster()
         read_file = ReadFile(self.request_dto.csv_url)
         file_data = read_file.read_csv()
