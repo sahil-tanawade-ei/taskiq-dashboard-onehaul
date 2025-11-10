@@ -19,6 +19,7 @@ from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_attrib
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
     SeaFclFreightRateFreeDays,
 )
+from app.services.tenant.schemas.tenant_schema import TenantRead
 
 
 class BulkSeaFclFreightRateService(BaseSchema):
@@ -40,6 +41,9 @@ class BulkSeaFclFreightRateAttributes(CreateSeaFreightRateRequest):
     destination_free_days: SeaFclFreightRateFreeDays | None = None
     remarks: str | None = None
     row_uniq_id: str | None = None
+    current_tenant: TenantRead
+
+
 
 
 class BulkCreateSeaFclFreightRateRequest(BaseSchema):

@@ -1,12 +1,12 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
-from app.services.locations.models.tenant_location import TenantLocation
-from app.extensions.base_command import AsyncBaseCommand
-from utility_app.services.locations.schemas.list_locations import ListLocationsResponseDto
-from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
 from utility_app.services.locations.repositories.location_repository import LocationRepository
+from utility_app.services.locations.schemas.list_locations import ListLocationsResponseDto
 
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.locations.models.tenant_location import TenantLocation
+from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
 
 
 class ListTenantLocations(AsyncBaseCommand):

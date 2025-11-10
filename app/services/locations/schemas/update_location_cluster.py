@@ -1,4 +1,4 @@
-from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes
+from app.constants.enums.location_enums import ClusterLocationTypes, ClusterTypes, CreateCluster
 from app.extensions.base_schema import BaseSchema
 
 
@@ -13,7 +13,7 @@ class UpdateLocationClusterDetailRequestDto(BaseSchema):
     tenant_entity_id: int | None = None
     tags: str | list[str] | None = None
     added_by_user_id: int | None = None
-    state: str = CreateCluster.DRAFT
+    state: str | None = CreateCluster.ACTIVE.value
 
 class UpdateLocationClusterDetailResponseDto(BaseSchema):
     id: int

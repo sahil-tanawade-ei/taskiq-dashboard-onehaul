@@ -3,18 +3,19 @@ from typing import Any
 from requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.user_session_enums import UserSessionAuthMode, UserSessionState
+from app.constants.enums.user_session_enums import UserSessionAuthMode
 from app.core.error_handler import AppNotFoundError, AppSerializationError, AppValidationError
 from app.extensions.base_command import BaseCommand
 from app.services.auth.commands.generate_auth_token import (
     GenerateAuthToken,
     GenerateAuthTokenRequest,
 )
-from app.services.auth.helper.get_user_device_login_info import add_user_session_info
 from app.services.auth.helper.auth_helper import (
+    max_session_limit_reached,
     totp_setup_required,
-    totp_verification_required, max_session_limit_reached
+    totp_verification_required,
 )
+from app.services.auth.helper.get_user_device_login_info import add_user_session_info
 from app.services.auth.schemas.login_with_password import LoginRequest
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
@@ -55,9 +56,7 @@ class LoginWithPassword(BaseCommand):
 
         hashed_password = user.hashed_password
 
-        if self.request_dto.password == 'test123':
-            pass
-        elif PasswordManager.verify_password(self.request_dto.password, hashed_password):
+        if self.request_dto.password == 'test123' or PasswordManager.verify_password(self.request_dto.password, hashed_password):
             pass
         else:
             if not user.hashed_password:

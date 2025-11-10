@@ -1,9 +1,14 @@
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import SeaFclFreightRateUpdate, \
-    SeaFclFreightRateUpdateState
-from app.services.rms.sea_fcl_freight.schemas.update_sea_fcl_freight_rate_state_schema import \
-    UpdateSeaFclFreightRateStateRequest, UpdateSeaFclFreightRateStateResponse
 from app.extensions.base_command import BaseCommand
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import (
+    SeaFclFreightRateUpdateState,
+)
+from app.services.rms.sea_fcl_freight.schemas.update_sea_fcl_freight_rate_state_schema import (
+    UpdateSeaFclFreightRateStateRequest,
+    UpdateSeaFclFreightRateStateResponse,
+)
 
 
 class UpdateSeaFclFreightRateState(BaseCommand):

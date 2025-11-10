@@ -5,10 +5,10 @@ import uuid
 from collections.abc import Generator
 from io import StringIO
 from typing import Any
-import pandas as pd
-import numpy as np
-import requests
 
+import pandas as pd
+import requests
+from typing import AsyncGenerator
 from app.core.error_handler import AppValidationError
 from app.utils.r2_helper import generate_object_key, get_bucket_name, get_public_url, get_r2_client
 
@@ -82,9 +82,8 @@ class CSVManager:
                 os.rmdir(tmp_dir)
 
     def df_to_csv_url(self, df, filename: str | None = None, tenant: dict | None = None) -> str:
-        import pandas as pd
-        import tempfile
         import os
+        import tempfile
         import uuid
         if not isinstance(df, pd.DataFrame) or df.empty:
             raise AppValidationError("Empty DataFrame cannot be converted to CSV")
@@ -113,4 +112,26 @@ class CSVManager:
                 os.remove(filepath)
             if os.path.exists(tmp_dir):
                 os.rmdir(tmp_dir)
+                
+    @staticmethod    
+    async def _rows_to_csv_bytes(rows: list[dict]) -> AsyncGenerator[bytes, None]:
+        if not rows:
+            yield b""
+            return
+
+        header = list(rows[0].keys())
+
+        buf = StringIO()
+        writer = csv.DictWriter(buf, fieldnames=header, extrasaction="ignore")
+        writer.writeheader()
+        yield buf.getvalue().encode("utf-8")
+        buf.seek(0)
+        buf.truncate(0)
+
+        for r in rows:
+            safe_row = {k: ("" if v is None else v) for k, v in r.items()}
+            writer.writerow(safe_row)
+            yield buf.getvalue().encode("utf-8")
+            buf.seek(0)
+            buf.truncate(0)
 

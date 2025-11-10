@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
+from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -9,14 +10,12 @@ from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclF
 from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
     SeaFclFreightRateRepository,
 )
-from utility_app.constants.enums.global_enums import ServiceType
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
-    SeaFclFreightRateServiceReadSummary,
-)
-
 from app.services.rms.sea_fcl_freight.schemas.get_sea_fcl_freight_rate import (
     GetSeaFclFreightRateRequest,
     GetSeaFclFreightRateResponse,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateServiceReadSummary,
 )
 
 

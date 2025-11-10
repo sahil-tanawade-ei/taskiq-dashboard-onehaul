@@ -38,6 +38,106 @@
         "allowed": true
       }
     }
+  },
+    "deactivate_cluster": {
+    "method": "PATCH",
+    "description": "Delete a cluster",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_available_locations_clusters": {
+    "method": "POST",
+    "description": "List all Locations for Cluster",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_cluster_locations": {
+    "method": "POST",
+    "description": "List all Locations in a Cluster",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "deactivate_cluster_locations": {
+    "method": "PATCH",
+    "description": "Delete a location from a cluster",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_location_clusters": {
+    "method": "POST",
+    "description": "List all Clusters",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "create_location_cluster_mappings": {
+    "method": "POST",
+    "description": "Create Location Cluster Mappings",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "create_cluster_tenant_location": {
+    "method": "POST",
+    "description": "Create Location Cluster",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_cluster_location_tags": {
+    "method": "POST",
+    "description": "List All Location Tags",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "download_cluster_locations": {
+    "method": "POST",
+    "description": "Download Cluster Locations",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "revert_location_mapping_status": {
+    "method": "PATCH",
+    "description": "Revert changes to a cluster",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 

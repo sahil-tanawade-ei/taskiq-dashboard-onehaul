@@ -1,5 +1,6 @@
 import inspect
 from abc import ABC, abstractmethod
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -66,7 +67,7 @@ class AsyncBaseCommand(ABC):
         return _task
 
     @classmethod
-    def delay(cls, request_data: dict):
+    def delay(cls, request_data: dict) -> Any:
         from celery_worker import celery_app
 
         task = celery_app.tasks.get(cls.get_task_name())

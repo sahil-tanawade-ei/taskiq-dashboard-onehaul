@@ -1,7 +1,7 @@
 import ast
 
 import pandas as pd
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.extensions.utils.read_file import ReadFile
 
@@ -10,9 +10,13 @@ from app.core.error_handler import AppDatabaseError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.repositories.rate_detail_session_repository import RateDetailSessionRepository
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
-from app.services.rms.sea_fcl_freight.schemas.fetch_sea_fcl_sample_rates_schema import FetchSeaFclSampleRatesRequest, \
-    FetchSeaFclSampleRatesResponse
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
+from app.services.rms.sea_fcl_freight.schemas.fetch_sea_fcl_sample_rates_schema import (
+    FetchSeaFclSampleRatesRequest,
+    FetchSeaFclSampleRatesResponse,
+)
 
 
 class FetchSeaFclSampleRates(AsyncBaseCommand):

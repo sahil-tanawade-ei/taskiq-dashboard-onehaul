@@ -1,6 +1,7 @@
 from pydantic import Field, computed_field
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 from utility_app.services.locations.schemas.list_locations import ListLocationsRequestDto
+
 from app.extensions.base_schema import BaseSchema
 
 
@@ -30,6 +31,11 @@ class BaseTenantLocation(BaseSchema):
     iata_code: str | None = None
     time_zone: str | None = None
     location_icon: str | None = None
+    cluster_location_types: list[str] | None = None
+    cluster_type: str | None = None
+    utility_location_id: int | None = None
+    tags: list[str] | None = None
+    tenant_entity_ids: list[int] | None = None
 
 
 class TenantLocationCreate(BaseTenantLocation):
@@ -341,6 +347,9 @@ class ListTenantLocationRead(TenantLocationIdSchema):
     region: TenantLocationReadSummary | None = Field(default=None, exclude=True)
     sub_region: TenantLocationReadSummary | None = Field(default=None, exclude=True)
     country: TenantLocationReadSummary | None = None
+    cluster_location_types: str | list[str] | None = None
+    cluster_type: str | list[str] | None = None
+    tags: str | list[str] | None = None
 
     @computed_field
     @property
@@ -362,6 +371,8 @@ class TenantLocationWithCountryRead(BaseSchema):
     type: LocationType
     facility_type: LocationFacilityType | None = None
     country: TenantLocationReadSummary | None = None
+    cluster_location_types: str | list[str] | None = None
+    cluster_type: str | list[str] | None = None
     
 class TenantLocationRequestDto(ListLocationsRequestDto):
     utility_location_id: int | None = None

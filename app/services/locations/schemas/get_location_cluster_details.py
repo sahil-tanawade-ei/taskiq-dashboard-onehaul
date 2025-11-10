@@ -1,10 +1,10 @@
 
-from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes
+from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes, ClusterViewMode
 from app.extensions.base_schema import BaseSchema
 
 class GetLocationClusterDetailsRequest(BaseSchema):
     id: int
-
+    mode: ClusterViewMode | None = ClusterViewMode.VIEW.value
 
 class GetLocationClusterDetailsResponse(BaseSchema):
     id: int
@@ -18,3 +18,6 @@ class GetLocationClusterDetailsResponse(BaseSchema):
     tags: list[str] | None = None
     added_by_user_id: int | None = None
     state: CreateCluster | None = None
+    added_draft: int | None = None
+    deleted_draft: int | None = None
+    total_draft: int | None = None

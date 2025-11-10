@@ -24,3 +24,7 @@ class CreateLocationRequestDto(BaseSchema):
     iata_code: str | None = None
     time_zone: str | None = None
     location_icon: str | None = None
+    cluster_location_types: list[str] | None = None
+    cluster_type: str | None = None
+    tags: str | list[str] | None = None
+    ascii_name: str | None = None
