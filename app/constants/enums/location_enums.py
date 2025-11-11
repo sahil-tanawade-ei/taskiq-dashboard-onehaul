@@ -48,7 +48,6 @@ class CreateClusterMethod(enum.Enum):
     
 class PostalCodeHeaders(enum.Enum):
     PLACE_NAME = "place name"
-    UNLO_CODE = "unlo code"
     POSTAL_CODE = "postal code"
     
 class SeaportHeaders(enum.Enum):
