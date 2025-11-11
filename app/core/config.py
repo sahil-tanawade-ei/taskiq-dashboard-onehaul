@@ -48,11 +48,21 @@ class RedisSettings(BaseSettings):
 
     REDIS_URL: str = Field(None, alias="REDIS_URL")
     EXPIRE_IN_SECONDS: int | None = Field(None, alias="EXPIRE_IN_SECONDS")
+    CELERY_BROKER_URL: str = Field(None, alias="CELERY_BROKER_URL")
+    CELERY_RESULT_BACKEND_URL: str = Field(None, alias="CELERY_RESULT_BACKEND_URL")
 
     @computed_field
     @property
     def url(self) -> str:
         return self.REDIS_URL
+
+    @property
+    def celery_result_backend_url(self) -> str:
+        return self.CELERY_RESULT_BACKEND_URL
+
+    @property
+    def celery_broker_url(self) -> str:
+        return self.CELERY_BROKER_URL
 
 
 class CelerySettings(BaseSettings):
