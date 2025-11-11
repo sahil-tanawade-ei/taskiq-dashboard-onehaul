@@ -19,6 +19,7 @@ from app.core.error_handler import (
 )
 from app.core.jwt_auth import JwtAuthToken
 from app.core.redis_cache import redis_cache
+from app.core.request_context import add_context_headers
 from app.db.primary_db.engine import get_primary_db
 from app.services.auth.helper.auth_helper import max_session_limit_reached
 from app.services.tenant.repositories.tenant_repository import TenantRepository
@@ -192,6 +193,8 @@ class AuthHandler:
             raise AppAuthorizationError(f"Tenant with subdomain '{x_tenant}' not found")
 
         tenant_read = TenantRead.model_validate(current_tenant)
+
+        add_context_headers({"x-tenant-oh-id": tenant_read.oh_tenant_id})
 
         return tenant_read
 
