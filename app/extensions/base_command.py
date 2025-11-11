@@ -8,6 +8,7 @@ from app.core.request_context import get_context_headers
 from app.db.primary_db.engine import get_primary_db_session
 from app.db.transaction import transaction
 
+
 class BaseCommand:
     async def validate_request(self):
         pass
@@ -40,6 +41,9 @@ class AsyncBaseCommand(ABC):
     def get_request_dto_type(cls):
         sig = inspect.signature(cls.__init__)
         param = sig.parameters.get("request_dto")
+        if not param:
+            return None
+
         if not param or param.annotation is inspect._empty:
             raise AttributeError(
                 f"{cls.__name__}.__init__ must define a type annotation for 'request_dto'"
@@ -74,9 +78,13 @@ class AsyncBaseCommand(ABC):
 
                     async with get_primary_db_session(x_tenant=data_local.get('x_tenant')) as session:
                         request_dto_type = cls.get_request_dto_type()
-                        request_dto = request_dto_type.model_validate(data_local)
-                        command = cls(db_session=session, request_dto=request_dto)
+                        if not request_dto_type:
+                            command = cls(db_session=session)
+                        else:
+                            request_dto = request_dto_type.model_validate(data_local)
+                            command = cls(db_session=session, request_dto=request_dto)
                         result = await command.run()
+
                         return result.to_dict() if hasattr(result, "to_dict") else result
                 finally:
                     clear_context_headers()
