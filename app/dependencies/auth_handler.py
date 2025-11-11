@@ -19,6 +19,7 @@ from app.core.error_handler import (
 )
 from app.core.jwt_auth import JwtAuthToken
 from app.core.redis_cache import redis_cache
+from app.core.request_context import add_context_headers
 from app.db.primary_db.engine import get_primary_db
 from app.services.auth.helper.auth_helper import max_session_limit_reached
 from app.services.tenant.repositories.tenant_repository import TenantRepository
@@ -40,7 +41,6 @@ class AuthHandler:
         self._config_cache: dict[str, dict[str, Any]] = {}
         self._config_cache_ttl = 24 * 3600
 
-
     async def __call__(
             self,
             request: Request,
@@ -49,6 +49,7 @@ class AuthHandler:
             x_tenant: str | None = Header(alias="x-tenant"),
             x_platform_mode: PlatformModes | None = Header(default=None, alias="x-platform-mode"),
             x_tenant_entity: str | None = Header(default=None, alias="x-tenant-entity")
+
     ):
         request_path = request.url.path
         path_info = self._parse_path(request_path)
@@ -166,7 +167,8 @@ class AuthHandler:
         is_max_session_limit_reached = False
 
         if not api_config.get('skip_max_session_check', False):
-            is_max_session_limit_reached = await self.check_max_session_limit_reached(db_session = db_session, user_id = user_id)
+            is_max_session_limit_reached = await self.check_max_session_limit_reached(db_session=db_session,
+                                                                                      user_id=user_id)
 
         if is_max_session_limit_reached:
             raise AppAuthenticationError("Maximum session limit reached. Please logout from other sessions.")
@@ -190,7 +192,11 @@ class AuthHandler:
         if not current_tenant:
             raise AppAuthorizationError(f"Tenant with subdomain '{x_tenant}' not found")
 
-        return TenantRead.model_validate(current_tenant)
+        tenant_read = TenantRead.model_validate(current_tenant)
+
+        add_context_headers({"x-tenant-oh-id": tenant_read.oh_tenant_id})
+
+        return tenant_read
 
     @staticmethod
     def _decode_token(token: str) -> dict[str, Any]:

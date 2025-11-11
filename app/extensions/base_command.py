@@ -4,9 +4,9 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.request_context import get_context_headers
 from app.db.primary_db.engine import get_primary_db_session
 from app.db.transaction import transaction
-
 
 class BaseCommand:
     async def validate_request(self):
@@ -54,13 +54,32 @@ class AsyncBaseCommand(ABC):
 
         @celery_app.task(name=task_name, queue=queue)
         def _task(data: dict):
+
             async def _run():
-                async with get_primary_db_session() as session:
-                    request_dto_type = cls.get_request_dto_type()
-                    request_dto = request_dto_type.model_validate(data)
-                    command = cls(db_session=session, request_dto=request_dto)
-                    result = await command.run()
-                    return result.to_dict() if hasattr(result, "to_dict") else result
+                data_local = data or {}
+                from app.core.request_context import store_context_headers, clear_context_headers
+
+                headers = {}
+                if data_local.get("x_tenant") is not None:
+                    headers["x-tenant"] = data_local.get("x_tenant")
+                    headers['x-tenant-oh-id'] = data_local.get('x-tenant-oh-id')
+
+                if isinstance(data_local.get("headers"), dict):
+                    for k, v in data_local.get("headers").items():
+                        headers[k] = str(v)
+
+                try:
+                    if headers:
+                        store_context_headers(headers)
+
+                    async with get_primary_db_session(x_tenant=data_local.get('x_tenant')) as session:
+                        request_dto_type = cls.get_request_dto_type()
+                        request_dto = request_dto_type.model_validate(data_local)
+                        command = cls(db_session=session, request_dto=request_dto)
+                        result = await command.run()
+                        return result.to_dict() if hasattr(result, "to_dict") else result
+                finally:
+                    clear_context_headers()
 
             return run_async(_run())
 
@@ -69,6 +88,11 @@ class AsyncBaseCommand(ABC):
     @classmethod
     def delay(cls, request_data: dict) -> Any:
         from celery_worker import celery_app
+
+        context_headers = get_context_headers()
+
+        request_data['x_tenant'] = context_headers.get('x-tenant')
+        request_data['x-tenant-oh-id'] = context_headers.get('x-tenant-oh-id')
 
         task = celery_app.tasks.get(cls.get_task_name())
         if not task:
