@@ -83,6 +83,13 @@ for PORT in 8005 5555; do
     fi
 done
 
+# Also kill any existing Celery worker/beat processes started previously by this script
+EXISTING_CELERY_PIDS=$(pgrep -f "celery -A celery_worker" || true)
+if [ -n "$EXISTING_CELERY_PIDS" ]; then
+    echo "🛑 Killing existing Celery processes (PIDs: $EXISTING_CELERY_PIDS)"
+    kill -9 $EXISTING_CELERY_PIDS || true
+fi
+
 # ==========================
 # 8. Start FastAPI
 # ==========================
@@ -97,8 +104,22 @@ nohup celery -A celery_worker worker \
     --loglevel=info \
     --concurrency=1 \
     > logs/celery.log 2>&1 &
+
 # ==========================
-# 10. Start Celery Flower
+# 10. Start Celery Beat
+# ==========================
+# Ensure any previous beat is stopped and then start a new beat process.
+echo "⏰ Starting Celery Beat..."
+# Kill specific 'celery beat' processes if present
+EXISTING_BEAT_PIDS=$(pgrep -f "celery.*beat" || true)
+if [ -n "$EXISTING_BEAT_PIDS" ]; then
+    echo "🛑 Killing existing Celery Beat processes (PIDs: $EXISTING_BEAT_PIDS)"
+    kill -9 $EXISTING_BEAT_PIDS || true
+fi
+nohup celery -A celery_worker beat --loglevel=info > logs/celery_beat.log 2>&1 &
+
+# ==========================
+# 11. Start Celery Flower (optional)
 # ==========================
 #echo "🌸 Starting Celery Flower (user: $CELERY_FLOWER_USERNAME)..."
 #nohup celery -A celery_worker flower \
