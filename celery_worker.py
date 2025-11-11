@@ -15,8 +15,8 @@ from app.core.redis_cache import redis_cache
 celery_app = Celery("OneHaulBack-App")
 
 celery_app.conf.update(
-    broker_url=settings.redis.url,
-    result_backend=settings.redis.url,
+    broker_url=settings.redis.celery_broker_url,
+    result_backend=settings.redis.celery_result_backend_url,
     # Explicitly disable SSL usage for broker/result backend when using plain redis:// URLs.
     # If you need TLS, set REDIS_URL to rediss:// and remove/adjust these options.
     broker_use_ssl=False,

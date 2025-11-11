@@ -6,23 +6,6 @@ import yaml
 
 
 class DBConfig:
-    """Load DB urls from a YAML file and support tenant-specific keys.
-
-    Expected YAML shape (examples):
-      primary_db:
-        db_host: ...
-        db_port: 5432
-        db_name: ...
-        db_user: ...
-        db_password: ...
-
-      demo_primary_db:
-        ... (same fields)
-
-    If a tenant is provided, this class will first look for
-    "{tenant}_primary_db" and "{tenant}_utility_db" and fall back to
-    "primary_db" / "utility_db" when tenant-specific keys are missing.
-    """
 
     def __init__(self, config_path: str = "database.yml", tenant: Optional[str] = None):
         self.config_path = Path(config_path)
@@ -34,7 +17,6 @@ class DBConfig:
 
         self._raw = database_config
         self.tenant = None
-        # initialize using provided tenant (if any)
         self.set_tenant(tenant)
 
     def set_tenant(self, tenant: Optional[str]):
