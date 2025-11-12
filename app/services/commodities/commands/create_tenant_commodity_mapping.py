@@ -64,7 +64,7 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
                     else TenantCommodityMappingSelectionState.UNSELECTED.value
                 )
 
-                include_nodes, exclude_nodes = self._flatten_nodes_for_root(root_id, root_node)
+                include_nodes, exclude_nodes, explicit_nodes = self._flatten_nodes_for_root(root_id, root_node)
 
                 if not include_nodes and root_state == "partially_selected":
                     include_nodes = [{
@@ -126,6 +126,7 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
                             "child_tenant_commodity_id": root_id,
                             "state": "active",
                             "display_state": root_display_value,
+                            "level": (self._ref_rows_map.get(root_id).level if self._ref_rows_map.get(root_id) else None)
                         })
                         all_dtos.append(dto_root)
                     continue
@@ -134,47 +135,37 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
                 res = await self.db_session.execute(q)
                 rows = res.scalars().all()
 
-                if not rows:
-                    if root_state == "partially_selected":
-                        dto_root = TenantCommodityMappingCreate.model_validate({
+                if rows:
+                    nodes_for_decision = sorted(include_nodes + exclude_nodes, key=lambda x: x["depth"], reverse=True)
+
+                    for row in rows:
+                        matched_state = None
+                        for n in nodes_for_decision:
+                            if self._node_covers_row(n["ref_id"], n["node_type"], row):
+                                if n.get("state") is not None:
+                                    matched_state = n.get("state")
+                                    break
+                                else:
+                                    continue
+
+                        final_state = matched_state or root_state or "unselected"
+                        display_value = (
+                            TenantCommodityMappingSelectionState.ALL_SELECTED.value
+                            if final_state == "all_selected"
+                            else TenantCommodityMappingSelectionState.PARTIALLY_SELECTED.value
+                            if final_state == "partially_selected"
+                            else TenantCommodityMappingSelectionState.UNSELECTED.value
+                        )
+
+                        dto = TenantCommodityMappingCreate.model_validate({
                             "tenant_commodity_group_id": group_id,
                             "parent_tenant_commodity_id": root_id,
-                            "child_tenant_commodity_id": root_id,
+                            "child_tenant_commodity_id": int(row.id),
                             "state": "active",
-                            "display_state": root_display_value,
+                            "display_state": display_value,
+                            "level": (row.level if getattr(row, "level", None) is not None else None)
                         })
-                        all_dtos.append(dto_root)
-                    continue
-
-                nodes_for_decision = sorted(include_nodes + exclude_nodes, key=lambda x: x["depth"], reverse=True)
-
-                for row in rows:
-                    matched_state = None
-                    for n in nodes_for_decision:
-                        if self._node_covers_row(n["ref_id"], n["node_type"], row):
-                            if n.get("state") is not None:
-                                matched_state = n.get("state")
-                                break
-                            else:
-                                continue
-
-                    final_state = matched_state or root_state or "unselected"
-                    display_value = (
-                        TenantCommodityMappingSelectionState.ALL_SELECTED.value
-                        if final_state == "all_selected"
-                        else TenantCommodityMappingSelectionState.PARTIALLY_SELECTED.value
-                        if final_state == "partially_selected"
-                        else TenantCommodityMappingSelectionState.UNSELECTED.value
-                    )
-
-                    dto = TenantCommodityMappingCreate.model_validate({
-                        "tenant_commodity_group_id": group_id,
-                        "parent_tenant_commodity_id": root_id,
-                        "child_tenant_commodity_id": int(row.id),
-                        "state": "active",
-                        "display_state": display_value,
-                    })
-                    all_dtos.append(dto)
+                        all_dtos.append(dto)
 
                 if root_state == "partially_selected":
                     dto_root = TenantCommodityMappingCreate.model_validate({
@@ -183,8 +174,29 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
                         "child_tenant_commodity_id": root_id,
                         "state": "active",
                         "display_state": root_display_value,
+                        "level": (self._ref_rows_map.get(root_id).level if self._ref_rows_map.get(root_id) else None)
                     })
                     all_dtos.append(dto_root)
+
+                for n in explicit_nodes:
+                    st = n.get("state")
+                    if st in ("partially_selected", "all_selected"):
+                        ref_id = n["ref_id"]
+                        ref_row = self._ref_rows_map.get(ref_id)
+                        display_value = (
+                            TenantCommodityMappingSelectionState.ALL_SELECTED.value
+                            if st == "all_selected"
+                            else TenantCommodityMappingSelectionState.PARTIALLY_SELECTED.value
+                        )
+                        dto_mid = TenantCommodityMappingCreate.model_validate({
+                            "tenant_commodity_group_id": group_id,
+                            "parent_tenant_commodity_id": root_id,
+                            "child_tenant_commodity_id": ref_id,
+                            "state": "active",
+                            "display_state": display_value,
+                            "level": (ref_row.level if ref_row else None)
+                        })
+                        all_dtos.append(dto_mid)
 
             unique = self._dedupe_dtos(all_dtos)
             created = await self.mapping_repo.bulk_create_mappings(unique)
@@ -202,6 +214,7 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
     def _flatten_nodes_for_root(self, root_id, root_node):
         include_nodes = []
         exclude_nodes = []
+        explicit_nodes = []
         stack = [{"node": root_node, "id": root_id, "depth": 0, "is_excl": False, "from_excluded": False}]
 
         while stack:
@@ -217,6 +230,9 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
             inc_map = node_obj.included_ids or {}
             exc_map = node_obj.excluded_ids or {}
 
+            if state is not None:
+                explicit_nodes.append({"ref_id": nid, "node_type": node_type, "state": state, "depth": depth, "node": node_obj, "from_excluded": from_excl_flag})
+
             if is_excl:
                 entry = {"ref_id": nid, "node_type": node_type, "state": state, "depth": depth, "node": node_obj}
                 exclude_nodes.append(entry)
@@ -226,7 +242,7 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
                             cid = int(child_id_str)
                         except Exception:
                             continue
-                        stack.append({"node": child_node, "id": cid, "depth": depth + 1, "is_excl": False, "from_excluded": True})
+                        stack.append({"node": child_node, "id": cid, "depth": depth + 1, "is_excl": True, "from_excluded": True})
                 if exc_map:
                     for excl_id_str, excl_node in exc_map.items():
                         try:
@@ -256,7 +272,7 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
                         continue
                     stack.append({"node": excl_node, "id": eid, "depth": depth + 1, "is_excl": True, "from_excluded": False})
 
-        return include_nodes, exclude_nodes
+        return include_nodes, exclude_nodes, explicit_nodes
 
     def _node_scope_clause(self, ref_id, node_type):
         ref_row = self._ref_rows_map.get(int(ref_id))

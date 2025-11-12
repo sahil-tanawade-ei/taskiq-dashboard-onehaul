@@ -106,6 +106,19 @@
         "allowed": true
       }
     }
+  },
+  "list_tenant_commodity_group_mapping": {
+    "method": "POST",
+    "description": "List all tenant commodity group mappings",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 
