@@ -23,7 +23,7 @@ case "${1:-}" in
     ;;
   worker)
     echo "⚙️ Starting Celery worker..."
-    exec celery -A celery_worker worker --loglevel=info
+    exec  exec celery -A celery_worker worker --loglevel=info --concurrency=1
     ;;
   flower)
     echo "🌸 Starting Celery Flower on port 5555..."
