@@ -121,7 +121,6 @@ class TenantCommodityMappingRepository(BaseRepository):
         self, dtos: list[CreateTenantCommodityMapping]
     ) -> list[TenantCommodityMappingRead]:
         try:
-            breakpoint()
             mappings = [TenantCommodityMapping(**dto.to_dict()) for dto in dtos]
             self.db_session.add_all(mappings)
             await self.db_session.flush()
