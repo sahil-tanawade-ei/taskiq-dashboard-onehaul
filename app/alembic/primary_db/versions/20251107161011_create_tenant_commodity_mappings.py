@@ -27,7 +27,6 @@ def upgrade() -> None:
     sa.Column('parent_tenant_commodity_id', sa.Integer(), nullable=False),
     sa.Column('child_tenant_commodity_id', sa.Integer(), nullable=False),
     sa.Column('state', sa.String(), nullable=False),
-    sa.Column('display_state', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('is_deleted', sa.Boolean(), server_default=sa.text('false'), nullable=False),

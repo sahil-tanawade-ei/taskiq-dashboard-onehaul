@@ -11,6 +11,7 @@ from app.services.commodities.schemas.tenant_commodity_mapping_schema import (
     TenantCommodityMappingRead,
     TenantCommodityMappingUpdate,
 )
+from app.services.commodities.schemas.create_tenant_commodity_mapping import CreateTenantCommodityMapping
 
 
 class TenantCommodityMappingRepository(BaseRepository):
@@ -117,9 +118,10 @@ class TenantCommodityMappingRepository(BaseRepository):
             ) from e
 
     async def bulk_create_mappings(
-        self, dtos: list[TenantCommodityMappingCreate]
+        self, dtos: list[CreateTenantCommodityMapping]
     ) -> list[TenantCommodityMappingRead]:
         try:
+            breakpoint()
             mappings = [TenantCommodityMapping(**dto.to_dict()) for dto in dtos]
             self.db_session.add_all(mappings)
             await self.db_session.flush()
@@ -135,6 +137,6 @@ class TenantCommodityMappingRepository(BaseRepository):
         return query.where(TenantCommodityMapping.state == state)
 
     @staticmethod
-    def apply_display_state_filter(query: Select, display_state: int) -> Select:
+    def apply_display_state_filter(query: Select, display_state: str) -> Select:
         return query.where(TenantCommodityMapping.display_state == display_state)
 
