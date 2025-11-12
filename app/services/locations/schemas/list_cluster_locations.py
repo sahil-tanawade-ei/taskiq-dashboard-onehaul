@@ -10,8 +10,10 @@ class DirectFilterFields(BaseSchema):
 class IndirectFilterFields(BaseSchema):
     except_ids: int | list[int] | None = None
     search_query: str | None = None
-    country_id: int | None = None
+    locality_id: int | None = None
     region_id: int | None = None
+    sub_region_id: int | None = None
+    country_id: int | None = None
     cluster_id: int | None = None
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
