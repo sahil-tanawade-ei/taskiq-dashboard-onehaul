@@ -40,10 +40,10 @@ TARGETS = {
     # Add your target credentials below. Keys become the option names presented to the user.
     'local_utility_db': {
         'db_name': 'postgres',
-        'db_user': 'postgres',
+        'db_user': 'utility_user',
         'db_password': 'pass123',
         'db_host': '127.0.0.1',
-        'db_port': 5432,
+        'db_port': 5433,
     },
     'local_primary_db': {
         'db_name': 'onehaul_utility',
@@ -111,7 +111,7 @@ def choose_from_list(prompt, items):
 
 
 def check_tools():
-    for tool in ('pg_dump', 'psql'):
+    for tool in ('pg_dump', 'psql', 'pg_restore'):
         if not shutil.which(tool):
             print(f"Error: required tool '{tool}' not found in PATH. Please install PostgreSQL client tools.")
             return False
@@ -119,12 +119,21 @@ def check_tools():
 
 
 def run_pg_dump(conn, out_file, extra_args=None):
-    """Run pg_dump with optional extra_args (list of strings).
+    """Run pg_dump with optional extra_args (list of strings).    By default this enforces plain SQL output (--format=plain) so the produced file can be restored with psql.
+    If the caller supplies a format flag ('-F' or '--format') in extra_args, that will be respected.
     extra_args can include flags like '--schema-only', '-t table', '--exclude-table table', etc.
     """
     env = os.environ.copy()
     if conn.get('db_password'):
         env['PGPASSWORD'] = conn['db_password']
+
+    # Ensure extra_args is a list
+    extra_args = list(extra_args or [])
+
+    # If user didn't specify a format, prefer plain SQL so psql can restore it directly
+    if not any(a == '-F' or a.startswith('--format') for a in extra_args):
+        extra_args.insert(0, '--format=plain')
+
     cmd = [
         'pg_dump',
         '-h', conn.get('db_host', 'localhost'),
@@ -133,28 +142,64 @@ def run_pg_dump(conn, out_file, extra_args=None):
         '-d', conn.get('db_name', ''),
         '-f', out_file,
     ]
-    if extra_args:
-        # flatten and extend
-        cmd.extend(extra_args)
-    print('\nRunning: ' + ' '.join(cmd))
+    # append extra args after base args
+    cmd.extend(extra_args)
+
+    print('\nRunning pg_dump: ' + ' '.join(cmd))
     result = subprocess.run(cmd, env=env)
+    if result.returncode != 0:
+        print(f"pg_dump exited with code {result.returncode}")
     return result.returncode == 0
 
 
 def run_psql_restore(conn, in_file):
+    """Restore a plain-SQL dump using psql. We pass ON_ERROR_STOP to fail fast on SQL errors.
+    If the file is not plain SQL (custom format), callers should use pg_restore instead.
+    """
     env = os.environ.copy()
     if conn.get('db_password'):
         env['PGPASSWORD'] = conn['db_password']
+
     cmd = [
         'psql',
         '-h', conn.get('db_host', 'localhost'),
         '-p', str(conn.get('db_port', 5432)),
         '-U', conn.get('db_user', ''),
         '-d', conn.get('db_name', ''),
+        '-v', 'ON_ERROR_STOP=1',
         '-f', in_file,
     ]
-    print('\nRunning: ' + ' '.join(cmd))
+    print('\nRunning psql restore: ' + ' '.join(cmd))
     result = subprocess.run(cmd, env=env)
+    if result.returncode != 0:
+        print(f"psql exited with code {result.returncode}")
+    return result.returncode == 0
+
+
+def run_pg_restore(conn, in_file):
+    """Restore a custom-format dump using pg_restore and apply --clean --if-exists --no-owner --no-acl.
+    This will drop existing objects and recreate them from the dump.
+    """
+    env = os.environ.copy()
+    if conn.get('db_password'):
+        env['PGPASSWORD'] = conn['db_password']
+
+    cmd = [
+        'pg_restore',
+        '--clean',
+        '--if-exists',
+        '--no-owner',
+        '--no-acl',
+        '-h', conn.get('db_host', 'localhost'),
+        '-p', str(conn.get('db_port', 5432)),
+        '-U', conn.get('db_user', ''),
+        '-d', conn.get('db_name', ''),
+        in_file,
+    ]
+    print('\nRunning pg_restore: ' + ' '.join(cmd))
+    result = subprocess.run(cmd, env=env)
+    if result.returncode != 0:
+        print(f"pg_restore exited with code {result.returncode}")
     return result.returncode == 0
 
 
@@ -190,7 +235,8 @@ def main():
     # Include db name in filename and sanitize it to avoid problematic characters
     db_name_raw = src_conn.get('db_name', src_key)
     safe_db_name = ''.join(c if (c.isalnum() or c in ('-', '_')) else '_' for c in str(db_name_raw))
-    out_name = f"{safe_db_name}_{timestamp}.sql"
+    # Use .dump extension per request
+    out_name = f"{safe_db_name}_{timestamp}.dump"
     out_path = os.path.join(dump_dir, out_name)
 
     print(f"\nSelected source: {src_key} ({src_conn.get('db_name')})")
@@ -203,10 +249,16 @@ def main():
     while True:
         dtype = input('Enter number [2]: ').strip()
         if dtype == '1':
-            dump_extra_args = ['--schema-only']
+            # For schema-only dumps we use the custom format so we can restore with pg_restore
+            # and apply --clean/--if-exists/--no-owner/--no-acl reliably.
+            dump_extra_args = ['-F', 'c', '--schema-only']
             break
         if dtype in ('', '2'):
             dump_extra_args = []
+            # ask whether we should include DROP statements in the plain SQL dump
+            yn = input('Include DROP statements in the dump (so restore replaces objects)? [y/N]: ').strip().lower()
+            if yn in ('y', 'yes'):
+                dump_extra_args.extend(['--clean', '--no-owner', '--no-acl'])
             break
         print('Please enter 1 or 2.')
 
@@ -255,6 +307,17 @@ def main():
         sys.exit(1)
     print('Dump completed successfully.')
 
+    # Decide whether the dump was created in a custom format (pg_restore) or plain SQL (psql)
+    use_pg_restore = any(a == '-F' or (a.startswith('--format') and 'plain' not in a) for a in dump_extra_args)
+
+    # If we're going to use pg_restore with --clean, warn the user because it's destructive
+    if use_pg_restore:
+        print('\nWARNING: The dump is in a non-plain format and will be restored with pg_restore using --clean; this will drop and recreate objects in the target database.')
+        warn = input('Are you sure you want to continue to restore this dump into the target DB? [y/N]: ').strip().lower()
+        if warn not in ('y', 'yes'):
+            print('Restore aborted by user because of destructive pg_restore settings.')
+            sys.exit(0)
+
     # Prepare targets from embedded TARGETS dict (credentials are stored in this script).
     available_targets = []
     target_keys_present = []
@@ -281,12 +344,17 @@ def main():
         tgt_conn = dbs[tgt_key]
 
     print(f"\nSelected target: {tgt_key} ({tgt_conn.get('db_name')})")
-    proceed = input('Proceed with restore using psql? NOTE: this will execute SQL in the target DB. [y/N]: ').strip().lower()
+    proceed = input('Proceed with restore? NOTE: this will execute changes in the target DB. [y/N]: ').strip().lower()
     if proceed not in ('y', 'yes'):
         print('Restore aborted by user.')
         sys.exit(0)
 
-    ok = run_psql_restore(tgt_conn, out_path)
+    # Choose restore method based on dump format
+    if use_pg_restore:
+        ok = run_pg_restore(tgt_conn, out_path)
+    else:
+        # plain SQL: use psql
+        ok = run_psql_restore(tgt_conn, out_path)
     if not ok:
         print('psql restore failed.')
         sys.exit(1)
@@ -299,10 +367,11 @@ if __name__ == '__main__':
     main()
 
 
-
+#
 # docker run --name local_utility \
 #   -e POSTGRES_PASSWORD=pass123 \
 #   -e POSTGRES_USER=postgres \
 #   -e POSTGRES_DB=postgres \
 #   -p 5432:5432 \
 #   -d postgres:latest
+
