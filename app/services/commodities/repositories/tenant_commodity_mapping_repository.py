@@ -6,13 +6,14 @@ from sqlalchemy.future import select
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
+from app.services.commodities.models.tenant_commodity import TenantCommodity
 from app.services.commodities.schemas.tenant_commodity_mapping_schema import (
     TenantCommodityMappingCreate,
     TenantCommodityMappingRead,
     TenantCommodityMappingUpdate,
 )
 from app.services.commodities.schemas.create_tenant_commodity_mapping import CreateTenantCommodityMapping
-
+from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
 
 class TenantCommodityMappingRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
@@ -138,4 +139,23 @@ class TenantCommodityMappingRepository(BaseRepository):
     @staticmethod
     def apply_display_state_filter(query: Select, display_state: str) -> Select:
         return query.where(TenantCommodityMapping.display_state == display_state)
+    
+    @staticmethod
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        return query.where(
+            TenantCommodity.description.ilike(f"%{search_query}%")
+        )
+
+    @staticmethod
+    def apply_group_type_filter(query: Select, group_type: str | None) -> Select:
+        if not group_type:
+            return query
+
+        level = CommodityLevelMappings[group_type.upper()].value
+
+        query = query.where(
+            TenantCommodity.level == level
+        )
+
+        return query
 
