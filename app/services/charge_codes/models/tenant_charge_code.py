@@ -14,12 +14,15 @@ class TenantChargeCode(PrimaryDbBaseModel):
     name: Mapped[str] = mapped_column(String, nullable=False)
     code: Mapped[str] = mapped_column(String, nullable=False, unique=True)
     description: Mapped[str] = mapped_column(String, nullable=True)
-    applied_at: Mapped[str] = mapped_column(String, nullable=True)
     default_unit: Mapped[str] = mapped_column(String, nullable=False)
     applicable_units: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=True)
     calculation_detail: Mapped[str] = mapped_column(String, nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=False)
     utility_charge_code_id: Mapped[int] = mapped_column(Integer, nullable=True, index=True)
+    tags: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=True)
+    default_currency: Mapped[str] = mapped_column(String, nullable=True)
+    charge_category: Mapped[str] = mapped_column(String, nullable=True)
+    alternate_short_codes: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=True)
 
     services: Mapped[list["TenantChargeCodeService"]] = relationship(
         "TenantChargeCodeService", back_populates="tenant_charge_code"

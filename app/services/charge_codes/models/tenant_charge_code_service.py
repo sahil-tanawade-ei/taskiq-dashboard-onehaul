@@ -13,15 +13,14 @@ class TenantChargeCodeService(PrimaryDbBaseModel):
     id: Mapped[int] = mapped_column(primary_key=True)
     tenant_charge_code_id: Mapped[int] = mapped_column(ForeignKey("tenant_charge_codes.id"), nullable=False, index=True)
     service_type: Mapped[str] = mapped_column(String, nullable=False)
-    service_charge_type: Mapped[str] = mapped_column(String, nullable=False)
-    service_charge_tag: Mapped[str] = mapped_column(String, nullable=True)
-    is_default_service_charge: Mapped[bool] = mapped_column(Boolean, default=False)
-    is_mandatory: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    service_charge_type: Mapped[str] = mapped_column(String, nullable=True)
+    is_mandatory: Mapped[bool] = mapped_column(Boolean, default=False)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
     utility_charge_code_service_id: Mapped[int] = mapped_column(Integer, nullable=True, index=True)
-    default_currency: Mapped[str] = mapped_column(String, nullable=True)
-    transportation_mode: Mapped[str] = mapped_column(String, nullable=True)
-    applicable_at: Mapped[str] = mapped_column(String, nullable=True)
+    applicability: Mapped[str] = mapped_column(String, nullable=True)
+
+    #####relationship
+
     tenant_charge_code: Mapped["TenantChargeCode"] = relationship("TenantChargeCode", back_populates="services")
 
     def __repr__(self) -> str:

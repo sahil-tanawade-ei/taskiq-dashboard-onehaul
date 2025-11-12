@@ -15,6 +15,10 @@ class BaseTenantChargeCode(BaseSchema):
     calculation_detail: str | None = None
     applied_at: ChargeCodeApplicability | None = None
     utility_charge_code_id: int | None = None
+    tags: list[str] | None = None
+    default_currency: str | None = None
+    charge_category: str | None = None
+    alternate_short_codes: list[str] | None = None
 
 
 class TenantChargeCodeCreate(BaseTenantChargeCode):
@@ -30,6 +34,7 @@ class TenantChargeCodeRead(BaseTenantChargeCode):
     id: int
     state: TenantChargeCodeState
 
+
 class TenantChargeCodeSummaryRead(BaseSchema):
     id: int
     name: str
@@ -37,3 +42,9 @@ class TenantChargeCodeSummaryRead(BaseSchema):
     code: str
     applicable_units: list[ApplicableUnitTypes]
     default_unit: ApplicableUnitTypes
+    utility_charge_code_id: int | None = None
+    tags: list[str] | None = None
+    default_currency: str | None = None
+    charge_category: str | None = None
+    alternate_short_codes: list[str] | None = None
+
