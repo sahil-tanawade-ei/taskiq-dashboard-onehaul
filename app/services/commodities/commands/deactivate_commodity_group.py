@@ -22,5 +22,5 @@ class DeactivateCommoodityGroup(AsyncBaseCommand):
             raise AppValidationError("Group not found.")
 
         deleted_commodity_group = await self.commodity_group_repo.mark_as_inactive(commodity_group)
-        breakpoint()
+
         return DeactivateCommodityGroupResponse.model_validate({"commodity_group_id": deleted_commodity_group.id})

@@ -37,6 +37,7 @@ class ListAvailableLocationsForClusters(AsyncBaseCommand):
                 )
             )
             .options(
+                selectinload(TenantLocation.locality),
                 selectinload(TenantLocation.region),
                 selectinload(TenantLocation.sub_region),
                 selectinload(TenantLocation.country),
