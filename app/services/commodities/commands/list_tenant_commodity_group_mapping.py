@@ -30,13 +30,14 @@ class ListTenantCommodityGroupMapping(AsyncBaseCommand):
         self.current_entity_id = request.state.current_tenant_entity_id
 
     async def execute(self) -> ListTenantCommodityGroupMappingsResponseDto:
+        group_id = self.request_dto.id or None
         filters = self.request_dto.filters or {}
         page = max(self.request_dto.page, 1)
         page_limit = self.request_dto.page_limit
         sort_by = self.request_dto.sort_by or "created_at"
         sort_order = self.request_dto.sort_order or "desc"
 
-        base_conditions = [TenantCommodityMapping.is_deleted == False]
+        base_conditions = [and_(TenantCommodityMapping.is_deleted == False, TenantCommodityMapping.tenant_commodity_group_id == group_id)]
         base_join_condition = TenantCommodityMapping.child_tenant_commodity_id == TenantCommodity.id
 
         query = (
