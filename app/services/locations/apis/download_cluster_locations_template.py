@@ -8,6 +8,7 @@ from app.constants.enums.location_enums import (
     SeaportHeaders,
     PostalCodeHeaders,
     ICDHeaders,
+    LocalityHeaders,
     ClusterLocationTypes,
 )
 from app.services.locations.commands.list_cluster_locations import ListClusterLocations
@@ -33,6 +34,7 @@ async def download_cluster_locations_template(
         ClusterLocationTypes.SEAPORT.value: [header.value for header in SeaportHeaders],
         ClusterLocationTypes.ICD.value: [header.value for header in ICDHeaders],
         ClusterLocationTypes.POSTAL_CODE.value: [header.value for header in PostalCodeHeaders],
+        ClusterLocationTypes.LOCALITY.value: [header.value for header in LocalityHeaders],
     }
 
     try:
