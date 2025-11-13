@@ -44,6 +44,8 @@ class ImportChargeCodesFromUtility(AsyncBaseCommand):
                 "page_limit": MaxPageLimit.MAX
             }
         )
+
+
         utility_charge_codes = await ListChargeCodes(request_dto=list_charge_code_dto).run()
 
         utility_charge_codes = utility_charge_codes.to_dict()
@@ -53,7 +55,6 @@ class ImportChargeCodesFromUtility(AsyncBaseCommand):
     async def _import_utility_charge_codes(
             self, charge_codes: list[dict[str, Any]]
     ) -> ImportChargeCodesFromUtilityResponse:
-
         for charge_code in charge_codes:
             charge_code["utility_charge_code_id"] = charge_code["id"]
             dto = CreateTenantChargeCodeRequest.model_validate(charge_code)

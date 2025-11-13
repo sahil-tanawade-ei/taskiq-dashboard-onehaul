@@ -1,7 +1,7 @@
 from collections.abc import Callable, Sequence
 from enum import Enum
 from typing import Any
-from sqlalchemy import Row, RowMapping, Select, asc, desc, func, ARRAY
+from sqlalchemy import Row, RowMapping, Select, asc, desc, func, ARRAY, exists
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import Load, joinedload, selectinload
@@ -25,6 +25,15 @@ class BaseRepository:
     async def execute_query(self, query: Select) -> Sequence[Row[Any] | RowMapping | Any]:
         result = await self.db_session.execute(query)
         return result.scalars().all()
+
+    async def exists(self, column_name: str, value: Any) -> bool:
+        column = self._get_column(column_name)
+        model = self._get_model()
+
+        query = select(exists().where(column == value))
+        result = await self.db_session.execute(query)
+        return result.scalar()
+
 
     def apply_direct_filter(self, query: Select, filters: Any, allowed_fields: list[str]) -> Select:
         if not filters:

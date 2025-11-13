@@ -12,12 +12,10 @@ class BaseTenantChargeCode(BaseSchema):
     code: str
     applicable_units: list[ApplicableUnitTypes]
     default_unit: ApplicableUnitTypes
-    calculation_detail: str | None = None
-    applied_at: ChargeCodeApplicability | None = None
     utility_charge_code_id: int | None = None
     tags: list[str] | None = None
-    default_currency: str | None = None
     charge_category: str | None = None
+    tenant_entity_ids: list[int] | None = None
     alternate_short_codes: list[str] | None = None
 
 

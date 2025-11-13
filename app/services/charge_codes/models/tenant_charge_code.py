@@ -23,7 +23,7 @@ class TenantChargeCode(PrimaryDbBaseModel):
     default_currency: Mapped[str] = mapped_column(String, nullable=True)
     charge_category: Mapped[str] = mapped_column(String, nullable=True)
     alternate_short_codes: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=True)
-
+    tenant_entity_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), nullable=True)
     services: Mapped[list["TenantChargeCodeService"]] = relationship(
         "TenantChargeCodeService", back_populates="tenant_charge_code"
     )
