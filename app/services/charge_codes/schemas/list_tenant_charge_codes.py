@@ -6,6 +6,7 @@ from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCod
 from app.services.charge_codes.schemas.tenant_charge_code_service import (
     TenantChargeCodeServiceSummaryRead,
 )
+from app.services.tenant.schemas.tenant_entity import TenantEntityRead
 
 
 class DirectFilterFields(BaseSchema):
@@ -32,13 +33,17 @@ class TypesensePagination(BaseSchema):
     page_limit: int
     total_pages: int
 
+
 class ListTenantChargeCodesRequestDto(BaseListRequestDto):
     filters: AllowedFilterFields | None = None
     sort_by: str | None = None
     sort_order: str | None = None
+    entity_data_required: bool = False
     typesense_pagination: list[TypesensePagination] | None = None
 
+
 class ListTenantChargeCodeServices(TenantChargeCodeRead):
+    tenant_entities: list[TenantEntityRead] | None = None
     services: list[TenantChargeCodeServiceSummaryRead] | None = None
 
 
