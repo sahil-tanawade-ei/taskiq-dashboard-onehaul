@@ -45,16 +45,6 @@ class TenantChargeCodeRepository(BaseRepository):
             message = "Failed to fetch tenant charge code ids"
             raise AppDatabaseError(message=message, details={"error": str(e)}) from e
 
-    async def exists_by_code(self, code: str) -> bool:
-        try:
-            query = select(func.count(self._get_column('id'))).where(TenantChargeCode.code == code)
-
-        except SQLAlchemyError as e:
-            raise AppDatabaseError(
-                message="Failed to check tenant charge code existence",
-                details={"error": str(e)}
-            ) from e
-
     async def fetch_mandatory_service_charge_codes(self):
         try:
             query = (

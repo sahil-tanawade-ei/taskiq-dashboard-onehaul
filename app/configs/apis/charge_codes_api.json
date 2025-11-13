@@ -62,6 +62,15 @@
     "method": "POST",
     "description": "Search Charge Codes using Typesense",
     "access_type": "public"
+  },
+  "charge_code_exists": {
+    "method": "GET",
+    "description": "Check if a tenant charge code exists by code",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
-

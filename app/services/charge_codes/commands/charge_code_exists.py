@@ -5,21 +5,17 @@ from app.services.charge_codes.repositories.tenant_charge_code_repository import
     TenantChargeCodeRepository,
 )
 
+from app.services.charge_codes.schemas.charge_code_exists_schema import ChargeCodeExistsRequest, \
+    ChargeCodeExistsResponse
+
 
 class ChargeCodeExists(AsyncBaseCommand):
 
-    def __init__(self, db_session: AsyncSession, code: str):
+    def __init__(self, db_session: AsyncSession, request_dto: ChargeCodeExistsRequest):
         super().__init__(db_session)
-        self.code = code
         self.charge_code_repo = TenantChargeCodeRepository(db_session=db_session)
+        self.request_dto = request_dto
 
-    async def execute(self) -> bool:
-        """Return True if a TenantChargeCode with the provided code exists, otherwise False."""
-        return await self.charge_code_repo.exists_by_code(self.code)
-
-
-async def charge_code_exists(db_session: AsyncSession, code: str) -> bool:
-    """Convenience helper that runs the command and returns the boolean result."""
-    cmd = ChargeCodeExists(db_session=db_session, code=code)
-    return await cmd.execute()
-
+    async def execute(self) -> ChargeCodeExistsResponse:
+        response = await self.charge_code_repo.exists('code', self.request_dto.code)
+        return ChargeCodeExistsResponse(exists=response)
