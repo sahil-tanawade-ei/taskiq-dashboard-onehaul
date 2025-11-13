@@ -50,6 +50,11 @@ class CreateClusterMethod(enum.Enum):
 class PostalCodeHeaders(enum.Enum):
     PLACE_NAME = "place name"
     POSTAL_CODE = "postal code"
+    CITY_NAME = "city name"
+    SUB_REGION_NAME = "district / county"
+    REGION_NAME = "state / province"
+    COUNTRY_NAME = "country"
+
     
 class SeaportHeaders(enum.Enum):
     PLACE_NAME = "place name"
@@ -61,4 +66,9 @@ class ICDHeaders(enum.Enum):
     UNLO_CODE = "unlo code"
     POSTAL_CODE = "postal code"
 
+class LocalityHeaders(enum.Enum):
+    LOCALITY_NAME = "city name"
+    SUB_REGION_NAME = "district / county"
+    REGION_NAME = "state / province"
+    COUNTRY_NAME = "country"
 
