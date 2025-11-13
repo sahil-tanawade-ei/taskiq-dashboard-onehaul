@@ -1,22 +1,9 @@
-from utility_app.constants.enums.charge_code_enums import (
-    ApplicableUnitTypes,
-    ChargeCodeApplicability,
-)
-
-from app.constants.enums.charge_code_enums import TenantChargeCodeState
-from app.extensions.base_schema import BaseSchema
+from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeCreate, TenantChargeCodeRead
+from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceCreate
 
 
-class CreateTenantChargeCodeRequest(BaseSchema):
-    name: str
-    description: str
-    code: str
-    applicable_units: list[ApplicableUnitTypes]
-    default_unit: ApplicableUnitTypes
-    calculation_detail: str | None = None
-    applied_at: ChargeCodeApplicability | None = None
-    utility_charge_code_id: int | None = None
-    state: TenantChargeCodeState = TenantChargeCodeState.ACTIVE
+class CreateTenantChargeCodeRequest(TenantChargeCodeCreate):
+    charge_code_services: list[TenantChargeCodeServiceCreate]
 
-class CreateTenantChargeCodeResponse(CreateTenantChargeCodeRequest):
+class CreateTenantChargeCodeResponse(TenantChargeCodeRead):
     id: int

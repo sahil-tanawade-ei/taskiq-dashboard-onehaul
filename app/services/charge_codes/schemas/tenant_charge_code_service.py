@@ -1,3 +1,6 @@
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability, ServiceChargeType
+from utility_app.constants.enums.global_enums import ServiceType
+
 from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState
 from app.extensions.base_schema import BaseSchema
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
@@ -5,24 +8,23 @@ from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCod
 
 class BaseTenantChargeCodeService(BaseSchema):
     tenant_charge_code_id: int
-    service_type: str
-    service_charge_type: str
-    service_charge_tag: str | None = None
+    service_type: ServiceType
+    service_charge_type: ServiceChargeType | None = None
     utility_charge_code_service_id: int | None = None
     is_mandatory: bool | None = None
-    is_default_service_charge: bool | None = None
     utility_charge_code_id: int | None = None
-    default_currency: str | None = None
-    transportation_mode: str | None = None
-    applicable_at: str | None = None
+    applicability: ChargeCodeApplicability | None = None
+
 
 class TenantChargeCodeServiceCreate(BaseTenantChargeCodeService):
+    tenant_charge_code_id: int | None = None
     state: TenantChargeCodeServiceState = TenantChargeCodeServiceState.ACTIVE
 
 
 class TenantChargeCodeServiceRead(BaseTenantChargeCodeService):
     id: int
     state: TenantChargeCodeServiceState
+
 
 class TenantChargeCodeServiceSummaryRead(BaseSchema):
     id: int

@@ -1,6 +1,6 @@
 from typing import cast
 
-from sqlalchemy import Select, or_
+from sqlalchemy import Select, or_, func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
 
