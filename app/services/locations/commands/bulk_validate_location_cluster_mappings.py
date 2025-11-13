@@ -158,8 +158,8 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         return row
 
     async def validate_location(self, row, new_df) -> None:
-        search_type = LocationType.POSTAL_CODE.value if LocationType.POSTAL_CODE.value in self.cluster_location_type else LocationType.FACILITY.value
-        facility_type = self.cluster_location_type if LocationType.POSTAL_CODE.value not in self.cluster_location_type else None
+        search_type = self.cluster_location_type if (LocationType.POSTAL_CODE.value or LocationType.LOCALITY.value) in self.cluster_location_type else LocationType.FACILITY.value
+        facility_type = self.cluster_location_type if (LocationType.POSTAL_CODE.value or LocationType.LOCALITY.value) not in self.cluster_location_type else None
         place_name = row.get("place_name") or ""
         postal_code = row.get("postal_code") or ""
         unlo_code = row.get("unlo_code") or ""

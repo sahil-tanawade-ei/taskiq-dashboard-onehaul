@@ -15,6 +15,7 @@ class ClusterLocationTypes(enum.Enum):
     ICD = "icd"
     SEAPORT = "seaport"
     POSTAL_CODE = "postal_code"
+    LOCALITY = "locality"
     
 class ClusterMapping(enum.Enum):
     ACTIVE = "active"
