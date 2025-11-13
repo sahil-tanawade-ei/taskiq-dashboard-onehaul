@@ -172,17 +172,21 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         if self.cluster_location_type == LocationType.LOCALITY.value and not locality_name:
             return self._add_row_error(row, "location_error", None, "City Name is Mandatory", None)
 
+        if self.cluster_location_type == LocationType.POSTAL_CODE.value and not postal_code:
+            return self._add_row_error(row, "location_error", None, "Postal Code is Mandatory", None)
+
         if is_geo and not country_name:
             return self._add_row_error(row, "location_error", None, "Country Name is Mandatory", None)
 
         if self.cluster_location_type in (LocationFacilityType.SEAPORT.value, LocationFacilityType.ICD.value) and not unlo_code:
             return self._add_row_error(row, "location_error", None, "UNLO Code is Mandatory", None)
-
-        if not (place_name or postal_code or unlo_code):
-            return self._add_row_error(row, "location_error", None, "Empty Row no values", None)
-
+        
         parts = [p for p in (place_name, postal_code, unlo_code, locality_name, sub_region_name, region_name, country_name) if p]
         val = " ".join(parts).strip()
+
+        if not parts:
+            return self._add_row_error(row, "location_error", None, "Empty Row no values", None)
+
 
         filters = {"search_query": val, "type": search_type, "facility_type": facility_type}
         loc = await self._search_location(filters)
