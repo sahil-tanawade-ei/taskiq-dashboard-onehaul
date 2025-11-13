@@ -72,5 +72,15 @@
         "allowed": true
       }
     }
+  },
+  "get_charge_code_labels": {
+    "method": "GET",
+    "description": "Fetch the labels to display on FE",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

@@ -1,11 +1,12 @@
 
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
-
+from app.constants.enums.tenant_enums import TenantEntityState
 
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     short_name: str | None = None
     tenant_id: int | None = None
+    state: TenantEntityState | None = None
 
 
 class IndirectFilterFields(BaseSchema):

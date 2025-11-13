@@ -34,5 +34,6 @@ class TenantChargeCodeServiceSummaryRead(BaseSchema):
     is_mandatory: bool | None = None
 
 
+
 class TenantChargeCodeServiceWithChargeRead(TenantChargeCodeServiceRead):
     tenant_charge_code: TenantChargeCodeRead
