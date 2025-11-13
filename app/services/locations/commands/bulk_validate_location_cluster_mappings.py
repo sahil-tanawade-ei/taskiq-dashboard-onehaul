@@ -59,7 +59,6 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
 
                     new_df = pd.concat([new_df, pd.DataFrame([row_copy])], ignore_index=True)
 
-            # If dataframe is empty, update session to FAILED and commit immediately
             if new_df.empty:
                 if self.request_dto.cluster_session_id:
                     update_dto = UpdateClusterLocationSessionRequest.model_validate(
@@ -158,39 +157,44 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         return row
 
     async def validate_location(self, row, new_df) -> None:
-        search_type = LocationType.POSTAL_CODE.value if LocationType.POSTAL_CODE.value in self.cluster_location_type else LocationType.FACILITY.value
-        facility_type = self.cluster_location_type if LocationType.POSTAL_CODE.value not in self.cluster_location_type else None
-        place_name = row.get("place_name") or ""
-        postal_code = row.get("postal_code") or ""
-        unlo_code = row.get("unlo_code") or ""
+        is_geo = self.cluster_location_type in (LocationType.POSTAL_CODE.value, LocationType.LOCALITY.value)
+        search_type = self.cluster_location_type if is_geo else LocationType.FACILITY.value
+        facility_type = None if is_geo else self.cluster_location_type
 
-        if (not place_name) and (not postal_code) and (not unlo_code):
+        place_name = (row.get("place_name") or "").strip()
+        postal_code = (row.get("postal_code") or "").strip()
+        unlo_code = (row.get("unlo_code") or "").strip()
+        locality_name = (row.get("locality_name") or "").strip()
+        sub_region_name = (row.get("sub_region_name") or "").strip()
+        region_name = (row.get("region_name") or "").strip()
+        country_name = (row.get("country_name") or "").strip()
+
+        if self.cluster_location_type == LocationType.LOCALITY.value and not locality_name:
+            return self._add_row_error(row, "location_error", None, "City Name is Mandatory", None)
+
+        if self.cluster_location_type == LocationType.POSTAL_CODE.value and not postal_code:
+            return self._add_row_error(row, "location_error", None, "Postal Code is Mandatory", None)
+
+        if is_geo and not country_name:
+            return self._add_row_error(row, "location_error", None, "Country Name is Mandatory", None)
+
+        if self.cluster_location_type in (LocationFacilityType.SEAPORT.value, LocationFacilityType.ICD.value) and not unlo_code:
+            return self._add_row_error(row, "location_error", None, "UNLO Code is Mandatory", None)
+        
+        parts = [p for p in (place_name, postal_code, unlo_code, locality_name, sub_region_name, region_name, country_name) if p]
+        val = " ".join(parts).strip()
+
+        if not parts:
             return self._add_row_error(row, "location_error", None, "Empty Row no values", None)
 
-        if not place_name:
-            return self._add_row_error(row, "location_error", place_name or None, "Place Name is Mandatory", None)
-
-        val_parts = []
-        if place_name:
-            val_parts.append(str(place_name))
-        if postal_code:
-            val_parts.append(str(postal_code))
-        if unlo_code:
-            val_parts.append(str(unlo_code))
-        val = " ".join(val_parts).strip()
 
         filters = {"search_query": val, "type": search_type, "facility_type": facility_type}
         loc = await self._search_location(filters)
 
-        if loc.get("main_location"):
-            main = loc["main_location"]
+        main = loc.get("main_location")
+        if main:
             loc_id = main.get("id")
-
-            existing_ids = set()
-            if not new_df.empty and "location_id" in new_df.columns:
-                for v in new_df["location_id"].dropna().tolist():
-                    existing_ids.add(str(v))
-
+            existing_ids = set(str(v) for v in (new_df["location_id"].dropna().tolist() if (hasattr(new_df, "empty") and not new_df.empty and "location_id" in new_df.columns) else []))
             if loc_id is not None and str(loc_id) in existing_ids:
                 return self._add_row_error(row, "location_error", val, f"Duplicate location {val} found in file", None)
 
