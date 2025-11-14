@@ -157,22 +157,33 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         return row
 
     async def validate_location(self, row, new_df) -> None:
-        is_geo = self.cluster_location_type in (LocationType.POSTAL_CODE.value, LocationType.LOCALITY.value)
-        search_type = self.cluster_location_type if is_geo else LocationType.FACILITY.value
-        facility_type = None if is_geo else self.cluster_location_type
+        geo_types = {
+            LocationType.POSTAL_CODE.value,
+            LocationType.LOCALITY.value,
+        }
+
+        is_geo = any(t in geo_types for t in self.cluster_location_type)
+
+        search_type = (
+            self.cluster_location_type if is_geo else LocationType.FACILITY.value
+        )
+
+        facility_type = (
+            None if is_geo else self.cluster_location_type
+        )
 
         place_name = (row.get("place_name") or "").strip()
-        postal_code = (row.get("postal_code") or "").strip()
+        postal_code = str(row.get("postal_code")) if row.get("postal_code") else ''
         unlo_code = (row.get("unlo_code") or "").strip()
         locality_name = (row.get("locality_name") or "").strip()
         sub_region_name = (row.get("sub_region_name") or "").strip()
         region_name = (row.get("region_name") or "").strip()
-        country_name = (row.get("country_name") or "").strip()
+        country_name = (row.get("country_name") or row.get("country") or "").strip()
 
-        if self.cluster_location_type == LocationType.LOCALITY.value and not locality_name:
+        if LocationType.LOCALITY.value in self.cluster_location_type and not locality_name:
             return self._add_row_error(row, "location_error", None, "City Name is Mandatory", None)
 
-        if self.cluster_location_type == LocationType.POSTAL_CODE.value and not postal_code:
+        if LocationType.POSTAL_CODE.value in self.cluster_location_type and not postal_code:
             return self._add_row_error(row, "location_error", None, "Postal Code is Mandatory", None)
 
         if is_geo and not country_name:
