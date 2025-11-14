@@ -34,13 +34,11 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         csv_manager = CSVManager()
         read_file = ReadFile(self.request_dto.csv_url)
         new_df = pd.DataFrame()
-
         total_errors = 0
         total_auto_detections = 0
 
         try:
             file_data = read_file.read_csv_in_batches(chunksize=50)
-
             for chunk in file_data:
                 batch = self._prepare_batch(chunk)
                 for idx, row in batch.iterrows():
@@ -173,14 +171,15 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         )
 
         place_name = (row.get("place_name") or "").strip()
+        city_name = (row.get("city_name") or "").strip()
         postal_code = str(row.get("postal_code")) if row.get("postal_code") else ''
         unlo_code = (row.get("unlo_code") or "").strip()
         locality_name = (row.get("locality_name") or "").strip()
-        sub_region_name = (row.get("sub_region_name") or "").strip()
-        region_name = (row.get("region_name") or "").strip()
+        sub_region_name = (row.get("district_/_county") or "").strip()
+        region_name = (row.get("state_/_province") or "").strip()
         country_name = (row.get("country_name") or row.get("country") or "").strip()
-
-        if LocationType.LOCALITY.value in self.cluster_location_type and not locality_name:
+            
+        if LocationType.LOCALITY.value in self.cluster_location_type and not city_name:
             return self._add_row_error(row, "location_error", None, "City Name is Mandatory", None)
 
         if LocationType.POSTAL_CODE.value in self.cluster_location_type and not postal_code:
@@ -192,14 +191,31 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         if self.cluster_location_type in (LocationFacilityType.SEAPORT.value, LocationFacilityType.ICD.value) and not unlo_code:
             return self._add_row_error(row, "location_error", None, "UNLO Code is Mandatory", None)
         
-        parts = [p for p in (place_name, postal_code, unlo_code, locality_name, sub_region_name, region_name, country_name) if p]
+        parts = [p for p in (city_name ,place_name, postal_code, unlo_code) if p]
         val = " ".join(parts).strip()
-
+        
         if not parts:
             return self._add_row_error(row, "location_error", None, "Empty Row no values", None)
 
 
-        filters = {"search_query": val, "type": search_type, "facility_type": facility_type}
+        filters = {"search_query": val}
+        
+        if facility_type: 
+            facility = {"facility_type": facility_type}
+            filters.update(facility)
+        if search_type: 
+            search_type = {"type": search_type}
+            filters.update(search_type)
+        # if country_name: 
+        #     country = {"country_name": country_name}
+        #     filters.update(country)
+        if region_name: 
+            region = {"region_name": region_name}
+            filters.update(region)
+        if sub_region_name: 
+            sub_region = {"sub_region_name": sub_region_name}
+            filters.update(sub_region)
+            
         loc = await self._search_location(filters)
 
         main = loc.get("main_location")
