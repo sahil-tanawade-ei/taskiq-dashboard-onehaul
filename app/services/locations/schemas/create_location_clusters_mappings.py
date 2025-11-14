@@ -26,6 +26,7 @@ class CreateLocationClusterMappingRequestDto(BaseSchema):
     location_ids: list[int] | None = None
     state: CreateCluster | None = None
     filters: AllowedFilterFields | None = None
+    session_id: int | None = None
     # addition_mode: CreateClusterMethod | None = CreateClusterMethod.MANUAL
     
 class CreateLocationClusterMappingResponseDto(BaseSchema):
