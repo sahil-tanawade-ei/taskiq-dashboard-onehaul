@@ -39,7 +39,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
         filters = self.request_dto.filters
         object_id = int(dto.id)
         location_ids: set[int] = set()
-        session_id = self.request_dto.session_id.id if self.request_dto.session_id else None
+        session_id = self.request_dto.session_id if self.request_dto.session_id else None
         try:
             if dto.location_ids:
                 for loc_id in dto.location_ids:
