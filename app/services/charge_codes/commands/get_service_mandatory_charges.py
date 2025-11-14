@@ -24,7 +24,6 @@ class GetServiceMandatoryCharges(AsyncBaseCommand):
 
     async def execute(self) -> GetServiceMandatoryChargesResponse:
         response_dtos = []
-
         for dto in self.request_dto:
             response_dto = await self._get_mandatory_charges(dto)
             response_dtos.append(response_dto)
@@ -41,7 +40,7 @@ class GetServiceMandatoryCharges(AsyncBaseCommand):
             .join(TenantChargeCode.services)
             .where(
                 TenantChargeCodeService.service_type == dto.service_type,
-                TenantChargeCode.applied_at == dto.applicable_at,
+                TenantChargeCodeService.applicability == dto.applicable_at,
                 TenantChargeCodeService.is_mandatory.is_(True),
             )
         )
