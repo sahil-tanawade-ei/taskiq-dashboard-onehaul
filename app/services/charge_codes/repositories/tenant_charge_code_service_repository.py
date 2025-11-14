@@ -1,6 +1,7 @@
 from sqlalchemy import Select, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
@@ -33,7 +34,8 @@ class TenantChargeCodeServiceRepository(BaseRepository):
         except SQLAlchemyError as e:
             raise AppDatabaseError(message="Failed to create charge code service", details={"error": str(e)})
 
-    async def update_tenant_charge_code_service(self, dto: TenantChargeCodeServiceUpdate) -> TenantChargeCodeServiceRead:
+    async def update_tenant_charge_code_service(self,
+                                                dto: TenantChargeCodeServiceUpdate) -> TenantChargeCodeServiceRead:
         charge_code_service = await self.find_by_id(dto.id)
 
         if not charge_code_service:
@@ -61,11 +63,17 @@ class TenantChargeCodeServiceRepository(BaseRepository):
 
     @staticmethod
     def apply_applicable_at_filter(query: Select, search_query: str | list[str]) -> Select:
-        query = query.join(TenantChargeCodeService.tenant_charge_code)
-
         if isinstance(search_query, list):
-            condition = TenantChargeCode.applied_at.in_(search_query)
-        else:
-            condition = TenantChargeCode.applied_at == search_query
+            pass
+        elif isinstance(search_query, str):
+            search_query = [search_query]
+
+        if not search_query:
+            return query
+
+        if ChargeCodeApplicability.BOTH.value not in search_query:
+            search_query = search_query.append(ChargeCodeApplicability.BOTH.value)
+
+        condition = TenantChargeCodeService.applicability.in_(search_query)
 
         return query.where(condition)
