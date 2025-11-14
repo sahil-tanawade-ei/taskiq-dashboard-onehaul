@@ -25,6 +25,10 @@ class TenantChargeCodeCreate(BaseTenantChargeCode):
 
 class TenantChargeCodeUpdate(BaseTenantChargeCode):
     id: int
+    description: str | None = None
+    code: str | None = None
+    applicable_units: list[ApplicableUnitTypes] | None = None
+    default_unit: ApplicableUnitTypes | None = None
     state: TenantChargeCodeState | None = None
 
 

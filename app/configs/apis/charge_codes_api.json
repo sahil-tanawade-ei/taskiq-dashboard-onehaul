@@ -82,5 +82,15 @@
         "allowed": true
       }
     }
+  },
+  "get_tenant_charge_code": {
+    "method": "GET",
+    "description": "Fetch the Tenant Charge Code",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
