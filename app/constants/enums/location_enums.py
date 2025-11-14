@@ -60,12 +60,10 @@ class PostalCodeHeaders(enum.Enum):
 class SeaportHeaders(enum.Enum):
     PLACE_NAME = "place name"
     UNLO_CODE = "unlo code"
-    POSTAL_CODE = "postal code"
     
 class ICDHeaders(enum.Enum):
     PLACE_NAME = "place name"
     UNLO_CODE = "unlo code"
-    POSTAL_CODE = "postal code"
 
 class LocalityHeaders(enum.Enum):
     LOCALITY_NAME = "city name"
