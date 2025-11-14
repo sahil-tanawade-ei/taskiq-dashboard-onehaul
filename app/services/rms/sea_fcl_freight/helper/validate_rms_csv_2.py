@@ -916,7 +916,7 @@ class ValidateRmsCsv2:
             service = charge_code_data.get('service_type')
 
             if service == ServiceType.SEA_FCL_LOCAL.value:
-                service = f"{charge_code_data.get('applied_at')}_{ServiceType.SEA_FCL_LOCAL.value}"
+                service = f"{charge_code_data.get('applicability')}_{ServiceType.SEA_FCL_LOCAL.value}"
 
             code = charge_code_data.get('code')
             code_id = charge_code_data.get('id')
