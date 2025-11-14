@@ -43,7 +43,7 @@ class ListTenantChargeCodesRequestDto(BaseListRequestDto):
     typesense_pagination: list[TypesensePagination] | None = None
 
 
-class ListTenantChargeCodeWithServices(TenantChargeCodeRead):
+class ListTenantChargeCodeWithServices(TenantChargeCodeSummaryRead):
     tenant_entities: list[TenantEntityRead] | None = None
     services: list[TenantChargeCodeServiceSummaryRead] | None = None
     created_by: UserReadSummary | None = None
