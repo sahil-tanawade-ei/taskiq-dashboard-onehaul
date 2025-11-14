@@ -206,9 +206,9 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         if search_type: 
             search_type = {"type": search_type}
             filters.update(search_type)
-        # if country_name: 
-        #     country = {"country_name": country_name}
-        #     filters.update(country)
+        if country_name: 
+            country = {"country_name": country_name}
+            filters.update(country)
         if region_name: 
             region = {"region_name": region_name}
             filters.update(region)
