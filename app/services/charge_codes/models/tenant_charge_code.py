@@ -30,8 +30,10 @@ class TenantChargeCode(PrimaryDbBaseModel):
 
     def __repr__(self) -> str:
         return (
-            f"<ChargeCode(id={self.id}, name='{self.name}', short_code='{self.code}', "
-            f"applicability='{self.applied_at}', default_unit='{self.default_unit}')>"
+            f"<ChargeCode(id={self.id}, name='{self.name}', code='{self.code}', "
+            f"default_unit='{self.default_unit}', "
+            f"applicable_units={self.applicable_units}, "
+            f"state='{self.state}')>"
         )
 
     @validates("default_unit")

@@ -82,5 +82,35 @@
         "allowed": true
       }
     }
+  },
+  "get_tenant_charge_code": {
+    "method": "GET",
+    "description": "Fetch the Tenant Charge Code",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "update_tenant_charge_code": {
+    "method": "PUT",
+    "description": "Update an existing tenant charge code",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_tenant_charge_code_tags": {
+    "method": "POST",
+    "description": "List Tenant Charge Code Tags",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

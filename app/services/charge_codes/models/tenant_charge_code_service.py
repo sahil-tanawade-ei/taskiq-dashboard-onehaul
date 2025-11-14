@@ -25,10 +25,16 @@ class TenantChargeCodeService(PrimaryDbBaseModel):
 
     def __repr__(self) -> str:
         return (
-            f"<ChargeCodeService(id={self.id}, tenant_charge_code_id={self.tenant_charge_code_id}, "
-            f"service_type='{self.service_type}', service_charge_type='{self.service_charge_type}', "
-            f"service_charge_tag='{self.service_charge_tag}', "
-            f"is_default_service_charge={self.is_default_service_charge})>"
+            f"<TenantChargeCodeService("
+            f"id={self.id}, "
+            f"tenant_charge_code_id={self.tenant_charge_code_id}, "
+            f"service_type='{self.service_type}', "
+            f"service_charge_type='{self.service_charge_type}', "
+            f"is_mandatory={self.is_mandatory}, "
+            f"state='{self.state}', "
+            f"applicability='{self.applicability}', "
+            f"utility_charge_code_service_id={self.utility_charge_code_service_id}"
+            f")>"
         )
 
     @validates("state")
