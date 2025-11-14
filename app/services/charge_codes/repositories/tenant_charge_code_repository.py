@@ -71,8 +71,8 @@ class TenantChargeCodeRepository(BaseRepository):
                     TenantChargeCodeService.service_type,
                     TenantChargeCode.code,
                     TenantChargeCode.id,
-                    TenantChargeCode.applied_at,
-                    TenantChargeCode.default_unit
+                    TenantChargeCode.default_unit,
+                    TenantChargeCodeService.applicability
                 )
                 .select_from(TenantChargeCode)
                 .join(TenantChargeCodeService, TenantChargeCodeService.tenant_charge_code_id == TenantChargeCode.id)
