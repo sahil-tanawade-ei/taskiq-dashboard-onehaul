@@ -1,6 +1,7 @@
+from datetime import datetime
+
 from app.constants.enums.charge_code_enums import (
     ApplicableUnitTypes,
-    ChargeCodeApplicability,
     TenantChargeCodeState,
 )
 from app.extensions.base_schema import BaseSchema
@@ -17,6 +18,7 @@ class BaseTenantChargeCode(BaseSchema):
     charge_category: str | None = None
     tenant_entity_ids: list[int] | None = None
     alternate_short_codes: list[str] | None = None
+    created_by_id: int | None = None
 
 
 class TenantChargeCodeCreate(BaseTenantChargeCode):
@@ -55,4 +57,7 @@ class TenantChargeCodeSummaryRead(BaseSchema):
     default_currency: str | None = None
     charge_category: str | None = None
     alternate_short_codes: list[str] | None = None
+    created_at: datetime
+    updated_at: datetime
+    state: TenantChargeCodeState
 

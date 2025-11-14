@@ -16,6 +16,7 @@ class BaseTenantChargeCodeService(BaseSchema):
     applicability: ChargeCodeApplicability | None = None
 
 
+
 class TenantChargeCodeServiceCreate(BaseTenantChargeCodeService):
     tenant_charge_code_id: int | None = None
     state: TenantChargeCodeServiceState = TenantChargeCodeServiceState.ACTIVE

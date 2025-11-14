@@ -14,9 +14,8 @@ from app.services.charge_codes.repositories.tenant_charge_code_repository import
 from app.services.charge_codes.schemas.list_tenant_charge_codes import (
     DirectFilterFields,
     IndirectFilterFields,
-    ListTenantChargeCodeServices,
     ListTenantChargeCodesRequestDto,
-    ListTenantChargeCodesResponseDto,
+    ListTenantChargeCodesResponseDto, ListTenantChargeCodeWithServices,
 )
 
 from app.services.tenant.schemas.list_tenant_entities import AllowedFilterFields as TenantEntityAllowedFilterFields
@@ -39,6 +38,7 @@ class ListTenantChargeCodes(AsyncBaseCommand):
 
         query = select(TenantChargeCode).options(
             selectinload(TenantChargeCode.services),
+            selectinload(TenantChargeCode.created_by),
             with_loader_criteria(
                 TenantChargeCodeService,
                 TenantChargeCodeService.state == TenantChargeCodeServiceState.ACTIVE.value
@@ -62,7 +62,7 @@ class ListTenantChargeCodes(AsyncBaseCommand):
 
         tenant_charge_codes = await self.tenant_charge_code_repo.execute_query(query=query)
 
-        data = [ListTenantChargeCodeServices.model_validate(charge_code) for charge_code in tenant_charge_codes]
+        data = [ListTenantChargeCodeWithServices.model_validate(charge_code) for charge_code in tenant_charge_codes]
 
         if self.request_dto.filters.utility_charge_code_id and not (
                 self.request_dto.sort_by or self.request_dto.sort_order):

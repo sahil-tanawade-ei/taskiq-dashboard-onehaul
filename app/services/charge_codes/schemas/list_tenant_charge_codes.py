@@ -2,11 +2,12 @@ from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicabilit
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
-from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
+from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead, TenantChargeCodeSummaryRead
 from app.services.charge_codes.schemas.tenant_charge_code_service import (
     TenantChargeCodeServiceSummaryRead,
 )
 from app.services.tenant.schemas.tenant_entity import TenantEntityRead
+from app.services.users.schemas.user_schema import UserReadSummary
 
 
 class DirectFilterFields(BaseSchema):
@@ -42,10 +43,11 @@ class ListTenantChargeCodesRequestDto(BaseListRequestDto):
     typesense_pagination: list[TypesensePagination] | None = None
 
 
-class ListTenantChargeCodeServices(TenantChargeCodeRead):
+class ListTenantChargeCodeWithServices(TenantChargeCodeRead):
     tenant_entities: list[TenantEntityRead] | None = None
     services: list[TenantChargeCodeServiceSummaryRead] | None = None
+    created_by: UserReadSummary | None = None
 
 
 class ListTenantChargeCodesResponseDto(BaseListResponseDto):
-    data: list[ListTenantChargeCodeServices] | None = None
+    data: list[ListTenantChargeCodeWithServices] | None = None
