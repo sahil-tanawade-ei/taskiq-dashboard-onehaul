@@ -3,8 +3,11 @@ from sqlalchemy.future import select
 from sqlalchemy import func, and_, or_, inspect
 from starlette.requests import Request
 from sqlalchemy.orm import selectinload
+from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
 from app.constants.enums.commodity_enums import TenantCommodityGroupsState
 from app.services.commodities.models.tenant_commodity_groups import TenantCommodityGroups
+from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
+from app.services.commodities.models.tenant_commodity import TenantCommodity
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.commodities.schemas.list_commodity_groups import (
     ListCommodityGroupsRequestDto,
@@ -15,6 +18,9 @@ from app.services.commodities.schemas.list_commodity_groups import (
 )
 from app.services.commodities.repositories.commodity_group_repository import (
     CommodityGroupRepository,
+)
+from app.services.commodities.repositories.tenant_commodity_mapping_repository import (
+    TenantCommodityMappingRepository,
 )
 
 
@@ -28,6 +34,7 @@ class ListCommodityGroups(AsyncBaseCommand):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
         self.repo = CommodityGroupRepository(db_session)
+        self.mapping_repo = TenantCommodityMappingRepository(db_session)
         self.current_entity_id = request.state.current_tenant_entity_id
 
     async def execute(self) -> ListCommodityGroupsResponseDto:
@@ -40,7 +47,6 @@ class ListCommodityGroups(AsyncBaseCommand):
         valid_states = [TenantCommodityGroupsState.ACTIVE.value, TenantCommodityGroupsState.DRAFT.value]
 
         base_conditions = [
-            TenantCommodityGroups.tenant_entity_id == int(self.current_entity_id),
             TenantCommodityGroups.is_deleted == False,
         ]
 
@@ -57,32 +63,35 @@ class ListCommodityGroups(AsyncBaseCommand):
         query = self.repo.apply_indirect_filter(
             query, filters, IndirectFilterFields.model_fields.keys()
         )
+
         total_count = await self.repo.find_total_count_by_query(query)
         query = query.offset((page - 1) * page_limit).limit(page_limit)
         query = self.repo.apply_sorting(query, sort_by, sort_order)
         commodity_groups = await self.repo.execute_query(query)
-
+        group_ids = [g.id for g in commodity_groups if g.id is not None]
 
         mapping_counts = {}
-
-        # if cluster_ids:
-        #     count_q = (
-        #         select(TenantLocationMapping.object_id, func.count().label("mapping_count"))
-        #         .where(
-        #             TenantLocationMapping.object_id.in_(cluster_ids),
-        #             or_(
-        #                 TenantLocationMapping.state.in_(valid_states),
-        #                 and_(
-        #                     TenantLocationMapping.parent_location_id.is_(None),
-        #                     TenantLocationMapping.edit_state.in_(valid_states),
-        #                 ),
-        #             ),
-        #         )
-        #         .group_by(TenantLocationMapping.object_id)
-        #     )
-        #     res = await self.db_session.execute(count_q)
-        #     for object_id, count in res.all():
-        #         mapping_counts[int(object_id)] = int(count)
+        if group_ids:
+            count_q = (
+                select(
+                    TenantCommodityMapping.tenant_commodity_group_id,
+                    func.count().label("mapping_count"),
+                )
+                .select_from(TenantCommodityMapping)
+                .join(
+                    TenantCommodity,
+                    TenantCommodity.id == TenantCommodityMapping.child_tenant_commodity_id,
+                )
+                .where(
+                    TenantCommodityMapping.tenant_commodity_group_id.in_(group_ids),
+                    TenantCommodityMapping.is_deleted == False,
+                    TenantCommodity.level == CommodityLevelMappings.SUB_HEADING.value,
+                )
+                .group_by(TenantCommodityMapping.tenant_commodity_group_id)
+            )
+            res = await self.db_session.execute(count_q)
+            for group_id, cnt in res.all():
+                mapping_counts[int(group_id)] = int(cnt)
 
         data = []
         for commodity in commodity_groups:
@@ -90,7 +99,7 @@ class ListCommodityGroups(AsyncBaseCommand):
             if getattr(commodity, "tenant_commodity", None) is not None:
                 tc = inspect(commodity.tenant_commodity).mapper
                 cols["tenant_commodity"] = {c.key: getattr(commodity.tenant_commodity, c.key) for c in tc.columns}
-            cols["total_hs_codes"] = 0
+            cols["total_hs_codes"] = mapping_counts.get(getattr(commodity, "id", None), 0)
             data.append(ListCommodityGroupsRead.model_validate(cols))
 
         return ListCommodityGroupsResponseDto(
