@@ -9,6 +9,7 @@ from app.services.charge_codes.models.tenant_charge_code_service import TenantCh
 from app.services.charge_codes.schemas.tenant_charge_code_service import (
     TenantChargeCodeServiceCreate,
     TenantChargeCodeServiceRead,
+    TenantChargeCodeServiceUpdate,
 )
 
 
@@ -31,6 +32,23 @@ class TenantChargeCodeServiceRepository(BaseRepository):
             return TenantChargeCodeServiceRead.model_validate(charge_code_service)
         except SQLAlchemyError as e:
             raise AppDatabaseError(message="Failed to create charge code service", details={"error": str(e)})
+
+    async def update_tenant_charge_code_service(self, dto: TenantChargeCodeServiceUpdate) -> TenantChargeCodeServiceRead:
+        charge_code_service = await self.find_by_id(dto.id)
+
+        if not charge_code_service:
+            raise AppDatabaseError(message="Charge code service not found", details={"id": dto.id})
+
+        update_fields = dto.to_dict(exclude_unset=True, exclude={'id'})
+
+        for field, value in update_fields.items():
+            setattr(charge_code_service, field, value)
+
+        try:
+            await self.update_and_flush(charge_code_service)
+            return TenantChargeCodeServiceRead.model_validate(charge_code_service)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(message="Failed to update charge code service", details={"error": str(e)})
 
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:

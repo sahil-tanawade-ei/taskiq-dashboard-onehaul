@@ -23,12 +23,18 @@ class TenantChargeCodeCreate(BaseTenantChargeCode):
     state: TenantChargeCodeState = TenantChargeCodeState.ACTIVE
 
 
-class TenantChargeCodeUpdate(BaseTenantChargeCode):
+class TenantChargeCodeUpdate(BaseSchema):
     id: int
+    name: str | None = None
     description: str | None = None
     code: str | None = None
     applicable_units: list[ApplicableUnitTypes] | None = None
     default_unit: ApplicableUnitTypes | None = None
+    utility_charge_code_id: int | None = None
+    tags: list[str] | None = None
+    charge_category: str | None = None
+    tenant_entity_ids: list[int] | None = None
+    alternate_short_codes: list[str] | None = None
     state: TenantChargeCodeState | None = None
 
 

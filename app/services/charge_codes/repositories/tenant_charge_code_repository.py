@@ -11,6 +11,7 @@ from app.services.charge_codes.models.tenant_charge_code_service import TenantCh
 from app.services.charge_codes.schemas.tenant_charge_code import (
     TenantChargeCodeCreate,
     TenantChargeCodeRead,
+    TenantChargeCodeUpdate,
 )
 
 
@@ -32,6 +33,23 @@ class TenantChargeCodeRepository(BaseRepository):
 
             raise AppDatabaseError(message="Failed to create tenant charge code", details={"error": str(e)})
 
+    async def update_tenant_charge_code(self, dto: TenantChargeCodeUpdate) -> TenantChargeCodeRead:
+        tenant_charge_code = await self.find_by_id(dto.id)
+
+        if not tenant_charge_code:
+            raise AppDatabaseError(message="Tenant charge code not found", details={"id": dto.id})
+
+        update_fields = dto.to_dict(exclude_unset=True, exclude={'id'})
+
+        for field, value in update_fields.items():
+            setattr(tenant_charge_code, field, value)
+
+        try:
+            await self.update_and_flush(tenant_charge_code)
+            return TenantChargeCodeRead.model_validate(tenant_charge_code)
+        except Exception as e:
+            raise AppDatabaseError(message="Failed to update tenant charge code", details={"error": str(e)})
+
     async def get_existing_utility_charge_code_ids(self) -> list[int]:
         try:
             query = select(TenantChargeCode.utility_charge_code_id).where(
@@ -44,6 +62,7 @@ class TenantChargeCodeRepository(BaseRepository):
         except SQLAlchemyError as e:
             message = "Failed to fetch tenant charge code ids"
             raise AppDatabaseError(message=message, details={"error": str(e)}) from e
+
 
     async def fetch_mandatory_service_charge_codes(self):
         try:

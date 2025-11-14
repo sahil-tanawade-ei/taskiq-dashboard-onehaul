@@ -1,12 +1,14 @@
 from sqlalchemy import select
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import selectinload, with_loader_criteria
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState
 from app.constants.enums.global_enums import MaxPageLimit
 from app.constants.enums.tenant_enums import TenantEntityState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
+from app.services.charge_codes.models.tenant_charge_code_service import TenantChargeCodeService
 from app.services.charge_codes.repositories.tenant_charge_code_repository import TenantChargeCodeRepository
 from app.services.charge_codes.schemas.get_tenant_charge_code_schema import GetTenantChargeCodeRequest, \
     GetTenantChargeCodeResponse
@@ -27,6 +29,10 @@ class GetTenantChargeCode(AsyncBaseCommand):
             select(TenantChargeCode)
             .options(
                 selectinload(TenantChargeCode.services),
+                with_loader_criteria(
+                    TenantChargeCodeService,
+                    TenantChargeCodeService.state == TenantChargeCodeServiceState.ACTIVE.value
+                )
             )
             .where(TenantChargeCode.id == self.request_dto.id)
         )
