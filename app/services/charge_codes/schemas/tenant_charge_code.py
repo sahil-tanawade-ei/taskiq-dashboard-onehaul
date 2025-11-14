@@ -60,4 +60,7 @@ class TenantChargeCodeSummaryRead(BaseSchema):
     created_at: datetime
     updated_at: datetime
     state: TenantChargeCodeState
+    tenant_entity_ids: list[int] | None = None
+
+
 
