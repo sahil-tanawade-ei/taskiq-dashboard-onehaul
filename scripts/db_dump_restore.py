@@ -52,6 +52,14 @@ TARGETS = {
         'db_host': '127.0.0.1',
         'db_port': 5434,
     },
+    'demo_primary_db':
+        {
+            'db_host': 'ec2-13-201-172-223.ap-south-1.compute.amazonaws.com',
+            'db_port': 5432,
+            'db_name': 'demo_app_database',
+            'db_user': 'demo_app_user',
+            'db_password': 'GexmY899ot23f0Rr',
+        }
 }
 
 
