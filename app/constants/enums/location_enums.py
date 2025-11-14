@@ -32,6 +32,7 @@ class ClusterMappingSessionType(enum.Enum):
 class ClusterMappingSessionDataFormat(enum.Enum):
     JSON = "json"
     CSV = "csv"
+    MANUAL = "manual"
     
 class ClusterMappingSessionState(enum.Enum):
     INACTIVE = "inactive"

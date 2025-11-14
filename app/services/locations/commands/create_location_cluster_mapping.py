@@ -4,6 +4,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
+from app.services.locations.commands.get_current_cluster_mapping_session import GetCurrentClusterLocationSession
+from app.services.locations.schemas.get_current_location_cluster_mapping_session import (
+    GetCurrentClusterLocationSessionRequest,
+)
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.schemas.create_location_clusters_mappings import (
@@ -13,11 +17,12 @@ from app.services.locations.schemas.create_location_clusters_mappings import (
     IndirectFilterFields,
     AllowedFilterFields,
 )
-from app.constants.enums.location_enums import CreateCluster
+from app.constants.enums.location_enums import CreateCluster, CreateClusterMethod, ClusterMappingSessionState, ClusterMappingSessionType
 from utility_app.constants.enums.location_enums import LocationType
 from app.core.error_handler import AppValidationError
 from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
-
+from app.services.locations.schemas.update_location_cluster_session import UpdateClusterLocationSessionRequest
+from app.services.locations.commands.update_location_cluster_session import UpdateLocationClusterSession
 from app.services.locations.commands.find_or_create_tenant_location import FindOrCreateTenantLocation
 from app.services.locations.schemas.find_or_create_location import FindOrCreateLocationRequestDto
 
@@ -47,6 +52,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
             raise AppValidationError(details={"cluster_id": "Cluster not found."})
 
         cluster_types = cluster.cluster_location_types or []
+        cluster_addition_mode = cluster.addition_mode or "manual"
 
         location_type = None
         location_facility_type = None
@@ -167,6 +173,21 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
 
         total_created = len(created)
         total_updated = updated_count
+
+        if cluster_addition_mode == CreateClusterMethod.MANUAL.value:
+            get_request_dto = GetCurrentClusterLocationSessionRequest.model_validate({"cluster_id": object_id})
+            get_request_dto.session_type = ClusterMappingSessionType.CREATION
+            current_cluster_location_session = await GetCurrentClusterLocationSession(
+                db_session=self.db_session, request_dto=get_request_dto
+            ).run()
+            update_dto = UpdateClusterLocationSessionRequest.model_validate(
+                {
+                    "id": current_cluster_location_session.id,
+                    "state": ClusterMappingSessionState.ACTIVE,
+                }
+            )
+            await UpdateLocationClusterSession(db_session=self.db_session, request_dto=update_dto).run()
+            await self.db_session.commit()
 
         return CreateLocationClusterMappingResponseDto(
             id=object_id,
