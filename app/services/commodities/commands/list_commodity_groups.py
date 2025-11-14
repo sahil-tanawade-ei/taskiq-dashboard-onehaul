@@ -40,7 +40,7 @@ class ListCommodityGroups(AsyncBaseCommand):
         valid_states = [TenantCommodityGroupsState.ACTIVE.value, TenantCommodityGroupsState.DRAFT.value]
 
         base_conditions = [
-            TenantCommodityGroups.tenant_entity_id == int(self.current_entity_id),
+            # TenantCommodityGroups.tenant_entity_id == int(self.current_entity_id),
             TenantCommodityGroups.is_deleted == False,
         ]
 
@@ -51,6 +51,7 @@ class ListCommodityGroups(AsyncBaseCommand):
                 selectinload(TenantCommodityGroups.added_by_user),
             )
         )
+        breakpoint()
         query = self.repo.apply_direct_filter(
             query, filters, DirectFilterFields.model_fields.keys()
         )
