@@ -29,6 +29,7 @@ class GetTenantChargeCode(AsyncBaseCommand):
             select(TenantChargeCode)
             .options(
                 selectinload(TenantChargeCode.services),
+                selectinload(TenantChargeCode.created_by),
                 with_loader_criteria(
                     TenantChargeCodeService,
                     TenantChargeCodeService.state == TenantChargeCodeServiceState.ACTIVE.value

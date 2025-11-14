@@ -28,9 +28,9 @@ class TenantChargeCodeRepository(BaseRepository):
             setattr(tenant_charge_code, field, value)
         try:
             await self.add_and_flush(tenant_charge_code)
+            await self.db_session.refresh(tenant_charge_code)
             return TenantChargeCodeRead.model_validate(tenant_charge_code)
         except Exception as e:
-
             raise AppDatabaseError(message="Failed to create tenant charge code", details={"error": str(e)})
 
     async def update_tenant_charge_code(self, dto: TenantChargeCodeUpdate) -> TenantChargeCodeRead:

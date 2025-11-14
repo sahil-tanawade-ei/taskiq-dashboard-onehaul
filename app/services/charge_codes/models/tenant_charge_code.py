@@ -1,4 +1,4 @@
-from sqlalchemy import ARRAY, Integer, String
+from sqlalchemy import ARRAY, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
@@ -24,8 +24,14 @@ class TenantChargeCode(PrimaryDbBaseModel):
     charge_category: Mapped[str] = mapped_column(String, nullable=True)
     alternate_short_codes: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=True)
     tenant_entity_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), nullable=True)
+    created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=True)
+
     services: Mapped[list["TenantChargeCodeService"]] = relationship(
         "TenantChargeCodeService", back_populates="tenant_charge_code"
+    )
+
+    created_by: Mapped["User"] = relationship(
+        "User", foreign_keys=[created_by_id]
     )
 
     def __repr__(self) -> str:
@@ -33,7 +39,9 @@ class TenantChargeCode(PrimaryDbBaseModel):
             f"<ChargeCode(id={self.id}, name='{self.name}', code='{self.code}', "
             f"default_unit='{self.default_unit}', "
             f"applicable_units={self.applicable_units}, "
-            f"state='{self.state}')>"
+            f"state='{self.state}')>,"
+            f"created_by_id={self.created_by_id}"
+
         )
 
     @validates("default_unit")
