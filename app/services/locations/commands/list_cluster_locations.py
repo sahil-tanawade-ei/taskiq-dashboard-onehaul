@@ -11,6 +11,8 @@ from app.services.locations.repositories.location_cluster_mapping_repository imp
 from app.services.locations.schemas.list_cluster_locations import (
     ListClusterLocationsRequestDto,
     ListClusterLocationsResponseDto,
+    DownloadListLocationRead,
+    DownloadListClusterLocationsResponseDto,
     DirectFilterFields,
     IndirectFilterFields,
     ListLocationWithMappingRead,
@@ -25,7 +27,7 @@ class ListClusterLocations(AsyncBaseCommand):
         self.repo = LocationClusterMappingRepository(db_session)
         self.page_download = page_download
 
-    async def execute(self) -> ListClusterLocationsResponseDto:
+    async def execute(self) -> DownloadListClusterLocationsResponseDto:
         filters = self.request_dto.filters or {}
         mode = self.request_dto.mode 
         page = max(self.request_dto.page, 1)
@@ -84,14 +86,14 @@ class ListClusterLocations(AsyncBaseCommand):
         for row in rows:
             loc_obj = row[0]
             mapping_id = row[1]
-            loc_dict = ListLocationWithMappingRead.model_validate(loc_obj).model_dump()
+            loc_dict = DownloadListLocationRead.model_validate(loc_obj).model_dump()
             loc_dict["location_mapping_id"] = mapping_id.id
             loc_dict["state"] = mapping_id.state
             loc_dict["edit_state"] = mapping_id.edit_state
 
-            data.append(ListLocationWithMappingRead.model_validate(loc_dict))
+            data.append(DownloadListLocationRead.model_validate(loc_dict))
 
-        resp = ListClusterLocationsResponseDto(
+        resp = DownloadListClusterLocationsResponseDto(
             data=data,
             total_count=total_count,
             page=page,
