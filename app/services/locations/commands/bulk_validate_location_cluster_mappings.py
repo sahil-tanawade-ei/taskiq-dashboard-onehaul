@@ -44,6 +44,9 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
                 for idx, row in batch.iterrows():
                     row = self._prepare_row(row)
 
+                    if self._is_empty_row(row):
+                        continue
+
                     self.errors_count = 0
                     self.total_auto_detections_count = 0
 
@@ -56,6 +59,7 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
                     total_auto_detections += self.total_auto_detections_count
 
                     new_df = pd.concat([new_df, pd.DataFrame([row_copy])], ignore_index=True)
+
 
             if new_df.empty:
                 if self.request_dto.cluster_session_id:
@@ -193,11 +197,7 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
         
         parts = [p for p in (city_name ,place_name, postal_code, unlo_code) if p]
         val = " ".join(parts).strip()
-        
-        if not parts:
-            return self._add_row_error(row, "location_error", None, "Empty Row no values", None)
-
-
+ 
         filters = {"search_query": val}
         
         if facility_type: 
@@ -278,3 +278,26 @@ class BulkValidateClusterLocationMappings(AsyncBaseCommand):
     def _generate_random_uuid() -> str:
         import uuid
         return str(uuid.uuid4())
+    
+    def _is_empty_row(self, row: dict) -> bool:
+        keys = (
+            "place_name",
+            "city_name",
+            "postal_code",
+            "unlo_code",
+            "locality_name",
+            "district_/_county",
+            "state_/_province",
+            "country_name",
+            "country",
+        )
+        for k in keys:
+            v = row.get(k)
+            if v is None:
+                continue
+            if isinstance(v, str):
+                if v.strip() == "":
+                    continue
+                return False
+            return False
+        return True
