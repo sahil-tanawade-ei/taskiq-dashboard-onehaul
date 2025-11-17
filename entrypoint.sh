@@ -16,10 +16,17 @@ case "${1:-}" in
     exec uvicorn app.main:app --host 0.0.0.0 --port 8005 --reload
     ;;
 
-  worker)
-    echo "⚙️ Starting Celery worker..."
-    exec celery -A celery_worker worker --loglevel=info --concurrency=1
-    ;;
+worker)
+  echo "⚙️ Starting Celery worker..."
+
+  mkdir -p /app/logs
+  chmod 777 /app/logs
+
+  exec celery -A celery_worker worker \
+    --loglevel=info \
+    --concurrency=1 \
+    --logfile=/app/logs/celery_worker.log
+  ;;
 
   beat)
     echo "⏰ Starting Celery Beat..."
