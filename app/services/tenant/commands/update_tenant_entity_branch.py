@@ -1,16 +1,25 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.tenant_enums import (
+    TenantProductSeatHierarchyType,
+    TenantProductSeatMappingState,
+)
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.tenant.repositories.tenant_entity_branch_repository import TenantEntityBranchRepository
+from app.services.tenant.repositories.tenant_entity_branch_repository import (
+    TenantEntityBranchRepository,
+)
+from app.services.tenant.repositories.tenant_product_seat_mapping_repository import (
+    TenantProductSeatMappingRepository,
+)
+from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchUpdate
+from app.services.tenant.schemas.tenant_product_seat_mapping_schema import (
+    TenantProductSeatMappingCreate,
+    TenantProductSeatMappingUpdate,
+)
 from app.services.tenant.schemas.update_tenant_entity_branch_schema import (
     UpdateTenantEntityBranchRequest,
     UpdateTenantEntityBranchResponse,
 )
-from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchUpdate
-from app.services.tenant.repositories.tenant_product_seat_mapping_repository import TenantProductSeatMappingRepository
-from app.constants.enums.tenant_enums import TenantProductSeatHierarchyType, TenantProductSeatMappingState
-from app.services.tenant.schemas.tenant_product_seat_mapping_schema import TenantProductSeatMappingCreate, \
-    TenantProductSeatMappingUpdate
 
 
 class UpdateTenantEntityBranch(AsyncBaseCommand):

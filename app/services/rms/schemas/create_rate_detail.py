@@ -2,13 +2,25 @@ from datetime import datetime
 
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import RateAdditionMode, RateDocumentType, RateSource
+from app.constants.enums.rms_enums import (
+    RateAdditionMode,
+    RateDetailSessionState,
+    RateDocumentType,
+    RateSource,
+)
 from app.extensions.base_schema import BaseSchema
 
 
 class RateDetailRateProof(BaseSchema):
     document_type: RateDocumentType
     document_url: str
+
+
+class CreateRateDetailSessionInternalRequest(BaseSchema):
+    stats: dict[str, int] | None = None
+    content: dict | None = None
+    state: RateDetailSessionState | None = None
+    is_validated: bool | None = None
 
 
 class CreateRateDetailRequest(BaseSchema):
@@ -24,8 +36,10 @@ class CreateRateDetailRequest(BaseSchema):
     remarks: str | None = None
     primary_service: ServiceType
     rate_proofs: list[RateDetailRateProof] | None = None
+    rate_detail_session_request: CreateRateDetailSessionInternalRequest | None = None
 
 
 class CreateRateDetailResponse(BaseSchema):
     id: int
     primary_service: str
+    rate_detail_session_id: int | None = None

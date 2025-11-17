@@ -60,13 +60,13 @@ class SeaFclFreightRateHook(BaseHooks):
         ):  
             raise AppValidationError(details={"error": "Origin location must be a facility or a cluster."})
 
-        if (origin_location.facility_type not in allowed_facilities
-            and (
-                    not origin_location.cluster_location_types
-                    or not any(facility in allowed_facilities for facility in origin_location.cluster_location_types)
-                )
-            ):
-            raise AppValidationError(details={"error": "Origin location must be a seaport or ICD."})
+        # if (origin_location.facility_type not in allowed_facilities
+        #     and (
+        #             not origin_location.cluster_location_types
+        #             or not any(facility in allowed_facilities for facility in origin_location.cluster_location_types)
+        #         )
+        #     ):
+        #     raise AppValidationError(details={"error": "Origin location must be a seaport or ICD."})
 
         locations = [
             instance.origin_leg1_location_id, instance.destination_location_id,
@@ -113,12 +113,12 @@ class SeaFclFreightRateHook(BaseHooks):
         if destination_main_port is None:
             raise AppValidationError(details={"error": "Destination main port not found."})
 
-        if (
-            destination_main_port.type != LocationType.FACILITY.value and destination_main_port.facility_type != LocationFacilityType.SEAPORT.value
-            and 
-            destination_main_port.cluster_type != LocationType.CLUSTER.value and LocationFacilityType.SEAPORT.value not in destination_main_port.cluster_location_types
-        ):
-            raise AppValidationError(details={"error": "Destination main port must be a seaport."})
+        # if (
+        #     destination_main_port.type != LocationType.FACILITY.value and destination_main_port.facility_type != LocationFacilityType.SEAPORT.value
+        #     and 
+        #     destination_main_port.cluster_type != LocationType.CLUSTER.value and LocationFacilityType.SEAPORT.value not in destination_main_port.cluster_location_types
+        # ):
+        #     raise AppValidationError(details={"error": "Destination main port must be a seaport."})
 
         if instance.destination_main_port_id == instance.origin_main_port_id:
             raise AppValidationError(
@@ -144,14 +144,14 @@ class SeaFclFreightRateHook(BaseHooks):
         ):  
             raise AppValidationError(details={"error": "Destination location must be a facility."})
 
-        if (destination_location.facility_type not in allowed_facilities
-            and (
-                    not destination_location.cluster_location_types
-                    or not any(facility in allowed_facilities for facility in destination_location.cluster_location_types)
-                )
-            ):
-            raise AppValidationError(
-                details={"error": "Destination location must be a seaport or ICD."})
+        # if (destination_location.facility_type not in allowed_facilities
+        #     and (
+        #             not destination_location.cluster_location_types
+        #             or not any(facility in allowed_facilities for facility in destination_location.cluster_location_types)
+        #         )
+        #     ):
+        #     raise AppValidationError(
+        #         details={"error": "Destination location must be a seaport or ICD."})
 
         locations = [
             instance.origin_location_id, instance.origin_leg1_location_id,

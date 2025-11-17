@@ -1,4 +1,4 @@
-from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes
+from app.constants.enums.location_enums import ClusterLocationTypes, ClusterTypes, CreateCluster
 from app.extensions.base_schema import BaseSchema
 
 

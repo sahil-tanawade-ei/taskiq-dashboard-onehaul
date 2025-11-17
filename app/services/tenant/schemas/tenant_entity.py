@@ -1,9 +1,14 @@
+from pydantic import Field
+
 from app.constants.enums.tenant_enums import TenantEntityState
 from app.extensions.base_schema import BaseSchema
 from app.services.locations.schemas.tenant_location import TenantLocationRead
-from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchRead, TenantEntityBranchWithProductUnits
-from app.services.tenant.schemas.tenant_product_seat_mapping_schema import TenantProductSeatMappingRead
-from pydantic import computed_field, Field
+from app.services.tenant.schemas.tenant_entity_branch import (
+    TenantEntityBranchWithProductUnits,
+)
+from app.services.tenant.schemas.tenant_product_seat_mapping_schema import (
+    TenantProductSeatMappingRead,
+)
 
 
 class BaseTenantEntity(BaseSchema):

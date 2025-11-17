@@ -7,7 +7,7 @@ from app.constants.enums.rms_enums import (
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
     SeaFclFreightRateFreeDays,
-    SeaFclFreightStorageRateFreeDays
+    SeaFclFreightStorageRateFreeDays,
 )
 
 

@@ -1,9 +1,7 @@
 from collections.abc import Sequence
-from os import error
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.requests import Request
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -37,11 +35,10 @@ from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_servic
 
 class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
     def __init__(
-            self, db_session: AsyncSession, request_dto: BulkCreateSeaFclFreightRateRequest, request: Request
+            self, db_session: AsyncSession, request_dto: BulkCreateSeaFclFreightRateRequest
     ) -> None:
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
-        self.request = request
         self.rate_detail_repo = RateDetailRepository(db_session=db_session)
 
     async def execute(self) -> BulkCreateSeaFclFreightRateResponse:
@@ -73,7 +70,7 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
             create_rate_dto = CreateSeaFreightRateRequest.model_validate(bulk_rate_dto)
 
             rate_command = CreateSeaFclFreightRate(
-                request_dto=create_rate_dto, db_session=self.db_session, request=self.request, commit_transaction=False
+                request_dto=create_rate_dto, db_session=self.db_session, commit_transaction=False
             )
 
             sea_fcl_freight_rate = await rate_command.run()
@@ -130,10 +127,10 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
             services=list(services),
             origin_free_days=bulk_rate_dto.origin_free_days,
             destination_free_days=bulk_rate_dto.destination_free_days,
+            current_tenant_id=bulk_rate_dto.current_tenant.id
         )
 
         await CreateSeaFclFreightRateAttributes(
-            request=self.request,
             request_dto=create_dto,
             db_session=self.db_session,
         ).run()

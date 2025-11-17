@@ -51,14 +51,18 @@ class TenantChargeCodeRepository(BaseRepository):
                 select(
                     TenantChargeCodeService.service_type,
                     TenantChargeCode.code,
-                    TenantChargeCode.id
+                    TenantChargeCode.id,
+                    TenantChargeCode.applied_at,
+                    TenantChargeCode.default_unit
                 )
                 .select_from(TenantChargeCode)
                 .join(TenantChargeCodeService, TenantChargeCodeService.tenant_charge_code_id == TenantChargeCode.id)
                 .where(TenantChargeCodeService.is_mandatory.is_(True))
             )
             result = await self.db_session.execute(query)
-            return result.fetchall()
+            rows = result.mappings().all()
+            return [dict(r) for r in rows]
+
         except SQLAlchemyError as e:
             raise AppDatabaseError(
                 message="Failed to fetch mandatory service charges",

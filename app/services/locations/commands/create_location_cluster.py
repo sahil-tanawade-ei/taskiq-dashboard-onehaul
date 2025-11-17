@@ -32,6 +32,9 @@ class CreateClusterTenantLocation(AsyncBaseCommand):
 
         cluster = await self.location_cluster_repo.find_by_id(cluster_id)
 
+        if cluster.tenant_location_id:
+            raise AppValidationError("Location Already Exists")
+        
         request_dto = CreateLocationRequestDto(
             name=cluster.name,
             display_name=cluster.name,

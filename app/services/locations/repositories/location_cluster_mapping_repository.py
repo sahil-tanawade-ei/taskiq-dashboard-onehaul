@@ -110,6 +110,14 @@ class LocationClusterMappingRepository(BaseRepository):
         return query.where(or_(TenantLocation.region_id == region_id))
 
     @staticmethod
+    def apply_sub_region_id_filter(query: Select, sub_region_id: str) -> Select:
+        return query.where(or_(TenantLocation.sub_region_id == sub_region_id))
+
+    @staticmethod
+    def apply_locality_id_filter(query: Select, locality_id: str) -> Select:
+        return query.where(or_(TenantLocation.locality_id == locality_id))
+
+    @staticmethod
     def apply_cluster_id_filter(query: Select, cluster_id: int) -> Select:
         if cluster_id is None:
             return query

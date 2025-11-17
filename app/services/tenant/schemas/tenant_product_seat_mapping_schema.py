@@ -1,4 +1,3 @@
-from sqlalchemy import Boolean
 
 from app.constants.enums.tenant_enums import (
     TenantProductSeatHierarchyType,

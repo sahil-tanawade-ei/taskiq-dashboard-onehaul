@@ -1,6 +1,8 @@
 from app.constants.enums.tenant_enums import TenantEntityBranchState, TenantState
 from app.extensions.base_schema import BaseSchema
-from app.services.tenant.schemas.tenant_product_seat_mapping_schema import TenantProductSeatMappingRead
+from app.services.tenant.schemas.tenant_product_seat_mapping_schema import (
+    TenantProductSeatMappingRead,
+)
 from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsWithDetails
 
 

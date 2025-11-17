@@ -1,12 +1,11 @@
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.models.rms_data_matching_result import RmsDataMatchingResult
 from app.services.rms.schemas.rms_data_matching_result_schema import (
     RmsDataMatchingResultCreate,
-    RmsDataMatchingResultRead,
 )
-
-from sqlalchemy import select
 
 
 class CreateRmsDataMatchingResult(AsyncBaseCommand):

@@ -2,7 +2,7 @@ from datetime import datetime
 from pydantic import computed_field, Field
 from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
 from utility_app.services.locations.schemas.list_locations import ListLocationRead
-from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes
+from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes, CreateClusterMethod
 from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
 from app.services.users.schemas.user_schema import UserReadSummary
 
@@ -40,6 +40,8 @@ class ListLocationWithMappingRead(BaseSchema):
     added_by_user: UserReadSummary | None = None
     created_at: datetime | None = None
     total_location_count: int | None = None 
+    addition_mode: CreateClusterMethod | None = CreateClusterMethod.MANUAL.value
+
     
 class ListLocationClustersResponseDto(BaseListResponseDto):
     data: list[ListLocationWithMappingRead] | None = None
