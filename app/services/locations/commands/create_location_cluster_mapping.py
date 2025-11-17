@@ -208,7 +208,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
             total_created = created_total
             total_updated = updated_count
 
-            if cluster_addition_mode == CreateClusterMethod.MANUAL.value:
+            if session_id:
                 update_dto = UpdateClusterLocationSessionRequest.model_validate(
                     {
                         "id": session_id,
