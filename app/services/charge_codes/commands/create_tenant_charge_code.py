@@ -1,4 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.services.charge_codes.commands.create_charge_code_service import CreateChargeCodeService
+from utility_app.services.charge_codes.schemas.create_charge_code import CreateChargeCodeRequest
+from utility_app.services.charge_codes.schemas.create_charge_code_service import CreateChargeCodeServiceRequest
 
 from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState
 from app.extensions.base_command import AsyncBaseCommand
@@ -13,7 +16,7 @@ from app.services.charge_codes.schemas.create_tenant_charge_code import (
 )
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeCreate
 from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceCreate
-
+from utility_app.services.charge_codes.commands.create_charge_code import CreateChargeCode
 
 class CreateTenantChargeCode(AsyncBaseCommand):
     def __init__(self, request_dto: CreateTenantChargeCodeRequest, db_session: AsyncSession):
@@ -31,6 +34,10 @@ class CreateTenantChargeCode(AsyncBaseCommand):
             dto=tenant_charge_code_create_dto
         )
 
+        utility_create_charge_code_dto = CreateChargeCodeRequest(**self.request_dto.to_dict())
+
+        #await CreateChargeCode(request_dto=utility_create_charge_code_dto).execute(db_session=self.db_session)
+
         await self.create_tenant_charge_code_services(tenant_charge_code)
 
         return CreateTenantChargeCodeResponse.model_validate(tenant_charge_code)
@@ -46,3 +53,7 @@ class CreateTenantChargeCode(AsyncBaseCommand):
             await self.charge_code_service_repo.create_charge_code_service(
                 dto=dto
             )
+
+            # dto = CreateChargeCodeServiceRequest(dto)
+            #
+            # response = await CreateChargeCodeService(request_dto=dto).execute(db_session=self.db_session)

@@ -3,6 +3,7 @@ from app.services.charge_codes.schemas.tenant_charge_code_service import TenantC
 
 
 class CreateTenantChargeCodeRequest(TenantChargeCodeCreate):
+    tenant_id: int | None = None
     charge_code_services: list[TenantChargeCodeServiceCreate] | None = None
 
 class CreateTenantChargeCodeResponse(TenantChargeCodeRead):
