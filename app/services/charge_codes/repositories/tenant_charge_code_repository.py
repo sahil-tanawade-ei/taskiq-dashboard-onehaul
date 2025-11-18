@@ -63,7 +63,6 @@ class TenantChargeCodeRepository(BaseRepository):
             message = "Failed to fetch tenant charge code ids"
             raise AppDatabaseError(message=message, details={"error": str(e)}) from e
 
-
     async def fetch_mandatory_service_charge_codes(self):
         try:
             query = (
@@ -72,7 +71,7 @@ class TenantChargeCodeRepository(BaseRepository):
                     TenantChargeCode.code,
                     TenantChargeCode.id,
                     TenantChargeCode.default_unit,
-                    TenantChargeCodeService.applicability
+                    TenantChargeCodeService.applicability,
                 )
                 .select_from(TenantChargeCode)
                 .join(TenantChargeCodeService, TenantChargeCodeService.tenant_charge_code_id == TenantChargeCode.id)
