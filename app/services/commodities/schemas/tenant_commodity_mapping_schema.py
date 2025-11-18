@@ -7,12 +7,10 @@ class BaseTenantCommodityMapping(BaseSchema):
     parent_tenant_commodity_id: int | None = None
     child_tenant_commodity_id: int
     state: str
-    display_state: str
 
 
 class TenantCommodityMappingCreate(BaseTenantCommodityMapping):
-    display_state: str = TenantCommodityMappingSelectionState.UNSELECTED.value
-
+    pass
 
 class TenantCommodityMappingRead(BaseTenantCommodityMapping):
     id: int

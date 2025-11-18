@@ -12,6 +12,9 @@ from app.services.commodities.schemas.tenant_commodity_mapping_schema import (
     TenantCommodityMappingRead,
     TenantCommodityMappingUpdate,
 )
+from app.services.commodities.schemas.create_tenant_commodity_mapping import (
+    CreateTenantCommodityMappingRead
+)
 from app.services.commodities.schemas.create_tenant_commodity_mapping import CreateTenantCommodityMapping
 from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
 
@@ -20,12 +23,15 @@ class TenantCommodityMappingRepository(BaseRepository):
         super().__init__(db_session=db_session, model=TenantCommodityMapping)
 
     async def create_tenant_commodity_mapping(
-        self, dto: TenantCommodityMappingCreate
+        self, commodity_list: list[CreateTenantCommodityMappingRead]
     ) -> TenantCommodityMappingRead:
         try:
-            tenant_commodity_mapping = TenantCommodityMapping(**dto.to_dict())
-            tenant_commodity_mapping = await self.add_and_flush(tenant_commodity_mapping)
-            return TenantCommodityMappingRead.model_validate(tenant_commodity_mapping)
+            response: list[CreateTenantCommodityMappingRead] = []
+            for commodity in commodity_list:
+                tenant_commodity_mapping = TenantCommodityMapping(**commodity.model_dump())
+                tenant_commodity_mapping = await self.add_and_flush(tenant_commodity_mapping)
+                response.append(TenantCommodityMappingRead.model_validate(tenant_commodity_mapping))
+            return response
         except SQLAlchemyError as e:
             raise AppDatabaseError(
                 message="Failed to create tenant commodity mapping",
