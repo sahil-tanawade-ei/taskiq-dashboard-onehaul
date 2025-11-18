@@ -29,6 +29,30 @@ class LocationClusterMappingRepository(BaseRepository):
         await self.db_session.flush()
         return mappings
 
+    async def bulk_update_edit_state(self, object_id: int, child_ids: list[int], edit_state: str):
+        if not child_ids:
+            return 0
+        await self.db_session.execute(
+            update(TenantLocationMapping)
+            .where(
+                TenantLocationMapping.object_id == object_id,
+                TenantLocationMapping.child_location_id.in_(child_ids)
+            )
+            .values(edit_state=edit_state)
+        )
+        await self.db_session.flush()
+        return len(child_ids)
+
+    async def get_existing_child_ids(self, object_id: int, child_ids: list[int]) -> set[int]:
+        if not child_ids:
+            return set()
+        q = select(TenantLocationMapping.child_location_id).where(
+            TenantLocationMapping.object_id == object_id,
+            TenantLocationMapping.child_location_id.in_(child_ids)
+        )
+        res = await self.execute_query(q)
+        return {r for r, in res}
+
     async def update_mapping_status(self, cluster_id, location_id):
         await self.db_session.execute(
             update(TenantLocationMapping)

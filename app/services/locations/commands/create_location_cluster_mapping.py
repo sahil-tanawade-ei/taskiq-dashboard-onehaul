@@ -18,6 +18,7 @@ from app.constants.enums.location_enums import CreateCluster, CreateClusterMetho
 from utility_app.constants.enums.location_enums import LocationType
 from app.core.error_handler import AppValidationError
 from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
+from app.services.locations.repositories.tenant_location_repository import TenantLocationRepository
 from app.services.locations.schemas.update_location_cluster_session import UpdateClusterLocationSessionRequest
 from app.services.locations.commands.update_location_cluster_session import UpdateLocationClusterSession
 from app.services.locations.commands.find_or_create_tenant_location import FindOrCreateTenantLocation
@@ -32,6 +33,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
         self.request_dto = request_dto
         self.repo = LocationClusterMappingRepository(db_session)
         self.repo_location_cluster = LocationClusterRepository(db_session)
+        self.repo_tenant_location = TenantLocationRepository(db_session)
 
     @staticmethod
     def _chunks(items: list, size: int):
@@ -130,18 +132,10 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
                     message="0 mappings created"
                 )
 
-            existing_child_ids = set()
             location_ids_list = list(location_ids)
+            existing_child_ids = set()
             for chunk in self._chunks(location_ids_list, self.BATCH_SIZE):
-                existing_q = (
-                    select(TenantLocationMapping.child_location_id)
-                    .where(
-                        TenantLocationMapping.object_id == object_id,
-                        TenantLocationMapping.child_location_id.in_(chunk)
-                    )
-                )
-                res = await self.db_session.execute(existing_q)
-                existing_child_ids.update({r for r, in res.all()})
+                existing_child_ids.update(await self.repo.get_existing_child_ids(object_id, chunk))
 
             draft_state = CreateCluster.DRAFT.value
 
@@ -149,25 +143,15 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
             updated_count = 0
             if to_update_child_ids:
                 for chunk in self._chunks(to_update_child_ids, self.BATCH_SIZE):
-                    await self.db_session.execute(
-                        update(TenantLocationMapping)
-                        .where(
-                            TenantLocationMapping.object_id == object_id,
-                            TenantLocationMapping.child_location_id.in_(chunk)
-                        )
-                        .values(edit_state=draft_state)
-                    )
-                    await self.db_session.flush()
-                    updated_count += len(chunk)
+                    updated_count += await self.repo.bulk_update_edit_state(object_id, list(chunk), draft_state)
 
             missing_child_ids = set(location_ids) - existing_child_ids
 
             if missing_child_ids:
-                exist_in_tenant_ids = set()
+                exist_in_tenant = []
                 for chunk in self._chunks(list(missing_child_ids), self.BATCH_SIZE):
-                    exist_in_tenant_q = select(TenantLocation.id).where(TenantLocation.id.in_(chunk))
-                    exist_in_tenant_res = await self.db_session.execute(exist_in_tenant_q)
-                    exist_in_tenant_ids.update({r for r, in exist_in_tenant_res.all()})
+                    exist_in_tenant.extend(await self.repo_tenant_location.where_in("id", list(chunk)))
+                exist_in_tenant_ids = {getattr(r, "id") for r in exist_in_tenant} if exist_in_tenant else set()
 
                 utility_ids_to_create = list(missing_child_ids - exist_in_tenant_ids)
 
@@ -200,9 +184,8 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
                         )
                         for child_id in chunk
                     ]
-                    self.db_session.add_all(batch_objs)
-                    await self.db_session.flush()
-                    created_total += len(batch_objs)
+                    created = await self.repo.bulk_create_mappings(batch_objs)
+                    created_total += len(created)
 
             total_created = created_total
             total_updated = updated_count
