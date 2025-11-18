@@ -5,7 +5,7 @@ from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import (
     LocationFacilityType,
     LocationType,
-    TypesenseLocationPreset,
+    TypesenseLocationPreset, LocationCustomFilter,
 )
 from utility_app.services.commodities.commands.search_typesense_commodities import (
     SearchTypesenseCommodities,
@@ -193,7 +193,7 @@ class ValidateRmsCsv2:
     async def _validate_destination_location(self, row) -> None:
         location_filters_mappings = {
             "destination_location1": {
-                "custom_filter": "location1",
+                "custom_filter": LocationCustomFilter.BULK_LOCATION1.value,
             },
             "destination_location2": {
                 "facility_type": LocationFacilityType.ICD.value,
@@ -235,7 +235,7 @@ class ValidateRmsCsv2:
 
             loc = self._search_location(filters)
             await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value,
-                                                    entity_sub_type=facility_type[0], query=val,
+                                                    entity_sub_type=key, query=val,
                                                     result=loc["main_location"])
 
             if loc["main_location"]:
@@ -385,7 +385,7 @@ class ValidateRmsCsv2:
     async def _validate_origin_location(self, row) -> None:
         location_filters_mappings = {
             "origin_location1": {
-                "custom_filter": "location1",
+                "custom_filter": LocationCustomFilter.BULK_LOCATION1.value,
             },
             "origin_location2": {
                 "facility_type": LocationFacilityType.ICD.value,
@@ -427,7 +427,7 @@ class ValidateRmsCsv2:
             loc = self._search_location(filters)
 
             await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value,
-                                                    entity_sub_type=facility_type[0], query=val,
+                                                    entity_sub_type=key, query=val,
                                                     result=loc["main_location"])
 
             if loc["main_location"]:
@@ -605,7 +605,8 @@ class ValidateRmsCsv2:
             "search_query": str(val),
             "type": LocationType.FACILITY.value,
             "facility_type": [LocationFacilityType.SEAPORT.value],
-            "typesense_preset": TypesenseLocationPreset.LOCATION_VALIDATION
+            "typesense_preset": TypesenseLocationPreset.LOCATION_VALIDATION,
+            "omit_cluster_locations": True
         }
 
         loc = self._search_location(filters)
@@ -1167,3 +1168,4 @@ class ValidateRmsCsv2:
                     services[added_service]["line_items"] = line_items
 
         return services
+
