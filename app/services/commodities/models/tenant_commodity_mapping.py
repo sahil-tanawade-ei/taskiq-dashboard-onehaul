@@ -16,9 +16,6 @@ class TenantCommodityMapping(PrimaryDbBaseModel):
     child_tenant_commodity_id: Mapped[int] = mapped_column(ForeignKey("tenant_commodities.id"), nullable=False,
                                                            index=True)
     state: Mapped[str] = mapped_column(String, nullable=False)
-    display_state: Mapped[str] = mapped_column(String, nullable=False,
-                                               default=TenantCommodityMappingSelectionState.UNSELECTED.value)
-
     # =========================== Relationships =========================
 
     tenant_commodity_group: Mapped["TenantCommodityGroups"] = relationship(foreign_keys=[tenant_commodity_group_id])
