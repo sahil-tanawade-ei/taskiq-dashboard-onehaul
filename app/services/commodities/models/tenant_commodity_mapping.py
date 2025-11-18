@@ -26,5 +26,5 @@ class TenantCommodityMapping(PrimaryDbBaseModel):
         return (
             f"<TenantCommodityMappings(id={self.id}, tenant_commodity_group_id={self.tenant_commodity_group_id}, "
             f"parent_tenant_commodity_id={self.parent_tenant_commodity_id}, child_tenant_commodity_id={self.child_tenant_commodity_id}, "
-            f"state={self.state}, display_state={self.display_state})>"
+            f"state={self.state})>"
         )
