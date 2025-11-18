@@ -1,16 +1,34 @@
-def get_converted_amount(amount: float, from_currency: str, to_currency: str) -> float:
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.services.onefx.commands.get_tenant_onefx_exchange_rate import GetTenantOnefxExchangeRate
+from app.services.onefx.schemas.get_tenant_onefx_exchange_rate import GetTenantOnefxExchangeRateRequest
+
+
+async def get_converted_amount(
+        db_session: AsyncSession,
+        amount: float,
+        from_currency: str,
+        to_currency: str,
+        source: str = "onefx"
+) -> float:
     if not amount:
         return 0.0
 
     if from_currency == to_currency:
         return amount
 
-    if from_currency == "INR" and to_currency == "USD":
-        # Example conversion rate from INR to USD
-        conversion_rate = 0.012
-    elif from_currency == "USD" and to_currency == "INR":
-        # Example conversion rate from USD to INR
-        conversion_rate = 83.33
-    else:
-        conversion_rate = 1.0
+    exchange_rate_dto = GetTenantOnefxExchangeRateRequest.model_validate(
+        {
+            "from_currency": from_currency,
+            "to_currency": to_currency,
+            "source": source
+        }
+    )
+
+    exchange_rate = await GetTenantOnefxExchangeRate(
+        db_session=db_session, request_dto=exchange_rate_dto
+    ).run()
+
+    conversion_rate = exchange_rate.rate if exchange_rate else 1.0
+
     return amount * conversion_rate
