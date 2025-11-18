@@ -17,7 +17,7 @@ class UpdateOnefxExchangeRates(AsyncBaseCommand):
             {"onefx_sources": ["currencybeacon"]}
         )
 
-        await SyncOnefxExchangeRates(request_dto=sync_dto).run()
+       # await SyncOnefxExchangeRates(request_dto=sync_dto).run()
 
         await SyncTenantOnefxExchangeRates(db_session=self.db_session).run()
 
