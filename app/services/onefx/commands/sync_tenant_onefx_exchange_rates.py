@@ -11,7 +11,7 @@ from app.services.onefx.commands.create_tenant_onefx_exchange_rate import Create
 from app.services.onefx.schemas.create_tenant_onefx_exchange_rate import CreateTenantOnefxExchangeRateRequest
 
 
-class SyncOnefxExchangeRates(AsyncBaseCommand):
+class SyncTenantOnefxExchangeRates(AsyncBaseCommand):
     def __init__(self, db_session: AsyncSession, request_dto=None):
         super().__init__(db_session=db_session, request_dto=request_dto)
 
@@ -30,6 +30,7 @@ class SyncOnefxExchangeRates(AsyncBaseCommand):
                         "to_currency": rate.to_currency,
                         "rate": rate.rate,
                         "source": "onefx",
+                        "utility_onefx_exchange_rate_id": rate.id,
                     }
                 )
 
@@ -46,4 +47,4 @@ class SyncOnefxExchangeRates(AsyncBaseCommand):
         result = await ListCurrencies(request_dto=dto).run()
         data = result.to_dict().get("data") or []
 
-        return [c.alphabatic_code for c in data]
+        return [c['alphabetic_code'] for c in data]

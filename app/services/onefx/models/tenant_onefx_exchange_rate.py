@@ -1,10 +1,10 @@
-from sqlalchemy import Integer, String, Float, ForeignKey
+from sqlalchemy import Integer, String, Float
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from utility_app.extensions.base_model_mixin import BaseModelMixin
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
-class TenantOnefxExchangeRate(BaseModelMixin):
+class TenantOnefxExchangeRate(PrimaryDbBaseModel):
     __tablename__ = "tenant_onefx_exchange_rates"
 
     # =========================== Columns ===========================

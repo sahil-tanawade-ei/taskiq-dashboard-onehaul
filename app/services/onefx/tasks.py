@@ -1,0 +1,3 @@
+from app.services.onefx.commands.update_onefx_exchange_rates import UpdateOnefxExchangeRates
+
+UpdateOnefxExchangeRates.as_task()
