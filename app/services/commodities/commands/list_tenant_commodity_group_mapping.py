@@ -41,7 +41,7 @@ class ListTenantCommodityGroupMapping(AsyncBaseCommand):
         base_join_condition = TenantCommodityMapping.child_tenant_commodity_id == TenantCommodity.id
 
         query = (
-            select(TenantCommodity, TenantCommodityMapping.display_state)
+            select(TenantCommodity)
             .join(TenantCommodityMapping, base_join_condition)
             .where(and_(*base_conditions))
         )
@@ -58,9 +58,8 @@ class ListTenantCommodityGroupMapping(AsyncBaseCommand):
         rows = result.all()
 
         data = []
-        for tenant_commodity, display_state in rows:
+        for tenant_commodity in rows:
             commodity = ListTenantCommodityGroupMappingsRead.model_validate(tenant_commodity)
-            commodity.display_state = display_state
             data.append(commodity)
 
         return ListTenantCommodityGroupMappingsResponseDto(
