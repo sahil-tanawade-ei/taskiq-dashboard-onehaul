@@ -4,5 +4,11 @@
     "description": "Get OneFX exchange rates",
     "access_type": "private",
     "allowed_all_platform_modes": true
+  },
+  "get_tenant_onefx_exchange_rate": {
+    "method": "GET",
+    "description": "Get OneFX exchange rate for a specific tenant",
+    "access_type": "private",
+    "allowed_all_platform_modes": true
   }
 }
