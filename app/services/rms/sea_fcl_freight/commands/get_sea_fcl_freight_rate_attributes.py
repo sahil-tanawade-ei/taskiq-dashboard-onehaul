@@ -100,7 +100,7 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
     async def _get_mandatory_charges(self, service: SeaFclFreightRateServiceReadSummaryWithCharges) -> \
             list[TenantChargeCodeSummaryRead]:
         if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
-            applicable_at = ChargeCodeApplicability.AS_FREIGHT
+            applicable_at = ChargeCodeApplicability.BOTH
         else:
             applicable_at = service.applicable_at
 

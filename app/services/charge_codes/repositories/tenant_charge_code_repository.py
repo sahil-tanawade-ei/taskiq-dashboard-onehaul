@@ -52,7 +52,6 @@ class TenantChargeCodeRepository(BaseRepository):
                     TenantChargeCodeService.service_type,
                     TenantChargeCode.code,
                     TenantChargeCode.id,
-                    TenantChargeCode.applied_at,
                     TenantChargeCode.default_unit
                 )
                 .select_from(TenantChargeCode)
