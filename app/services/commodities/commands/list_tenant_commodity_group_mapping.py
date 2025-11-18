@@ -54,16 +54,10 @@ class ListTenantCommodityGroupMapping(AsyncBaseCommand):
 
         query = query.offset((page - 1) * page_limit).limit(page_limit)
 
-        result = await self.db_session.execute(query)
-        rows = result.all()
-
-        data = []
-        for tenant_commodity in rows:
-            commodity = ListTenantCommodityGroupMappingsRead.model_validate(tenant_commodity)
-            data.append(commodity)
+        result = await self.repo.execute_query(query)
 
         return ListTenantCommodityGroupMappingsResponseDto(
-            data=data,
+            data=[ListTenantCommodityGroupMappingsRead.model_validate(commodity) for commodity in result],
             total_count=total_count,
             page=page,
             page_limit=page_limit,
