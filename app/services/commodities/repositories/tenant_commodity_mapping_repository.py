@@ -143,10 +143,6 @@ class TenantCommodityMappingRepository(BaseRepository):
         return query.where(TenantCommodityMapping.state == state)
 
     @staticmethod
-    def apply_display_state_filter(query: Select, display_state: str) -> Select:
-        return query.where(TenantCommodityMapping.display_state == display_state)
-    
-    @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
         return query.where(
             TenantCommodity.description.ilike(f"%{search_query}%")
