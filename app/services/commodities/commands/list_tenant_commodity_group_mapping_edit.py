@@ -43,7 +43,7 @@ class ListTenantCommodityGroupEditMapping(AsyncBaseCommand):
             TenantCommodityMapping.is_deleted == False,
         )
 
-        query = select(TenantCommodity, TenantCommodityMapping.display_state).outerjoin(
+        query = select(TenantCommodity).outerjoin(
             TenantCommodityMapping, on_clause
         )
 
@@ -63,9 +63,8 @@ class ListTenantCommodityGroupEditMapping(AsyncBaseCommand):
         rows = result.all()
 
         data = []
-        for tenant_commodity, display_state in rows:
+        for tenant_commodity in rows:
             commodity = ListTenantCommodityGroupMappingsEditRead.model_validate(tenant_commodity)
-            commodity.display_state = display_state
             data.append(commodity)
 
         return ListTenantCommodityGroupMappingsEditResponseDto(
