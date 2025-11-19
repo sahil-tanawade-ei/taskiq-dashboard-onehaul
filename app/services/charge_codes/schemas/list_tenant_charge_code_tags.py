@@ -2,7 +2,7 @@ from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, 
 
 
 class AllowedFilterFields(BaseSchema):
-    search: str | None = None
+    search_query: str | None = None
 
 
 class ListTenantChargeCodeTagsRequestDto(BaseListRequestDto):
