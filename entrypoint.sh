@@ -23,7 +23,7 @@ case "${1:-}" in
     ;;
   worker)
     echo "⚙️ Starting Celery worker..."
-    exec celery -A celery_worker worker --loglevel=info
+    exec celery -A celery_worker worker --loglevel=info --concurrency=1
     ;;
   beat)
     echo "⏰ Starting Celery Beat..."
