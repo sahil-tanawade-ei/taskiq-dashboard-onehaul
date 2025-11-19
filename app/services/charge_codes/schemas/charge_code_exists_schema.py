@@ -9,3 +9,4 @@ class ChargeCodeExistsRequest(BaseSchema):
 
 class ChargeCodeExistsResponse(BaseModel):
     exists: bool
+    messages: list[str]

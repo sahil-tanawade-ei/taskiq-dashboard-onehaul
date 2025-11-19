@@ -24,8 +24,8 @@ class GetTenantChargeCodeTags(AsyncBaseCommand):
 
         base_query = select(unnested_subquery.c.tag).where(unnested_subquery.c.tag.isnot(None))
 
-        if self.request_dto.filters and self.request_dto.filters.search:
-            search_pattern = f"%{self.request_dto.filters.search}%"
+        if self.request_dto.filters and self.request_dto.filters.search_query:
+            search_pattern = f"%{self.request_dto.filters.search_query}%"
             base_query = base_query.where(unnested_subquery.c.tag.ilike(search_pattern))
 
         count_query = select(func.count(func.distinct(unnested_subquery.c.tag))).select_from(base_query.subquery())
