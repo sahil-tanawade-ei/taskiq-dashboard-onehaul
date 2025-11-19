@@ -25,6 +25,18 @@ services:
             - ./logs:/app/logs
         command: ["worker"]
 
+    celery_beat:
+        build:
+            context: .
+            args:
+                ENVIRONMENT: development
+        env_file:
+            - .env.development
+        volumes:
+            - .:/app
+            - ./logs:/app/logs
+        command: ["beat"]
+
     celery_flower:
         build:
             context: .
