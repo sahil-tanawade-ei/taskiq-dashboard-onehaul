@@ -5,6 +5,7 @@ from app.constants.enums.charge_code_enums import (
     TenantChargeCodeState,
 )
 from app.extensions.base_schema import BaseSchema
+from pydantic import field_validator
 
 
 class BaseTenantChargeCode(BaseSchema):
@@ -19,6 +20,17 @@ class BaseTenantChargeCode(BaseSchema):
     tenant_entity_ids: list[int] | None = None
     alternate_short_codes: list[str] | None = None
     created_by_id: int | None = None
+
+    @field_validator("code", mode="before")
+    def _uppercase_code(cls, v):
+        if v is None:
+            return v
+        if isinstance(v, str):
+            return v.upper()
+        try:
+            return str(v).upper()
+        except Exception:
+            return v
 
 
 class TenantChargeCodeCreate(BaseTenantChargeCode):
@@ -61,6 +73,3 @@ class TenantChargeCodeSummaryRead(BaseSchema):
     updated_at: datetime
     state: TenantChargeCodeState
     tenant_entity_ids: list[int] | None = None
-
-
-
