@@ -25,6 +25,10 @@ class BaseRepository:
     async def execute_query(self, query: Select) -> Sequence[Row[Any] | RowMapping | Any]:
         result = await self.db_session.execute(query)
         return result.scalars().all()
+    
+    async def execute_query_all(self, query: Select) -> Sequence[Row[Any] | RowMapping | Any]:
+        result = await self.db_session.execute(query)
+        return result.all()
 
     def apply_direct_filter(self, query: Select, filters: Any, allowed_fields: list[str]) -> Select:
         if not filters:
