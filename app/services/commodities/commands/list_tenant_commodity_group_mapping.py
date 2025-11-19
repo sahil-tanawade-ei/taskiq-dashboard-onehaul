@@ -15,7 +15,7 @@ from app.services.commodities.schemas.list_tenant_commodity_group_mapping import
 from app.services.commodities.repositories.tenant_commodity_repository import (
     TenantCommodityRepository,
 )
-
+from app.constants.enums.commodity_enums import TenantCommodityState
 
 class ListTenantCommodityGroupMapping(AsyncBaseCommand):
     def __init__(
@@ -37,7 +37,11 @@ class ListTenantCommodityGroupMapping(AsyncBaseCommand):
         sort_by = self.request_dto.sort_by or "created_at"
         sort_order = self.request_dto.sort_order or "desc"
 
-        base_conditions = [and_(TenantCommodityMapping.is_deleted == False, TenantCommodityMapping.tenant_commodity_group_id == group_id)]
+        base_conditions = [and_(
+            TenantCommodityMapping.is_deleted == False, 
+            TenantCommodityMapping.tenant_commodity_group_id == group_id,
+            TenantCommodityMapping.state == TenantCommodityState.ACTIVE.value,
+            )]
         base_join_condition = TenantCommodityMapping.child_tenant_commodity_id == TenantCommodity.id
 
         query = (
