@@ -6,8 +6,10 @@ from botocore.client import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
 from app.core.config import settings
+from app.core.request_context import get_context_headers
 
 r2_settings = settings.r2
+
 
 # New function to get bucket name based on tenant
 def get_bucket_name(tenant: dict | None = None) -> str:
@@ -15,9 +17,12 @@ def get_bucket_name(tenant: dict | None = None) -> str:
     Returns the appropriate bucket name. If tenant is provided with 'id',
     returns tenant-specific bucket, else returns the common bucket.
     """
+    context_headers = get_context_headers()
+
     if tenant and tenant.get('id'):
         return f"{r2_settings.R2_TENANT_BUCKET_PREFIX}-{tenant['id']}"
     return r2_settings.R2_COMMON_BUCKET
+
 
 # New function to get public URL based on tenant
 def get_public_url(object_key: str, tenant: dict | None = None) -> str:
@@ -28,6 +33,7 @@ def get_public_url(object_key: str, tenant: dict | None = None) -> str:
     if tenant and tenant.get('domain'):
         return f"https://cdn.{tenant['domain']}.{r2_settings.R2_TENANT_CDN_SUFFIX}/{object_key}"
     return f"{r2_settings.R2_COMMON_BUCKET_CDN_URL}/{object_key}"
+
 
 def generate_object_key(file_name: str) -> str:
     """
@@ -47,17 +53,18 @@ def get_r2_client():
         region_name='auto'
     )
 
+
 R2_BUCKET_NAME = r2_settings.R2_COMMON_BUCKET
 R2_CDN_URL = r2_settings.R2_COMMON_BUCKET_CDN_URL
 
 
 def generate_presigned_url(
-    file_name: str,
-    content_type: str,
-    expires_in: int = 3600,
-    acl: str = "public-read",
-    metadata: dict[str, str] | None = None,
-    tenant: dict | None = None  # New parameter
+        file_name: str,
+        content_type: str,
+        expires_in: int = 3600,
+        acl: str = "public-read",
+        metadata: dict[str, str] | None = None,
+        tenant: dict | None = None  # New parameter
 ) -> dict[str, Any]:
     """
     Generate a presigned URL for uploading a file to Cloudflare R2.
@@ -97,4 +104,3 @@ def generate_presigned_url(
         }
     except (BotoCoreError, ClientError) as e:
         raise RuntimeError(f"Failed to generate presigned URL: {e}")
-
