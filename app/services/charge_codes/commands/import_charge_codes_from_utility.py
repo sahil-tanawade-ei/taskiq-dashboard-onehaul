@@ -58,6 +58,7 @@ class ImportChargeCodesFromUtility(AsyncBaseCommand):
             self, charge_codes: list[dict[str, Any]]
     ) -> ImportChargeCodesFromUtilityResponse:
         for charge_code in charge_codes:
+            breakpoint()
             charge_code["utility_charge_code_id"] = charge_code["id"]
             charge_code['tenant_id'] = self.tenant_id
             dto = CreateTenantChargeCodeRequest.model_validate(charge_code)

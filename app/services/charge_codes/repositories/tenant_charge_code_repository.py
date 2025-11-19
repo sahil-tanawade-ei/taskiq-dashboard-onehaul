@@ -1,6 +1,7 @@
 from typing import cast
+from sqlalchemy.dialects.postgresql import ARRAY
 
-from sqlalchemy import Select, or_, func
+from sqlalchemy import Select, or_, Integer
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
 
@@ -63,7 +64,6 @@ class TenantChargeCodeRepository(BaseRepository):
             message = "Failed to fetch tenant charge code ids"
             raise AppDatabaseError(message=message, details={"error": str(e)}) from e
 
-
     async def fetch_mandatory_service_charge_codes(self):
         try:
             query = (
@@ -113,6 +113,22 @@ class TenantChargeCodeRepository(BaseRepository):
             or_(
                 TenantChargeCode.name.ilike(f"%{search_query}%"),
                 TenantChargeCode.code.ilike(f"%{search_query}%")
+            )
+        )
+
+    @staticmethod
+    def apply_tenant_entity_ids_filter(query: Select, search_query: list[int]) -> Select:
+        tenant_entity_ids = TenantChargeCode.tenant_entity_ids
+
+        if not search_query:
+            return query
+
+        overlap_conditions = [tenant_entity_ids.any(item) for item in search_query]
+
+        return query.where(
+            or_(
+                *overlap_conditions,  # any id matches
+                tenant_entity_ids == [],  # empty array allowed
             )
         )
 
