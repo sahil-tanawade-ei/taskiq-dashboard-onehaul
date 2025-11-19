@@ -802,7 +802,7 @@ class ValidateRmsCsv2:
                "state": state}
 
         request_dto = RmsDataMatchingResultCreate.model_validate(dto)
-        CreateRmsDataMatchingResult.delay(request_dto.to_dict())
+        #CreateRmsDataMatchingResult.delay(request_dto.to_dict())
 
     def _validate_transportation_mode(self, row: dict[str, Any], key: str):
         mode_data = row.get(key)
