@@ -97,7 +97,7 @@
       }
     }
   },
-  "create_tenant_commodity_mapping": {
+  "create_tenant_commodity_group_mapping": {
     "method": "POST",
     "description": "Create Tenant Commodity Mapping",
     "access_type": "private",
@@ -128,6 +128,16 @@
       "admin_center": {
         "allowed": true
       },
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "update_tenant_commodity_group_mapping": {
+    "method": "POST",
+    "description": "Update Tenant Commodity Mappings",
+    "access_type": "private",
+    "platform_modes": {
       "logistics": {
         "allowed": true
       }

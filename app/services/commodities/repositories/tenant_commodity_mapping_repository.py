@@ -17,24 +17,98 @@ from app.services.commodities.schemas.create_tenant_commodity_mapping import (
 )
 from app.services.commodities.schemas.create_tenant_commodity_mapping import CreateTenantCommodityMapping
 from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
+from app.constants.enums.commodity_enums import TenantCommodityGroupsState
 
 class TenantCommodityMappingRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
         super().__init__(db_session=db_session, model=TenantCommodityMapping)
 
-    async def create_tenant_commodity_mapping(
-        self, commodity_list: list[CreateTenantCommodityMappingRead]
-    ) -> TenantCommodityMappingRead:
+    async def create_or_upsert_mappings(
+        self, dtos: list[CreateTenantCommodityMappingRead]
+    ) -> dict:
+
         try:
-            response: list[CreateTenantCommodityMappingRead] = []
-            for commodity in commodity_list:
-                tenant_commodity_mapping = TenantCommodityMapping(**commodity.model_dump())
-                tenant_commodity_mapping = await self.add_and_flush(tenant_commodity_mapping)
-                response.append(TenantCommodityMappingRead.model_validate(tenant_commodity_mapping))
-            return response
+            if not dtos:
+                return {
+                    "created": [],
+                    "reactivated": [],
+                    "skipped": [],
+                    "created_count": 0,
+                    "reactivated_count": 0,
+                    "skipped_count": 0,
+                }
+
+            group_id = dtos[0].tenant_commodity_group_id
+
+            child_ids = [int(d.child_tenant_commodity_id) for d in dtos]
+
+            q = (
+                select(TenantCommodityMapping)
+                .where(
+                    TenantCommodityMapping.tenant_commodity_group_id == group_id,
+                    TenantCommodityMapping.child_tenant_commodity_id.in_(child_ids),
+                )
+            )
+            existing_mappings = await self.db_session.execute(q)
+            existing_objects = {m.child_tenant_commodity_id: m for m in existing_mappings.scalars().all()}
+
+            to_create_models = []
+            reactivated_models = []
+            skipped = []
+
+            for d in dtos:
+                child_id = int(d.child_tenant_commodity_id)
+                existing = existing_objects.get(child_id)
+
+                if existing:
+                    is_active = (
+                        (getattr(existing, "state", None) is not None and getattr(existing, "state", None) == TenantCommodityGroupsState.ACTIVE.value)
+                        and not getattr(existing, "is_deleted", False)
+                    )
+                    if is_active:
+                        skipped.append(existing)
+                        continue
+
+                    existing.state = TenantCommodityGroupsState.ACTIVE.value
+                    existing.is_deleted = False
+                    if hasattr(existing, "edit_state"):
+                        existing.edit_state = None
+                    reactivated_models.append(existing)
+                else:
+                    model = TenantCommodityMapping(
+                        tenant_commodity_group_id=d.tenant_commodity_group_id,
+                        child_tenant_commodity_id=d.child_tenant_commodity_id,
+                        state=TenantCommodityGroupsState.ACTIVE.value,
+                        is_deleted=False,
+                    )
+                    to_create_models.append(model)
+
+            created_models = []
+            if reactivated_models:
+                for m in reactivated_models:
+                    self.db_session.add(m)
+                await self.db_session.flush()
+
+            if to_create_models:
+                self.db_session.add_all(to_create_models)
+                await self.db_session.flush()
+                created_models = to_create_models
+
+            created_reads = [TenantCommodityMappingRead.model_validate(m) for m in created_models]
+            reactivated_reads = [TenantCommodityMappingRead.model_validate(m) for m in reactivated_models]
+            skipped_reads = [TenantCommodityMappingRead.model_validate(m) for m in skipped]
+
+            return {
+                "created": created_reads,
+                "reactivated": reactivated_reads,
+                "skipped": skipped_reads,
+                "created_count": len(created_reads),
+                "reactivated_count": len(reactivated_reads),
+                "skipped_count": len(skipped_reads),
+            }
         except SQLAlchemyError as e:
             raise AppDatabaseError(
-                message="Failed to create tenant commodity mapping",
+                message="Failed to upsert tenant commodity mappings",
                 details={"error": str(e)},
             ) from e
 
