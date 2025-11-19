@@ -70,6 +70,9 @@
     "platform_modes": {
       "logistics": {
         "allowed": true
+      },
+      "admin_center": {
+        "allowed": true
       }
     }
   },
@@ -79,6 +82,9 @@
     "access_type": "private",
     "platform_modes": {
       "logistics": {
+        "allowed": true
+      },
+      "admin_center": {
         "allowed": true
       }
     }
@@ -90,6 +96,9 @@
     "platform_modes": {
       "logistics": {
         "allowed": true
+      },
+      "admin_center": {
+        "allowed": true
       }
     }
   },
@@ -100,6 +109,9 @@
     "platform_modes": {
       "logistics": {
         "allowed": true
+      },
+      "admin_center": {
+        "allowed": true
       }
     }
   },
@@ -109,6 +121,9 @@
     "access_type": "private",
     "platform_modes": {
       "logistics": {
+        "allowed": true
+      },
+      "admin_center": {
         "allowed": true
       }
     }
