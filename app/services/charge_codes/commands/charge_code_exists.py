@@ -23,18 +23,16 @@ class ChargeCodeExists(AsyncBaseCommand):
         self.charge_code_service_repo = TenantChargeCodeServiceRepository(db_session=db_session)
 
     async def execute(self) -> ChargeCodeExistsResponse:
-        response = await self.charge_code_repo.find_by('code', self.request_dto.code)
+        response = await self.charge_code_repo.find_by('code', self.request_dto.code.upper())
 
         exists = False
 
-        messages = []
+        message = None
 
         if response:
             services = await self.charge_code_service_repo.find_multiples({'tenant_charge_code_id': response.id})
-
-            for service in services:
-                messages.append(
-                    f"A charge with the same abbreviation already exists for {service.service_type.replace("_", " ").upper()} Service")
+            services_string = ', '.join([service.service_type.replace("_", " ").upper() for service in services])
+            message = f"A charge with the same abbreviation already exists for {services_string} Service"
             exists = True
 
-        return ChargeCodeExistsResponse(exists=exists, messages=messages)
+        return ChargeCodeExistsResponse(exists=exists, message=message)
