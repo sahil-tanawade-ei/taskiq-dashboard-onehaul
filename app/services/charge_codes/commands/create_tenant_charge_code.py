@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.services.charge_codes.commands.create_charge_code_service import CreateChargeCodeService
+from utility_app.services.charge_codes.commands.index_typesense_chargecodes import IndexTypeSenseChargeCodes
 from utility_app.services.charge_codes.schemas.create_charge_code import CreateChargeCodeRequest
 from utility_app.services.charge_codes.schemas.create_charge_code_service import CreateChargeCodeServiceRequest
 
@@ -44,6 +45,8 @@ class CreateTenantChargeCode(AsyncBaseCommand):
 
         await self.create_tenant_charge_code_services(tenant_charge_code, utility_charge_code)
 
+        await IndexTypeSenseChargeCodes(charge_code_id= utility_charge_code.id).run()
+
         return CreateTenantChargeCodeResponse.model_validate(tenant_charge_code)
 
     async def create_tenant_charge_code_services(self, tenant_charge_code, utility_charge_code) -> None:
@@ -58,25 +61,19 @@ class CreateTenantChargeCode(AsyncBaseCommand):
                 dto=dto
             )
 
-
             dto_object = service_dto.to_dict()
             dto_object['charge_code_id'] = utility_charge_code.id
             dto = CreateChargeCodeServiceRequest.model_validate(dto_object)
 
-            utility_service_response  = await CreateChargeCodeService(request_dto=dto).run()
+            utility_service_response = await CreateChargeCodeService(request_dto=dto).run()
 
             await self.update_tenant_charge_code_services(service, utility_service_response)
-
-
-
 
     async def update_tenant_charge_code(self, tenant_charge_code, utility_charge_code):
         update_dto = TenantChargeCodeUpdate(id=tenant_charge_code.id,
                                             utility_charge_code_id=utility_charge_code.id)
         await self.charge_code_repo.update_tenant_charge_code(dto=update_dto)
 
-
     async def update_tenant_charge_code_services(self, service, utility_service_response) -> None:
-        dto = TenantChargeCodeServiceUpdate(id = service.id, utility_charge_code_service_id = utility_service_response.id)
+        dto = TenantChargeCodeServiceUpdate(id=service.id, utility_charge_code_service_id=utility_service_response.id)
         await self.charge_code_service_repo.update_tenant_charge_code_service(dto=dto)
-

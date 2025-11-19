@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.services.charge_codes.commands.index_typesense_chargecodes import IndexTypeSenseChargeCodes
 
 from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState
 from app.extensions.base_command import AsyncBaseCommand
@@ -29,6 +30,8 @@ class UpdateTenantChargeCode(AsyncBaseCommand):
 
         if self.request_dto.charge_code_services:
             await self.update_tenant_charge_code_service()
+
+        await IndexTypeSenseChargeCodes(charge_code_id= updated_charge_code.utility_charge_code_id).run()
 
         return UpdateTenantChargeCodeResponse(id=updated_charge_code.id)
 

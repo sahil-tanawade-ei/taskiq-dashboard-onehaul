@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
-from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
+from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType, ClusterLocationTypes
 
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.core.base_hooks import BaseHooks
@@ -14,6 +14,10 @@ from app.services.locations.schemas.tenant_location import (
     TenantLocationWithCountryRead,
 )
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
+
+ALLOWED_FACILITY_TYPES = [LocationFacilityType.SEAPORT.value, LocationFacilityType.ICD.value]
+ALLOWED_CLUSTER_LOCATION_TYPES = [ClusterLocationTypes.SEAPORT.value, ClusterLocationTypes.ICD.value,
+                                  ClusterLocationTypes.LOCALITY.value, ClusterLocationTypes.POSTAL_CODE.value]
 
 
 class SeaFclFreightRateHook(BaseHooks):
@@ -42,9 +46,8 @@ class SeaFclFreightRateHook(BaseHooks):
     @staticmethod
     def _validate_origin_location(
             instance: SeaFclFreightRate, location_dict: dict[int, TenantLocationRead]
-    ):  
-        allowed_facilities = [LocationFacilityType.SEAPORT.value, LocationFacilityType.DEPOT.value, LocationFacilityType.ICD.value]
-        
+    ):
+
         if instance.origin_location_id is None:
             raise AppValidationError(details={"error": "Origin location is required."})
 
@@ -53,20 +56,24 @@ class SeaFclFreightRateHook(BaseHooks):
         if origin_location is None:
             raise AppValidationError(details={"error": "Origin location not found."})
 
-        if (
-            origin_location.type != LocationType.FACILITY.value
-            and (not origin_location.cluster_location_types
-            or LocationType.CLUSTER.value != origin_location.type)
-        ):  
+        if (origin_location.type == LocationType.FACILITY.value or (
+                origin_location.type == LocationType.CLUSTER.value)):
+            pass
+        else:
             raise AppValidationError(details={"error": "Origin location must be a facility or a cluster."})
 
-        # if (origin_location.facility_type not in allowed_facilities
-        #     and (
-        #             not origin_location.cluster_location_types
-        #             or not any(facility in allowed_facilities for facility in origin_location.cluster_location_types)
-        #         )
-        #     ):
-        #     raise AppValidationError(details={"error": "Origin location must be a seaport or ICD."})
+
+        if (
+                origin_location.type == LocationType.FACILITY.value and origin_location.facility_type in ALLOWED_FACILITY_TYPES
+                or (
+                origin_location.type == LocationType.CLUSTER.value
+                and all(
+            facility in ALLOWED_CLUSTER_LOCATION_TYPES for facility in origin_location.cluster_location_types)
+        )
+        ):
+            pass
+        else:
+            raise AppValidationError(details={"error": "Origin location must be a seaport or ICD."})
 
         locations = [
             instance.origin_leg1_location_id, instance.destination_location_id,
@@ -93,10 +100,12 @@ class SeaFclFreightRateHook(BaseHooks):
             raise AppValidationError(details={"error": "Origin main port not found."})
 
         if (
-            origin_main_port.type != LocationType.FACILITY.value and origin_main_port.facility_type != LocationFacilityType.SEAPORT.value
-            and 
-            origin_main_port.cluster_type != LocationType.CLUSTER.value and LocationFacilityType.SEAPORT.value not in origin_main_port.cluster_location_types
+                origin_main_port.type == LocationType.FACILITY.value and origin_main_port.facility_type == LocationFacilityType.SEAPORT.value
+                or
+                origin_main_port.type == LocationType.CLUSTER.value and ClusterLocationTypes.SEAPORT.value in origin_main_port.cluster_location_types
         ):
+            pass
+        else:
             raise AppValidationError(details={"error": "Origin main port must be a seaport."})
 
         if instance.origin_main_port_id == instance.destination_main_port_id:
@@ -113,12 +122,16 @@ class SeaFclFreightRateHook(BaseHooks):
         if destination_main_port is None:
             raise AppValidationError(details={"error": "Destination main port not found."})
 
-        # if (
-        #     destination_main_port.type != LocationType.FACILITY.value and destination_main_port.facility_type != LocationFacilityType.SEAPORT.value
-        #     and 
-        #     destination_main_port.cluster_type != LocationType.CLUSTER.value and LocationFacilityType.SEAPORT.value not in destination_main_port.cluster_location_types
-        # ):
-        #     raise AppValidationError(details={"error": "Destination main port must be a seaport."})
+        if (
+                destination_main_port.type == LocationType.FACILITY.value and destination_main_port.facility_type == LocationFacilityType.SEAPORT.value
+                or
+                destination_main_port.type == LocationType.CLUSTER.value and ClusterLocationTypes.SEAPORT.value in destination_main_port.cluster_location_types
+        ):
+            pass
+        else:
+            raise AppValidationError(details={"error": "Destination main port must be a seaport."})
+
+
 
         if instance.destination_main_port_id == instance.origin_main_port_id:
             raise AppValidationError(
@@ -130,28 +143,30 @@ class SeaFclFreightRateHook(BaseHooks):
 
     @staticmethod
     def _validate_destination_location(instance: SeaFclFreightRate, location_dict: dict[int, TenantLocationRead]):
-        allowed_facilities = [LocationFacilityType.SEAPORT.value, LocationFacilityType.DEPOT.value, LocationFacilityType.ICD.value]
         if instance.destination_location_id is None:
             raise AppValidationError(details={"error": "Destination location is required."})
         destination_location = location_dict.get(instance.destination_location_id)
         if destination_location is None:
             raise AppValidationError(details={"error": "Destination location not found."})
 
-        if (
-            destination_location.type != LocationType.FACILITY.value
-            and (not destination_location.cluster_location_types
-            or LocationType.CLUSTER.value != destination_location.type)
-        ):  
-            raise AppValidationError(details={"error": "Destination location must be a facility."})
 
-        # if (destination_location.facility_type not in allowed_facilities
-        #     and (
-        #             not destination_location.cluster_location_types
-        #             or not any(facility in allowed_facilities for facility in destination_location.cluster_location_types)
-        #         )
-        #     ):
-        #     raise AppValidationError(
-        #         details={"error": "Destination location must be a seaport or ICD."})
+        if (destination_location.type == LocationType.FACILITY.value or (
+                destination_location.type == LocationType.CLUSTER.value)):
+            pass
+        else:
+            raise AppValidationError(details={"error": "Destination location must be a facility or a cluster."})
+
+        if (
+                destination_location.type == LocationType.FACILITY.value and destination_location.facility_type in ALLOWED_FACILITY_TYPES
+                or (
+                destination_location.type == LocationType.CLUSTER.value
+                and all(
+            facility in ALLOWED_CLUSTER_LOCATION_TYPES for facility in destination_location.cluster_location_types)
+        )
+        ):
+            pass
+        else:
+            raise AppValidationError(details={"error": "Destination location must be a seaport or ICD."})
 
         locations = [
             instance.origin_location_id, instance.origin_leg1_location_id,
@@ -162,6 +177,7 @@ class SeaFclFreightRateHook(BaseHooks):
 
         if instance.destination_location_id in filtered_locations:
             raise AppValidationError(details={"error": "Destination location must be unique."})
+
     @staticmethod
     def _validate_movement_via_location(instance: SeaFclFreightRate, location_dict: dict[int, TenantLocationRead]):
         if instance.movement_type == SeaFclFreightRateMovementType.DIRECT.value:
@@ -170,37 +186,36 @@ class SeaFclFreightRateHook(BaseHooks):
                     details={
                         "movement_via_location_id": "Movement via location must be empty for direct movement type."})
             return
-        else:
-            
-            if not instance.movement_via_location_ids:
-                raise AppValidationError(details={"movement_via_location_ids": "Movement via location not found."})
-            
-            movement_via_location = []
 
-            for location in instance.movement_via_location_ids:
-                if location in location_dict:
-                    movement_via_location.append(location_dict.get(location))
-            
-            locations = [
-                instance.origin_location_id, instance.origin_leg1_location_id,
-                instance.origin_main_port_id, instance.destination_main_port_id,
-                instance.destination_leg1_location_id, instance.destination_location_id
-            ]
+        if not instance.movement_via_location_ids:
+            raise AppValidationError(details={"movement_via_location_ids": "Movement via location not found."})
 
-            if instance.movement_via_location_id in [loc for loc in locations if loc is not None]:
-                raise AppValidationError(details={"movement_via_location_id": "Movement via location must be unique."})
+        movement_via_location = []
 
-            existing_location_countries = set()
+        for location in instance.movement_via_location_ids:
+            if location in location_dict:
+                movement_via_location.append(location_dict.get(location))
 
-            for loc_id in locations:
-                if loc_id is not None and loc_id in location_dict:
-                    existing_location_countries.add(location_dict[loc_id].country_id)
-            for location in movement_via_location:
-                if location.country_id in existing_location_countries:
-                    raise AppValidationError(
-                        details={
-                            "movement_via_location_id": "Movement via location country must be different from other locations."}
-                    )
+        locations = [
+            instance.origin_location_id, instance.origin_leg1_location_id,
+            instance.origin_main_port_id, instance.destination_main_port_id,
+            instance.destination_leg1_location_id, instance.destination_location_id
+        ]
+
+        if instance.movement_via_location_id in [loc for loc in locations if loc is not None]:
+            raise AppValidationError(details={"movement_via_location_id": "Movement via location must be unique."})
+
+        existing_location_countries = set()
+
+        for loc_id in locations:
+            if loc_id is not None and loc_id in location_dict:
+                existing_location_countries.add(location_dict[loc_id].country_id)
+        for location in movement_via_location:
+            if location.country_id in existing_location_countries:
+                raise AppValidationError(
+                    details={
+                        "movement_via_location_id": "Movement via location country must be different from other locations."}
+                )
 
     @staticmethod
     def _validate_location_countries(instance: SeaFclFreightRate, location_dict: dict[int, TenantLocationRead]):
@@ -231,12 +246,12 @@ class SeaFclFreightRateHook(BaseHooks):
             instance.origin_main_port_id, instance.destination_main_port_id,
             instance.destination_leg1_location_id, instance.destination_location_id
         ]
-        
+
         location_ids = list(set([loc_id for loc_id in location_ids if loc_id is not None]))
-        
+
         if instance.movement_via_location_ids:
             location_ids = location_ids + instance.movement_via_location_ids
-            
+
         location_query = (
             select(TenantLocation)
             .options(selectinload(TenantLocation.country))

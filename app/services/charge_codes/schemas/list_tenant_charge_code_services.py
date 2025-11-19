@@ -29,6 +29,7 @@ class TypesensePagination(BaseSchema):
     page: int
     page_limit: int
     total_pages: int
+
 class ListTenantChargeCodeServicesRequest(BaseListRequestDto):
     filters: AllowedFilterFields | None = None
     sort_by: str | None = None
