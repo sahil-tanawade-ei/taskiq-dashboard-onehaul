@@ -11,10 +11,12 @@ from app.services.charge_codes.schemas.import_charge_codes_from_utility import (
 
 router = ChargeCodeAPIRouter()
 
+
 @router.post("/import_charge_codes", response_model=ImportChargeCodesFromUtilityResponse)
 async def import_charge_codes(request: Request):
     db_session = request.state.db_session
+    tenant_id = request.state.current_tenant.id
 
     async with transaction(db_session):
-        command = ImportChargeCodesFromUtility(db_session=db_session)
+        command = ImportChargeCodesFromUtility(db_session=db_session, tenant_id=tenant_id)
         return await command.run()
