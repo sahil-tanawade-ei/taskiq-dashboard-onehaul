@@ -64,7 +64,7 @@ class ListTenantCommodityGroupEditMapping(AsyncBaseCommand):
                     and_(
                         TenantCommodity.section == section,
                         TenantCommodityMapping.tenant_commodity_group_id == group_id,
-                        TenantCommodityMapping.state == TenantCommodityState.ACTIVE,
+                        TenantCommodityMapping.state == TenantCommodityState.ACTIVE.value,
                         TenantCommodityMapping.is_deleted == False,
                     )
                 )
@@ -79,7 +79,7 @@ class ListTenantCommodityGroupEditMapping(AsyncBaseCommand):
                         TenantCommodity.section == section,
                         TenantCommodity.chapter == chapter,
                         TenantCommodityMapping.tenant_commodity_group_id == group_id,
-                        TenantCommodityMapping.state == TenantCommodityState.ACTIVE,
+                        TenantCommodityMapping.state == TenantCommodityState.ACTIVE.value,
                         TenantCommodityMapping.is_deleted == False,
                     )
                 )
@@ -95,7 +95,7 @@ class ListTenantCommodityGroupEditMapping(AsyncBaseCommand):
                         TenantCommodity.chapter == chapter,
                         TenantCommodity.heading == heading,
                         TenantCommodityMapping.tenant_commodity_group_id == group_id,
-                        TenantCommodityMapping.state == TenantCommodityState.ACTIVE,
+                        TenantCommodityMapping.state == TenantCommodityState.ACTIVE.value,
                         TenantCommodityMapping.is_deleted == False,
                     )
                 )
@@ -107,7 +107,7 @@ class ListTenantCommodityGroupEditMapping(AsyncBaseCommand):
                     and_(
                         TenantCommodityMapping.child_tenant_commodity_id == commodity.id,
                         TenantCommodityMapping.tenant_commodity_group_id == group_id,
-                        TenantCommodityMapping.state == TenantCommodityState.ACTIVE,
+                        TenantCommodityMapping.state == TenantCommodityState.ACTIVE.value,
                         TenantCommodityMapping.is_deleted == False,
                     )
                 )
