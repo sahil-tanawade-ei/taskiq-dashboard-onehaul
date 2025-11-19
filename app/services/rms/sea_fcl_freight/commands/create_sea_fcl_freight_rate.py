@@ -32,7 +32,7 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate import SeaFcl
 
 
 class CreateSeaFclFreightRate(AsyncBaseCommand):
-    def __init__(self, request_dto: CreateSeaFreightRateRequest, db_session: AsyncSession, commit_transaction =  True):
+    def __init__(self, request_dto: CreateSeaFreightRateRequest, db_session: AsyncSession, commit_transaction=True):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
         self.sea_fcl_freight_rate_repo = SeaFclFreightRateRepository(db_session=db_session)
@@ -83,28 +83,34 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         tenant_location_mapping = await FindOrCreateTenantLocation(
             request_dto=find_location_dto, db_session=self.db_session
         ).run()
-       
+
         mapping_dict = {
             item.utility_location_id: item.tenant_location_id
             for item in tenant_location_mapping.locations
         }
-                
+
         updated_data = self.request_dto.to_dict()
-       
+
         for field in location_fields:
             utility_location_id = updated_data.get(field)
             if utility_location_id is not None and utility_location_id in list(mapping_dict):
                 updated_data[field] = mapping_dict[utility_location_id]
-        
+
         if self.request_dto.movement_via_location_ids:
-            updated_data['movement_via_location_ids'] = [ mapping_dict[movement_via_location_id] for movement_via_location_id in self.request_dto.movement_via_location_ids ]
-        
+            updated_data['movement_via_location_ids'] = [mapping_dict[movement_via_location_id] for
+                                                         movement_via_location_id in
+                                                         self.request_dto.movement_via_location_ids]
+
         return SeaFclFreightRateCreate.model_validate(updated_data)
 
     async def _create_sea_fcl_freight_rate_services(self, freight_rate, rate_version, rate_detail):
-        services = ['origin_sea_fcl_local', 'destination_sea_fcl_local', 'sea_fcl_freight']
 
-        #services = ['origin_document_and_admin', 'origin_port_and_terminal', 'destination_document_and_admin','destination_port_and_terminal', 'sea_fcl_freight']
+        services = [f"origin_{ServiceType.PORT_AND_TERMINAL.value}",
+                    f"destination_{ServiceType.PORT_AND_TERMINAL.value}",
+                    f"origin_{ServiceType.DOCUMENTS_AND_ADMIN.value}",
+                    f"destination_{ServiceType.DOCUMENTS_AND_ADMIN.value}",
+                    ServiceType.SEA_FCL_FREIGHT.value]
+
         for service in services:
             if service == 'sea_fcl_freight':
                 service_type = service
@@ -125,9 +131,9 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
             await CreateSeaFclFreightRateService(request_dto=service_dto, db_session=self.db_session).run()
 
         if rate_detail.rate_addition_mode != RateAdditionMode.QUICK_ADD.value:
-
             return
-        haulage_legs = ['origin_haulage_leg_1', 'origin_haulage_leg_2', 'destination_haulage_leg_1', 'destination_haulage_leg_2']
+        haulage_legs = ['origin_haulage_leg_1', 'origin_haulage_leg_2', 'destination_haulage_leg_1',
+                        'destination_haulage_leg_2']
 
         for leg in haulage_legs:
 
@@ -152,7 +158,6 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
             })
             await CreateSeaFclFreightRateService(request_dto=service_dto, db_session=self.db_session).run()
-
 
     async def _create_rate_version(self, sea_fcl_freight_rate):
         create_dto = CreateSeaFclFreightRateVersionRequest.model_validate(
