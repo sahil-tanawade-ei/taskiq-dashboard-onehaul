@@ -1,4 +1,4 @@
-from sqlalchemy import Select
+from sqlalchemy import Select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -22,7 +22,20 @@ from app.constants.enums.commodity_enums import TenantCommodityGroupsState
 class TenantCommodityMappingRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
         super().__init__(db_session=db_session, model=TenantCommodityMapping)
-
+        
+    async def bulk_update_mappings_state(self, child_ids: list[int], group_id: int, new_state: str):
+        stmt = (
+            update(TenantCommodityMapping)
+            .where(
+                TenantCommodityMapping.child_tenant_commodity_id.in_(child_ids),
+                TenantCommodityMapping.tenant_commodity_group_id == group_id,
+                TenantCommodityMapping.is_deleted == False,
+            )
+            .values(state=new_state)
+        )
+        await self.db_session.execute(stmt)
+        await self.db_session.flush()
+        
     async def create_or_upsert_mappings(
         self, dtos: list[CreateTenantCommodityMappingRead]
     ) -> dict:

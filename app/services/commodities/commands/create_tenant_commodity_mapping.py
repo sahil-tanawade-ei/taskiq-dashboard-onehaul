@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, func, and_, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
 from app.extensions.base_command import AsyncBaseCommand
@@ -188,93 +188,155 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
         if not ids:
             return []
 
-        all_child_ids: set[int] = set()
-
-        for id_ in ids:
-            commodity = await self.commodity_repo.find_by_id(id_)
-            if not commodity:
-                continue
-
-            if type == TenantCommodityType.SECTION:
-                q = (
-                    select(TenantCommodityMapping.child_tenant_commodity_id)
-                    .select_from(TenantCommodityMapping)
-                    .join(
-                        TenantCommodity,
-                        TenantCommodity.id == TenantCommodityMapping.child_tenant_commodity_id,
-                    )
-                    .where(
-                        TenantCommodity.section == commodity.section,
-                        TenantCommodityMapping.tenant_commodity_group_id == self.commodity_group_id,
-                        TenantCommodityMapping.is_deleted == False,
-                    )
-                )
-
-            elif type == TenantCommodityType.CHAPTER:
-                q = (
-                    select(TenantCommodityMapping.child_tenant_commodity_id)
-                    .select_from(TenantCommodityMapping)
-                    .join(
-                        TenantCommodity,
-                        TenantCommodity.id == TenantCommodityMapping.child_tenant_commodity_id,
-                    )
-                    .where(
-                        TenantCommodity.section == commodity.section,
-                        TenantCommodity.chapter == commodity.chapter,
-                        TenantCommodityMapping.tenant_commodity_group_id == self.commodity_group_id,
-                        TenantCommodityMapping.is_deleted == False,
-                    )
-                )
-
-            elif type == TenantCommodityType.HEADING:
-                q = (
-                    select(TenantCommodityMapping.child_tenant_commodity_id)
-                    .select_from(TenantCommodityMapping)
-                    .join(
-                        TenantCommodity,
-                        TenantCommodity.id == TenantCommodityMapping.child_tenant_commodity_id,
-                    )
-                    .where(
-                        TenantCommodity.section == commodity.section,
-                        TenantCommodity.chapter == commodity.chapter,
-                        TenantCommodity.heading == commodity.heading,
-                        TenantCommodityMapping.tenant_commodity_group_id == self.commodity_group_id,
-                        TenantCommodityMapping.is_deleted == False,
-                    )
-                )
-
-            else:
-                q = (
-                    select(TenantCommodityMapping.child_tenant_commodity_id)
-                    .where(
-                        TenantCommodityMapping.child_tenant_commodity_id == commodity.id,
-                        TenantCommodityMapping.tenant_commodity_group_id == self.commodity_group_id,
-                        TenantCommodityMapping.is_deleted == False,
-                    )
-                )
-
-            rows = await self.mapping_repo.execute_query(q)
-
-            for cid in rows:
-                all_child_ids.add(int(cid))
-
-        if not all_child_ids:
+        ids_to_fetch = list({int(i) for i in ids if i is not None})
+        if not ids_to_fetch:
             return []
 
-        fetch_q = select(TenantCommodityMapping).where(
-            TenantCommodityMapping.child_tenant_commodity_id.in_(list(all_child_ids)),
+        q_fetch_commodities = select(TenantCommodity).where(TenantCommodity.id.in_(ids_to_fetch))
+        commodities = await self.commodity_repo.execute_query(q_fetch_commodities)
+        if not commodities:
+            return []
+
+        or_clauses = []
+        direct_leaf_ids: set[int] = set()
+        for c in commodities:
+            sec = getattr(c, "section", None)
+            chap = getattr(c, "chapter", None)
+            hd = getattr(c, "heading", None)
+
+            if type == TenantCommodityType.SECTION:
+                if sec is not None:
+                    or_clauses.append(and_(TenantCommodity.section == sec))
+            elif type == TenantCommodityType.CHAPTER:
+                if sec is not None and chap is not None:
+                    or_clauses.append(and_(TenantCommodity.section == sec, TenantCommodity.chapter == chap))
+            elif type == TenantCommodityType.HEADING:
+                if sec is not None and chap is not None and hd is not None:
+                    or_clauses.append(and_(TenantCommodity.section == sec, TenantCommodity.chapter == chap, TenantCommodity.heading == hd))
+            else:
+                cid = getattr(c, "id", None)
+                if cid is not None:
+                    direct_leaf_ids.add(int(cid))
+
+        if not or_clauses and not direct_leaf_ids:
+            return []
+
+        conds = [
             TenantCommodityMapping.tenant_commodity_group_id == self.commodity_group_id,
             TenantCommodityMapping.is_deleted == False,
+        ]
+
+        where_parts = []
+        if or_clauses:
+            where_parts.append(or_(*or_clauses))
+        if direct_leaf_ids:
+            where_parts.append(TenantCommodityMapping.child_tenant_commodity_id.in_(list(direct_leaf_ids)))
+
+        q_child_ids = (
+            select(TenantCommodityMapping.child_tenant_commodity_id)
+            .select_from(TenantCommodityMapping)
+            .join(TenantCommodity, TenantCommodity.id == TenantCommodityMapping.child_tenant_commodity_id)
+            .where(*conds, or_(*where_parts))
+            .distinct()
         )
-        mappings = await self.mapping_repo.execute_query(fetch_q)
+        child_rows = await self.mapping_repo.execute_query(q_child_ids)
+        child_ids = [int(r) for r in child_rows] if child_rows else []
+        if not child_ids:
+            return []
+
+        q_active_count = (
+            select(func.count(TenantCommodityMapping.id))
+            .where(
+                TenantCommodityMapping.child_tenant_commodity_id.in_(child_ids),
+                TenantCommodityMapping.tenant_commodity_group_id == self.commodity_group_id,
+                TenantCommodityMapping.is_deleted == False,
+                TenantCommodityMapping.state == TenantCommodityGroupsState.ACTIVE.value,
+            )
+        )
+        active_count_res = await self.mapping_repo.execute_query(q_active_count)
+        removed_children_count = int(active_count_res[0]) if active_count_res else 0
+
+        await self.mapping_repo.bulk_update_mappings_state(child_ids, self.commodity_group_id, TenantCommodityGroupsState.INACTIVE.value)
+
+        q_agg_active = (
+            select(
+                TenantCommodity.section,
+                TenantCommodity.chapter,
+                TenantCommodity.heading,
+                func.count(TenantCommodityMapping.id).label("active_count")
+            )
+            .select_from(TenantCommodityMapping)
+            .join(TenantCommodity, TenantCommodity.id == TenantCommodityMapping.child_tenant_commodity_id)
+            .where(
+                TenantCommodityMapping.tenant_commodity_group_id == self.commodity_group_id,
+                TenantCommodityMapping.is_deleted == False,
+                TenantCommodityMapping.state == TenantCommodityGroupsState.ACTIVE.value,
+            )
+            .group_by(TenantCommodity.section, TenantCommodity.chapter, TenantCommodity.heading)
+        )
+        agg_rows = await self.mapping_repo.execute_query_all(q_agg_active)
+        # agg_rows = agg_res.all() 
+        
+        have_active_headings = {(r[0], r[1], r[2]) for r in agg_rows if r[0] is not None and r[1] is not None and r[2] is not None}
+        have_active_chapters = {(r[0], r[1]) for r in agg_rows if r[0] is not None and r[1] is not None}
+        have_active_sections = {r[0] for r in agg_rows if r[0] is not None}
+
+        heading_candidates = {(c.section, c.chapter, c.heading) for c in commodities if c.section and c.chapter and c.heading}
+        chapter_candidates = {(c.section, c.chapter) for c in commodities if c.section and c.chapter}
+        section_candidates = {c.section for c in commodities if c.section}
+
+        to_deactivate_headings = {k for k in heading_candidates if k not in have_active_headings}
+        to_deactivate_chapters = {k for k in chapter_candidates if k not in have_active_chapters}
+        to_deactivate_sections = {s for s in section_candidates if s not in have_active_sections}
+
+        parent_ids_to_deactivate: set[int] = set()
+
+        if to_deactivate_headings:
+            or_h = [and_(TenantCommodity.section == s, TenantCommodity.chapter == ch, TenantCommodity.heading == hd) for s, ch, hd in to_deactivate_headings]
+            q = select(TenantCommodity.id).where(or_(*or_h), TenantCommodity.level == CommodityLevelMappings.HEADING.value)
+            rows = await self.commodity_repo.execute_query(q)
+            for r in rows:
+                parent_ids_to_deactivate.add(int(r))
+
+        if to_deactivate_chapters:
+            or_c = [and_(TenantCommodity.section == s, TenantCommodity.chapter == ch, TenantCommodity.heading.is_(None)) for s, ch in to_deactivate_chapters]
+            q = select(TenantCommodity.id).where(or_(*or_c), TenantCommodity.level == CommodityLevelMappings.CHAPTER.value)
+            rows = await self.commodity_repo.execute_query(q)
+            for r in rows:
+                parent_ids_to_deactivate.add(int(r))
+
+        if to_deactivate_sections:
+            q = select(TenantCommodity.id).where(
+                TenantCommodity.section.in_(list(to_deactivate_sections)),
+                TenantCommodity.chapter.is_(None),
+                TenantCommodity.heading.is_(None),
+                TenantCommodity.level == CommodityLevelMappings.SECTION.value,
+            )
+            rows = await self.commodity_repo.execute_query(q)
+            for r in rows:
+                parent_ids_to_deactivate.add(int(r))
+
+        removed_parents_count = 0
+        if parent_ids_to_deactivate:
+            parent_ids_list = list(parent_ids_to_deactivate)
+            q_parent_active_count = (
+                select(func.count(TenantCommodityMapping.id))
+                .where(
+                    TenantCommodityMapping.child_tenant_commodity_id.in_(parent_ids_list),
+                    TenantCommodityMapping.tenant_commodity_group_id == self.commodity_group_id,
+                    TenantCommodityMapping.is_deleted == False,
+                    TenantCommodityMapping.state == TenantCommodityGroupsState.ACTIVE.value,
+                )
+            )
+            parent_active_res = await self.mapping_repo.execute_query(q_parent_active_count)
+            removed_parents_count = int(parent_active_res[0]) if parent_active_res else 0
+
+            await self.mapping_repo.bulk_update_mappings_state(parent_ids_list, self.commodity_group_id, TenantCommodityGroupsState.INACTIVE.value)
+
+        total_removed_count = removed_children_count + removed_parents_count
 
         unselected: list[UnselectTenantCommodityMappingRead] = []
-
-        for m in mappings:
-            m.state = TenantCommodityGroupsState.INACTIVE.value
-            await self.mapping_repo.update_columns(m)
-
-            dto = {"id": self.commodity_group_id}
-            unselected.append(UnselectTenantCommodityMappingRead.model_validate(dto))
+        for _ in range(total_removed_count):
+            unselected.append(UnselectTenantCommodityMappingRead.model_validate({"id": self.commodity_group_id}))
 
         return unselected
