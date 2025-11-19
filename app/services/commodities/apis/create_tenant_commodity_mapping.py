@@ -13,9 +13,8 @@ from app.services.commodities.schemas.create_tenant_commodity_mapping import (
 router = CommodityApiRouter()
 
 
-# @router.post("/create_tenant_commodity_mapping", response_model=CreateTenantCommodityMappingResponse)
-@router.post("/create_tenant_commodity_mapping")
-async def create_tenant_commodity_mapping(
+@router.post("/create_tenant_commodity_group_mapping", response_model=CreateTenantCommodityMappingResponse)
+async def create_tenant_commodity_group_mapping(
     request: Request, request_dto: CreateTenantCommodityMappingRequest
 ):
     db_session = request.state.db_session

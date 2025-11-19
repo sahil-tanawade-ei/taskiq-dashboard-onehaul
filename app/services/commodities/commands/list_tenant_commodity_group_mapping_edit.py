@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import and_, func
 from starlette.requests import Request
-from app.constants.enums.commodity_enums import TenantCommodityMappingSelectionState 
+from app.constants.enums.commodity_enums import TenantCommodityMappingSelectionState, TenantCommodityState
 from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
 from app.services.commodities.models.tenant_commodity import TenantCommodity
 from app.extensions.base_command import AsyncBaseCommand
@@ -64,6 +64,7 @@ class ListTenantCommodityGroupEditMapping(AsyncBaseCommand):
                     and_(
                         TenantCommodity.section == section,
                         TenantCommodityMapping.tenant_commodity_group_id == group_id,
+                        TenantCommodityMapping.state == TenantCommodityState.ACTIVE,
                         TenantCommodityMapping.is_deleted == False,
                     )
                 )
@@ -78,6 +79,7 @@ class ListTenantCommodityGroupEditMapping(AsyncBaseCommand):
                         TenantCommodity.section == section,
                         TenantCommodity.chapter == chapter,
                         TenantCommodityMapping.tenant_commodity_group_id == group_id,
+                        TenantCommodityMapping.state == TenantCommodityState.ACTIVE,
                         TenantCommodityMapping.is_deleted == False,
                     )
                 )
@@ -93,6 +95,7 @@ class ListTenantCommodityGroupEditMapping(AsyncBaseCommand):
                         TenantCommodity.chapter == chapter,
                         TenantCommodity.heading == heading,
                         TenantCommodityMapping.tenant_commodity_group_id == group_id,
+                        TenantCommodityMapping.state == TenantCommodityState.ACTIVE,
                         TenantCommodityMapping.is_deleted == False,
                     )
                 )
@@ -104,6 +107,7 @@ class ListTenantCommodityGroupEditMapping(AsyncBaseCommand):
                     and_(
                         TenantCommodityMapping.child_tenant_commodity_id == commodity.id,
                         TenantCommodityMapping.tenant_commodity_group_id == group_id,
+                        TenantCommodityMapping.state == TenantCommodityState.ACTIVE,
                         TenantCommodityMapping.is_deleted == False,
                     )
                 )
