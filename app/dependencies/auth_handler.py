@@ -66,6 +66,10 @@ class AuthHandler:
             db_session=db_session, x_tenant=x_tenant
         )
 
+        add_context_headers({"x-tenant-oh-id": request.state.current_tenant.oh_tenant_id,
+                             "tenant_id": request.state.current_tenant.id,
+                             "tenant_entity_id": x_tenant_entity})
+
         request.state.current_tenant_entity_id = x_tenant_entity
 
         await self._handle_auth(
@@ -194,7 +198,6 @@ class AuthHandler:
 
         tenant_read = TenantRead.model_validate(current_tenant)
 
-        add_context_headers({"x-tenant-oh-id": tenant_read.oh_tenant_id})
 
         return tenant_read
 
