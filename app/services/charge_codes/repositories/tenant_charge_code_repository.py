@@ -14,6 +14,7 @@ from app.services.charge_codes.schemas.tenant_charge_code import (
     TenantChargeCodeRead,
     TenantChargeCodeUpdate,
 )
+from app.constants.enums.charge_code_enums import ChargeCodeState, TenantChargeCodeState
 
 
 class TenantChargeCodeRepository(BaseRepository):
@@ -141,3 +142,17 @@ class TenantChargeCodeRepository(BaseRepository):
                 TenantChargeCodeService.service_type.in_(service_types)
             )
         return query
+
+    async def deactivate_tenant_charge_code(self, tenant_charge_code_id: int) -> TenantChargeCodeRead:
+
+        try:
+            tenant_charge_code = await self.find_by_id(tenant_charge_code_id)
+            if not tenant_charge_code:
+                raise AppDatabaseError(message="Tenant charge code not found", details={"id": tenant_charge_code_id})
+
+            tenant_charge_code.state = TenantChargeCodeState.INACTIVE.value
+            tenant_charge_code = await self.update_columns(tenant_charge_code)
+
+            return TenantChargeCodeRead.model_validate(tenant_charge_code)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(message="Failed to deactivate tenant charge code", details={"error": str(e)}) from e
