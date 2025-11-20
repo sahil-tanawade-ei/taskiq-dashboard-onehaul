@@ -11,6 +11,7 @@ class CommodityNode(BaseSchema):
     unselected_ids: list[int] | None = None 
     
 class UpdateTenantCommodityMappingRequest(BaseSchema):
+    session_id: int | None = None
     commodity_group_id: int
     mappings: dict[TenantCommodityType, CommodityNode]
 
@@ -19,6 +20,7 @@ class UnselectTenantCommodityMappingRead(BaseSchema):
 
 class UpdateTenantCommodityMappingRead(BaseSchema):
     tenant_commodity_group_id: int
+    parent_tenant_commodity_id: int | None = None
     child_tenant_commodity_id: int
     state: TenantCommodityGroupsState | None = TenantCommodityGroupsState.ACTIVE
     

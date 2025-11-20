@@ -1,6 +1,5 @@
-
-from sqlalchemy import Boolean, Index, Integer, String, text, ARRAY
-from sqlalchemy.orm import Mapped, mapped_column, validates
+from sqlalchemy import Boolean, Index, Integer, String, text, ARRAY, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, validates, relationship
 
 from app.constants.enums.commodity_enums import TenantCommodityState
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
@@ -29,6 +28,12 @@ class TenantCommodity(PrimaryDbBaseModel):
     level: Mapped[int | None] = mapped_column(Integer, nullable=True)
     tags: Mapped[list[str]] = mapped_column(ARRAY(String), default=[], nullable = True)
     utility_commodity_id: Mapped[int | None] = mapped_column(Integer, index=True)
+    tenant_id: Mapped[int | None] = mapped_column(ForeignKey("tenants.id"), nullable=True, index=True)
+    tenant_entity_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_entities.id"), nullable=True, index=True)
+
+    # =========================== Relationships =========================
+    tenant: Mapped["Tenant"] = relationship("Tenant", foreign_keys=[tenant_id])
+    tenant_entity: Mapped["TenantEntity"] = relationship("TenantEntity", foreign_keys=[tenant_entity_id])
 
     __table_args__ = (
         Index(
