@@ -35,7 +35,8 @@ class ListTenantCommodityGroupMappingsRequestDto(BaseListRequestDto):
     filters: AllowedFilterFields | None = None
     sort_by: str | None = None
     sort_order: str | None = None
-    id: int
+    id: int | None = None
+    commodity_id: int | None = None
 
 
 class ListTenantCommodityGroupMappingsResponseDto(BaseListResponseDto):
