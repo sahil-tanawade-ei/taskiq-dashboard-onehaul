@@ -51,6 +51,7 @@ class TenantChargeCodeUpdate(BaseSchema):
     tenant_entity_ids: list[int] | None = None
     alternate_short_codes: list[str] | None = None
     state: TenantChargeCodeState | None = None
+    default_currency: str | None = None
 
 
 class TenantChargeCodeRead(BaseTenantChargeCode):
