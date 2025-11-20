@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import cast
 from sqlalchemy.dialects.postgresql import ARRAY
 
@@ -142,6 +143,38 @@ class TenantChargeCodeRepository(BaseRepository):
                 TenantChargeCodeService.service_type.in_(service_types)
             )
         return query
+
+    @staticmethod
+    def apply_start_date_filter(query: Select, start_date) -> Select:
+        if not start_date:
+            return query
+        if isinstance(start_date, str):
+            try:
+                start_date = datetime.fromisoformat(start_date)
+            except ValueError:
+                raise ValueError("start_date must be a datetime or ISO-format string")
+
+        return query.where(TenantChargeCode.created_at >= start_date)
+
+    @staticmethod
+    def apply_end_date_filter(query: Select, end_date) -> Select:
+        if not end_date:
+            return query
+        if isinstance(end_date, str):
+            try:
+                end_date = datetime.fromisoformat(end_date)
+            except ValueError:
+                raise ValueError("end_date must be a datetime or ISO-format string")
+
+        return query.where(TenantChargeCode.created_at <= end_date)
+
+    @staticmethod
+    def apply_charge_code_state_filter(query: Select, charge_code_state: str | list[str] = None ) -> Select:
+        if not charge_code_state:
+            return query
+        if isinstance(charge_code_state, str):
+            charge_code_state = [charge_code_state]
+        return query.where(TenantChargeCode.state.in_(charge_code_state))
 
     async def deactivate_tenant_charge_code(self, tenant_charge_code_id: int) -> TenantChargeCodeRead:
 

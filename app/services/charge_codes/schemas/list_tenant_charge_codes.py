@@ -1,8 +1,11 @@
-from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
+from datetime import datetime
+
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability, ChargeCategory, ApplicableUnitTypes, \
+    ChargeCodeState
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
-from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead, TenantChargeCodeSummaryRead
+from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead
 from app.services.charge_codes.schemas.tenant_charge_code_service import (
     TenantChargeCodeServiceSummaryRead,
 )
@@ -16,6 +19,9 @@ class DirectFilterFields(BaseSchema):
     utility_charge_code_id: int | list[int] | None = None
     applied_at: ChargeCodeApplicability | None = None
     tenant_id: int | None = None
+    default_unit: ApplicableUnitTypes | None = None
+    charge_category: ChargeCategory | list[ChargeCategory] | None = None
+    created_by_id: int | None = None
 
 
 class IndirectFilterFields(BaseSchema):
@@ -23,6 +29,9 @@ class IndirectFilterFields(BaseSchema):
     service_type: ServiceType | list[ServiceType] | str | list[str] | None = None
     except_ids: list[int] | None = None
     tenant_entity_ids: list[int] | None = None
+    charge_code_state: ChargeCodeState | list[ChargeCodeState] | None = None
+    start_date: datetime | None = None
+    end_date: datetime | None = None
 
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
