@@ -15,12 +15,14 @@ class DirectFilterFields(BaseSchema):
     code: str | None = None
     utility_charge_code_id: int | list[int] | None = None
     applied_at: ChargeCodeApplicability | None = None
+    tenant_id: int | None = None
 
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
     service_type: ServiceType | list[ServiceType] | str | list[str] | None = None
     except_ids: list[int] | None = None
+    tenant_entity_ids: list[int] | None = None
 
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):

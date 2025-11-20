@@ -127,5 +127,18 @@
         "allowed": true
       }
     }
+  },
+  "deactivate_tenant_charge_code": {
+    "method": "PUT",
+    "description": "Deactivate a tenant charge code",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

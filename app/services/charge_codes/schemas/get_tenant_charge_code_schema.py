@@ -1,3 +1,5 @@
+from typing import Any
+
 from app.extensions.base_schema import BaseSchema
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
 from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceSummaryRead
@@ -13,3 +15,6 @@ class GetTenantChargeCodeResponse(TenantChargeCodeRead):
     tenant_entities: list[TenantEntityRead] | None = None
     services: list[TenantChargeCodeServiceSummaryRead] | None = None
     created_by: UserReadSummary | None = None
+    charge_unit_calculation: str | None = None
+
+

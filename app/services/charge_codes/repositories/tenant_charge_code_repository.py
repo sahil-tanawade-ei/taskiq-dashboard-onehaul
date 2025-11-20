@@ -1,6 +1,7 @@
 from typing import cast
+from sqlalchemy.dialects.postgresql import ARRAY
 
-from sqlalchemy import Select, or_, func
+from sqlalchemy import Select, or_, Integer
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
 
@@ -13,6 +14,7 @@ from app.services.charge_codes.schemas.tenant_charge_code import (
     TenantChargeCodeRead,
     TenantChargeCodeUpdate,
 )
+from app.constants.enums.charge_code_enums import ChargeCodeState, TenantChargeCodeState
 
 
 class TenantChargeCodeRepository(BaseRepository):
@@ -116,6 +118,22 @@ class TenantChargeCodeRepository(BaseRepository):
         )
 
     @staticmethod
+    def apply_tenant_entity_ids_filter(query: Select, search_query: list[int]) -> Select:
+        tenant_entity_ids = TenantChargeCode.tenant_entity_ids
+
+        if not search_query:
+            return query
+
+        overlap_conditions = [tenant_entity_ids.any(item) for item in search_query]
+
+        return query.where(
+            or_(
+                *overlap_conditions,  # any id matches
+                tenant_entity_ids == [],  # empty array allowed
+            )
+        )
+
+    @staticmethod
     def apply_service_type_filter(query: Select, service_type: str | list[str]) -> Select:
         service_types = [service_type] if isinstance(service_type, str) else service_type
 
@@ -124,3 +142,17 @@ class TenantChargeCodeRepository(BaseRepository):
                 TenantChargeCodeService.service_type.in_(service_types)
             )
         return query
+
+    async def deactivate_tenant_charge_code(self, tenant_charge_code_id: int) -> TenantChargeCodeRead:
+
+        try:
+            tenant_charge_code = await self.find_by_id(tenant_charge_code_id)
+            if not tenant_charge_code:
+                raise AppDatabaseError(message="Tenant charge code not found", details={"id": tenant_charge_code_id})
+
+            tenant_charge_code.state = TenantChargeCodeState.INACTIVE.value
+            tenant_charge_code = await self.update_columns(tenant_charge_code)
+
+            return TenantChargeCodeRead.model_validate(tenant_charge_code)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(message="Failed to deactivate tenant charge code", details={"error": str(e)}) from e
