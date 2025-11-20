@@ -7,9 +7,11 @@ from app.constants.enums.global_enums import MaxPageLimit
 from app.constants.enums.tenant_enums import TenantEntityState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.charge_codes.commands.get_charge_code_labels import GetChargeCodeLabels
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
 from app.services.charge_codes.models.tenant_charge_code_service import TenantChargeCodeService
 from app.services.charge_codes.repositories.tenant_charge_code_repository import TenantChargeCodeRepository
+from app.services.charge_codes.schemas.get_charge_code_labels_schema import GetChargeCodeConfigsRequest
 from app.services.charge_codes.schemas.get_tenant_charge_code_schema import GetTenantChargeCodeRequest, \
     GetTenantChargeCodeResponse
 from app.services.tenant.commands.list_tenant_entities import ListTenantEntities
@@ -45,10 +47,14 @@ class GetTenantChargeCode(AsyncBaseCommand):
 
         response = GetTenantChargeCodeResponse.model_validate(data[0])
 
+        await self.get_charge_code_labels(response)
+
         if response.tenant_entity_ids:
             await self.add_entities_data(response)
 
         return response
+
+
 
     async def add_entities_data(self, response) -> None:
         dto = ListTenantEntitiesRequestDto(page_limit=MaxPageLimit.MEDIUM, pagination_data_required=False)
@@ -59,3 +65,8 @@ class GetTenantChargeCode(AsyncBaseCommand):
         entity_results = await ListTenantEntities(request_dto=dto, db_session=self.db_session).execute()
 
         response.tenant_entities = entity_results.data
+
+    async def get_charge_code_labels(self, response):
+        dto = GetChargeCodeConfigsRequest(charge_unit_calculations=True)
+        charge_code_labels = await GetChargeCodeLabels(request_dto=dto, db_session=self.db_session).execute()
+        response.charge_unit_calculations = charge_code_labels.charge_unit_calculations
