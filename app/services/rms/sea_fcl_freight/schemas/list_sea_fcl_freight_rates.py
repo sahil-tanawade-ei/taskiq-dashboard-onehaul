@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from pydantic import Field, computed_field
+from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType, TradeType
 
 from app.constants.enums.rms_enums import (
@@ -98,7 +99,7 @@ class IndirectFilterFields(BaseSchema):
     origin_id: int | list[int] | None = None
     destination_id: int | list[int] | None = None
     rate_addition_mode: RateAdditionMode | None = None
-    rate_source_id : str | None = None
+    rate_source_id: str | None = None
     movement_via_location_ids: int | list[int] | None = None
 
 
@@ -149,6 +150,8 @@ class ListSeaFclFreightRateRead(BaseSchema):
     )
     current_rate_version: SeaFclFreightRateVersionRead = Field(..., exclude=True)
     rate_detail: RateDetailReadSummary = Field(..., exclude=True)
+    total_freight_price: ListSeaFclFreightRateTotalPriceRead | None = None
+    total_price: ListSeaFclFreightRateTotalPriceRead | None = None
     updated_at: datetime | None = None
 
     # --- Computed fields ---
@@ -184,8 +187,7 @@ class ListSeaFclFreightRateRead(BaseSchema):
             if self.current_rate_version else None
         )
 
-    @computed_field
-    def total_freight_price(self) -> ListSeaFclFreightRateTotalPriceRead | None:
+    async def get_total_freight_price(self, db_session: AsyncSession) -> ListSeaFclFreightRateTotalPriceRead | None:
         main_currency = "USD"
         freight_services = [
             s for s in self.current_rate_services
@@ -195,15 +197,20 @@ class ListSeaFclFreightRateRead(BaseSchema):
             return None
         charges = freight_services[0].sea_fcl_freight_rate_charges
 
-        total = sum(
-            get_converted_amount(c.value, c.currency, main_currency)
-            for c in charges
-            if c and c.state == SeaFclFreightRateChargeState.ACTIVE.value and not c.is_included
-        )
+        total = 0
+        for c in charges:
+            if c and c.state == SeaFclFreightRateChargeState.ACTIVE.value and not c.is_included:
+                converted_amount = await get_converted_amount(
+                    db_session,
+                    c.value,
+                    c.currency,
+                    main_currency
+                )
+                total += converted_amount
+
         return ListSeaFclFreightRateTotalPriceRead(total_price=total, currency=main_currency)
 
-    @computed_field
-    def total_price(self) -> ListSeaFclFreightRateTotalPriceRead:
+    async def get_total_price(self, db_session: AsyncSession) -> ListSeaFclFreightRateTotalPriceRead:
         main_currency = "USD"
 
         total = 0
@@ -215,7 +222,12 @@ class ListSeaFclFreightRateRead(BaseSchema):
                         and charge.state == SeaFclFreightRateChargeState.ACTIVE.value
                         and not charge.is_included
                 ):
-                    converted_amount = get_converted_amount(charge.value, charge.currency, main_currency)
+                    converted_amount = await get_converted_amount(
+                        db_session,
+                        charge.value,
+                        charge.currency,
+                        main_currency
+                    )
                     total += converted_amount
 
         return ListSeaFclFreightRateTotalPriceRead(total_price=total, currency=main_currency)
@@ -223,7 +235,7 @@ class ListSeaFclFreightRateRead(BaseSchema):
     @computed_field
     def added_by_user(self) -> UserReadSummary:
         return self.rate_detail.added_by_user
-    
+
     @computed_field
     def rate_addition_mode(self) -> str:
         return self.rate_detail.rate_addition_mode
