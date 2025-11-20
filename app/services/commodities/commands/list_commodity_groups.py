@@ -49,8 +49,8 @@ class ListCommodityGroups(AsyncBaseCommand):
 
         base_conditions = [
             TenantCommodityGroups.is_deleted == False,
-            TenantCommodityGroups.tenant_id == self.current_tenant,
-            TenantCommodityGroups.tenant_entity_id == self.current_tenant_entity_id
+            TenantCommodityGroups.tenant_id == int(self.current_tenant),
+            TenantCommodityGroups.tenant_entity_id == int(self.current_tenant_entity_id)
         ]
 
         query = (
@@ -58,6 +58,7 @@ class ListCommodityGroups(AsyncBaseCommand):
             .where(and_(*base_conditions))
             .options(
                 selectinload(TenantCommodityGroups.added_by_user),
+                selectinload(TenantCommodityGroups.tenant_commodity)
             )
         )
         query = self.repo.apply_direct_filter(
@@ -72,7 +73,6 @@ class ListCommodityGroups(AsyncBaseCommand):
         query = self.repo.apply_sorting(query, sort_by, sort_order)
         commodity_groups = await self.repo.execute_query(query)
         group_ids = [g.id for g in commodity_groups if g.id is not None]
-
         mapping_counts = {}
         if group_ids:
             count_q = (
@@ -92,10 +92,9 @@ class ListCommodityGroups(AsyncBaseCommand):
                 )
                 .group_by(TenantCommodityMapping.tenant_commodity_group_id)
             )
-            res = await self.db_session.execute(count_q)
-            for group_id, cnt in res.all():
+            res = await self.mapping_repo.execute_query_all(count_q)
+            for group_id, cnt in res:
                 mapping_counts[int(group_id)] = int(cnt)
-
         data = []
         for commodity in commodity_groups:
             cols = {c.key: getattr(commodity, c.key) for c in inspect(commodity).mapper.columns}
@@ -104,7 +103,6 @@ class ListCommodityGroups(AsyncBaseCommand):
                 cols["tenant_commodity"] = {c.key: getattr(commodity.tenant_commodity, c.key) for c in tc.columns}
             cols["total_hs_codes"] = mapping_counts.get(getattr(commodity, "id", None), 0)
             data.append(ListCommodityGroupsRead.model_validate(cols))
-
         return ListCommodityGroupsResponseDto(
             data=data,
             total_count=total_count,

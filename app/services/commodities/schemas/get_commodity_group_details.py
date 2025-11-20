@@ -9,7 +9,7 @@ class GetCommodityGroupDetailsRequest(BaseSchema):
 class GetCommodityGroupDetailsResponse(BaseSchema):
     id: int
     name: str
-    tenant_commodity_id: str | None = None
+    tenant_commodity_id: int | None = None
     services_mapped: int | list[int] | None = None
     state: TenantCommodityGroupsState | None = None
     description: str | None = None
