@@ -37,8 +37,8 @@ async def create_tenant_commodity_group_mapping(
             )
             commodity_group_session_id = commodity_group_session.id
             request_dto.session_id = commodity_group_session_id
-            # command = CreateTenantCommodityMapping(request_dto=request_dto, db_session=db_session)
-            CreateTenantCommodityMapping.delay(request_data=request_dto.to_dict())
+            command = await CreateTenantCommodityMapping(request_dto=request_dto, db_session=db_session).run()
+            # CreateTenantCommodityMapping.delay(request_data=request_dto.to_dict())
             return CreateTenantCommodityMappingResponse
         except Exception as E:
             raise AppValidationError(message=f"Error in creating Session {E}")
