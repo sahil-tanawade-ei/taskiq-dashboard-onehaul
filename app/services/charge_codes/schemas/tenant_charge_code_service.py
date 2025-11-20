@@ -41,6 +41,7 @@ class TenantChargeCodeServiceSummaryRead(BaseSchema):
     service_type: str
     service_charge_type: str
     is_mandatory: bool | None = None
+    applicability: ChargeCodeApplicability | None = None
     state: TenantChargeCodeServiceState
 
 
