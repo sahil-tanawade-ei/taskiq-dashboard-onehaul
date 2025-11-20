@@ -22,14 +22,23 @@ router = ChargeCodeAPIRouter()
 
 @router.post('/list_tenant_charge_codes', response_model=ListTenantChargeCodesResponseDto)
 async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChargeCodesRequestDto):
+    filters = request_dto.filters or {}
+
+    request_dto.filters = AllowedFilterFields(**filters)
+
+    request_dto.filters.tenant_id = request.state.current_tenant.id
+
     request_dto_rename = request_dto.model_copy(deep=True)
+
     request_filter_keys = list(request_dto_rename.filters.to_dict(exclude_unset=True).keys()) if request_dto_rename.filters else []
     typesense_filter_keys = list(SearchTypeSenseChargeCodesFilters.model_fields.keys())
+
     if (
         (request_dto_rename.filters
         and all(key in typesense_filter_keys for key in request_filter_keys))
         or not request_dto_rename.filters
     ):
+
         try:
             payload = request_dto_rename.model_dump(
                 exclude_none=True,
@@ -58,9 +67,10 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
 
             hits = ts_resp.data or []
             ids = [str(item["charge_code_id"]) for item in hits if "charge_code_id" in item and item["charge_code_id"] is not None]
+
             if ids:
                 request_dto_rename.filters = AllowedFilterFields(
-                    utility_charge_code_id=list(set(ids)) if len(ids) > 1 else ids[0]
+                    id=list(set(ids)) if len(ids) > 1 else ids[0]
                 )
                 if user_set_sort:
                     request_dto_rename.sort_by = request_dto.sort_by
