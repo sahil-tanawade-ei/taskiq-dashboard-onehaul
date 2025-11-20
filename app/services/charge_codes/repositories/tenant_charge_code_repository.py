@@ -145,12 +145,6 @@ class TenantChargeCodeRepository(BaseRepository):
         return query
 
     @staticmethod
-    def apply_charge_code_state_filter(query: Select, charge_code_state: str) -> Select:
-        if not charge_code_state:
-            return query
-        return query.where(TenantChargeCode.state == charge_code_state)
-
-    @staticmethod
     def apply_start_date_filter(query: Select, start_date) -> Select:
         if not start_date:
             return query
@@ -173,6 +167,14 @@ class TenantChargeCodeRepository(BaseRepository):
                 raise ValueError("end_date must be a datetime or ISO-format string")
 
         return query.where(TenantChargeCode.created_at <= end_date)
+
+    @staticmethod
+    def apply_charge_code_state_filter(query: Select, charge_code_state: str | list[str] = None ) -> Select:
+        if not charge_code_state:
+            return query
+        if isinstance(charge_code_state, str):
+            charge_code_state = [charge_code_state]
+        return query.where(TenantChargeCode.state.in_(charge_code_state))
 
     async def deactivate_tenant_charge_code(self, tenant_charge_code_id: int) -> TenantChargeCodeRead:
 
