@@ -22,9 +22,9 @@ router = ChargeCodeAPIRouter()
 
 @router.post('/list_tenant_charge_codes', response_model=ListTenantChargeCodesResponseDto)
 async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChargeCodesRequestDto):
-    filters = request_dto.filters or {}
+    filters = request_dto.filters or AllowedFilterFields()
 
-    request_dto.filters = AllowedFilterFields(**filters)
+    request_dto.filters = AllowedFilterFields(**filters.to_dict())
 
     request_dto.filters.tenant_id = request.state.current_tenant.id
 
