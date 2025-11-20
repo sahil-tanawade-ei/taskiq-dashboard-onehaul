@@ -4,6 +4,7 @@ from sqlalchemy import and_, or_, func
 from starlette.requests import Request
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.constants.enums.commodity_enums import TenantCommodityGroupsState
 from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
 from app.services.commodities.models.tenant_commodity import TenantCommodity
 from app.services.commodities.repositories.commodity_group_repository import (
@@ -31,7 +32,8 @@ class GetCommodityGroupDetails(AsyncBaseCommand):
         base_join_condition = TenantCommodityMapping.child_tenant_commodity_id == TenantCommodity.id
         total_count_query = select(func.count()).select_from(TenantCommodityMapping,TenantCommodity).join(TenantCommodityMapping, base_join_condition).where(
             TenantCommodity.level == CommodityLevelMappings.SUB_HEADING.value,
-            TenantCommodityMapping.tenant_commodity_group_id == commodity_group.id
+            TenantCommodityMapping.tenant_commodity_group_id == commodity_group.id,
+            TenantCommodityMapping.state == TenantCommodityGroupsState.ACTIVE.value,
             )
         
         total_count_response = await self.commodity_mapping_repo.execute_query(total_count_query)

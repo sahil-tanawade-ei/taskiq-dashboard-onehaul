@@ -25,7 +25,6 @@ from app.services.commodities.models.tenant_commodity_mapping import TenantCommo
 from app.services.commodities.schemas.update_commodity_group_session import UpdateCommodityGroupSessionRequest
 from app.constants.enums.commodity_enums import TenantCommodityMappingSelectionState, TenantCommodityType, TenantCommodityGroupsState, TenantCommodityGroupMappingSessionState
 from app.core.request_context import get_context_headers
-
 class CreateTenantCommodityMapping(AsyncBaseCommand):
     def __init__(self, request_dto: UpdateTenantCommodityMappingRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session)
