@@ -15,8 +15,9 @@ from app.services.commodities.schemas.list_tenant_commodity_group_mapping import
 from app.services.commodities.repositories.tenant_commodity_repository import (
     TenantCommodityRepository,
 )
+from app.services.commodities.repositories.commodity_group_repository import CommodityGroupRepository
 from app.constants.enums.commodity_enums import TenantCommodityState
-
+from app.core.error_handler import AppValidationError
 class ListTenantCommodityGroupMapping(AsyncBaseCommand):
     def __init__(
         self,
@@ -27,10 +28,20 @@ class ListTenantCommodityGroupMapping(AsyncBaseCommand):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
         self.repo = TenantCommodityRepository(db_session)
+        self.commodity_group_repo = CommodityGroupRepository(db_session)
         self.current_entity_id = request.state.current_tenant_entity_id
 
     async def execute(self) -> ListTenantCommodityGroupMappingsResponseDto:
         group_id = self.request_dto.id or None
+        commodity_id = self.request_dto.commodity_id or None
+        
+        if group_id is None and commodity_id is None:
+            raise AppValidationError(message="Commodity Group ID or Commodity ID is required.")
+        
+        if commodity_id:
+            group_info = await self.commodity_group_repo.find_by('tenant_commodity_id', commodity_id)
+            group_id = group_info.id if group_info else None
+            
         filters = self.request_dto.filters or {}
         page = max(self.request_dto.page, 1)
         page_limit = self.request_dto.page_limit
