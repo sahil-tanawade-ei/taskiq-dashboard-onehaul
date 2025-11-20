@@ -28,7 +28,7 @@ class IndexTypeSenseChargeCodes(AsyncBaseCommand):
 
         charge_codes = await self.charge_code_repo.execute_query(query=query)
 
-        charge_codes_data = [{"charge_code_service": d.to_dict(), "charge_code": d.charge_code.to_dict()} for d in
+        charge_codes_data = [{"charge_code_service": d.to_dict(), "charge_code": d.tenant_charge_code.to_dict()} for d in
                              charge_codes]
 
         try:
