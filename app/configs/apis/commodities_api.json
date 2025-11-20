@@ -142,6 +142,16 @@
         "allowed": true
       }
     }
+  },
+  "get_current_commodity_group_session": {
+    "method": "GET",
+    "description": "Get current commodity group mapping session",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 

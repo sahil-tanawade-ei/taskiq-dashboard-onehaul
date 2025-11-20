@@ -67,6 +67,8 @@ class AsyncBaseCommand(ABC):
                 if data_local.get("x_tenant") is not None:
                     headers["x-tenant"] = data_local.get("x_tenant")
                     headers['x-tenant-oh-id'] = data_local.get('x-tenant-oh-id')
+                    headers['tenant_id'] = data_local.get('tenant_id')
+                    headers['tenant_entity_id'] = data_local.get('tenant_entity_id')
 
                 if isinstance(data_local.get("headers"), dict):
                     for k, v in data_local.get("headers").items():
@@ -101,6 +103,8 @@ class AsyncBaseCommand(ABC):
 
         request_data['x_tenant'] = context_headers.get('x-tenant')
         request_data['x-tenant-oh-id'] = context_headers.get('x-tenant-oh-id')
+        request_data['tenant_id'] = context_headers.get('tenant_id')
+        request_data['tenant_entity_id'] = context_headers.get('tenant_entity_id')
 
         task = celery_app.tasks.get(cls.get_task_name())
         if not task:

@@ -25,3 +25,17 @@ class TenantCommodityMappingSelectionState(Enum):
     ALL_SELECTED = "all_selected"
     PARTIALLY_SELECTED = "partially_selected"
     UNSELECTED = "unselected"
+    
+class TenantCommodityGroupMappingSessionType(Enum):
+    CREATION = "creation"
+    UPDATE = "update"
+    
+class TenantCommodityGroupMappingSessionState(Enum):
+    INACTIVE = "inactive"
+    ACTIVE = "active"
+    IN_PROGRESS = "in_progress"
+    FAILED = "failed"
+
+class TenantCommodityGroupMappingSessionDataFormat(Enum):
+    MANUAL = "manual"
+    CSV = "csv"
