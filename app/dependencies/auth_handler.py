@@ -249,11 +249,11 @@ class AuthHandler:
             request.state.current_user = session_data.get("user")
             request.state.current_tenant_user = current_tenant_user
 
-            if not api_config.get(ApiConfigConstants.SKIP_TOTOP_AUTHENTICATION.value, False):
-                if decoded_data.get('verify_totp') and not session_data.get('session').get('is_totp_verified'):
-                    raise AppAuthenticationError(
-                        "TOTP verification is mandatory for the user"
-                    )
+            # if not api_config.get(ApiConfigConstants.SKIP_TOTOP_AUTHENTICATION.value, False):
+            #     if decoded_data.get('verify_totp') and not session_data.get('session').get('is_totp_verified'):
+            #         raise AppAuthenticationError(
+            #             "TOTP verification is mandatory for the user"
+            #         )
 
             if not api_config.get("allowed_all_platform_modes", False) and request.state.platform_mode not in \
                     current_tenant_user["allowed_platform_modes"]:

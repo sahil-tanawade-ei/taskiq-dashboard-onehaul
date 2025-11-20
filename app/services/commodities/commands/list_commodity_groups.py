@@ -35,7 +35,8 @@ class ListCommodityGroups(AsyncBaseCommand):
         self.request_dto = request_dto
         self.repo = CommodityGroupRepository(db_session)
         self.mapping_repo = TenantCommodityMappingRepository(db_session)
-        self.current_entity_id = request.state.current_tenant_entity_id
+        self.current_tenant = request.state.current_tenant.id
+        self.current_tenant_entity_id = request.state.current_tenant_entity_id
 
     async def execute(self) -> ListCommodityGroupsResponseDto:
         filters = self.request_dto.filters or {}
@@ -48,6 +49,8 @@ class ListCommodityGroups(AsyncBaseCommand):
 
         base_conditions = [
             TenantCommodityGroups.is_deleted == False,
+            TenantCommodityGroups.tenant_id == self.current_tenant,
+            TenantCommodityGroups.tenant_entity_id == self.current_tenant_entity_id
         ]
 
         query = (

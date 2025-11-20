@@ -25,6 +25,8 @@ class BaseTenantCommodity(BaseSchema):
 
 class TenantCommodityCreate(BaseTenantCommodity):
     state: TenantCommodityState = TenantCommodityState.ACTIVE
+    tenant_id: int | None = None
+    tenant_entity_id: int | None = None
     utility_commodity_id: int | None = None
 
 

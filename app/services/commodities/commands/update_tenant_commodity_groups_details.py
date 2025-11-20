@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.commodities.repositories.commodity_group_repository import CommodityGroupRepository
+from app.services.commodities.repositories.tenant_commodity_repository import TenantCommodityRepository
 from app.services.commodities.schemas.update_tenant_commodity_groups_details import UpdateCommodityGroupDetailRequestDto, UpdateCommodityGroupDetailResponseDto
 
 class UpdateCommodityGroupDetails(AsyncBaseCommand):
@@ -10,16 +11,23 @@ class UpdateCommodityGroupDetails(AsyncBaseCommand):
         self.request_dto = request_dto
         self.db_session = db_session
         self.commodity_group_repo = CommodityGroupRepository(db_session)
+        self.commodity_repo = TenantCommodityRepository(db_session)
 
     async def execute(self):
         
         request = self.normalise_to_list(self.request_dto)   
-        location_cluster_id = self.request_dto.id
+        commodity_group_id = self.request_dto.id
         
-        location_cluster = await self.commodity_group_repo.update_commodity_group(
-            location_cluster_id=location_cluster_id,dto=request
+        commodity_group = await self.commodity_group_repo.update_commodity_group(
+            commodity_group_id=commodity_group_id,dto=request
         )
-        return UpdateCommodityGroupDetailResponseDto.model_validate(location_cluster)
+        if commodity_group.tenant_commodity_id:
+            tenant_commodity = await self.commodity_repo.find_by_id(commodity_group.tenant_commodity_id)
+            tenant_commodity.tags = request.tags
+            tenant_commodity.code = request.name
+            tenant_commodity.description = request.description
+            
+        return UpdateCommodityGroupDetailResponseDto.model_validate(commodity_group)
     
     @staticmethod
     def normalise_to_list(request_dto):

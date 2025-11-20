@@ -1,34 +1,54 @@
 from sqlalchemy import select, func, and_, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
+from utility_app.services.commodities.schemas.create_commodity import CreateCommodityRequest, CreateCommodityResponse
+from utility_app.services.commodities.commands.create_commodity import CreateCommodity
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.commodities.repositories.tenant_commodity_mapping_repository import TenantCommodityMappingRepository
 from app.services.commodities.repositories.tenant_commodity_repository import TenantCommodityRepository
+from app.services.commodities.repositories.commodity_group_repository import CommodityGroupRepository
 from app.services.commodities.schemas.update_tenant_commodity_group_mapping import (
     UpdateTenantCommodityMappingRequest,
     UpdateTenantCommodityMappingResponse,
     UpdateTenantCommodityMappingRead,
     UnselectTenantCommodityMappingRead
 )
+from app.services.commodities.schemas.create_tenant_commodity import (
+    CreateTenantCommodityRequest,
+    CreateTenantCommodityResponse,
+)
+from app.services.commodities.commands.create_tenant_commodity import CreateTenantCommodity
+from app.services.commodities.commands.update_commodity_group_mapping_session import UpdateCommodityGroupSession
 from app.services.commodities.models.tenant_commodity import TenantCommodity
+from app.services.commodities.models.tenant_commodity_groups import TenantCommodityGroups
 from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
-from app.constants.enums.commodity_enums import TenantCommodityMappingSelectionState, TenantCommodityType, TenantCommodityGroupsState
-
+from app.services.commodities.schemas.update_commodity_group_session import UpdateCommodityGroupSessionRequest
+from app.constants.enums.commodity_enums import TenantCommodityMappingSelectionState, TenantCommodityType, TenantCommodityGroupsState, TenantCommodityGroupMappingSessionState
+from app.core.request_context import get_context_headers
 
 class CreateTenantCommodityMapping(AsyncBaseCommand):
     def __init__(self, request_dto: UpdateTenantCommodityMappingRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session)
+        context_headers = get_context_headers()
         self.request_dto = request_dto
         self.mapping_repo = TenantCommodityMappingRepository(db_session=db_session)
         self.commodity_repo = TenantCommodityRepository(db_session=db_session)
-        self.commodity_group_id = int()
+        self.commodity_group_repo = CommodityGroupRepository(db_session=db_session)
+        self.commodity_group_id = int(request_dto.commodity_group_id)
+        self.parent_commodity_id = int()
+        self.x_tenant = context_headers.get('x-tenant')
+        self.tenant_id = context_headers.get('tenant_id')
+        self.tenant_entity_id = context_headers.get('tenant_entity_id')
         self._ref_rows_map = {}
 
     async def execute(self) -> UpdateTenantCommodityMappingResponse:
         try:
-            group_id = int(self.request_dto.commodity_group_id)
-            self.commodity_group_id = group_id
-
+            try:
+              commodity_group = await self.create_tenant_commodity()
+              self.parent_commodity_id = commodity_group.tenant_commodity_id
+            except Exception:
+                raise
+            
             mapping_payload = self.request_dto.mappings or {}
 
             mapping_section = mapping_payload.get("section") or {}
@@ -112,19 +132,42 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
             removed_count = len(collect_unselected_commodities) if collect_unselected_commodities else 0
             
             if collect_all_commodities:
+                
                 upsert_res = await self.mapping_repo.create_or_upsert_mappings(collect_all_commodities)
                 created_count = upsert_res.get("created_count", 0) or 0
                 reactivated_count = upsert_res.get("reactivated_count", 0) or 0
                 skipped_count = upsert_res.get("skipped_count", 0) or 0
-
-
+            
+            if self.request_dto.session_id:
+                update_dto = UpdateCommodityGroupSessionRequest.model_validate(
+                    {
+                        "id": self.request_dto.session_id,
+                        "state": TenantCommodityGroupMappingSessionState.ACTIVE,
+                    }
+                )
+                await UpdateCommodityGroupSession(db_session=self.db_session, request_dto=update_dto).run()
+                await self.db_session.commit()
+            
             return UpdateTenantCommodityMappingResponse.model_validate({
                 "created_count": created_count,
                 "skipped_count": skipped_count,
                 "reactivated_count": reactivated_count,
                 "removed_count": removed_count
             })
-        except Exception:
+        except Exception as e:
+            try:
+                if self.request_dto.session_id:
+                    update_dto = UpdateCommodityGroupSessionRequest.model_validate(
+                        {
+                            "id": self.request_dto.session_id,
+                            "content": {"data": {"error": str(e)}},
+                            "state": TenantCommodityGroupMappingSessionState.FAILED,
+                        }
+                    )
+                    await UpdateCommodityGroupSession(db_session=self.db_session, request_dto=update_dto).run()
+                    await self.db_session.commit()
+            except Exception:
+                pass
             raise
 
     async def create_commodities(self, ids: list[int], state: TenantCommodityMappingSelectionState) -> list[int]:
@@ -169,6 +212,7 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
                     dto = {
                         "tenant_commodity_group_id": self.commodity_group_id,
                         "child_tenant_commodity_id": int(child_id),
+                        "parent_tenant_commodity_id": int(self.parent_commodity_id),
                         "state": TenantCommodityGroupsState.ACTIVE,
                     }
                     result.append(UpdateTenantCommodityMappingRead.model_validate(dto))
@@ -179,6 +223,7 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
                 dto = {
                     "tenant_commodity_group_id": self.commodity_group_id,
                     "child_tenant_commodity_id": int(commodity.id),
+                    "parent_tenant_commodity_id": int(self.parent_commodity_id),
                     "state": TenantCommodityGroupsState.ACTIVE,
                 }
                 result.append(UpdateTenantCommodityMappingRead.model_validate(dto))
@@ -340,3 +385,30 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
             unselected.append(UnselectTenantCommodityMappingRead.model_validate({"id": self.commodity_group_id}))
 
         return unselected
+
+    async def create_tenant_commodity(self) -> TenantCommodityGroups:
+        commodity_group = await self.commodity_group_repo.find_by_id(self.commodity_group_id)
+        
+        if commodity_group.tenant_commodity_id is None:
+            create_commodity = CreateTenantCommodityRequest.model_validate({
+                "code": commodity_group.name,
+                "description": commodity_group.description,
+                "code_type": "group",
+                "code_source": str(self.x_tenant),
+                "tenant_id": commodity_group.tenant_id,
+                "tenant_entity_id": commodity_group.tenant_entity_id,
+                "tags": commodity_group.tags,
+                "level": CommodityLevelMappings.GROUP.value,
+            })
+            
+            create_commodity_cmd = CreateTenantCommodity(
+                db_session=self.db_session,
+                request_dto=create_commodity
+            )
+
+            tenant_commodity = await create_commodity_cmd.execute()
+            commodity_group.tenant_commodity_id = tenant_commodity.id
+            commodity_group.state = TenantCommodityGroupsState.ACTIVE.value
+            
+            commodity_group = await self.commodity_group_repo.update_and_flush(commodity_group)        
+        return commodity_group

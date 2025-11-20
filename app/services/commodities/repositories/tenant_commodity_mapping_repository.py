@@ -91,6 +91,7 @@ class TenantCommodityMappingRepository(BaseRepository):
                     model = TenantCommodityMapping(
                         tenant_commodity_group_id=d.tenant_commodity_group_id,
                         child_tenant_commodity_id=d.child_tenant_commodity_id,
+                        parent_tenant_commodity_id=d.parent_tenant_commodity_id,
                         state=TenantCommodityGroupsState.ACTIVE.value,
                         is_deleted=False,
                     )
