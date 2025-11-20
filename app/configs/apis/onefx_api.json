@@ -1,0 +1,8 @@
+{
+  "get_onefx_exchange_rates": {
+    "method": "GET",
+    "description": "Get OneFX exchange rates",
+    "access_type": "private",
+    "allowed_all_platform_modes": true
+  }
+}

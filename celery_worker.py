@@ -2,7 +2,9 @@ import asyncio
 import importlib
 import threading
 import time
+import os
 from pathlib import Path
+from typing import Optional, cast
 
 from celery import Celery
 from celery.signals import worker_process_init, worker_process_shutdown
@@ -14,9 +16,14 @@ from app.core.redis_cache import redis_cache
 # Initialize Celery app
 celery_app = Celery("OneHaulBack-App")
 
+# Prefer explicit CELERY env vars; fall back to settings.redis.REDIS_URL
+broker_url = os.getenv("CELERY_BROKER_URL") or os.getenv("CELERY_BROKER") or settings.redis.REDIS_URL
+result_backend = os.getenv("CELERY_RESULT_BACKEND_URL") or os.getenv(
+    "CELERY_RESULT_BACKEND") or settings.redis.REDIS_URL
+
 celery_app.conf.update(
-    broker_url=settings.redis.url,
-    result_backend=settings.redis.url,
+    broker_url=broker_url,
+    result_backend=result_backend,
     # Explicitly disable SSL usage for broker/result backend when using plain redis:// URLs.
     # If you need TLS, set REDIS_URL to rediss:// and remove/adjust these options.
     broker_use_ssl=False,
@@ -37,8 +44,8 @@ celery_app.conf.update(
 )
 
 # Persistent event loop (one per worker process)
-_loop = None
-_loop_thread = None
+_loop: Optional[asyncio.AbstractEventLoop] = None
+_loop_thread: Optional[threading.Thread] = None
 _loop_lock = threading.Lock()
 
 
@@ -57,10 +64,13 @@ def run_async(coro):
             _loop_thread.start()
             # Wait until loop is running
             while True:
-                if _loop is not None and _loop.is_running():
+                # use getattr to avoid attribute access on None for static analyzers
+                if _loop is not None and getattr(_loop, "is_running", lambda: False)():
                     break
                 time.sleep(0.01)
-    fut = asyncio.run_coroutine_threadsafe(coro, _loop)
+    # at this point _loop should be initialized
+    assert _loop is not None
+    fut = asyncio.run_coroutine_threadsafe(coro, cast(asyncio.AbstractEventLoop, _loop))
     return fut.result()
 
 
@@ -91,9 +101,81 @@ def import_utility_db_models():
     import_all_models()
 
 
+def import_all_scheduler_modules(base_dir: Path, base_package: str):
+    modules = []
+    for file in base_dir.rglob("tasks.py"):
+        if file.name.startswith("_"):
+            continue
+
+        rel = file.with_suffix("").relative_to(base_dir).as_posix()
+        module_name = f"{base_package}.{rel.replace('/', '.')}"
+
+        try:
+            mod = importlib.import_module(module_name)
+            modules.append(mod)
+            print(f"✅ Imported scheduler module: {module_name}")
+        except Exception as e:
+            print(f"❌ Failed to import scheduler module {module_name}: {e}")
+
+    return modules
+
+
+def auto_configure_scheduler_tasks(celery_app):
+    modules = import_all_scheduler_modules(
+        base_dir=services_dir,
+        base_package="app.services",
+    )
+    beat_schedule = {}
+
+    for mod in modules:
+        schedule_tasks = getattr(mod, "SCHEDULE_TASKS", None)
+        if schedule_tasks and isinstance(schedule_tasks, list):
+            for entry in schedule_tasks:
+
+                command_cls = entry.get("command")
+                schedule = entry.get("schedule")
+                args = entry.get("args", {})
+
+                if not command_cls:
+                    continue
+                try:
+                    registered_task = None
+                    try:
+                        registered_task = command_cls.as_task()
+                        print(f"ℹ️ Called {command_cls.__name__}.as_task() to register scheduled task")
+                    except TypeError:
+                        # as_task may accept parameters in some implementations; fall back
+                        try:
+                            command_cls.as_task()
+                        except Exception:
+                            pass
+                except Exception as e:
+                    print(f"❌ Error while registering scheduled task via {command_cls.__name__}.as_task(): {e}")
+
+                # After attempting registration, determine task name
+                try:
+                    task_name = command_cls.get_task_name()
+                except Exception as e:
+                    print(f"❌ Failed to get task name for scheduled command {command_cls}: {e}")
+                    continue
+
+                if task_name not in celery_app.tasks:
+                    print(
+                        f"⚠️ Scheduled task '{task_name}' is not present in celery_app.tasks after registration attempt.")
+
+                beat_schedule[task_name] = {
+                    "task": task_name,
+                    "schedule": schedule,
+                    "args": [args],
+                }
+    if not hasattr(celery_app.conf, "beat_schedule") or celery_app.conf.beat_schedule is None:
+        celery_app.conf.beat_schedule = {}
+
+    celery_app.conf.beat_schedule.update(beat_schedule)
+
+
 @worker_process_init.connect
 def _on_worker_process_init(**kwargs):
-    """Called in each worker process when it starts: ensure Redis is connected on the worker."""
     try:
         run_async(redis_cache.connect())
         print("✅ Redis connected in worker process")
@@ -103,13 +185,14 @@ def _on_worker_process_init(**kwargs):
 
 @worker_process_shutdown.connect
 def _on_worker_process_shutdown(**kwargs):
-    """Disconnect Redis when the worker process is shutting down."""
     try:
         run_async(redis_cache.disconnect())
         print("✅ Redis disconnected in worker process")
     except Exception:
         pass
 
+
+auto_configure_scheduler_tasks(celery_app)
 
 import_primary_db_models()
 import_utility_db_models()
