@@ -47,7 +47,7 @@ class GetTenantChargeCode(AsyncBaseCommand):
 
         response = GetTenantChargeCodeResponse.model_validate(data[0])
 
-        await self.get_charge_code_labels(response)
+        await self.set_charge_code_labels(response)
 
         if response.tenant_entity_ids:
             await self.add_entities_data(response)
@@ -66,7 +66,11 @@ class GetTenantChargeCode(AsyncBaseCommand):
 
         response.tenant_entities = entity_results.data
 
-    async def get_charge_code_labels(self, response):
+    async def set_charge_code_labels(self, response):
         dto = GetChargeCodeConfigsRequest(charge_unit_calculations=True)
         charge_code_labels = await GetChargeCodeLabels(request_dto=dto, db_session=self.db_session).execute()
-        response.charge_unit_calculations = charge_code_labels.charge_unit_calculations
+
+        charge_unit_calculations = charge_code_labels.charge_unit_calculations
+
+        if charge_unit_calculations and charge_unit_calculations.get('labels'):
+            response.charge_unit_calculation = charge_unit_calculations.get('labels', {}).get(response.default_unit)

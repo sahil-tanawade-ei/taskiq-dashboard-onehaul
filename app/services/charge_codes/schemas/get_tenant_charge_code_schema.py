@@ -15,5 +15,6 @@ class GetTenantChargeCodeResponse(TenantChargeCodeRead):
     tenant_entities: list[TenantEntityRead] | None = None
     services: list[TenantChargeCodeServiceSummaryRead] | None = None
     created_by: UserReadSummary | None = None
-    charge_unit_calculations: dict[str, Any] | None = None
+    charge_unit_calculation: str | None = None
+
 
