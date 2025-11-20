@@ -3,6 +3,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
 from utility_app.services.commodities.schemas.create_commodity import CreateCommodityRequest, CreateCommodityResponse
 from utility_app.services.commodities.commands.create_commodity import CreateCommodity
+from utility_app.services.commodities.helper.bulk_index_commodities import bulk_index_commodities
+from utility_app.constants.enums.typesense_enums import COMMODITIES
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.commodities.repositories.tenant_commodity_mapping_repository import TenantCommodityMappingRepository
 from app.services.commodities.repositories.tenant_commodity_repository import TenantCommodityRepository
@@ -386,6 +388,7 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
         return unselected
 
     async def create_tenant_commodity(self) -> TenantCommodityGroups:
+        commodities_collection = COMMODITIES.COLLECTION_NAME.value
         commodity_group = await self.commodity_group_repo.find_by_id(self.commodity_group_id)
         
         if commodity_group.tenant_commodity_id is None:
@@ -405,9 +408,13 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
                 request_dto=create_commodity
             )
 
-            tenant_commodity = await create_commodity_cmd.execute()
-            commodity_group.tenant_commodity_id = tenant_commodity.id
+            tenant_commodity_response = await create_commodity_cmd.execute()
+            commodity_group.tenant_commodity_id = tenant_commodity_response.id
             commodity_group.state = TenantCommodityGroupsState.ACTIVE.value
-            
-            commodity_group = await self.commodity_group_repo.update_and_flush(commodity_group)        
+            commodity_group = await self.commodity_group_repo.update_and_flush(commodity_group)  
+            tenant_commodity = await self.commodity_repo.find_by_id(tenant_commodity_response.id)
+            to_typesense = bulk_index_commodities(
+                    commodities=[tenant_commodity],
+                    collection=commodities_collection,
+                )
         return commodity_group
