@@ -1,6 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload, with_loader_criteria
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.constants.enums.charge_code_enums import APPLICABLE_UNIT_CALCULATION_MAP
 
 from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState
 from app.constants.enums.global_enums import MaxPageLimit
@@ -17,7 +18,6 @@ from app.services.charge_codes.schemas.get_tenant_charge_code_schema import GetT
 from app.services.tenant.commands.list_tenant_entities import ListTenantEntities
 from app.services.tenant.schemas.list_tenant_entities import ListTenantEntitiesRequestDto
 from app.services.tenant.schemas.list_tenant_entities import AllowedFilterFields as TenantEntityAllowedFilterFields
-
 
 
 class GetTenantChargeCode(AsyncBaseCommand):
@@ -54,8 +54,6 @@ class GetTenantChargeCode(AsyncBaseCommand):
 
         return response
 
-
-
     async def add_entities_data(self, response) -> None:
         dto = ListTenantEntitiesRequestDto(page_limit=MaxPageLimit.MEDIUM, pagination_data_required=False)
 
@@ -67,10 +65,6 @@ class GetTenantChargeCode(AsyncBaseCommand):
         response.tenant_entities = entity_results.data
 
     async def set_charge_code_labels(self, response):
-        dto = GetChargeCodeConfigsRequest(charge_unit_calculations=True)
-        charge_code_labels = await GetChargeCodeLabels(request_dto=dto, db_session=self.db_session).execute()
+        charge_unit_calculations = APPLICABLE_UNIT_CALCULATION_MAP
 
-        charge_unit_calculations = charge_code_labels.charge_unit_calculations
-
-        if charge_unit_calculations and charge_unit_calculations.get('labels'):
-            response.charge_unit_calculation = charge_unit_calculations.get('labels', {}).get(response.default_unit)
+        response.charge_unit_calculation = charge_unit_calculations.get(response.default_unit)
