@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.services.charge_codes.schemas.delete_typesense_charge_code import DeleteTypesenseChargeCode
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.repositories.tenant_charge_code_repository import TenantChargeCodeRepository
@@ -15,6 +16,12 @@ class DeactivateTenantChargeCode(AsyncBaseCommand):
         self.charge_code_repo = TenantChargeCodeRepository(db_session=db_session)
 
     async def execute(self) -> DeactivateTenantChargeCodeResponse:
-        updated = await self.charge_code_repo.deactivate_tenant_charge_code(self.request_dto.id)
+        charge_code = await self.charge_code_repo.deactivate_tenant_charge_code(self.request_dto.id)
 
-        return DeactivateTenantChargeCodeResponse(id=updated.id, success=True)
+        if charge_code.utility_charge_code_id:
+            try:
+                await DeleteTypesenseChargeCode(charge_code_id=charge_code.utility_charge_code_id).run()
+            except Exception:
+                pass
+
+        return DeactivateTenantChargeCodeResponse(id=charge_code.id, success=True)
