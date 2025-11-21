@@ -23,7 +23,15 @@ class ChargeCodeExists(AsyncBaseCommand):
         self.charge_code_service_repo = TenantChargeCodeServiceRepository(db_session=db_session)
 
     async def execute(self) -> ChargeCodeExistsResponse:
-        response = await self.charge_code_repo.find_by('code', self.request_dto.code.upper())
+        code = self.request_dto.code.upper()
+
+        if len(code) > 4:
+            exists = True
+            message = f"Code length cannot be greater than 4 characters"
+            return ChargeCodeExistsResponse(exists=exists, message=message)
+
+
+        response = await self.charge_code_repo.find_by('code', code)
 
         exists = False
 
