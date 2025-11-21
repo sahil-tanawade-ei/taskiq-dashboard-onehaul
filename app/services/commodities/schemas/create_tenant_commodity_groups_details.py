@@ -14,7 +14,6 @@ class CreateCommodityGroupDetailRead(CreateCommodityGroupDetailRequestDto):
     tenant_id: int | None = None
     tenant_entity_id: int | None = None
     added_by_user_id: int | None = None
-    oh_tenant_id: int | None = None
 
 class CreateCommodityGroupDetailResponseDto(BaseSchema):
     id: int
