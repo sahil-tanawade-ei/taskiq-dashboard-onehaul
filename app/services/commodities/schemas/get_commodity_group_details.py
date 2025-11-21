@@ -2,7 +2,7 @@
 from datetime import datetime
 from app.constants.enums.commodity_enums import TenantCommodityGroupsState
 from app.extensions.base_schema import BaseSchema
-
+from utility_app.services.commodities.schemas.search_typesense_commodities import CommodityGroupServicesMapped
 class GetCommodityGroupDetailsRequest(BaseSchema):
     id: int
 
@@ -10,7 +10,7 @@ class GetCommodityGroupDetailsResponse(BaseSchema):
     id: int
     name: str
     tenant_commodity_id: int | None = None
-    services_mapped: int | list[int] | None = None
+    services_mapped: CommodityGroupServicesMapped | list[CommodityGroupServicesMapped] | None = None
     state: TenantCommodityGroupsState | None = None
     description: str | None = None
     tags: str | list[str] | None = None
