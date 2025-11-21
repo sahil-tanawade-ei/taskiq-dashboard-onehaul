@@ -23,7 +23,6 @@ class TenantChargeCode(PrimaryDbBaseModel):
     default_currency: Mapped[str] = mapped_column(String, nullable=True)
     charge_category: Mapped[str] = mapped_column(String, nullable=True)
     alternate_short_codes: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=True)
-    oh_tenant_id: Mapped[int] = mapped_column(Integer, nullable=False)
     tenant_entity_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), nullable=True)
     created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=True)
 
