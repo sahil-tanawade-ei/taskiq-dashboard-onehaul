@@ -8,7 +8,7 @@ from utility_app.services.charge_codes.schemas.search_typesense_chargecodes impo
     SearchTypeSenseChargeCodesRequest,
 )
 
-from app.constants.enums.global_enums import MaxPageLimit
+from app.constants.enums.global_enums import MaxPageLimit, PlatformModes
 from app.core.request_context import get_context_headers
 from app.services.charge_codes.charge_code_api_router import ChargeCodeAPIRouter
 from app.services.charge_codes.commands.list_tenant_charge_codes import ListTenantChargeCodes
@@ -25,6 +25,9 @@ router = ChargeCodeAPIRouter()
 @router.post('/list_tenant_charge_codes', response_model=ListTenantChargeCodesResponseDto)
 async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChargeCodesRequestDto):
     filters = request_dto.filters or AllowedFilterFields()
+
+    if request.state.platform_mode == PlatformModes.LOGISTICS.value:
+        filters.tenant_entity_ids = [request.state.current_tenant_entity_id]
 
     request_dto.filters = AllowedFilterFields(**filters.to_dict())
 
