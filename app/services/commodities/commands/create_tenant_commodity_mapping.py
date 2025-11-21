@@ -1,6 +1,6 @@
 from sqlalchemy import select, func, and_, or_
 from sqlalchemy.ext.asyncio import AsyncSession
-from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
+from utility_app.constants.enums.commodity_enums import CommodityLevelMappings, CommodityGroupServicesMapped
 from utility_app.services.commodities.schemas.create_commodity import CreateCommodityRequest, CreateCommodityResponse
 from utility_app.services.commodities.commands.create_commodity import CreateCommodity
 from utility_app.services.commodities.helper.bulk_index_commodities import bulk_index_commodities
@@ -27,6 +27,7 @@ from app.services.commodities.models.tenant_commodity_mapping import TenantCommo
 from app.services.commodities.schemas.update_commodity_group_session import UpdateCommodityGroupSessionRequest
 from app.constants.enums.commodity_enums import TenantCommodityMappingSelectionState, TenantCommodityType, TenantCommodityGroupsState, TenantCommodityGroupMappingSessionState
 from app.core.request_context import get_context_headers
+from app.services.commodities.commands.index_typesense_commodities import IndexTypesenseCommodities
 class CreateTenantCommodityMapping(AsyncBaseCommand):
     def __init__(self, request_dto: UpdateTenantCommodityMappingRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session)
@@ -401,6 +402,7 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
                 "tenant_entity_id": commodity_group.tenant_entity_id,
                 "tags": commodity_group.tags,
                 "level": CommodityLevelMappings.GROUP.value,
+                "services_mapped": commodity_group.services_mapped,
             })
             
             create_commodity_cmd = CreateTenantCommodity(
@@ -412,9 +414,5 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
             commodity_group.tenant_commodity_id = tenant_commodity_response.id
             commodity_group.state = TenantCommodityGroupsState.ACTIVE.value
             commodity_group = await self.commodity_group_repo.update_and_flush(commodity_group)  
-            tenant_commodity = await self.commodity_repo.find_by_id(tenant_commodity_response.id)
-            to_typesense = bulk_index_commodities(
-                    commodities=[tenant_commodity],
-                    collection=commodities_collection,
-                )
+            await IndexTypesenseCommodities(db_session=self.db_session, commodity_id= tenant_commodity_response.id).run()
         return commodity_group

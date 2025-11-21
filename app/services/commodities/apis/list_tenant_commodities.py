@@ -46,7 +46,6 @@ async def list_tenant_commodities(request: Request, request_dto: ListTenantCommo
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseCommoditiesRequest.model_validate(payload)
             ts_resp = SearchTypesenseCommodities(ts_req).run()
-                        
             typesense_pagination = TypesensePagination(
                 total_count=ts_resp.total_count,
                 page=ts_resp.page,
@@ -60,9 +59,9 @@ async def list_tenant_commodities(request: Request, request_dto: ListTenantCommo
             hits = ts_resp.data or []
             ids = [str(item["id"]) for item in hits if "id" in item and item["id"] is not None]
             if ids:
-                # request_dto_rename.filters = AllowedFilterFields(
-                #     utility_commodity_id=ids if len(ids) > 1 else ids[0]
-                # )
+                request_dto_rename.filters = AllowedFilterFields(
+                    id=ids if len(ids) > 1 else ids[0]
+                )
                 if user_set_sort:
                     request_dto_rename.sort_by = request_dto.sort_by
                     request_dto_rename.sort_order = request_dto.sort_order
