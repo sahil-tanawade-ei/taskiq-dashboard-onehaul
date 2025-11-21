@@ -16,13 +16,16 @@ from app.services.commodities.schemas.list_tenant_commodities import (
     ListTenantCommoditiesResponseDto,
     TypesensePagination,
 )
+from app.core.request_context import get_context_headers
 
 router = CommodityApiRouter()
 
 
 @router.post('/list_tenant_commodities', response_model=ListTenantCommoditiesResponseDto)
 async def list_tenant_commodities(request: Request, request_dto: ListTenantCommoditiesRequestDto):
-    
+    context_headers = get_context_headers()
+    tenant_entity = context_headers["x-tenant-entity"]
+    oh_tenant = context_headers["x-tenant-oh-id"]
     request_dto_rename = request_dto.model_copy(deep=True)
     request_filter_keys = list(request_dto_rename.filters.to_dict(exclude_unset=True).keys()) if request_dto_rename.filters else []
     typesense_filter_keys = list(SearchTypeSenseCommoditiesFilters.model_fields.keys())
