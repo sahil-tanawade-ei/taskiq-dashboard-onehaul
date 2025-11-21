@@ -39,10 +39,10 @@ class CreateTenantChargeCode(AsyncBaseCommand):
         return CreateTenantChargeCodeResponse.model_validate(tenant_charge_code)
 
     async def create_tenant_charge_code_services(self, tenant_charge_code) -> None:
-        if not self.request_dto.charge_code_services:
+        if not self.request_dto.services:
             return
 
-        for service_dto in self.request_dto.charge_code_services:
+        for service_dto in self.request_dto.services:
             dto = TenantChargeCodeServiceCreate.model_validate(service_dto)
             dto.state = TenantChargeCodeServiceState.ACTIVE
             dto.tenant_charge_code_id = tenant_charge_code.id
