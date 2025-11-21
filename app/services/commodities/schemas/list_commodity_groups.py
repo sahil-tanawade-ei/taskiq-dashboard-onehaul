@@ -28,7 +28,7 @@ class ListCommodityGroupsRequestDto(BaseListRequestDto):
 
 class ListCommodityGroupsRead(BaseSchema):
     id: int | None = None
-    services_mapped: int | list[int] | None = None
+    services_mapped: CommodityGroupServicesMapped | list[CommodityGroupServicesMapped] | None = None
     name: str | None = None
     state: TenantCommodityGroupsState | None = None
     description: str | None = None
