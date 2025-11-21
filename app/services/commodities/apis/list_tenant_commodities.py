@@ -40,13 +40,27 @@ async def list_tenant_commodities(request: Request, request_dto: ListTenantCommo
                 exclude_unset=True
             )
             user_set_sort = ("sort_by" in payload) or ("sort_order" in payload)
+
             if "filters" in payload:
                 payload["filters"] = {
                     k: v for k, v in payload["filters"].items()
                     if k in SearchTypeSenseCommoditiesFilters.model_fields
                 }
+            else:
+                payload["filters"] = {}
             payload.pop("sort_by", None)
             payload.pop("sort_order", None)
+            try:
+                if tenant_entity is not None:
+                    payload["filters"]["tenant_entity_id"] = int(tenant_entity)
+            except Exception:
+                payload["filters"]["tenant_entity_id"] = None
+
+            try:
+                if oh_tenant is not None:
+                    payload["filters"]["oh_tenant_id"] = int(oh_tenant)
+            except Exception:
+                payload["filters"]["oh_tenant_id"] = None
             ts_req = SearchTypeSenseCommoditiesRequest.model_validate(payload)
             ts_resp = SearchTypesenseCommodities(ts_req).run()
             typesense_pagination = TypesensePagination(
