@@ -30,6 +30,7 @@ class TenantCommodity(PrimaryDbBaseModel):
     utility_commodity_id: Mapped[int | None] = mapped_column(Integer, index=True)
     tenant_id: Mapped[int | None] = mapped_column(ForeignKey("tenants.id"), nullable=True, index=True)
     tenant_entity_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_entities.id"), nullable=True, index=True)
+    services_mapped: Mapped[list[String] | None] = mapped_column(ARRAY(String), nullable=True)
 
     # =========================== Relationships =========================
     tenant: Mapped["Tenant"] = relationship("Tenant", foreign_keys=[tenant_id])

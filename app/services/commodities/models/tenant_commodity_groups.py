@@ -10,7 +10,7 @@ class TenantCommodityGroups(PrimaryDbBaseModel):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String, nullable=True)
     tenant_commodity_id: Mapped[int] = mapped_column(ForeignKey("tenant_commodities.id"), nullable=True, index=True)
-    services_mapped: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
+    services_mapped: Mapped[list[String] | None] = mapped_column(ARRAY(String), nullable=True)
     description: Mapped[str] = mapped_column(String, nullable=True)
     tags: Mapped[list[str] | None] = mapped_column(ARRAY(String), nullable=True)
     added_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
