@@ -31,6 +31,10 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
         request_dto.sort_by = 'created_at'
         request_dto.sort_order = 'desc'
 
+    if request.state.platform_mode == PlatformModes.ADMIN_CENTER.value:
+        request_dto.sort_by = 'created_at'
+        request_dto.sort_order = 'desc'
+
     request_dto.filters = AllowedFilterFields(**filters.to_dict())
 
     context_headers = get_context_headers()
