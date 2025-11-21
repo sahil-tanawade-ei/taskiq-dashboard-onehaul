@@ -26,7 +26,7 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
 
     request_dto.filters = AllowedFilterFields(**filters.to_dict())
 
-    request_dto.filters.tenant_id = request.state.current_tenant.id
+    request_dto.filters.oh_tenant_id = request.state.current_tenant.oh_tenant_id
 
     request_dto_rename = request_dto.model_copy(deep=True)
     request_filter_keys = list(

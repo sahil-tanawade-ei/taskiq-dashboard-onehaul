@@ -1,5 +1,3 @@
-from typing import Any
-
 from app.extensions.base_schema import BaseSchema
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
 from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceSummaryRead
