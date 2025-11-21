@@ -48,8 +48,8 @@ class ListTenantCommodities(AsyncBaseCommand):
 
         data=[TenantCommodityRead.model_validate(commodity) for commodity in tenant_commodity]
         
-        if self.request_dto.filters.utility_commodity_id and not (self.request_dto.sort_by or self.request_dto.sort_order):
-            data=self._reorder_by_typesense(data=data, utility_id=self.request_dto.filters.utility_commodity_id)
+        if self.request_dto.filters.id and not (self.request_dto.sort_by or self.request_dto.sort_order):
+            data=self._reorder_by_typesense(data=data, id=self.request_dto.filters.id)
         typesense_pages = self.request_dto.typesense_pagination or []
         
         total_pages = 0
@@ -67,11 +67,11 @@ class ListTenantCommodities(AsyncBaseCommand):
             total_pages=total_pages or (total_count + page_limit - 1) // page_limit,
         )
     @staticmethod
-    def _reorder_by_typesense(data: list, utility_id: list) -> list:
-        if not data or not utility_id:
+    def _reorder_by_typesense(data: list, id: list) -> list:
+        if not data or not id:
             return data
-        if not isinstance(utility_id, list):
-            utility_id = [utility_id]
-        id_index_map = {str(id_): index for index, id_ in enumerate(utility_id)}
-        return sorted(data, key=lambda x: id_index_map.get(str(x.utility_commodity_id), float('inf')))   
+        if not isinstance(id, list):
+            id = [id]
+        id_index_map = {str(id_): index for index, id_ in enumerate(id)}
+        return sorted(data, key=lambda x: id_index_map.get(str(x.id), float('inf')))   
 
