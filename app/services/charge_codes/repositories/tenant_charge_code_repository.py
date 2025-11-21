@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import cast
 
+from msal.authority import tenant_discovery
 from sqlalchemy import Select, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
@@ -22,15 +23,9 @@ class TenantChargeCodeRepository(BaseRepository):
         super().__init__(db_session, model=TenantChargeCode)
 
     async def create_tenant_charge_code(self, dto: TenantChargeCodeCreate) -> TenantChargeCodeRead:
-        tenant_charge_code = await self.find_or_initialized_by({"code": dto.code})
-
-        update_fields = dto.to_dict(exclude_unset=True)
-
-        for field, value in update_fields.items():
-            setattr(tenant_charge_code, field, value)
+        tenant_charge_code = TenantChargeCode(**dto.to_dict())
         try:
             await self.add_and_flush(tenant_charge_code)
-            await self.db_session.refresh(tenant_charge_code)
             return TenantChargeCodeRead.model_validate(tenant_charge_code)
         except Exception as e:
             raise AppDatabaseError(message="Failed to create tenant charge code", details={"error": str(e)})
@@ -168,7 +163,7 @@ class TenantChargeCodeRepository(BaseRepository):
         return query.where(TenantChargeCode.created_at <= end_date)
 
     @staticmethod
-    def apply_charge_code_state_filter(query: Select, charge_code_state: str | list[str] = None ) -> Select:
+    def apply_charge_code_state_filter(query: Select, charge_code_state: str | list[str] = None) -> Select:
         if not charge_code_state:
             return query
         if isinstance(charge_code_state, str):
