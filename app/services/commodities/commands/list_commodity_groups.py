@@ -87,7 +87,7 @@ class ListCommodityGroups(AsyncBaseCommand):
                 )
                 .where(
                     TenantCommodityMapping.tenant_commodity_group_id.in_(group_ids),
-                    TenantCommodityMapping.is_deleted == False,
+                    TenantCommodityMapping.state == TenantCommodityGroupsState.ACTIVE.value,
                     TenantCommodity.level == CommodityLevelMappings.SUB_HEADING.value,
                 )
                 .group_by(TenantCommodityMapping.tenant_commodity_group_id)
