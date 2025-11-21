@@ -24,6 +24,7 @@ class CreateTenantChargeCode(AsyncBaseCommand):
         self.charge_code_service_repo = TenantChargeCodeServiceRepository(db_session=db_session)
 
     async def execute(self) -> CreateTenantChargeCodeResponse:
+        
         tenant_charge_code_create_dto = TenantChargeCodeCreate.model_validate(
             self.request_dto.to_dict()
         )
