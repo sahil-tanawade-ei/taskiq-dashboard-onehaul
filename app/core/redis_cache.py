@@ -2,6 +2,7 @@ import redis.asyncio as redis
 from redis.asyncio.client import Redis
 
 from app.core.config import settings
+from app.core.request_context import get_context_headers
 
 
 class RedisCache:
@@ -9,10 +10,17 @@ class RedisCache:
         self.redis: Redis | None = None
         self.expire = settings.redis.EXPIRE_IN_SECONDS
         self.redis_url: str = settings.redis.REDIS_URL
-        self.namespace: str = "eagleinbrit"
 
     def _format_key(self, key: str) -> str:
-        return f"{self.namespace}:{key}"
+        namespace = "eagleinbrit"
+        context_headers = get_context_headers()
+
+        if context_headers:
+            tenant = context_headers.get("x-tenant")
+            if tenant:
+                namespace = tenant
+
+        return f"{namespace}:{key}"
 
     async def connect(self) -> None:
         self.redis = redis.from_url(self.redis_url)

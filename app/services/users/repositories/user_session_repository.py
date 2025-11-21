@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from collections.abc import Sequence
 from typing import Any
 
@@ -48,6 +49,16 @@ class UserSessionRepository(BaseRepository):
 
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during user session invalidation: {e!s}") from e
+
+    async def fetch_expired_sessions(self) -> Sequence[UserSession]:
+        query = await self.db_session.execute(
+            select(UserSession).where(
+                UserSession.state == UserSessionState.ACTIVE.value,
+                UserSession.expires_at < datetime.now(timezone.utc),
+            )
+        )
+
+        return query.scalars().all()
 
     @staticmethod
     async def invalidate_user_session_cache(user_session: UserSession) -> None:
