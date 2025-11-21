@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = '4ca82cf15a96'
-down_revision: Union[str, None] = 'f1a3eb87923b'
+down_revision: Union[str, None] = 'ec2e7a11dc6c'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
