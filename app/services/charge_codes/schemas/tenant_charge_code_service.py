@@ -13,8 +13,7 @@ class BaseTenantChargeCodeService(BaseSchema):
     utility_charge_code_service_id: int | None = None
     is_mandatory: bool | None = None
     utility_charge_code_id: int | None = None
-    applicability: ChargeCodeApplicability | None = None
-
+    applicability: ChargeCodeApplicability = ChargeCodeApplicability.BOTH
 
 
 class TenantChargeCodeServiceCreate(BaseTenantChargeCodeService):
@@ -26,6 +25,7 @@ class TenantChargeCodeServiceRead(BaseTenantChargeCodeService):
     id: int
     state: TenantChargeCodeServiceState
 
+
 class TenantChargeCodeServiceUpdate(BaseSchema):
     id: int
     service_type: ServiceType | None = None
@@ -35,15 +35,15 @@ class TenantChargeCodeServiceUpdate(BaseSchema):
     state: TenantChargeCodeServiceState | None = None
     applicability: ChargeCodeApplicability | None = None
 
+
 class TenantChargeCodeServiceSummaryRead(BaseSchema):
     id: int
     tenant_charge_code_id: int
     service_type: str
-    service_charge_type: str
+    service_charge_type: str | None = None
     is_mandatory: bool | None = None
     applicability: ChargeCodeApplicability | None = None
     state: TenantChargeCodeServiceState
-
 
 
 class TenantChargeCodeServiceWithChargeRead(TenantChargeCodeServiceRead):
