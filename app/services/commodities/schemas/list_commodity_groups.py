@@ -1,14 +1,12 @@
 from datetime import datetime
-from pydantic import computed_field, Field
-from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
-from utility_app.services.locations.schemas.list_locations import ListLocationRead
+from utility_app.constants.enums.commodity_enums import CommodityGroupServicesMapped
 from app.constants.enums.commodity_enums import TenantCommodityGroupsState
 from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
 from app.services.users.schemas.user_schema import UserReadSummary
 
 class DirectFilterFields(BaseSchema):
     state: TenantCommodityGroupsState | list[TenantCommodityGroupsState] | None = None
-    services_mapped: int | list[int] | None = None
+    services_mapped: CommodityGroupServicesMapped | list[CommodityGroupServicesMapped] | None = None
     tags: str | list[str] | None = None
     added_by_user_id: int | None = None
 

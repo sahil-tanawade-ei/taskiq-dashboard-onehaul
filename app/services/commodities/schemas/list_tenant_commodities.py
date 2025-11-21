@@ -1,6 +1,6 @@
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityRead
-from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
+from utility_app.constants.enums.commodity_enums import CommodityLevelMappings, CommodityGroupServicesMapped
 from typing import Literal
 
 
@@ -12,7 +12,8 @@ class DirectFilterFields(BaseSchema):
     utility_commodity_id: int | list[int] | None = None
     section: str | None = None
     level: int | None = None
-
+    services_mapped: CommodityGroupServicesMapped | list[CommodityGroupServicesMapped] | None = None
+    
 AllowedGroupTypes = Literal[
     *[e.name.lower() for e in CommodityLevelMappings]
 ]
