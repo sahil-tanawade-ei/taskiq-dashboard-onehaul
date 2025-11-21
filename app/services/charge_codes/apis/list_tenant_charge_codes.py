@@ -8,6 +8,7 @@ from utility_app.services.charge_codes.schemas.search_typesense_chargecodes impo
     SearchTypeSenseChargeCodesRequest,
 )
 
+from app.core.request_context import get_context_headers
 from app.services.charge_codes.charge_code_api_router import ChargeCodeAPIRouter
 from app.services.charge_codes.commands.list_tenant_charge_codes import ListTenantChargeCodes
 from app.services.charge_codes.schemas.list_tenant_charge_codes import (
@@ -26,9 +27,12 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
 
     request_dto.filters = AllowedFilterFields(**filters.to_dict())
 
-    request_dto.filters.oh_tenant_id = request.state.current_tenant.oh_tenant_id
+    context_headers = get_context_headers()
 
     request_dto_rename = request_dto.model_copy(deep=True)
+
+    request_dto_rename.filters.oh_tenant_id = context_headers.get('x-tenant-oh-id')
+
     request_filter_keys = list(
         request_dto_rename.filters.to_dict(exclude_unset=True).keys()) if request_dto_rename.filters else []
     typesense_filter_keys = list(SearchTypeSenseChargeCodesFilters.model_fields.keys())

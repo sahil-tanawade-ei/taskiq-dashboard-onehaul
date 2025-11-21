@@ -18,7 +18,6 @@ class DirectFilterFields(BaseSchema):
     code: str | None = None
     utility_charge_code_id: int | list[int] | None = None
     applied_at: ChargeCodeApplicability | None = None
-    oh_tenant_id: int | None = None
     default_unit: ApplicableUnitTypes | None = None
     charge_category: ChargeCategory | list[ChargeCategory] | None = None
     created_by_id: int | None = None
@@ -35,6 +34,7 @@ class IndirectFilterFields(BaseSchema):
 
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
+    oh_tenant_id: int | None = None
     pass
 
 
