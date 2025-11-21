@@ -13,7 +13,7 @@ class BaseTenantChargeCodeService(BaseSchema):
     utility_charge_code_service_id: int | None = None
     is_mandatory: bool | None = None
     utility_charge_code_id: int | None = None
-    applicability: ChargeCodeApplicability = ChargeCodeApplicability.BOTH
+    applicability: ChargeCodeApplicability | None = ChargeCodeApplicability.BOTH
 
 
 class TenantChargeCodeServiceCreate(BaseTenantChargeCodeService):
