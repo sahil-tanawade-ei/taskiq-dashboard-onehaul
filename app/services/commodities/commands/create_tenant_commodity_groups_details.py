@@ -19,7 +19,6 @@ class CreateCommodityGroupDetails(AsyncBaseCommand):
         self.current_user = request.state.current_user
         self.current_tenant = request.state.current_tenant.id
         self.current_tenant_entity_id = request.state.current_tenant_entity_id
-        self.current_oh_tenant_id = request.state["x-tenant-oh-id"]
         
 
     async def execute(self):
@@ -32,7 +31,6 @@ class CreateCommodityGroupDetails(AsyncBaseCommand):
                 "added_by_user_id": self.current_user['id'],
                 "tenant_id": self.current_tenant,
                 "tenant_entity_id": self.current_tenant_entity_id,
-                "oh_tenant_id": self.current_oh_tenant_id,
                 "state": TenantCommodityGroupsState.DRAFT
             }
         )
