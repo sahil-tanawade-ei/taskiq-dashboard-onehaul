@@ -30,7 +30,6 @@ class IndexTypesenseCommodities(AsyncBaseCommand):
             oh_tenant_id = context_headers.get("x-tenant-oh-id")
         try:
             result = bulk_index_commodities(commodities,oh_tenant_id)
-            breakpoint()
         except Exception:
             raise AppValidationError("Failed to index charge codes to Typesense")
         return None
