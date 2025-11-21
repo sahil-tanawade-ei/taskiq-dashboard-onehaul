@@ -102,7 +102,7 @@ class ListTenantChargeCodes(AsyncBaseCommand):
             if entity_ids:
                 dto = ListTenantEntitiesRequestDto(page_limit=MaxPageLimit.MEDIUM, pagination_data_required=False)
 
-                filters = TenantEntityAllowedFilterFields(id=list(entity_ids), state=TenantEntityState.ACTIVE)
+                filters = TenantEntityAllowedFilterFields(id=list(entity_ids))
 
                 dto.filters = filters
                 entity_results = await ListTenantEntities(request_dto=dto, db_session=self.db_session).execute()
