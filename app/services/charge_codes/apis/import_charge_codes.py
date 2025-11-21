@@ -15,8 +15,7 @@ router = ChargeCodeAPIRouter()
 @router.post("/import_charge_codes", response_model=ImportChargeCodesFromUtilityResponse)
 async def import_charge_codes(request: Request):
     db_session = request.state.db_session
-    tenant_id = request.state.current_tenant.id
 
     async with transaction(db_session):
-        command = ImportChargeCodesFromUtility(db_session=db_session, tenant_id=tenant_id)
+        command = ImportChargeCodesFromUtility(db_session=db_session)
         return await command.run()

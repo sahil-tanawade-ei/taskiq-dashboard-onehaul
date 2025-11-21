@@ -1,6 +1,5 @@
 from typing import Any
 
-from msal.authority import tenant_discovery
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.services.charge_codes.commands.list_charge_codes import ListChargeCodes
 from utility_app.services.charge_codes.schemas.list_charge_codes import ListChargeCodesRequestDto
@@ -26,10 +25,9 @@ from app.services.charge_codes.schemas.import_charge_codes_from_utility import (
 
 
 class ImportChargeCodesFromUtility(AsyncBaseCommand):
-    def __init__(self, db_session: AsyncSession, oh_tenant_id: int):
+    def __init__(self, db_session: AsyncSession):
         super().__init__(db_session)
         self.charge_code_repo = TenantChargeCodeRepository(db_session)
-        self.oh_tenant_id = oh_tenant_id
 
     async def execute(self) -> ImportChargeCodesFromUtilityResponse:
         existing_utility_ids = await self.charge_code_repo.get_existing_utility_charge_code_ids()
@@ -59,7 +57,6 @@ class ImportChargeCodesFromUtility(AsyncBaseCommand):
     ) -> ImportChargeCodesFromUtilityResponse:
         for charge_code in charge_codes:
             charge_code["utility_charge_code_id"] = charge_code["id"]
-            charge_code['oh_tenant_id'] = self.oh_tenant_id
             dto = CreateTenantChargeCodeRequest.model_validate(charge_code)
             tenant_charge_code = await CreateTenantChargeCode(request_dto=dto, db_session=self.db_session).run()
             services = charge_code['services']
