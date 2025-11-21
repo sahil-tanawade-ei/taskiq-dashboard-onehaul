@@ -20,7 +20,7 @@ class BaseTenantChargeCode(BaseSchema):
     tenant_entity_ids: list[int] | None = None
     alternate_short_codes: list[str] | None = None
     created_by_id: int | None = None
-    tenant_id: int
+    oh_tenant_id: int
 
     @field_validator("code", mode="before")
     def _uppercase_code(cls, v):
