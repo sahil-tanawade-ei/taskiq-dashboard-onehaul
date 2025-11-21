@@ -8,6 +8,7 @@ from utility_app.services.charge_codes.schemas.search_typesense_chargecodes impo
     SearchTypeSenseChargeCodesRequest,
 )
 
+from app.constants.enums.global_enums import MaxPageLimit
 from app.core.request_context import get_context_headers
 from app.services.charge_codes.charge_code_api_router import ChargeCodeAPIRouter
 from app.services.charge_codes.commands.list_tenant_charge_codes import ListTenantChargeCodes
@@ -48,13 +49,15 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
                 exclude_none=True,
                 exclude_unset=True
             )
+
+            payload['page_limit'] = MaxPageLimit.MAX_TYPESENSE_LIMIT.value
+
             user_set_sort = ("sort_by" in payload) or ("sort_order" in payload)
             if "filters" in payload:
                 payload["filters"] = {
                     k: v for k, v in payload["filters"].items()
                     if k in SearchTypeSenseChargeCodesFilters.model_fields
                 }
-
             payload.pop("sort_by", None)
             payload.pop("sort_order", None)
             ts_req = SearchTypeSenseChargeCodesRequest.model_validate(payload)
