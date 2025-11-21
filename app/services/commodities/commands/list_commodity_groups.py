@@ -101,6 +101,19 @@ class ListCommodityGroups(AsyncBaseCommand):
             if getattr(commodity, "tenant_commodity", None) is not None:
                 tc = inspect(commodity.tenant_commodity).mapper
                 cols["tenant_commodity"] = {c.key: getattr(commodity.tenant_commodity, c.key) for c in tc.columns}
+            added_by = getattr(commodity, "added_by_user", None)
+            if added_by is not None:
+                try:
+                    au_mapper = inspect(added_by).mapper
+                    cols["added_by_user"] = {c.key: getattr(added_by, c.key) for c in au_mapper.columns}
+                except Exception:
+                    cols["added_by_user"] = {
+                        "id": getattr(added_by, "id", None),
+                        "name": getattr(added_by, "name", None),
+                        "email": getattr(added_by, "email", None),
+                    }
+            else:
+                cols["added_by_user"] = None
             cols["total_hs_codes"] = mapping_counts.get(getattr(commodity, "id", None), 0)
             data.append(ListCommodityGroupsRead.model_validate(cols))
         return ListCommodityGroupsResponseDto(
