@@ -10,6 +10,15 @@
       "logistics": {
         "allowed": true
       }
+    },
+    "permissions": {
+      "any": [
+        {
+          "all": [
+            "user_management/tenant_users.view.default"
+          ]
+        }
+      ]
     }
   },
   "list_tenant_totp_users": {

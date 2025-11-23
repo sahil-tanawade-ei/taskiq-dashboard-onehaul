@@ -100,6 +100,13 @@ class MicrosoftSettings(BaseSettings):
     MS_REDIRECT_URI: str = Field(..., alias="MS_REDIRECT_URI")
 
 
+class AdminServiceSettings(BaseSettings):
+    model_config = get_base_config()
+
+    BASE_URL: str = Field(..., alias="ADMIN_SERVICE_URL")
+    SECRET_KEY: str | None = Field(..., alias="ADMIN_SERVICE_SECRET_KEY")
+
+
 class Settings(BaseSettings):
     model_config = get_base_config()
 
@@ -120,6 +127,7 @@ class Settings(BaseSettings):
         self._r2 = None
         self._novu = None
         self._microsoft = None
+        self._admin_service = None
 
     @property
     def database(self) -> DatabaseSettings:
@@ -162,6 +170,13 @@ class Settings(BaseSettings):
         if self._microsoft is None:
             self._microsoft = MicrosoftSettings()
         return self._microsoft
+
+    @property
+    def admin_service(self) -> AdminServiceSettings:
+        """Lazy-loaded Admin Service settings"""
+        if self._admin_service is None:
+            self._admin_service = AdminServiceSettings()
+        return self._admin_service
 
     @computed_field
     @property
