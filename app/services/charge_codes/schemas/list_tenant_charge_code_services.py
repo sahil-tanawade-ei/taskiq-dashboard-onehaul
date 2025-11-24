@@ -19,6 +19,7 @@ class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
     applicability: str | list[str] | None = None
     except_ids: list[int] | None = None
+    tenant_entity_ids: int | list[int] | None = None
     charge_code_state: ChargeCodeState | list[ChargeCodeState] | None = ChargeCodeState.ACTIVE
 
 
