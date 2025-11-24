@@ -26,6 +26,7 @@ class UpdateCommodityGroupDetails(AsyncBaseCommand):
             tenant_commodity.tags = request.tags
             tenant_commodity.code = request.name
             tenant_commodity.description = request.description
+            tenant_commodity.services_mapped = request.services_mapped
             try:
                 await IndexTypesenseCommodities(db_session=self.db_session, commodity_id=tenant_commodity.id).run()
             except Exception:
