@@ -1,4 +1,4 @@
-from sqlalchemy import Select, or_
+from sqlalchemy import Select, or_, literal
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
@@ -96,3 +96,25 @@ class TenantChargeCodeServiceRepository(BaseRepository):
         condition = TenantChargeCodeService.applicability.in_(applicability)
 
         return query.where(condition)
+
+    @staticmethod
+    def apply_tenant_entity_ids_filter(query: Select, tenant_entity_ids: int | list[int]) -> Select:
+        if not tenant_entity_ids:
+            return query
+
+        if isinstance(tenant_entity_ids, list):
+            tenant_entity_ids_list = tenant_entity_ids
+        elif isinstance(tenant_entity_ids, str):
+            tenant_entity_ids_list = [tenant_entity_ids]
+
+        tenant_entity_ids = TenantChargeCode.tenant_entity_ids
+
+        overlap_conditions = [tenant_entity_ids.any(item) for item in tenant_entity_ids_list]
+
+        return query.join(TenantChargeCodeService.tenant_charge_code).where(
+            or_(
+                *overlap_conditions,
+                TenantChargeCode.tenant_entity_ids.is_(None),
+                TenantChargeCode.tenant_entity_ids == literal([]),
+            )
+        )
