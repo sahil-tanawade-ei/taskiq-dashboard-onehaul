@@ -32,6 +32,6 @@ class IndexTypeSenseChargeCodes(AsyncBaseCommand):
         try:
             context_headers = get_context_headers()
             bulk_index_charge_codes(chargecodes_data =charge_codes_data, oh_tenant_id= context_headers.get('x-tenant-oh-id'))
-        except Exception:
+        except Exception as e:
             raise AppValidationError("Failed to index charge codes to Typesense")
         return None

@@ -8,6 +8,7 @@ class TenantChargeCodeServiceCreateOrUpdate(TenantChargeCodeServiceUpdate):
 
 class UpdateTenantChargeCodeRequest(TenantChargeCodeUpdate):
     services: list[TenantChargeCodeServiceCreateOrUpdate] | None = None
+    oh_tenant_id: int | None = None
 
 
 class UpdateTenantChargeCodeResponse(BaseSchema):
