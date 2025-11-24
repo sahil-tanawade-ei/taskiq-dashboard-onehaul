@@ -62,18 +62,37 @@ class TenantChargeCodeServiceRepository(BaseRepository):
         )
 
     @staticmethod
-    def apply_applicable_at_filter(query: Select, search_query: str | list[str]) -> Select:
-        if isinstance(search_query, list):
-            pass
-        elif isinstance(search_query, str):
-            search_query = [search_query]
+    def apply_oh_tenant_id_filter(query: Select, oh_tenant_id: int) -> Select:
+        return query
 
-        if not search_query:
+    @staticmethod
+    def apply_charge_code_state_filter(query: Select, charge_code_state: str | list[str]) -> Select:
+        if not charge_code_state:
             return query
 
-        if ChargeCodeApplicability.BOTH.value not in search_query:
-            search_query = search_query.append(ChargeCodeApplicability.BOTH.value)
+        if isinstance(charge_code_state, list):
+            pass
+        elif isinstance(charge_code_state, str):
+            charge_code_state = [charge_code_state]
 
-        condition = TenantChargeCodeService.applicability.in_(search_query)
+        condition = query.join(TenantChargeCodeService.tenant_charge_code).where(
+            TenantChargeCode.state.in_(charge_code_state)
+        )
+        return condition
+
+    @staticmethod
+    def apply_applicability_filter(query: Select, applicability: str | list[str]) -> Select:
+        if isinstance(applicability, list):
+            pass
+        elif isinstance(applicability, str):
+            applicability = [applicability]
+
+        if not applicability:
+            return query
+
+        if ChargeCodeApplicability.BOTH.value not in applicability:
+            applicability = applicability.append(ChargeCodeApplicability.BOTH.value)
+
+        condition = TenantChargeCodeService.applicability.in_(applicability)
 
         return query.where(condition)

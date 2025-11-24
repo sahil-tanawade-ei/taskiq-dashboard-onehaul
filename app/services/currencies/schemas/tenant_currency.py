@@ -31,3 +31,5 @@ class TenantCurrencyRead(BaseTenantCurrencySchema):
 class ListTenantCurrencyRead(BaseTenantCurrencySchema):
     id: int
     state: TenantCurrencyState
+
+

@@ -17,7 +17,7 @@ class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     code: str | None = None
     utility_charge_code_id: int | list[int] | None = None
-    applied_at: ChargeCodeApplicability | list[ChargeCodeApplicability] | None = None
+    applicability: ChargeCodeApplicability | list[ChargeCodeApplicability] | None = None
     default_unit: ApplicableUnitTypes | list[ApplicableUnitTypes] | None = None
     charge_category: ChargeCategory | list[ChargeCategory] | None = None
     created_by_id: int | list[int] | None = None

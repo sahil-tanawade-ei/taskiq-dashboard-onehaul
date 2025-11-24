@@ -18,6 +18,7 @@ async def update_tenant_charge_code(request: Request, request_dto: UpdateTenantC
     db_session = request.state.db_session
 
     async with transaction(db_session):
+        request_dto.oh_tenant_id = request.state.current_tenant.oh_tenant_id
         command = UpdateTenantChargeCode(request_dto=request_dto, db_session=db_session)
         return await command.run()
 

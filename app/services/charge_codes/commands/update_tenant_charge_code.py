@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.services.charge_codes.helper.chargecodes_typesense_helper import TypesenseChargeCodesHelper
 
 from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState
 from app.extensions.base_command import AsyncBaseCommand
@@ -30,7 +31,6 @@ class UpdateTenantChargeCode(AsyncBaseCommand):
 
         if self.request_dto.services:
             await self.update_tenant_charge_code_service()
-
 
         await IndexTypeSenseChargeCodes(db_session=self.db_session, charge_code_id=updated_charge_code.id).run()
 
@@ -67,10 +67,15 @@ class UpdateTenantChargeCode(AsyncBaseCommand):
                 await service_repo.create_charge_code_service(dto=create_dto)
 
         for existing_id, existing_service in existing_services_map.items():
+
             if existing_id not in request_service_ids:
                 update_dto = TenantChargeCodeServiceUpdate(
                     id=existing_id,
                     state=TenantChargeCodeServiceState.INACTIVE
                 )
                 await service_repo.update_tenant_charge_code_service(dto=update_dto)
+                self.delete_charge_code_document(existing_id)
 
+    def delete_charge_code_document(self, document_id: int):
+        ts_client = TypesenseChargeCodesHelper(oh_tenant_id=self.request_dto.oh_tenant_id)
+        ts_client.delete_chargecodes_document(document_id)
