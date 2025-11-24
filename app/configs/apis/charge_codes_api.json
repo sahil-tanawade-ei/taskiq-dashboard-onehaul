@@ -103,7 +103,7 @@
     }
   },
   "update_tenant_charge_code": {
-    "method": "PUT",
+    "method": "POST",
     "description": "Update an existing tenant charge code",
     "access_type": "private",
     "platform_modes": {

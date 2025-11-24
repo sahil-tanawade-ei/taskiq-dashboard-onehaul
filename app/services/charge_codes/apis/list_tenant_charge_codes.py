@@ -26,12 +26,16 @@ router = ChargeCodeAPIRouter()
 async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChargeCodesRequestDto):
     filters = request_dto.filters or AllowedFilterFields()
 
+    typesense_search = True
+
     if request.state.platform_mode == PlatformModes.LOGISTICS.value:
         filters.tenant_entity_ids = [request.state.current_tenant_entity_id]
 
     if request.state.platform_mode == PlatformModes.ADMIN_CENTER.value:
         request_dto.sort_by = 'created_at'
         request_dto.sort_order = 'desc'
+        typesense_search = False
+
 
     request_dto.filters = AllowedFilterFields(**filters.to_dict())
 
@@ -45,17 +49,14 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
         request_dto_rename.filters.to_dict(exclude_unset=True).keys()) if request_dto_rename.filters else []
     typesense_filter_keys = list(SearchTypeSenseChargeCodesFilters.model_fields.keys())
 
-    if (
-            (request_dto_rename.filters
-             and all(key in typesense_filter_keys for key in request_filter_keys))
-            or not request_dto_rename.filters
-    ):
-
+    if (request_dto_rename.filters
+            and all(key in typesense_filter_keys for key in request_filter_keys)) and typesense_search:
         try:
             payload = request_dto_rename.model_dump(
                 exclude_none=True,
                 exclude_unset=True
             )
+
 
             payload['page_limit'] = MaxPageLimit.MAX_TYPESENSE_LIMIT.value
 
@@ -82,7 +83,7 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
 
             hits = ts_resp.data or []
 
-            ids = [str(item["charge_code_id"]) for item in hits if
+            ids = [int(item["charge_code_id"]) for item in hits if
                    "charge_code_id" in item and item["charge_code_id"] is not None]
 
             if ids:
@@ -94,7 +95,7 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
                     request_dto_rename.sort_order = request_dto.sort_order
                 request_dto = request_dto_rename
             else:
-                request_dto_rename.filters = AllowedFilterFields(id= None)
+                request_dto_rename.filters = AllowedFilterFields(id=None)
         except Exception as e:
             logger.error(f"Typesense search failed — falling back to DB-only list. Error: {e}")
 

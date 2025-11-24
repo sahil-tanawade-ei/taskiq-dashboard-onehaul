@@ -28,12 +28,13 @@ class UpdateTenantChargeCode(AsyncBaseCommand):
 
         updated_charge_code = await self.charge_code_repo.update_tenant_charge_code(dto=update_dto)
 
-        if self.request_dto.charge_code_services:
+        if self.request_dto.services:
             await self.update_tenant_charge_code_service()
 
 
         await IndexTypeSenseChargeCodes(db_session=self.db_session, charge_code_id=updated_charge_code.id).run()
 
+        await self.db_session.commit()
 
         return UpdateTenantChargeCodeResponse(id=updated_charge_code.id)
 
@@ -53,10 +54,11 @@ class UpdateTenantChargeCode(AsyncBaseCommand):
 
         request_service_ids = set()
 
-        for service_dto in self.request_dto.charge_code_services:
+        for service_dto in self.request_dto.services:
             if hasattr(service_dto, 'id') and service_dto.id:
                 request_service_ids.add(service_dto.id)
                 update_dto = TenantChargeCodeServiceUpdate.model_validate(service_dto.to_dict())
+                update_dto.state = TenantChargeCodeServiceState.ACTIVE
                 await service_repo.update_tenant_charge_code_service(dto=update_dto)
             else:
                 create_dto = TenantChargeCodeServiceCreate.model_validate(service_dto.to_dict())

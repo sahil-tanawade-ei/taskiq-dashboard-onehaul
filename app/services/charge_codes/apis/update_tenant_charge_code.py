@@ -13,7 +13,7 @@ from app.services.charge_codes.schemas.update_tenant_charge_code_schema import (
 router = ChargeCodeAPIRouter()
 
 
-@router.put("/update_tenant_charge_code", response_model=UpdateTenantChargeCodeResponse)
+@router.post("/update_tenant_charge_code", response_model=UpdateTenantChargeCodeResponse)
 async def update_tenant_charge_code(request: Request, request_dto: UpdateTenantChargeCodeRequest):
     db_session = request.state.db_session
 
