@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import cast
 
 from msal.authority import tenant_discovery
-from sqlalchemy import Select, or_
+from sqlalchemy import Select, or_, literal
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
 
@@ -117,7 +117,6 @@ class TenantChargeCodeRepository(BaseRepository):
         except SQLAlchemyError as e:
             raise AppDatabaseError(message="Failed to deactivate tenant charge code", details={"error": str(e)}) from e
 
-
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
         return query.where(
@@ -138,8 +137,9 @@ class TenantChargeCodeRepository(BaseRepository):
 
         return query.where(
             or_(
-                *overlap_conditions,  # any id matches
-                tenant_entity_ids == [],  # empty array allowed
+                *overlap_conditions,
+                tenant_entity_ids.is_(None),
+                tenant_entity_ids == literal([]),
             )
         )
 
@@ -176,8 +176,8 @@ class TenantChargeCodeRepository(BaseRepository):
                 raise ValueError("end_date must be a datetime or ISO-format string")
 
         return query.where(TenantChargeCode.created_at <= end_date)
-    @staticmethod
 
+    @staticmethod
     def apply_oh_tenant_id_filter(query: Select, oh_tenant_id: int) -> Select:
         if not oh_tenant_id:
             return query
