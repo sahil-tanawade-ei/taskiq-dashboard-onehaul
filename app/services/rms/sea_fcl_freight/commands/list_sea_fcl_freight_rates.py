@@ -78,9 +78,15 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
         query = query.offset((page - 1) * page_limit).limit(page_limit)
 
         rates = await self.repo.execute_query(query)
+
         await self.repo.set_movement_via_locations(rates)
         data = [ListSeaFclFreightRateRead.model_validate(rate) for rate in rates]
         data = self._sort_services(data)
+
+        for item, rate in zip(data, rates):
+            item.total_freight_price = await item.get_total_freight_price(self.db_session)
+            item.total_price = await item.get_total_price(self.db_session)
+
         return ListSeaFclFreightRateResponse(
             data=data,
             total_count=total_count,
@@ -97,7 +103,7 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
             selectinload(path).selectinload(TenantLocation.sub_region),
             selectinload(path).selectinload(TenantLocation.country),
         ]
-        
+
     @staticmethod
     def _service_name_sort_key(service) -> str | None:
         key = f"{service.service_type}"
@@ -132,6 +138,7 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
             for service in (rate.current_rate_services or []):
                 summary = ListSeaFclFreightRates._service_name_sort_key(service)
                 summaries.append(summary)
+
             def service_sorter(summary):
                 return key_order.get(summary.service_sort_key, len(keys))
 
