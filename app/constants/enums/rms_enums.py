@@ -86,9 +86,7 @@ class SeaFclFreightRateServicePaymentTerm(Enum):
 class SeaFclFreightRateServiceApplicableAt(Enum):
     ORIGIN = "origin"
     DESTINATION = "destination"
-    NOT_SPECIFIED = "not_specified"
-    AS_FREIGHT = "as_freight"
-
+    BOTH = "both"
 
 class SeaFclFreightRateServiceRateSourceType(Enum):
     MANUAL_INPUT = "manual_input"
