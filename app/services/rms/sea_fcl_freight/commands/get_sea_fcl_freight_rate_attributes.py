@@ -6,15 +6,18 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.rms_enums import SeaFclFreightRateChargeState, SeaFclFreightRateState
 from app.core.error_handler import AppValidationError
+from app.core.request_context import get_context_headers
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.charge_codes.commands.get_service_mandatory_charges import (
-    GetServiceMandatoryCharges,
-)
+
+from app.services.charge_codes.commands.list_tenant_charge_code_services import ListTenantChargeCodeServices
+from app.services.charge_codes.commands.list_tenant_charge_codes import ListTenantChargeCodes
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
-from app.services.charge_codes.schemas.get_service_mandatory_charges import (
-    GetServiceMandatoryChargesRequest,
-)
-from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead
+
+from app.services.charge_codes.schemas.list_tenant_charge_code_services import ListTenantChargeCodeServicesRequest, \
+    AllowedFilterFields as ChargeCodeAllowedFilterFields
+from app.services.charge_codes.schemas.list_tenant_charge_codes import ListTenantChargeCodesRequestDto, AllowedFilterFields as ChargeCodeListAllowedFilterFields
+from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead, TenantChargeCodeRead
+from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceWithChargeRead
 from app.services.rms.schemas.rate_detail import RateDetailSummary
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import (
@@ -86,56 +89,64 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         response = GetSeaFclFreightRateAttributesResponse.model_validate(data, context={
             "trade_type": sea_fcl_freight_rate.trade_type})
 
+        mandatory_charge_code = await self.fetch_mandatory_charges(response.services)
+        included_charges = await self.fetch_included_charges(response.services)
+
         for service in response.services:
-            await self._attach_mandatory(service)
-            await self._attach_included_charges(service)
+            await self._attach_mandatory(service, mandatory_charge_code)
+            if included_charges:
+                await self._attach_included_charges(included_charges, service)
 
         response.state = SeaFclFreightRateState(sea_fcl_freight_rate.state)
 
         return response
 
-    async def _attach_mandatory(self, service: SeaFclFreightRateServiceReadSummaryWithCharges):
-        service.mandatory_charges = await self._get_mandatory_charges(service)
+    async def _attach_mandatory(self, service, charge_code_services: list[TenantChargeCodeServiceWithChargeRead]):
+        matching_charge_codes = [
+            charge_code_service.tenant_charge_code for charge_code_service in charge_code_services
+            if charge_code_service.service_type == service.service_type and
+               (service.applicability == charge_code_service.applicability or
+                charge_code_service.applicability == ChargeCodeApplicability.BOTH.value)
+        ]
 
-    async def _get_mandatory_charges(self, service: SeaFclFreightRateServiceReadSummaryWithCharges) -> \
-            list[TenantChargeCodeSummaryRead]:
-        if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
-            applicability = ChargeCodeApplicability.BOTH
-        else:
-            applicability = service.applicability
-        request_dto = GetServiceMandatoryChargesRequest.model_validate(
-            {
-                "data": [{"service_type": ServiceType(service.service_type), "applicability": applicability}]
-            }
-        )
+        if matching_charge_codes:
+            service.mandatory_charges =  matching_charge_codes
 
-        response = await GetServiceMandatoryCharges(request_dto=request_dto, db_session=self.db_session).run()
-
-        charges = response.data[0].charges if response and response.data[0] else []
-        return [TenantChargeCodeSummaryRead.model_validate(charge) for charge in charges]
-
-    async def _attach_included_charges(self, service: SeaFclFreightRateServiceReadSummaryWithCharges):
-        all_ids = set()
-        for charge in service.sea_fcl_freight_rate_charges:
-            if charge.included_charge_ids:
-                all_ids.update(charge.included_charge_ids)
-        if not all_ids:
-            for charge in service.sea_fcl_freight_rate_charges:
-                charge.included_charges = []
-            return
-
-        query = select(TenantChargeCode).where(TenantChargeCode.id.in_(all_ids))
-        result = await self.db_session.execute(query)
-        tenant_charge_codes = {charge.id: charge for charge in result.scalars().all()}
-
+    async def _attach_included_charges(self, included_charges, service: SeaFclFreightRateServiceReadSummaryWithCharges):
         for charge in service.sea_fcl_freight_rate_charges:
             if charge.included_charge_ids:
                 charge.included_charges = [
-                    TenantChargeCodeSummaryRead.model_validate(tenant_charge_codes[charge_id])
-                    for charge_id in charge.included_charge_ids if charge_id in tenant_charge_codes
+                    TenantChargeCodeSummaryRead.model_validate(included_charges[charge_id])
+                    for charge_id in charge.included_charge_ids if charge_id in included_charges
                 ]
             else:
                 charge.included_charges = []
+
+    async def fetch_mandatory_charges(self, services: list[SeaFclFreightRateServiceReadSummaryWithChargesSummary])-> list[TenantChargeCodeServiceWithChargeRead]:
+        context_headers = get_context_headers()
+        service_types = list(set([service.service_type for service in services]))
+
+        filters = ChargeCodeAllowedFilterFields(oh_tenant_id=int(context_headers.get('x-tenant-oh-id')), service_type = service_types, tenant_entity_ids=[int(context_headers.get('tenant_entity_id'))], is_mandatory = True)
+
+        dto = ListTenantChargeCodeServicesRequest(filters=filters)
+        response = await ListTenantChargeCodeServices(request_dto=dto, db_session= self.db_session).run()
+        return response.data
+
+    async def fetch_included_charges(self, services: list[SeaFclFreightRateServiceReadSummaryWithChargesSummary]):
+        all_included_charge_ids = set()
+        for service in services:
+            for charge in service.sea_fcl_freight_rate_charges:
+                if charge.included_charge_ids:
+                    all_included_charge_ids.update(charge.included_charge_ids)
+
+        if not all_included_charge_ids:
+            return []
+
+        query = select(TenantChargeCode).where(TenantChargeCode.id.in_(list(all_included_charge_ids)))
+        result = await self.db_session.execute(query)
+        tenant_charge_codes = {charge.id: charge for charge in result.scalars().all()}
+        return tenant_charge_codes
+
 
     async def prepare_services_with_active_charges(self, services):
 
