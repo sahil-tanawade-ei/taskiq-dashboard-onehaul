@@ -4,7 +4,8 @@ from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateChargeState, SeaFclFreightRateState
+from app.constants.enums.rms_enums import SeaFclFreightRateChargeState, SeaFclFreightRateState, \
+    SeaFclFreightRateServiceOrdering
 from app.core.error_handler import AppValidationError
 from app.core.request_context import get_context_headers
 from app.extensions.base_command import AsyncBaseCommand
@@ -182,18 +183,8 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         return service_name
 
     def _sort_services(self, services):
-        keys = [
-            "sea_fcl_freight",
-            "origin-haulage_freight-l1",
-            "origin-haulage_freight-l2",
-            "origin-port_and_terminal",
-            "origin-document_and_admin",
-            "destination-port_and_terminal",
-            "destination-document_and_admin",
+        keys = [str(item.value) for item in SeaFclFreightRateServiceOrdering]
 
-            "destination-haulage_freight-l2",
-            "destination-haulage_freight-l1",
-        ]
         key_order = {key: i for i, key in enumerate(keys)}
 
         def service_sorter(service):
