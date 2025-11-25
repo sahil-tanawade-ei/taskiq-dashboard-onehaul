@@ -56,12 +56,20 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "service_type": ServiceType.SEA_FCL_FREIGHT,
             "applicability": SeaFclFreightRateServiceApplicableAt.BOTH.value,
         },
-        "origin_sea_fcl_local": {
-            "service_type": ServiceType.SEA_FCL_LOCAL,
+        "origin_port_and_terminal": {
+            "service_type": ServiceType.PORT_AND_TERMINAL,
             "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
         },
-        "destination_sea_fcl_local": {
-            "service_type": ServiceType.SEA_FCL_LOCAL,
+        "destination_port_and_terminal": {
+            "service_type": ServiceType.PORT_AND_TERMINAL,
+            "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
+        },
+        "origin_document_and_admin": {
+            "service_type": ServiceType.DOCUMENTS_AND_ADMIN,
+            "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
+        },
+        "destination_document_and_admin": {
+            "service_type": ServiceType.DOCUMENTS_AND_ADMIN,
             "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
         },
     }

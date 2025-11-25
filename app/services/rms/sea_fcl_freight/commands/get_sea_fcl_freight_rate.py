@@ -81,7 +81,9 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
 
         if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
             service_name = key
-        elif service.service_type == ServiceType.SEA_FCL_LOCAL.value:
+        elif service.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value:
+            service_name = f"{service.applicability}-{key}"
+        elif service.service_type == ServiceType.PORT_AND_TERMINAL.value:
             service_name = f"{service.applicability}-{key}"
         elif service.service_type == ServiceType.HAULAGE_FREIGHT.value:
             service_name = f"{service.applicability}-{key}-l{service.transportation_leg}"
@@ -97,8 +99,10 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
             "sea_fcl_freight",
             "origin-haulage_freight-l1",
             "origin-haulage_freight-l2",
-            "origin-sea_fcl_local",
-            "destination-sea_fcl_local",
+            "origin-document_and_admin",
+            "origin-port_and_terminal",
+            "destination-port_and_terminal",
+            "destination-document_and_admin",
             "destination-haulage_freight-l2",
             "destination-haulage_freight-l1",
         ]

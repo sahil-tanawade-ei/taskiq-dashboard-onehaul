@@ -78,7 +78,7 @@ class UpdateSeaFclFreightRateAttributes(AsyncBaseCommand):
         return
 
     async def _create_sea_fcl_freight_rate_services(self, freight_rate, rate_version):
-        services = ['origin_sea_fcl_local', 'destination_sea_fcl_local', 'sea_fcl_freight']
+        services = ['origin_document_and_admin',  'origin_port_and_terminal', 'destination_document_and_admin', 'destination_port_and_terminal', 'sea_fcl_freight']
 
         for service in services:
             if service == 'sea_fcl_freight':

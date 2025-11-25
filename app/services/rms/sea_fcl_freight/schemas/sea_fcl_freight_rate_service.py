@@ -59,7 +59,9 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
 
         if self.service_type == ServiceType.SEA_FCL_FREIGHT.value:
             return key
-        elif self.service_type == ServiceType.SEA_FCL_LOCAL.value:
+        elif self.service_type == ServiceType.PORT_AND_TERMINAL.value:
+            return f"{self.applicability}-{key}"
+        elif self.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value:
             return f"{self.applicability}-{key}"
         elif self.service_type == ServiceType.HAULAGE_FREIGHT.value:
             return f"{self.applicability}-{key}-l{self.transportation_leg}-{self.transportation_mode}"

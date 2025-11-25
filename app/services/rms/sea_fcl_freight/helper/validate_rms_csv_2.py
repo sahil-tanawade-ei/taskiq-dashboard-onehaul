@@ -705,7 +705,7 @@ class ValidateRmsCsv2:
         if not services:
             return
 
-        valid_services = [s.value for s in ServiceType] + ['origin_sea_fcl_local', 'destination_sea_fcl_local']
+        valid_services = [s.value for s in ServiceType] + ['origin_document_and_admin','origin_port_and_terminal', 'destination_document_and_admin', 'destination_port_and_terminal']
         for service_name, data in services.items():
             mandatory_code_data = self.mandatory_service_charge_codes.get(service_name, [])
             mandatory_codes = []
@@ -915,8 +915,11 @@ class ValidateRmsCsv2:
         for charge_code_data in response:
             service = charge_code_data.get('service_type')
 
-            if service == ServiceType.SEA_FCL_LOCAL.value:
-                service = f"{charge_code_data.get('applicability')}_{ServiceType.SEA_FCL_LOCAL.value}"
+            if service == ServiceType.DOCUMENTS_AND_ADMIN.value:
+                service = f"{charge_code_data.get('applicability')}_{ServiceType.DOCUMENTS_AND_ADMIN.value}"
+
+            if service == ServiceType.PORT_AND_TERMINAL.value:
+                service = f"{charge_code_data.get('applicability')}_{ServiceType.PORT_AND_TERMINAL.value}"
 
             code = charge_code_data.get('code')
             code_id = charge_code_data.get('id')
