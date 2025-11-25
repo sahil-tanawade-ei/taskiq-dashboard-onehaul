@@ -1,5 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
@@ -35,12 +36,22 @@ class GetServiceMandatoryCharges(AsyncBaseCommand):
     async def _get_mandatory_charges(
             self, dto: ServiceMandatoryChargesRequest,
     ) -> ServiceMandatoryChargesResponse:
+        applicability = dto.applicability
+
+        if isinstance(applicability, str):
+            applicability_list = [applicability]
+        else:
+            applicability_list = applicability
+
+        if ChargeCodeApplicability.BOTH.value not in applicability_list:
+            applicability_list.append(ChargeCodeApplicability.BOTH.value)
+
         query = (
             select(TenantChargeCode)
             .join(TenantChargeCode.services)
             .where(
                 TenantChargeCodeService.service_type == dto.service_type,
-                TenantChargeCodeService.applicability == dto.applicability,
+                TenantChargeCodeService.applicability.in_(applicability_list),
                 TenantChargeCodeService.is_mandatory.is_(True),
             )
         )
