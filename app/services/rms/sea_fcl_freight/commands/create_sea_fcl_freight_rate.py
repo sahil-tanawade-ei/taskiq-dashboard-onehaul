@@ -114,7 +114,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         for service in services:
             if service == 'sea_fcl_freight':
                 service_type = service
-                applicability = SeaFclFreightRateServiceApplicableAt.NOT_SPECIFIED.value
+                applicability = SeaFclFreightRateServiceApplicableAt.BOTH.value
             else:
                 try:
                     applicability, service_type = str(service).split('_', maxsplit=1)
