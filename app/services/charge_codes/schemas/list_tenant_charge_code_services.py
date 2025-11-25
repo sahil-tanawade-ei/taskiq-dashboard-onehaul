@@ -9,7 +9,7 @@ from app.services.charge_codes.schemas.tenant_charge_code_service import (
 
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
-    service_type: ServiceType | None = None
+    service_type: ServiceType | list[ServiceType] | None = None
     is_mandatory: bool | None = None
     state: ChargeCodeServiceState | None = ChargeCodeServiceState.ACTIVE
     utility_charge_code_service_id: int | list[int] | None = None

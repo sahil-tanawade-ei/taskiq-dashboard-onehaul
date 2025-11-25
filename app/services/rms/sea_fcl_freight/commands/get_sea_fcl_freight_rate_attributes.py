@@ -6,15 +6,20 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.rms_enums import SeaFclFreightRateChargeState, SeaFclFreightRateState
 from app.core.error_handler import AppValidationError
+from app.core.request_context import get_context_headers
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.commands.get_service_mandatory_charges import (
     GetServiceMandatoryCharges,
 )
+from app.services.charge_codes.commands.list_tenant_charge_code_services import ListTenantChargeCodeServices
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
 from app.services.charge_codes.schemas.get_service_mandatory_charges import (
     GetServiceMandatoryChargesRequest,
 )
-from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead
+from app.services.charge_codes.schemas.list_tenant_charge_code_services import ListTenantChargeCodeServicesRequest, \
+    AllowedFilterFields as ChargeCodeAllowedFilterFields, ListTenantChargeCodeServicesResponse
+from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead, TenantChargeCodeRead
+from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceWithChargeRead
 from app.services.rms.schemas.rate_detail import RateDetailSummary
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import (
@@ -86,16 +91,26 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         response = GetSeaFclFreightRateAttributesResponse.model_validate(data, context={
             "trade_type": sea_fcl_freight_rate.trade_type})
 
+        mandatory_charge_code = await self.fetch_mandatory_charges(response.services)
+
         for service in response.services:
-            await self._attach_mandatory(service)
+            await self._attach_mandatory(service, mandatory_charge_code)
             await self._attach_included_charges(service)
 
         response.state = SeaFclFreightRateState(sea_fcl_freight_rate.state)
 
         return response
 
-    async def _attach_mandatory(self, service: SeaFclFreightRateServiceReadSummaryWithCharges):
-        service.mandatory_charges = await self._get_mandatory_charges(service)
+    async def _attach_mandatory(self, service, charge_code_services: list[TenantChargeCodeServiceWithChargeRead]):
+        matching_charge_codes = [
+            charge_code_service.tenant_charge_code for charge_code_service in charge_code_services
+            if charge_code_service.service_type == service.service_type and
+               (service.applicability == charge_code_service.applicability or
+                charge_code_service.applicability == ChargeCodeApplicability.BOTH.value)
+        ]
+
+        if matching_charge_codes:
+            service.mandatory_charges =  matching_charge_codes
 
     async def _get_mandatory_charges(self, service: SeaFclFreightRateServiceReadSummaryWithCharges) -> \
             list[TenantChargeCodeSummaryRead]:
@@ -136,6 +151,17 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
                 ]
             else:
                 charge.included_charges = []
+
+    async def fetch_mandatory_charges(self, services: list[SeaFclFreightRateServiceReadSummaryWithChargesSummary])-> list[TenantChargeCodeServiceWithChargeRead]:
+        context_headers = get_context_headers()
+        service_types = list(set([service.service_type for service in services]))
+
+        filters = ChargeCodeAllowedFilterFields(oh_tenant_id=int(context_headers.get('x-tenant-oh-id')), service_type = service_types, tenant_entity_ids=[int(context_headers.get('tenant_entity_id'))], is_mandatory = True)
+
+        dto = ListTenantChargeCodeServicesRequest(filters=filters)
+        response = await ListTenantChargeCodeServices(request_dto=dto, db_session= self.db_session).run()
+        return response.data
+
 
     async def prepare_services_with_active_charges(self, services):
 
