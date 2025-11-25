@@ -82,18 +82,18 @@ class TenantChargeCodeServiceRepository(BaseRepository):
 
     @staticmethod
     def apply_applicability_filter(query: Select, applicability: str | list[str]) -> Select:
-        if isinstance(applicability, list):
-            pass
-        elif isinstance(applicability, str):
-            applicability = [applicability]
-
         if not applicability:
             return query
 
-        if ChargeCodeApplicability.BOTH.value not in applicability:
-            applicability = applicability.append(ChargeCodeApplicability.BOTH.value)
+        if isinstance(applicability, str):
+            applicability_list = [applicability]
+        else:
+            applicability_list = applicability
 
-        condition = TenantChargeCodeService.applicability.in_(applicability)
+        if ChargeCodeApplicability.BOTH.value not in applicability_list:
+            applicability_list.append(ChargeCodeApplicability.BOTH.value)
+
+        condition = TenantChargeCodeService.applicability.in_(applicability_list)
 
         return query.where(condition)
 
