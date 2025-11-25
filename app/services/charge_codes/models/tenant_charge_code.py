@@ -64,8 +64,8 @@ class TenantChargeCode(PrimaryDbBaseModel):
             raise AppValidationError("Invalid state value")
         return value
 
-    @validates("applied_at")
-    def validate_applied_at(self, key, value):
+    @validates("applicability")
+    def validate_applicability(self, key, value):
         if value not in ChargeCodeApplicability._value2member_map_:
             raise AppValidationError("Invalid applicability value")
         return value

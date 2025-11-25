@@ -17,6 +17,7 @@ class TenantChargeCodeService(PrimaryDbBaseModel):
     is_mandatory: Mapped[bool] = mapped_column(Boolean, default=False)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
     utility_charge_code_service_id: Mapped[int] = mapped_column(Integer, nullable=True, index=True)
+    is_default: Mapped[bool] = mapped_column(Boolean, default=False)
     applicability: Mapped[str] = mapped_column(String, nullable=True)
 
     #####relationship

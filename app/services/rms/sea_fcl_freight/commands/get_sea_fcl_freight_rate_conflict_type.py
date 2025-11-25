@@ -52,7 +52,7 @@ class GetSeaFclFreightRateConflictType(AsyncBaseCommand):
         def service_key(service: SeaFclFreightRateService):
             return (
                 service.service_type,
-                service.applicable_at,
+                service.applicability,
                 service.payment_term,
             )
 

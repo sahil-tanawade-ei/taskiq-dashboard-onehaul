@@ -100,13 +100,13 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
     async def _get_mandatory_charges(self, service: SeaFclFreightRateServiceReadSummaryWithCharges) -> \
             list[TenantChargeCodeSummaryRead]:
         if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
-            applicable_at = ChargeCodeApplicability.BOTH
+            applicability = ChargeCodeApplicability.AS_FREIGHT
         else:
-            applicable_at = service.applicable_at
+            applicability = service.applicability
 
         request_dto = GetServiceMandatoryChargesRequest.model_validate(
             {
-                "data": [{"service_type": ServiceType(service.service_type), "applicable_at": applicable_at}]
+                "data": [{"service_type": ServiceType(service.service_type), "applicability": applicability}]
             }
         )
 
@@ -161,9 +161,9 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
         if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
             service_name = key
         elif service.service_type == ServiceType.SEA_FCL_LOCAL.value:
-            service_name = f"{service.applicable_at}-{key}"
+            service_name = f"{service.applicability}-{key}"
         elif service.service_type == ServiceType.HAULAGE_FREIGHT.value:
-            service_name = f"{service.applicable_at}-{key}-l{service.transportation_leg}"
+            service_name = f"{service.applicability}-{key}-l{service.transportation_leg}"
         else:
             service_name = None
         return service_name
