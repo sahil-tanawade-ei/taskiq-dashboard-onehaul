@@ -24,7 +24,7 @@ from app.services.tenant.schemas.tenant_schema import TenantRead
 
 class BulkSeaFclFreightRateService(BaseSchema):
     service_type: ServiceType
-    applicable_at: SeaFclFreightRateServiceApplicableAt
+    applicability: SeaFclFreightRateServiceApplicableAt
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_id: int | None = None
     rate_source_type: SeaFclFreightRateServiceRateSourceType | None = None

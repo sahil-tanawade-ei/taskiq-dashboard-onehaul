@@ -13,6 +13,7 @@ class DirectFilterFields(BaseSchema):
     is_mandatory: bool | None = None
     state: ChargeCodeServiceState | None = ChargeCodeServiceState.ACTIVE
     utility_charge_code_service_id: int | list[int] | None = None
+    is_default: bool | None = None
 
 
 class IndirectFilterFields(BaseSchema):

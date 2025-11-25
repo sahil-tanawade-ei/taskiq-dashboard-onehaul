@@ -8,7 +8,7 @@ from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCod
 
 class ServiceMandatoryChargesRequest(BaseSchema):
     service_type: ServiceType
-    applicable_at: ChargeCodeApplicability
+    applicability: ChargeCodeApplicability
 
 
 class GetServiceMandatoryChargesRequest(BaseSchema):
@@ -17,7 +17,7 @@ class GetServiceMandatoryChargesRequest(BaseSchema):
 
 class ServiceMandatoryChargesResponse(BaseSchema):
     service_type: ServiceType
-    applicable_at: ChargeCodeApplicability
+    applicability: ChargeCodeApplicability
     charges: list[TenantChargeCodeSummaryRead]
 
 

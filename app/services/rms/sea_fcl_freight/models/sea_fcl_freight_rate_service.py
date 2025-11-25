@@ -24,7 +24,7 @@ class SeaFclFreightRateService(PrimaryDbBaseModel):
         ForeignKey("sea_fcl_freight_rate_versions.id"), nullable=False, index=True
     )
     service_type: Mapped[str] = mapped_column(nullable=False)
-    applicable_at: Mapped[str] = mapped_column(nullable=False)
+    applicability: Mapped[str] = mapped_column(nullable=False)
     payment_term: Mapped[str] = mapped_column(nullable=True)
     rate_source_type: Mapped[str] = mapped_column(nullable=True)
     rate_source_id: Mapped[int] = mapped_column(nullable=True)
@@ -37,7 +37,7 @@ class SeaFclFreightRateService(PrimaryDbBaseModel):
     __table_args__ = (
         UniqueConstraint(
             "sea_fcl_freight_rate_id", "sea_fcl_freight_rate_version_id",
-            "service_type", "applicable_at", "transportation_leg", name="uq_sea_fcl_freight_rate_service"
+            "service_type", "applicability", "transportation_leg", name="uq_sea_fcl_freight_rate_service"
         ),
     )
 
@@ -54,7 +54,7 @@ class SeaFclFreightRateService(PrimaryDbBaseModel):
     def __repr__(self) -> str:
         return (
             f"<SeaFclFreightRateService(id={self.id}, service_type={self.service_type}, "
-            f"applicable_at={self.applicable_at}, payment_term={self.payment_term}, "
+            f"applicability={self.applicability}, payment_term={self.payment_term}, "
             f"rate_source_type={self.rate_source_type}, state={self.state})>"
         )
 
@@ -76,8 +76,8 @@ class SeaFclFreightRateService(PrimaryDbBaseModel):
             raise AppValidationError(f"Payment term {value} is not valid")
         return value
 
-    @validates("applicable_at")
-    def validate_applicable_at(self, key, value: str) -> str:
+    @validates("applicability")
+    def validate_applicability(self, key, value: str) -> str:
         if value not in SeaFclFreightRateServiceApplicableAt._value2member_map_:
             raise AppValidationError(f"Applicable at {value} is not valid")
         return value

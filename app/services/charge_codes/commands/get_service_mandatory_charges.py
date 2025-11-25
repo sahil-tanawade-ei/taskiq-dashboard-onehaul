@@ -40,7 +40,7 @@ class GetServiceMandatoryCharges(AsyncBaseCommand):
             .join(TenantChargeCode.services)
             .where(
                 TenantChargeCodeService.service_type == dto.service_type,
-                TenantChargeCodeService.applicability == dto.applicable_at,
+                TenantChargeCodeService.applicability == dto.applicability,
                 TenantChargeCodeService.is_mandatory.is_(True),
             )
         )
@@ -53,5 +53,5 @@ class GetServiceMandatoryCharges(AsyncBaseCommand):
         ]
 
         return ServiceMandatoryChargesResponse.model_validate(
-            {"charges": charges, "service_type": dto.service_type, "applicable_at": dto.applicable_at}
+            {"charges": charges, "service_type": dto.service_type, "applicability": dto.applicability}
         )

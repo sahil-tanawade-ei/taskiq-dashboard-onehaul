@@ -11,7 +11,7 @@ class CreateTenantChargeCodeServiceRequest(TenantChargeCodeServiceCreate):
     utility_charge_code_service_id: int | None = None
     default_currency: str | None = None
     transportation_mode: str | None = None
-    applicable_at: str | None = None
+    applicability: str | None = None
     state: TenantChargeCodeServiceState = TenantChargeCodeServiceState.ACTIVE
 
 

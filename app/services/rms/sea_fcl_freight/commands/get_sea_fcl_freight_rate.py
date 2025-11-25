@@ -82,9 +82,9 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
         if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
             service_name = key
         elif service.service_type == ServiceType.SEA_FCL_LOCAL.value:
-            service_name = f"{service.applicable_at}-{key}"
+            service_name = f"{service.applicability}-{key}"
         elif service.service_type == ServiceType.HAULAGE_FREIGHT.value:
-            service_name = f"{service.applicable_at}-{key}-l{service.transportation_leg}"
+            service_name = f"{service.applicability}-{key}-l{service.transportation_leg}"
         else:
             service_name = None
         summary = SeaFclFreightRateServiceReadSummary.model_validate(service)

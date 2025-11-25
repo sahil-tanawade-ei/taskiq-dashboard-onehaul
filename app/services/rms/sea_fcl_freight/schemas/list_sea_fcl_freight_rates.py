@@ -81,7 +81,7 @@ class SourceValidationOverlap(BaseSchema):
 
 class ServiceFilter(BaseSchema):
     service_type: ServiceType
-    applicable_at: SeaFclFreightRateServiceApplicableAt
+    applicability: SeaFclFreightRateServiceApplicableAt
 
 
 class IndirectFilterFields(BaseSchema):
