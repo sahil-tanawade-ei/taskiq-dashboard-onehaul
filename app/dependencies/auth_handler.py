@@ -198,7 +198,6 @@ class AuthHandler:
 
         tenant_read = TenantRead.model_validate(current_tenant)
 
-
         return tenant_read
 
     @staticmethod
@@ -215,8 +214,8 @@ class AuthHandler:
             logger.warning(f"Token decode error: {e}")
             raise AppAuthenticationError("Invalid or expired token")
 
-    @staticmethod
     async def _validate_user_session(
+            self,
             request: Request,
             db_session: AsyncSession,
             decoded_data: dict[str, Any],
@@ -226,48 +225,37 @@ class AuthHandler:
         session_id = decoded_data.get("user_session_id")
         user_id = decoded_data.get("user_id")
 
-        redis_key = f"user:{user_id}:user_session:{session_id}:{request.state.current_tenant_entity_id}"
+        payload = GetUserSessionRequest(
+            session_id=session_id, platform_mode=platform_mode,
+            tenant_entity_id=request.state.current_tenant_entity_id,
+            user_id=user_id
+        )
 
-        try:
-            cached_session = await redis_cache.get(redis_key)
+        session_data = await GetUserSession(payload=payload, db_session=db_session).execute()
 
-            if cached_session:
-                session_data = json.loads(cached_session)
-            else:
-                payload = GetUserSessionRequest(
-                    session_id=session_id, platform_mode=platform_mode,
-                    tenant_entity_id=request.state.current_tenant_entity_id,
-                    user_id=user_id
-                )
+        current_tenant_user = session_data.get("tenant_user")
 
-                session_data = await GetUserSession(payload=payload, db_session=db_session).execute()
+        request.state.current_user = session_data.get("user")
+        request.state.current_tenant_user = current_tenant_user
 
-                await redis_cache.set(redis_key, json.dumps(session_data, default=str), expire=3600 * 8)
-
-            current_tenant_user = session_data.get("tenant_user")
-
-            request.state.current_user = session_data.get("user")
-            request.state.current_tenant_user = current_tenant_user
-
-            if not api_config.get(ApiConfigConstants.SKIP_TOTOP_AUTHENTICATION.value, False):
-                if decoded_data.get('verify_totp') and not session_data.get('session').get('is_totp_verified'):
-                    raise AppAuthenticationError(
-                        "TOTP verification is mandatory for the user"
-                    )
-
-            if not api_config.get("allowed_all_platform_modes", False) and request.state.platform_mode not in \
-                    current_tenant_user["allowed_platform_modes"]:
+        if not api_config.get(ApiConfigConstants.SKIP_TOTOP_AUTHENTICATION.value, False):
+            if decoded_data.get('verify_totp') and not session_data.get('session').get('is_totp_verified'):
                 raise AppAuthenticationError(
-                    f"Platform mode '{request.state.platform_mode}' not allowed for user"
+                    "TOTP verification is mandatory for the user"
                 )
 
+        if not api_config.get("allowed_all_platform_modes", False) and request.state.platform_mode not in \
+                current_tenant_user["allowed_platform_modes"]:
+            raise AppAuthenticationError(
+                f"Platform mode '{request.state.platform_mode}' not allowed for user"
+            )
 
-        except ValueError as e:
-            logger.warning(f"Session validation error: {e}")
-            raise AppAuthorizationError(f"Session validation failed: {e}")
-        except Exception as e:
-            logger.warning(f"Session validation failed: {e}")
-            raise AppAuthenticationError("Invalid or expired session")
+        user_has_permission = await self.has_permissions(
+            api_config=api_config, session_data=session_data, request=request
+        )
+
+        if not user_has_permission:
+            raise AppAuthorizationError("User does not have required permissions for this API")
 
     async def _load_api_config(self, path_info: PathInfo, request_path: str) -> dict[str, Any]:
         if not path_info.service_name or not path_info.api_name:
@@ -337,3 +325,58 @@ class AuthHandler:
             user_id=user_id)
 
         return max_session_limit_reached(active_session_counts)
+
+    @staticmethod
+    async def has_permissions(
+            api_config: dict[str, Any],
+            session_data: dict[str, Any],
+            request: Request
+    ) -> bool:
+        data_scope_rank = {"member": 1, "manager": 2, "admin": 3, "superadmin": 4}
+
+        required_permissions = api_config.get("permissions", {})
+        if not required_permissions:
+            return True
+
+        any_permission_groups = required_permissions.get("any", [])
+        if not any_permission_groups:
+            return True
+
+        role_permissions_map = {}
+        role_data_scope_map = {}
+
+        for role_key, role_data in session_data.get("permissions", {}).items():
+            perm_keys = {
+                p["permission_key"]
+                for p in role_data.get("permissions", [])
+            }
+            role_permissions_map[role_key] = perm_keys
+
+            data_scope = role_data.get("role_detail", {}).get("data_scope", "member")
+            role_data_scope_map[role_key] = data_scope_rank.get(data_scope, 1)
+
+        best_data_scope_rank = 0
+
+        for group in any_permission_groups:
+            required_all = group.get("all", [])
+
+            qualifying_roles = [
+                role_key
+                for role_key, perm_keys in role_permissions_map.items()
+                if all(req_perm in perm_keys for req_perm in required_all)
+            ]
+
+            if qualifying_roles:
+                group_max_scope = max(role_data_scope_map[r] for r in qualifying_roles)
+                best_data_scope_rank = max(best_data_scope_rank, group_max_scope)
+
+        if best_data_scope_rank > 0:
+            final_scope = next(
+                scope for scope, rank in data_scope_rank.items()
+                if rank == best_data_scope_rank
+            )
+
+            request.state.permission_data_scope = final_scope
+            return True
+
+        return False

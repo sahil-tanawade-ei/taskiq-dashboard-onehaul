@@ -1,3 +1,4 @@
+import json
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,7 +27,7 @@ class GetTenantUserPermissions(AsyncBaseCommand):
         query = (
             select(TenantUserRole)
             .where(
-                TenantUserRole.tenant_user_id == self.request_dto.tenant_user_id,
+                TenantUserRole.user_id == self.request_dto.user_id,
                 TenantUserRole.state == TenantUserState.ACTIVE.value,
                 TenantUserRole.platform_mode == self.request_dto.platform_mode,
             )
@@ -39,6 +40,7 @@ class GetTenantUserPermissions(AsyncBaseCommand):
         for role in tenant_user_roles:
             oh_role_id = role.oh_role_id
             role_permissions = await self._get_permissions_for_role(oh_role_id)
+            #filter only permission keys which are statisy product seat part
             permissions_map[f"role_{oh_role_id}"] = role_permissions
 
         return GetTenantUserPermissionsResponse(data=permissions_map)
@@ -49,7 +51,7 @@ class GetTenantUserPermissions(AsyncBaseCommand):
         cached_data = await redis_cache.get_without_namespace(cached_key)
 
         if cached_data:
-            return cached_data
+            return json.loads(cached_data)
 
         response = await self.admin_client.get(
             path="resources/get_resource_role_permissions",

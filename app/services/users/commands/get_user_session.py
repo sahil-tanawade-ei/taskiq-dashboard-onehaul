@@ -9,7 +9,9 @@ from app.constants.enums.user_session_enums import UserSessionMappingState, User
 from app.core.error_handler import AppValidationError
 from app.core.redis_cache import redis_cache
 from app.extensions.base_command import BaseCommand
+from app.services.auth.commands.get_tenant_user_permissions import GetTenantUserPermissions
 from app.services.auth.helper.auth_helper import max_session_limit_reached
+from app.services.auth.schemas.get_tenant_user_permissions import GetTenantUserPermissionsRequest
 from app.services.tenant.commands.get_tenant_user_navigation_preferences import (
     GetTenantUserNavPreference,
 )
@@ -39,7 +41,10 @@ class GetUserSession(BaseCommand):
     async def execute(self) -> dict[str, Any]:
         cached_session = await self._find_cached_session()
 
+        tenant_user_permissions = await self._get_user_permissions(user_id=self.payload.user_id)
+
         if cached_session:
+            cached_session["permissions"] = tenant_user_permissions
             return cached_session
 
         session = await self.__find_session_or_raise()
@@ -49,7 +54,6 @@ class GetUserSession(BaseCommand):
         self._validate_tenant_user_login(tenant_user)
 
         allowed_platform_modes = tenant_user.allowed_platform_modes or []
-
 
         self.platform_mode = self._get_platform_mode(
             allowed_platform_modes
@@ -180,7 +184,7 @@ class GetUserSession(BaseCommand):
         await self.set_default_tenant_entity(tenant_entities, navigation_preferences)
 
         active_session_counts = await self.user_session_repo.get_user_active_session_counts(
-            user_id= tenant_user.user_id)
+            user_id=tenant_user.user_id)
         is_max_session_limit_reached = max_session_limit_reached(active_session_counts)
 
         tenant_user_data = tenant_user.to_dict()
@@ -193,7 +197,8 @@ class GetUserSession(BaseCommand):
             "tenant_entities": tenant_entities,
             "navigation_preferences": navigation_preferences,
             "active_session_counts": active_session_counts,
-            "is_max_session_limit_reached": is_max_session_limit_reached
+            "is_max_session_limit_reached": is_max_session_limit_reached,
+            "permissions": await self._get_user_permissions(user_id=tenant_user.user_id),
         }
 
         await redis_cache.set(self._get_cached_key(), json.dumps(response, default=str))
@@ -225,3 +230,13 @@ class GetUserSession(BaseCommand):
             tenant_entities[0]["is_default"] = True
 
         return tenant_entities
+
+    async def _get_user_permissions(self, user_id: int):
+        dto = GetTenantUserPermissionsRequest.model_validate({
+            "user_id": user_id,
+            "platform_mode": self.platform_mode,
+        })
+
+        result = await GetTenantUserPermissions(db_session=self.db_session, request_dto=dto).run()
+
+        return result.data

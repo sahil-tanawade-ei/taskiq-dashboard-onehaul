@@ -5,7 +5,7 @@ from app.extensions.base_schema import BaseSchema
 
 
 class GetTenantUserPermissionsRequest(BaseSchema):
-    tenant_user_id: int
+    user_id: int
     platform_mode: PlatformModes
 
 
