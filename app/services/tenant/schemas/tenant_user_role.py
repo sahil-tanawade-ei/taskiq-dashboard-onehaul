@@ -20,3 +20,7 @@ class TenantUserRoleCreate(BaseTenantUserRole):
 class TenantUserRoleRead(BaseTenantUserRole):
     id: int
     state: TenantUserRoleState
+
+class TenantUserRoleReadSummary(BaseSchema):
+    id: int
+
