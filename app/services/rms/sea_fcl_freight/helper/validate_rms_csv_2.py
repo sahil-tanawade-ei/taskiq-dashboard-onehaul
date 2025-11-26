@@ -177,9 +177,6 @@ class ValidateRmsCsv2:
                                                         suggestions=possible_types)
             row[key]['type'] = free_day_type
 
-        # if user_input == SeaFclFreightRateFreeDaysType.COMBINED.value:
-        #
-        # elif user_input == SeaFclFreightRateFreeDaysType.SPLIT.value:
 
         row[key] = free_days
 
@@ -718,7 +715,7 @@ class ValidateRmsCsv2:
         if not services:
             return
 
-        valid_services = [s.value for s in ServiceType] + ['origin_document_and_admin','origin_port_and_terminal', 'destination_document_and_admin', 'destination_port_and_terminal']
+        valid_services = [s.value for s in ServiceType] + [f"origin_{ServiceType.DOCUMENTS_AND_ADMIN.value}", f'origin_{ServiceType.PORT_AND_TERMINAL.value}', f'destination_{ServiceType.DOCUMENTS_AND_ADMIN.value}', f'destination_{ServiceType.PORT_AND_TERMINAL.value}']
         for service_name, data in services.items():
             mandatory_code_data = self.mandatory_service_charge_codes.get(service_name, [])
             mandatory_codes = []

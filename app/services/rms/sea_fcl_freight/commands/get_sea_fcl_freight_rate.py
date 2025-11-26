@@ -3,6 +3,7 @@ from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.global_enums import ServiceType
 
+from app.constants.enums.rms_enums import SeaFclFreightRateServiceOrdering, SeaFclFreightRateServiceApplicableAt
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.models.tenant_location import TenantLocation
@@ -95,17 +96,8 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
 
     @staticmethod
     def _sort_services(services):
-        keys = [
-            "sea_fcl_freight",
-            "origin-haulage_freight-l1",
-            "origin-haulage_freight-l2",
-            "origin-document_and_admin",
-            "origin-port_and_terminal",
-            "destination-port_and_terminal",
-            "destination-document_and_admin",
-            "destination-haulage_freight-l2",
-            "destination-haulage_freight-l1",
-        ]
+        keys = [str(item.value) for item in SeaFclFreightRateServiceOrdering]
+
         key_order = {key: i for i, key in enumerate(keys)}
 
         def service_sorter(service):

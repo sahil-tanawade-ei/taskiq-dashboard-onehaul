@@ -1,4 +1,6 @@
 from enum import Enum
+from utility_app.constants.enums.global_enums import ServiceType
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
 
 class RateAdditionMode(Enum):
@@ -84,9 +86,10 @@ class SeaFclFreightRateServicePaymentTerm(Enum):
 
 
 class SeaFclFreightRateServiceApplicableAt(Enum):
-    ORIGIN = "origin"
-    DESTINATION = "destination"
-    BOTH = "both"
+    ORIGIN = str(ChargeCodeApplicability.ORIGIN.value)
+    DESTINATION = str(ChargeCodeApplicability.DESTINATION.value)
+    BOTH = str(ChargeCodeApplicability.BOTH.value)
+
 
 class SeaFclFreightRateServiceRateSourceType(Enum):
     MANUAL_INPUT = "manual_input"
@@ -151,3 +154,48 @@ class RmsDataMatchingResultEntityType(Enum):
 
 class RateProcessingRedisKeys(Enum):
     RATES_PROCESSING_COUNT = "rates_processing_count"
+
+
+class HaulageLegs(Enum):
+    LEG1 = "l1"
+    LEG2 = "l2"
+
+
+class SeaFclFreightRateServiceOrdering(Enum):
+    SEA_FCL_FREIGHT = f"{ServiceType.SEA_FCL_FREIGHT.value}"
+    ORIGIN_HAULAGE_FREIGHT_L1 = (
+        f"{SeaFclFreightRateServiceApplicableAt.ORIGIN.value}-"
+        f"{ServiceType.HAULAGE_FREIGHT.value}-"
+        f"{HaulageLegs.LEG1.value}"
+    )
+    ORIGIN_HAULAGE_FREIGHT_L2 = (
+        f"{SeaFclFreightRateServiceApplicableAt.ORIGIN.value}-"
+        f"{ServiceType.HAULAGE_FREIGHT.value}-"
+        f"{HaulageLegs.LEG2.value}"
+    )
+    ORIGIN_DOCUMENT_AND_ADMIN = (
+        f"{SeaFclFreightRateServiceApplicableAt.ORIGIN.value}-"
+        f"{ServiceType.DOCUMENTS_AND_ADMIN.value}"
+    )
+    ORIGIN_PORT_AND_TERMINAL = (
+        f"{SeaFclFreightRateServiceApplicableAt.ORIGIN.value}-"
+        f"{ServiceType.PORT_AND_TERMINAL.value}"
+    )
+    DESTINATION_PORT_AND_TERMINAL = (
+        f"{SeaFclFreightRateServiceApplicableAt.DESTINATION.value}-"
+        f"{ServiceType.PORT_AND_TERMINAL.value}"
+    )
+    DESTINATION_DOCUMENT_AND_ADMIN = (
+        f"{SeaFclFreightRateServiceApplicableAt.DESTINATION.value}-"
+        f"{ServiceType.DOCUMENTS_AND_ADMIN.value}"
+    )
+    DESTINATION_HAULAGE_FREIGHT_L2 = (
+        f"{SeaFclFreightRateServiceApplicableAt.DESTINATION.value}-"
+        f"{ServiceType.HAULAGE_FREIGHT.value}-"
+        f"{HaulageLegs.LEG2.value}"
+    )
+    DESTINATION_HAULAGE_FREIGHT_L1 = (
+        f"{SeaFclFreightRateServiceApplicableAt.DESTINATION.value}-"
+        f"{ServiceType.HAULAGE_FREIGHT.value}-"
+        f"{HaulageLegs.LEG1.value}"
+    )
