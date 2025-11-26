@@ -335,48 +335,72 @@ class AuthHandler:
         data_scope_rank = {"member": 1, "manager": 2, "admin": 3, "superadmin": 4}
 
         required_permissions = api_config.get("permissions", {})
+
         if not required_permissions:
             return True
 
         any_permission_groups = required_permissions.get("any", [])
+
         if not any_permission_groups:
             return True
 
         role_permissions_map = {}
         role_data_scope_map = {}
+        role_entity_map = {}
 
         for role_key, role_data in session_data.get("permissions", {}).items():
-            perm_keys = {
-                p["permission_key"]
-                for p in role_data.get("permissions", [])
-            }
+            perm_keys = {p["permission_key"] for p in role_data.get("permissions", [])}
             role_permissions_map[role_key] = perm_keys
 
-            data_scope = role_data.get("role_detail", {}).get("data_scope", "member")
-            role_data_scope_map[role_key] = data_scope_rank.get(data_scope, 1)
+            role_detail = role_data.get("role_detail", {})
+            scope = role_detail.get("data_scope", "member")
+            role_data_scope_map[role_key] = data_scope_rank.get(scope, 1)
 
-        best_data_scope_rank = 0
+            role_entity_map[role_key] = role_detail.get("tenant_entity_id")
+
+        all_contributing_roles: set[str] = set()
 
         for group in any_permission_groups:
             required_all = group.get("all", [])
 
-            qualifying_roles = [
-                role_key
-                for role_key, perm_keys in role_permissions_map.items()
-                if all(req_perm in perm_keys for req_perm in required_all)
-            ]
+            group_contrib_roles = set()
+            group_is_valid = True
 
-            if qualifying_roles:
-                group_max_scope = max(role_data_scope_map[r] for r in qualifying_roles)
-                best_data_scope_rank = max(best_data_scope_rank, group_max_scope)
+            for req_perm in required_all:
+                roles_with_perm = [
+                    role_key
+                    for role_key, perms in role_permissions_map.items()
+                    if req_perm in perms
+                ]
 
-        if best_data_scope_rank > 0:
-            final_scope = next(
-                scope for scope, rank in data_scope_rank.items()
-                if rank == best_data_scope_rank
-            )
+                if not roles_with_perm:
+                    group_is_valid = False
+                    break
 
-            request.state.permission_data_scope = final_scope
-            return True
+                group_contrib_roles.update(roles_with_perm)
 
-        return False
+            if group_is_valid:
+                all_contributing_roles.update(group_contrib_roles)
+
+        if not all_contributing_roles:
+            return False
+
+        best_data_scope_rank = max(
+            role_data_scope_map[r] for r in all_contributing_roles
+        )
+
+        final_scope = next(
+            scope for scope, rank in data_scope_rank.items()
+            if rank == best_data_scope_rank
+        )
+
+        accessible_entities = {
+            role_entity_map[r]
+            for r in all_contributing_roles
+            if role_entity_map[r] is not None
+        }
+
+        request.state.permission_data_scope = final_scope
+        request.state.accessible_tenant_entity_ids = list(accessible_entities)
+
+        return True

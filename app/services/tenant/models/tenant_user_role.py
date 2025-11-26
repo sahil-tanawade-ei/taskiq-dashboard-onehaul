@@ -27,6 +27,11 @@ class TenantUserRole(PrimaryDbBaseModel):
     oh_role_id: Mapped[int] = mapped_column(nullable=False)
     state: Mapped[str] = mapped_column(nullable=False, index=True)
 
+    tenant_product_seat: Mapped["TenantProductSeat"] = relationship(
+        "TenantProductSeat",
+        foreign_keys=[tenant_product_seat_id]
+    )
+
     def __repr__(self) -> str:
         return (
             f"<TenantUserRole(id={self.id}, tenant_user_id={self.tenant_user_id}, "

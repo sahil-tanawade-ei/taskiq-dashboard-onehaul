@@ -2,7 +2,8 @@ import json
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.constants.enums.tenant_enums import TenantUserState
 from app.core.redis_cache import redis_cache
@@ -26,6 +27,7 @@ class GetTenantUserPermissions(AsyncBaseCommand):
     async def execute(self) -> GetTenantUserPermissionsResponse:
         query = (
             select(TenantUserRole)
+            .options(selectinload(TenantUserRole.tenant_product_seat))
             .where(
                 TenantUserRole.user_id == self.request_dto.user_id,
                 TenantUserRole.state == TenantUserState.ACTIVE.value,
@@ -33,25 +35,49 @@ class GetTenantUserPermissions(AsyncBaseCommand):
             )
         )
 
+        if self.request_dto.tenant_entity_id is not None:
+            query = query.where(
+                TenantUserRole.tenant_entity_id == self.request_dto.tenant_entity_id
+            )
+
         tenant_user_roles = await self.tenant_user_role_repo.execute_query(query)
 
         permissions_map: dict[str, Any] = {}
 
         for role in tenant_user_roles:
             oh_role_id = role.oh_role_id
+            tenant_product_seat = role.tenant_product_seat
+            product_seat_id = (
+                tenant_product_seat.oh_product_seat_id
+                if tenant_product_seat
+                else None
+            )
+
             role_permissions = await self._get_permissions_for_role(oh_role_id)
-            #filter only permission keys which are statisy product seat part
+
+            role_permissions["role_detail"]["tenant_entity_id"] = role.tenant_entity_id
+
+            if product_seat_id:
+                filtered = []
+                for perm in role_permissions["permissions"]:
+                    if (
+                            perm["product_seat_ids"] is None
+                            or product_seat_id in perm["product_seat_ids"]
+                    ):
+                        filtered.append(perm)
+
+                role_permissions["permissions"] = filtered
+
             permissions_map[f"role_{oh_role_id}"] = role_permissions
 
         return GetTenantUserPermissionsResponse(data=permissions_map)
 
     async def _get_permissions_for_role(self, role_id: int) -> dict[str, Any]:
-        cached_key = self._cached_key(role_id)
+        cache_key = self._cached_key(role_id)
 
-        cached_data = await redis_cache.get_without_namespace(cached_key)
-
-        if cached_data:
-            return json.loads(cached_data)
+        cached = await redis_cache.get_without_namespace(cache_key)
+        if cached:
+            return json.loads(cached)
 
         response = await self.admin_client.get(
             path="resources/get_resource_role_permissions",
