@@ -30,17 +30,13 @@ class ChargeCodeExists(AsyncBaseCommand):
             message = f"Code length cannot be greater than 4 characters"
             return ChargeCodeExistsResponse(exists=exists, message=message)
 
-
         response = await self.charge_code_repo.find_by('code', code)
 
         exists = False
-
         message = None
 
         if response:
-            services = await self.charge_code_service_repo.find_multiples({'tenant_charge_code_id': response.id})
-            services_string = ', '.join([service.service_type.replace("_", " ").upper() for service in services])
-            message = f"A charge with the same abbreviation already exists for {services_string} Service"
+            message = f"A charge with the same abbreviation already exists."
             exists = True
 
         return ChargeCodeExistsResponse(exists=exists, message=message)
