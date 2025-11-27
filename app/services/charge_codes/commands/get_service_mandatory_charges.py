@@ -57,18 +57,8 @@ class GetServiceMandatoryCharges(AsyncBaseCommand):
             )
 
         )
-        tenant_entity_ids = TenantChargeCode.tenant_entity_ids
 
-        overlap_conditions = [tenant_entity_ids.any(item) for item in self.tenant_entity_ids]
-
-        query.where(
-            or_(
-                *overlap_conditions,
-                tenant_entity_ids.is_(None),
-                tenant_entity_ids == literal([]),
-            )
-        )
-
+        query = self.charge_code_repo.apply_tenant_entity_ids_filter(query=query, search_query=self.tenant_entity_ids)
 
         charge_codes = await self.charge_code_repo.execute_query(query)
 

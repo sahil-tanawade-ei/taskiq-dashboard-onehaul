@@ -74,18 +74,8 @@ class TenantChargeCodeRepository(BaseRepository):
                 .where(TenantChargeCodeService.is_mandatory.is_(True))
             )
 
-            tenant_entity_ids = TenantChargeCode.tenant_entity_ids
-
             if tenant_entity_ids_list:
-                overlap_conditions = [tenant_entity_ids.any(item) for item in tenant_entity_ids_list]
-
-                query.where(
-                    or_(
-                        *overlap_conditions,
-                        tenant_entity_ids.is_(None),
-                        tenant_entity_ids == literal([]),
-                    )
-                )
+                query = self.apply_tenant_entity_ids_filter(query=query, search_query=tenant_entity_ids_list)
 
             result = await self.db_session.execute(query)
             rows = result.mappings().all()
