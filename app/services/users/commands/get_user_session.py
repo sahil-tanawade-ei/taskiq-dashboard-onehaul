@@ -235,6 +235,7 @@ class GetUserSession(BaseCommand):
         dto = GetTenantUserPermissionsRequest.model_validate({
             "user_id": user_id,
             "platform_mode": self.platform_mode,
+            "tenant_entity_id": self.payload.tenant_entity_id,
         })
 
         result = await GetTenantUserPermissions(db_session=self.db_session, request_dto=dto).run()
