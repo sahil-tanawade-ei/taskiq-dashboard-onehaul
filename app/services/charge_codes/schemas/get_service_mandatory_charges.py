@@ -13,6 +13,7 @@ class ServiceMandatoryChargesRequest(BaseSchema):
 
 class GetServiceMandatoryChargesRequest(BaseSchema):
     data: list[ServiceMandatoryChargesRequest] = Field(default_factory=list)
+    tenant_entity_ids: int |  list[int] | None = None
 
 
 class ServiceMandatoryChargesResponse(BaseSchema):

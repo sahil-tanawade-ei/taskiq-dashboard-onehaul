@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, or_, literal
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
@@ -21,6 +21,7 @@ class GetServiceMandatoryCharges(AsyncBaseCommand):
     def __init__(self, request_dto: GetServiceMandatoryChargesRequest, db_session: AsyncSession):
         super().__init__(db_session, False)
         self.request_dto = request_dto.data
+        self.tenant_entity_ids = request_dto.tenant_entity_ids
         self.charge_code_repo = TenantChargeCodeRepository(db_session=db_session)
 
     async def execute(self) -> GetServiceMandatoryChargesResponse:
@@ -52,9 +53,22 @@ class GetServiceMandatoryCharges(AsyncBaseCommand):
             .where(
                 TenantChargeCodeService.service_type == dto.service_type,
                 TenantChargeCodeService.applicability.in_(applicability_list),
-                TenantChargeCodeService.is_mandatory.is_(True),
+                TenantChargeCodeService.is_mandatory.is_(True)
+            )
+
+        )
+        tenant_entity_ids = TenantChargeCode.tenant_entity_ids
+
+        overlap_conditions = [tenant_entity_ids.any(item) for item in self.tenant_entity_ids]
+
+        query.where(
+            or_(
+                *overlap_conditions,
+                tenant_entity_ids.is_(None),
+                tenant_entity_ids == literal([]),
             )
         )
+
 
         charge_codes = await self.charge_code_repo.execute_query(query)
 
