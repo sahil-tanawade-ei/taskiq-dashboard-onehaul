@@ -1,4 +1,5 @@
 import json
+from copy import deepcopy
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,9 +37,7 @@ class GetTenantUserPermissions(AsyncBaseCommand):
         )
 
         if self.request_dto.tenant_entity_id is not None:
-            query = query.where(
-                TenantUserRole.tenant_entity_id == self.request_dto.tenant_entity_id
-            )
+            query = query.where(TenantUserRole.tenant_entity_id == self.request_dto.tenant_entity_id)
 
         tenant_user_roles = await self.tenant_user_role_repo.execute_query(query)
 
@@ -46,29 +45,45 @@ class GetTenantUserPermissions(AsyncBaseCommand):
 
         for role in tenant_user_roles:
             oh_role_id = role.oh_role_id
+            role_key = f"role_{oh_role_id}"
+
             tenant_product_seat = role.tenant_product_seat
-            product_seat_id = (
-                tenant_product_seat.oh_product_seat_id
-                if tenant_product_seat
-                else None
-            )
+            product_seat_id = tenant_product_seat.oh_product_seat_id if tenant_product_seat else None
 
-            role_permissions = await self._get_permissions_for_role(oh_role_id)
+            raw_role_permissions = await self._get_permissions_for_role(oh_role_id)
+            role_permissions = deepcopy(raw_role_permissions)
 
-            role_permissions["role_detail"]["tenant_entity_id"] = role.tenant_entity_id
+            new_tenant_ids = role_permissions["role_detail"].get("tenant_entity_ids") or []
+            if role.tenant_entity_id:
+                new_tenant_ids.append(role.tenant_entity_id)
+            role_permissions["role_detail"]["tenant_entity_ids"] = new_tenant_ids
 
             if product_seat_id:
-                filtered = []
-                for perm in role_permissions["permissions"]:
-                    if (
-                            perm["product_seat_ids"] is None
-                            or product_seat_id in perm["product_seat_ids"]
-                    ):
-                        filtered.append(perm)
+                role_permissions["permissions"] = [
+                    perm
+                    for perm in role_permissions["permissions"]
+                    if perm["product_seat_ids"] is None
+                       or product_seat_id in perm["product_seat_ids"]
+                ]
 
-                role_permissions["permissions"] = filtered
+            if role_key in permissions_map:
+                existing = permissions_map[role_key]
 
-            permissions_map[f"role_{oh_role_id}"] = role_permissions
+                old_ids = existing["role_detail"].get("tenant_entity_ids") or []
+                merged_ids = list(set(old_ids + new_tenant_ids))
+                existing["role_detail"]["tenant_entity_ids"] = merged_ids
+
+                existing_perms = existing["permissions"]
+                new_perms = role_permissions["permissions"]
+
+                merged_perms_dict = {
+                    perm["permission_key"]: perm
+                    for perm in (existing_perms + new_perms)
+                }
+                existing["permissions"] = list(merged_perms_dict.values())
+
+            else:
+                permissions_map[role_key] = role_permissions
 
         return GetTenantUserPermissionsResponse(data=permissions_map)
 

@@ -356,7 +356,7 @@ class AuthHandler:
             scope = role_detail.get("data_scope", "member")
             role_data_scope_map[role_key] = data_scope_rank.get(scope, 1)
 
-            role_entity_map[role_key] = role_detail.get("tenant_entity_id")
+            role_entity_map[role_key] = role_detail.get("tenant_entity_ids")
 
         all_contributing_roles: set[str] = set()
 
@@ -395,9 +395,10 @@ class AuthHandler:
         )
 
         accessible_entities = {
-            role_entity_map[r]
+            entity_id
             for r in all_contributing_roles
             if role_entity_map[r] is not None
+            for entity_id in role_entity_map[r]
         }
 
         request.state.permission_data_scope = final_scope
