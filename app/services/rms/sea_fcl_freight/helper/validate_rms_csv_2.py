@@ -1,6 +1,7 @@
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import (
     LocationFacilityType,
@@ -908,15 +909,22 @@ class ValidateRmsCsv2:
         charge_code_repo = TenantChargeCodeRepository(db_session=self.db_session)
         response = await charge_code_repo.fetch_mandatory_service_charge_codes()
         service_charge_code_mappings = {}
-
         for charge_code_data in response:
             service = charge_code_data.get('service_type')
+            applicability = charge_code_data.get('applicability')
+
+            if applicability == ChargeCodeApplicability.BOTH.value:
+                applicabilities = [ChargeCodeApplicability.DESTINATION.value, ChargeCodeApplicability.ORIGIN.value]
+            else:
+                applicabilities = [applicability]
 
             if service == ServiceType.DOCUMENTS_AND_ADMIN.value:
-                service = f"{charge_code_data.get('applicability')}_{ServiceType.DOCUMENTS_AND_ADMIN.value}"
+                for applicability in applicabilities:
+                    service = f"{applicability}_{ServiceType.DOCUMENTS_AND_ADMIN.value}"
 
             if service == ServiceType.PORT_AND_TERMINAL.value:
-                service = f"{charge_code_data.get('applicability')}_{ServiceType.PORT_AND_TERMINAL.value}"
+                for applicability in applicabilities:
+                    service = f"{applicability}_{ServiceType.PORT_AND_TERMINAL.value}"
 
             code = charge_code_data.get('code')
             code_id = charge_code_data.get('id')
@@ -930,7 +938,6 @@ class ValidateRmsCsv2:
                 codes_data = {"mandatory_codes": key, "default_unit": charge_code_data.get('default_unit')}
                 service_data.append(codes_data)
                 service_charge_code_mappings[service] = service_data
-
         self.mandatory_service_charge_codes = service_charge_code_mappings
 
     def _set_rate_source_type(self, data, mandatory_codes):
