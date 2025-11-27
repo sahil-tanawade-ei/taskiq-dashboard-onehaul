@@ -49,6 +49,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateTransportationMode,
     SeaFclFreightRateValidityBasis,
 )
+from app.core.request_context import get_context_headers
 from app.services.charge_codes.repositories.tenant_charge_code_repository import (
     TenantChargeCodeRepository,
 )
@@ -920,8 +921,15 @@ class ValidateRmsCsv2:
 
     async def set_mandatory_service_charge_codes(self):
         charge_code_repo = TenantChargeCodeRepository(db_session=self.db_session)
-        response = await charge_code_repo.fetch_mandatory_service_charge_codes()
+
+        context_headers = get_context_headers()
+
+        tenant_entity_ids = int(context_headers.get("tenant_entity_id"))
+
+        response = await charge_code_repo.fetch_mandatory_service_charge_codes(tenant_entity_ids_list=[tenant_entity_ids])
+
         service_charge_code_mappings = {}
+
         for charge_code_data in response:
             service = charge_code_data.get('service_type')
             applicability = charge_code_data.get('applicability')

@@ -1,7 +1,6 @@
 from datetime import datetime
 from typing import cast
 
-from msal.authority import tenant_discovery
 from sqlalchemy import Select, or_, literal
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
@@ -60,7 +59,7 @@ class TenantChargeCodeRepository(BaseRepository):
             message = "Failed to fetch tenant charge code ids"
             raise AppDatabaseError(message=message, details={"error": str(e)}) from e
 
-    async def fetch_mandatory_service_charge_codes(self):
+    async def fetch_mandatory_service_charge_codes(self, tenant_entity_ids_list: list[int] | None = None) -> list[dict]:
         try:
             query = (
                 select(
@@ -74,6 +73,20 @@ class TenantChargeCodeRepository(BaseRepository):
                 .join(TenantChargeCodeService, TenantChargeCodeService.tenant_charge_code_id == TenantChargeCode.id)
                 .where(TenantChargeCodeService.is_mandatory.is_(True))
             )
+
+            tenant_entity_ids = TenantChargeCode.tenant_entity_ids
+
+            if tenant_entity_ids_list:
+                overlap_conditions = [tenant_entity_ids.any(item) for item in tenant_entity_ids_list]
+
+                query.where(
+                    or_(
+                        *overlap_conditions,
+                        tenant_entity_ids.is_(None),
+                        tenant_entity_ids == literal([]),
+                    )
+                )
+
             result = await self.db_session.execute(query)
             rows = result.mappings().all()
             return [dict(r) for r in rows]
