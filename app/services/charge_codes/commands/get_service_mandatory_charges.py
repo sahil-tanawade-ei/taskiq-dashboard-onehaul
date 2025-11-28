@@ -2,6 +2,7 @@ from sqlalchemy import select, or_, literal
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
+from app.constants.enums.charge_code_enums import TenantChargeCodeState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
 from app.services.charge_codes.models.tenant_charge_code_service import TenantChargeCodeService
@@ -53,7 +54,8 @@ class GetServiceMandatoryCharges(AsyncBaseCommand):
             .where(
                 TenantChargeCodeService.service_type == dto.service_type,
                 TenantChargeCodeService.applicability.in_(applicability_list),
-                TenantChargeCodeService.is_mandatory.is_(True)
+                TenantChargeCodeService.is_mandatory.is_(True),
+                TenantChargeCode.state == TenantChargeCodeState.ACTIVE.value
             )
 
         )
