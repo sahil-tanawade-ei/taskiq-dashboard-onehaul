@@ -19,7 +19,7 @@ async def list_locations(request: Request, request_dto: ListLocationsRequestDto)
     filters = request_dto.filters or AllowedFilterFields()
 
     if request.state.platform_mode == PlatformModes.LOGISTICS.value:
-        filters.tenant_entity_ids = [request.state.current_tenant_entity_id]
+        filters.tenant_entity_ids = [int(request.state.current_tenant_entity_id)]
 
     request_dto = list_location_helper(request_dto)
 
