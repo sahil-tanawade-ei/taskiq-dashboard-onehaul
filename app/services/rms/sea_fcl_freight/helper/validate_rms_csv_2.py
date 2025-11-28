@@ -740,17 +740,12 @@ class ValidateRmsCsv2:
             for code, item in (data.get("line_items") or {}).items():
                 rate_source_type = (data.get('source', {}).get('rate_source_type') or {}).get('user_input')
 
-                is_currency = item.get('currency', {}).get('id') or self.clean_user_input(
-                    item.get('currency', {}).get('user_input'))
                 is_value = item.get('value', {}).get('user_input')
 
                 if not is_value and code not in mandatory_codes:
                     continue
 
                 if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
-                    continue
-
-                if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value and code not in mandatory_codes:
                     data['payment_term'] = {'user_input': None}
                     self.validate_included_line_items(item)
                 else:
@@ -989,8 +984,6 @@ class ValidateRmsCsv2:
             is_manual_source = False
 
             for charge, val in line_items.items():
-                is_currency = val.get('currency', {}).get('id') or self.clean_user_input(
-                    val.get('currency', {}).get('user_input'))
                 is_value = val.get('value', {}).get('user_input')
 
                 if charge in mandatory_codes and is_value:
