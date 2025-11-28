@@ -241,7 +241,8 @@ class ValidateRmsCsv2:
                 loc["main_location"]['is_auto_detected'] = True
                 self.total_auto_detections_count += 1
                 country_ids = self._get_location_country_ids(row, location_type='origin')
-                country_id = int(loc["main_location"].get('country_id'))
+
+                country_id = loc["main_location"].get('country_id')
 
                 if country_id in country_ids:
                     self._add_row_error(row=row, key=key, value=None,
@@ -718,6 +719,7 @@ class ValidateRmsCsv2:
             return
 
         valid_services = [s.value for s in ServiceType] + [f"origin_{ServiceType.DOCUMENTS_AND_ADMIN.value}", f'origin_{ServiceType.PORT_AND_TERMINAL.value}', f'destination_{ServiceType.DOCUMENTS_AND_ADMIN.value}', f'destination_{ServiceType.PORT_AND_TERMINAL.value}']
+
         for service_name, data in services.items():
             mandatory_code_data = self.mandatory_service_charge_codes.get(service_name, [])
             mandatory_codes = []
@@ -742,11 +744,11 @@ class ValidateRmsCsv2:
                     item.get('currency', {}).get('user_input'))
                 is_value = item.get('value', {}).get('user_input')
 
-                if not is_currency and not is_value and code not in mandatory_codes:
+                if  not is_value and code not in mandatory_codes:
                     continue
 
                 if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
-                    return
+                    continue
 
                 if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value:
                     data['payment_term'] = {'user_input': None}
@@ -985,13 +987,13 @@ class ValidateRmsCsv2:
         else:
             line_items = data.get("line_items") or {}
             is_manual_source = False
-            for charge, val in line_items.items():
 
+            for charge, val in line_items.items():
                 is_currency = val.get('currency', {}).get('id') or self.clean_user_input(
                     val.get('currency', {}).get('user_input'))
                 is_value = val.get('value', {}).get('user_input')
 
-                if (charge in mandatory_codes and is_currency) or is_value:
+                if charge in mandatory_codes and is_value:
                     is_manual_source = True
                     break
 
