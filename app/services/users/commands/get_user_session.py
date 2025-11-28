@@ -232,7 +232,6 @@ class GetUserSession(BaseCommand):
         return tenant_entities
 
     async def _get_user_permissions(self, user_id: int):
-        return {}
         dto = GetTenantUserPermissionsRequest.model_validate({
             "user_id": user_id,
             "platform_mode": self.platform_mode,
