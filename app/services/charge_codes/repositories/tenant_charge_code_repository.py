@@ -1,8 +1,7 @@
 from datetime import datetime
 from typing import cast
 
-from msal.authority import tenant_discovery
-from sqlalchemy import Select, or_
+from sqlalchemy import Select, or_, literal
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
 
@@ -60,7 +59,7 @@ class TenantChargeCodeRepository(BaseRepository):
             message = "Failed to fetch tenant charge code ids"
             raise AppDatabaseError(message=message, details={"error": str(e)}) from e
 
-    async def fetch_mandatory_service_charge_codes(self):
+    async def fetch_mandatory_service_charge_codes(self, tenant_entity_ids_list: list[int] | None = None) -> list[dict]:
         try:
             query = (
                 select(
@@ -74,6 +73,10 @@ class TenantChargeCodeRepository(BaseRepository):
                 .join(TenantChargeCodeService, TenantChargeCodeService.tenant_charge_code_id == TenantChargeCode.id)
                 .where(TenantChargeCodeService.is_mandatory.is_(True))
             )
+
+            if tenant_entity_ids_list:
+                query = self.apply_tenant_entity_ids_filter(query=query, search_query=tenant_entity_ids_list)
+
             result = await self.db_session.execute(query)
             rows = result.mappings().all()
             return [dict(r) for r in rows]
@@ -103,6 +106,20 @@ class TenantChargeCodeRepository(BaseRepository):
                 details={"error": str(e)},
             ) from e
 
+    async def deactivate_tenant_charge_code(self, tenant_charge_code_id: int) -> TenantChargeCodeRead:
+
+        try:
+            tenant_charge_code = await self.find_by_id(tenant_charge_code_id)
+            if not tenant_charge_code:
+                raise AppDatabaseError(message="Tenant charge code not found", details={"id": tenant_charge_code_id})
+
+            tenant_charge_code.state = TenantChargeCodeState.INACTIVE.value
+            tenant_charge_code = await self.update_columns(tenant_charge_code)
+
+            return TenantChargeCodeRead.model_validate(tenant_charge_code)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(message="Failed to deactivate tenant charge code", details={"error": str(e)}) from e
+
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
         return query.where(
@@ -123,8 +140,9 @@ class TenantChargeCodeRepository(BaseRepository):
 
         return query.where(
             or_(
-                *overlap_conditions,  # any id matches
-                tenant_entity_ids == [],  # empty array allowed
+                *overlap_conditions,
+                tenant_entity_ids.is_(None),
+                tenant_entity_ids == literal([]),
             )
         )
 
@@ -163,23 +181,14 @@ class TenantChargeCodeRepository(BaseRepository):
         return query.where(TenantChargeCode.created_at <= end_date)
 
     @staticmethod
+    def apply_oh_tenant_id_filter(query: Select, oh_tenant_id: int) -> Select:
+        if not oh_tenant_id:
+            return query
+
+    @staticmethod
     def apply_charge_code_state_filter(query: Select, charge_code_state: str | list[str] = None) -> Select:
         if not charge_code_state:
             return query
         if isinstance(charge_code_state, str):
             charge_code_state = [charge_code_state]
         return query.where(TenantChargeCode.state.in_(charge_code_state))
-
-    async def deactivate_tenant_charge_code(self, tenant_charge_code_id: int) -> TenantChargeCodeRead:
-
-        try:
-            tenant_charge_code = await self.find_by_id(tenant_charge_code_id)
-            if not tenant_charge_code:
-                raise AppDatabaseError(message="Tenant charge code not found", details={"id": tenant_charge_code_id})
-
-            tenant_charge_code.state = TenantChargeCodeState.INACTIVE.value
-            tenant_charge_code = await self.update_columns(tenant_charge_code)
-
-            return TenantChargeCodeRead.model_validate(tenant_charge_code)
-        except SQLAlchemyError as e:
-            raise AppDatabaseError(message="Failed to deactivate tenant charge code", details={"error": str(e)}) from e

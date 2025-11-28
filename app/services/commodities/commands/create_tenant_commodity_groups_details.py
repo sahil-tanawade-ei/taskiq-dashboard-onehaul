@@ -37,8 +37,11 @@ class CreateCommodityGroupDetails(AsyncBaseCommand):
 
         result = await self.commodity_group_repo.duplicate_name_check(dto=commodity_group_request_dto)
         if result:
-            raise AppValidationError("Group name already exists")
-        
+            raise AppValidationError(
+                message = "Group name already exists", 
+                details = {"name": "Group name already exists"}
+            )
+
         location_cluster = await self.commodity_group_repo.create_commodity_group(
             commodity_group_request_dto
         )

@@ -39,8 +39,6 @@ class TenantCurrency(PrimaryDbBaseModel):
             f"fractional_unit={self.fractional_unit!r}, "
             f"number_to_basic={self.number_to_basic!r}, "
             f"country_code_alpha_2={self.country_code_alpha_2!r}, "
-            f"country_code_alpha_3={self.country_code_alpha_3!r}, "
-            f"is_fund={self.is_fund!r}"
             f")>"
         )
 

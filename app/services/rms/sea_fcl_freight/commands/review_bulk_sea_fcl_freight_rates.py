@@ -54,15 +54,23 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
     SERVICE_DEFINITIONS = {
         "sea_fcl_freight": {
             "service_type": ServiceType.SEA_FCL_FREIGHT,
-            "applicable_at": SeaFclFreightRateServiceApplicableAt.NOT_SPECIFIED.value,
+            "applicability": SeaFclFreightRateServiceApplicableAt.BOTH.value,
         },
-        "origin_sea_fcl_local": {
-            "service_type": ServiceType.SEA_FCL_LOCAL,
-            "applicable_at": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
+        "origin_port_and_terminal": {
+            "service_type": ServiceType.PORT_AND_TERMINAL,
+            "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
         },
-        "destination_sea_fcl_local": {
-            "service_type": ServiceType.SEA_FCL_LOCAL,
-            "applicable_at": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
+        "destination_port_and_terminal": {
+            "service_type": ServiceType.PORT_AND_TERMINAL,
+            "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
+        },
+        "origin_document_and_admin": {
+            "service_type": ServiceType.DOCUMENTS_AND_ADMIN,
+            "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
+        },
+        "destination_document_and_admin": {
+            "service_type": ServiceType.DOCUMENTS_AND_ADMIN,
+            "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
         },
     }
 
@@ -244,7 +252,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             services.append(
                 BulkSeaFclFreightRateService(
                     service_type=definition["service_type"],
-                    applicable_at=SeaFclFreightRateServiceApplicableAt(definition["applicable_at"]),
+                    applicability=SeaFclFreightRateServiceApplicableAt(definition["applicability"]),
                     payment_term=self._validate_payment_term(service_data),
                     rate_source_type=self._validate_rate_source_type(service_name, service_data),
                     charges=charges,

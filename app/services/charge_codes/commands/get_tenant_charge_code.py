@@ -15,6 +15,7 @@ from app.services.charge_codes.repositories.tenant_charge_code_repository import
 from app.services.charge_codes.schemas.get_charge_code_labels_schema import GetChargeCodeConfigsRequest
 from app.services.charge_codes.schemas.get_tenant_charge_code_schema import GetTenantChargeCodeRequest, \
     GetTenantChargeCodeResponse
+from app.services.currencies.repositories.tenant_currency_repository import TenantCurrencyRepository
 from app.services.tenant.commands.list_tenant_entities import ListTenantEntities
 from app.services.tenant.schemas.list_tenant_entities import ListTenantEntitiesRequestDto
 from app.services.tenant.schemas.list_tenant_entities import AllowedFilterFields as TenantEntityAllowedFilterFields
@@ -25,6 +26,7 @@ class GetTenantChargeCode(AsyncBaseCommand):
         super().__init__(db_session, False)
         self.request_dto = request_dto
         self.charge_code_repo = TenantChargeCodeRepository(db_session=db_session)
+        self.currency_repo = TenantCurrencyRepository(db_session=db_session)
 
     async def execute(self) -> GetTenantChargeCodeResponse:
         query = (
@@ -49,6 +51,8 @@ class GetTenantChargeCode(AsyncBaseCommand):
 
         await self.set_charge_code_labels(response)
 
+        await self.add_default_currency_data(response)
+
         if response.tenant_entity_ids:
             await self.add_entities_data(response)
 
@@ -63,6 +67,15 @@ class GetTenantChargeCode(AsyncBaseCommand):
         entity_results = await ListTenantEntities(request_dto=dto, db_session=self.db_session).execute()
 
         response.tenant_entities = entity_results.data
+
+    async def add_default_currency_data(self, response):
+        currency = response.default_currency
+
+        if not currency:
+            return
+        currency_data = await self.currency_repo.find_by('alphabetic_code', currency)
+        response.default_currency_data = currency_data
+
 
     async def set_charge_code_labels(self, response):
         charge_unit_calculations = APPLICABLE_UNIT_CALCULATION_MAP

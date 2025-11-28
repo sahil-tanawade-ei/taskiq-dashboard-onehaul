@@ -56,20 +56,13 @@ class SeaFclFreightRateHook(BaseHooks):
         if origin_location is None:
             raise AppValidationError(details={"error": "Origin location not found."})
 
-        if (origin_location.type == LocationType.FACILITY.value or (
-                origin_location.type == LocationType.CLUSTER.value)):
-            pass
-        else:
-            raise AppValidationError(details={"error": "Origin location must be a facility or a cluster."})
-
-
-        if (
+        if (origin_location.type == LocationType.LOCALITY.value or
                 origin_location.type == LocationType.FACILITY.value and origin_location.facility_type in ALLOWED_FACILITY_TYPES
                 or (
-                origin_location.type == LocationType.CLUSTER.value
-                and all(
-            facility in ALLOWED_CLUSTER_LOCATION_TYPES for facility in origin_location.cluster_location_types)
-        )
+                        origin_location.type == LocationType.CLUSTER.value
+                        and all(
+                    facility in ALLOWED_CLUSTER_LOCATION_TYPES for facility in origin_location.cluster_location_types)
+                )
         ):
             pass
         else:
@@ -131,8 +124,6 @@ class SeaFclFreightRateHook(BaseHooks):
         else:
             raise AppValidationError(details={"error": "Destination main port must be a seaport."})
 
-
-
         if instance.destination_main_port_id == instance.origin_main_port_id:
             raise AppValidationError(
                 details={"error": "Destination main port can not same as origin."})
@@ -149,20 +140,14 @@ class SeaFclFreightRateHook(BaseHooks):
         if destination_location is None:
             raise AppValidationError(details={"error": "Destination location not found."})
 
-
-        if (destination_location.type == LocationType.FACILITY.value or (
-                destination_location.type == LocationType.CLUSTER.value)):
-            pass
-        else:
-            raise AppValidationError(details={"error": "Destination location must be a facility or a cluster."})
-
-        if (
+        if (destination_location.type == LocationType.LOCALITY.value or
                 destination_location.type == LocationType.FACILITY.value and destination_location.facility_type in ALLOWED_FACILITY_TYPES
                 or (
-                destination_location.type == LocationType.CLUSTER.value
-                and all(
-            facility in ALLOWED_CLUSTER_LOCATION_TYPES for facility in destination_location.cluster_location_types)
-        )
+                        destination_location.type == LocationType.CLUSTER.value
+                        and all(
+                    facility in ALLOWED_CLUSTER_LOCATION_TYPES for facility in
+                    destination_location.cluster_location_types)
+                )
         ):
             pass
         else:

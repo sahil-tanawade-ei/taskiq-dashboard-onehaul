@@ -6,7 +6,7 @@ class UserSessionState(enum.Enum):
     INACTIVE = "inactive"
 
 class MaxAllowedActiveSessions(enum.Enum):
-    DEFAULT_LIMIT = 1000
+    DEFAULT_LIMIT = 10
 
 class UserSessionAuthMode(enum.Enum):
     PASSWORD = "password"

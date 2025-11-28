@@ -1,6 +1,6 @@
 from app.constants.enums.commodity_enums import TenantCommodityState
 from app.extensions.base_schema import BaseSchema
-
+from utility_app.constants.enums.commodity_enums import CommodityGroupServicesMapped
 
 class BaseTenantCommodity(BaseSchema):
     section: str | None = None
@@ -28,6 +28,7 @@ class TenantCommodityCreate(BaseTenantCommodity):
     tenant_id: int | None = None
     tenant_entity_id: int | None = None
     utility_commodity_id: int | None = None
+    services_mapped: CommodityGroupServicesMapped | list[CommodityGroupServicesMapped] | None = None
 
 
 class TenantCommodityRead(BaseTenantCommodity):

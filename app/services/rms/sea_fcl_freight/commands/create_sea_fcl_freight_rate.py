@@ -114,10 +114,10 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         for service in services:
             if service == 'sea_fcl_freight':
                 service_type = service
-                applicable_at = SeaFclFreightRateServiceApplicableAt.NOT_SPECIFIED.value
+                applicability = SeaFclFreightRateServiceApplicableAt.BOTH.value
             else:
                 try:
-                    applicable_at, service_type = str(service).split('_', maxsplit=1)
+                    applicability, service_type = str(service).split('_', maxsplit=1)
                 except ValueError:
                     raise AppValidationError(f"Invalid service format: {service}")
 
@@ -125,7 +125,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
                 'sea_fcl_freight_rate_id': freight_rate.id,
                 'sea_fcl_freight_rate_version_id': rate_version.id,
                 'service_type': service_type,
-                'applicable_at': applicable_at,
+                'applicability': applicability,
             })
 
             await CreateSeaFclFreightRateService(request_dto=service_dto, db_session=self.db_session).run()
@@ -137,7 +137,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
 
         for leg in haulage_legs:
 
-            applicable_at = str(leg).split('_', maxsplit=1)[0]
+            applicability = str(leg).split('_', maxsplit=1)[0]
             transportation_leg = int(str(leg).split('leg_', maxsplit=1)[1])
 
             is_leg_exists = getattr(self.request_dto, f"is_{leg}", None)
@@ -145,14 +145,14 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
             if not is_leg_exists:
                 continue
 
-            mode_key = f"{applicable_at}_transportation_mode{transportation_leg}"
+            mode_key = f"{applicability}_transportation_mode{transportation_leg}"
             transportation_mode = getattr(self.request_dto, mode_key, None)
 
             service_dto = CreateSeaFclFreightRateServiceRequest.model_validate({
                 'sea_fcl_freight_rate_id': freight_rate.id,
                 'sea_fcl_freight_rate_version_id': rate_version.id,
                 'service_type': ServiceType.HAULAGE_FREIGHT,
-                'applicable_at': applicable_at,
+                'applicability': applicability,
                 'transportation_leg': transportation_leg,
                 'transportation_mode': transportation_mode
 

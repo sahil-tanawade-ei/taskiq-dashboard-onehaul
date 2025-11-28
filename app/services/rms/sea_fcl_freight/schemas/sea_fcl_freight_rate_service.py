@@ -23,7 +23,7 @@ class BaseSeaFclFreightRateService(BaseSchema):
     sea_fcl_freight_rate_id: int
     sea_fcl_freight_rate_version_id: int
     service_type: ServiceType
-    applicable_at: SeaFclFreightRateServiceApplicableAt | None = None
+    applicability: SeaFclFreightRateServiceApplicableAt | None = None
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_id: int | None = None
     transportation_leg: int | None = None
@@ -46,7 +46,7 @@ class SeaFclFreightRateServiceRead(BaseSeaFclFreightRateService):
 class SeaFclFreightRateServiceReadSummary(BaseSchema):
     id: int
     service_type: ServiceType
-    applicable_at: SeaFclFreightRateServiceApplicableAt
+    applicability: SeaFclFreightRateServiceApplicableAt
     payment_term: SeaFclFreightRateServicePaymentTerm | None = None
     rate_source_type: SeaFclFreightRateServiceRateSourceType
     rate_source_id: int | None = None
@@ -59,10 +59,12 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
 
         if self.service_type == ServiceType.SEA_FCL_FREIGHT.value:
             return key
-        elif self.service_type == ServiceType.SEA_FCL_LOCAL.value:
-            return f"{self.applicable_at}-{key}"
+        elif self.service_type == ServiceType.PORT_AND_TERMINAL.value:
+            return f"{self.applicability}-{key}"
+        elif self.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value:
+            return f"{self.applicability}-{key}"
         elif self.service_type == ServiceType.HAULAGE_FREIGHT.value:
-            return f"{self.applicable_at}-{key}-l{self.transportation_leg}-{self.transportation_mode}"
+            return f"{self.applicability}-{key}-l{self.transportation_leg}-{self.transportation_mode}"
         else:
             return None
 
@@ -83,11 +85,11 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
             return True
 
         if (trade_type == TradeType.EXPORT.value and
-                self.applicable_at == SeaFclFreightRateServiceApplicableAt.ORIGIN.value):
+                self.applicability == SeaFclFreightRateServiceApplicableAt.ORIGIN.value):
             return True
 
         if (trade_type == TradeType.IMPORT.value and
-                self.applicable_at == SeaFclFreightRateServiceApplicableAt.DESTINATION.value):
+                self.applicability == SeaFclFreightRateServiceApplicableAt.DESTINATION.value):
             return True
 
         return False

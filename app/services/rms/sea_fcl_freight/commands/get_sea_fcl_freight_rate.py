@@ -3,6 +3,7 @@ from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.global_enums import ServiceType
 
+from app.constants.enums.rms_enums import SeaFclFreightRateServiceOrdering, SeaFclFreightRateServiceApplicableAt
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.models.tenant_location import TenantLocation
@@ -81,10 +82,12 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
 
         if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
             service_name = key
-        elif service.service_type == ServiceType.SEA_FCL_LOCAL.value:
-            service_name = f"{service.applicable_at}-{key}"
+        elif service.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value:
+            service_name = f"{service.applicability}-{key}"
+        elif service.service_type == ServiceType.PORT_AND_TERMINAL.value:
+            service_name = f"{service.applicability}-{key}"
         elif service.service_type == ServiceType.HAULAGE_FREIGHT.value:
-            service_name = f"{service.applicable_at}-{key}-l{service.transportation_leg}"
+            service_name = f"{service.applicability}-{key}-l{service.transportation_leg}"
         else:
             service_name = None
         summary = SeaFclFreightRateServiceReadSummary.model_validate(service)
@@ -93,15 +96,8 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
 
     @staticmethod
     def _sort_services(services):
-        keys = [
-            "sea_fcl_freight",
-            "origin-haulage_freight-l1",
-            "origin-haulage_freight-l2",
-            "origin-sea_fcl_local",
-            "destination-sea_fcl_local",
-            "destination-haulage_freight-l2",
-            "destination-haulage_freight-l1",
-        ]
+        keys = [str(item.value) for item in SeaFclFreightRateServiceOrdering]
+
         key_order = {key: i for i, key in enumerate(keys)}
 
         def service_sorter(service):

@@ -1,6 +1,7 @@
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import (
     LocationFacilityType,
@@ -48,6 +49,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateTransportationMode,
     SeaFclFreightRateValidityBasis,
 )
+from app.core.request_context import get_context_headers
 from app.services.charge_codes.repositories.tenant_charge_code_repository import (
     TenantChargeCodeRepository,
 )
@@ -177,9 +179,6 @@ class ValidateRmsCsv2:
                                                         suggestions=possible_types)
             row[key]['type'] = free_day_type
 
-        # if user_input == SeaFclFreightRateFreeDaysType.COMBINED.value:
-        #
-        # elif user_input == SeaFclFreightRateFreeDaysType.SPLIT.value:
 
         row[key] = free_days
 
@@ -718,7 +717,7 @@ class ValidateRmsCsv2:
         if not services:
             return
 
-        valid_services = [s.value for s in ServiceType] + ['origin_sea_fcl_local', 'destination_sea_fcl_local']
+        valid_services = [s.value for s in ServiceType] + [f"origin_{ServiceType.DOCUMENTS_AND_ADMIN.value}", f'origin_{ServiceType.PORT_AND_TERMINAL.value}', f'destination_{ServiceType.DOCUMENTS_AND_ADMIN.value}', f'destination_{ServiceType.PORT_AND_TERMINAL.value}']
         for service_name, data in services.items():
             mandatory_code_data = self.mandatory_service_charge_codes.get(service_name, [])
             mandatory_codes = []
@@ -922,14 +921,31 @@ class ValidateRmsCsv2:
 
     async def set_mandatory_service_charge_codes(self):
         charge_code_repo = TenantChargeCodeRepository(db_session=self.db_session)
-        response = await charge_code_repo.fetch_mandatory_service_charge_codes()
+
+        context_headers = get_context_headers()
+
+        tenant_entity_ids = int(context_headers.get("tenant_entity_id"))
+
+        response = await charge_code_repo.fetch_mandatory_service_charge_codes(tenant_entity_ids_list=[tenant_entity_ids])
+
         service_charge_code_mappings = {}
 
         for charge_code_data in response:
             service = charge_code_data.get('service_type')
+            applicability = charge_code_data.get('applicability')
 
-            if service == ServiceType.SEA_FCL_LOCAL.value:
-                service = f"{charge_code_data.get('applicability')}_{ServiceType.SEA_FCL_LOCAL.value}"
+            if applicability == ChargeCodeApplicability.BOTH.value:
+                applicabilities = [ChargeCodeApplicability.DESTINATION.value, ChargeCodeApplicability.ORIGIN.value]
+            else:
+                applicabilities = [applicability]
+
+            if service == ServiceType.DOCUMENTS_AND_ADMIN.value:
+                for applicability in applicabilities:
+                    service = f"{applicability}_{ServiceType.DOCUMENTS_AND_ADMIN.value}"
+
+            if service == ServiceType.PORT_AND_TERMINAL.value:
+                for applicability in applicabilities:
+                    service = f"{applicability}_{ServiceType.PORT_AND_TERMINAL.value}"
 
             code = charge_code_data.get('code')
             code_id = charge_code_data.get('id')
@@ -943,7 +959,6 @@ class ValidateRmsCsv2:
                 codes_data = {"mandatory_codes": key, "default_unit": charge_code_data.get('default_unit')}
                 service_data.append(codes_data)
                 service_charge_code_mappings[service] = service_data
-
         self.mandatory_service_charge_codes = service_charge_code_mappings
 
     def _set_rate_source_type(self, data, mandatory_codes):
