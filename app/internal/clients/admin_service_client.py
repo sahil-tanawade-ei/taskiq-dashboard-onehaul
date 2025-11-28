@@ -1,15 +1,16 @@
-
 import httpx
+
+from app.core.config import settings
 
 
 class AdminServiceClient:
-    def __init__(self, base_url: str, token: str | None = None):
-        self.base_url = base_url
-        self.token = token
-        self.client = httpx.AsyncClient(base_url=base_url)
+    def __init__(self):
+        self.base_url = settings.admin_service.BASE_URL
+        self.token = settings.admin_service.SECRET_KEY
+        self.client = httpx.AsyncClient(base_url=self.base_url)
 
     async def _get_headers(self) -> dict:
-        headers = {"Content-Type": "application/json"}
+        headers = {"Content-Type": "application/json", "x-platform": "app"}
 
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"

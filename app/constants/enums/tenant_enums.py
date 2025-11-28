@@ -134,3 +134,7 @@ class TenantUserLogisticsMode(enum.Enum):
 
 class TenantUserAnalyticsMode(enum.Enum):
     GENERAL = "general"
+
+class TenantUserRoleState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
