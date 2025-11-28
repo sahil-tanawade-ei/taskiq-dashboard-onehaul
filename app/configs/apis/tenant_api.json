@@ -17,6 +17,11 @@
           "all": [
             "user_management/tenant_users.view.default"
           ]
+        },
+        {
+          "all": [
+            "charge_codes/tenant_charge_code.view.default", "org_management/manage_org_2fa.edit.default"
+          ]
         }
       ]
     }
