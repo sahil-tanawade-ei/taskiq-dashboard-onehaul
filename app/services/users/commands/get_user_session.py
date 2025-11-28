@@ -86,7 +86,11 @@ class GetUserSession(BaseCommand):
     def _get_cached_key(self) -> str:
         user_id = self.payload.user_id
         session_id = getattr(self.payload, 'session_id', None)
+        platform_mode = getattr(self.payload, 'platform_mode', None)
         tenant_entity_id = getattr(self.payload, 'tenant_entity_id', None)
+
+        if platform_mode == PlatformModes.ADMIN_CENTER.value:
+            tenant_entity_id = None
 
         if session_id is None:
             raise AppValidationError("Session ID is required for caching")
@@ -95,7 +99,6 @@ class GetUserSession(BaseCommand):
 
     async def _find_cached_session(self) -> dict[str, Any]:
         cached_key = self._get_cached_key()
-        await redis_cache.delete(cached_key)
         cached_session_raw = await redis_cache.get(cached_key)
         if cached_session_raw is None:
             return {}
@@ -238,10 +241,15 @@ class GetUserSession(BaseCommand):
         return tenant_entities
 
     async def _get_user_permissions(self, user_id: int, current_platform_mode):
+        if current_platform_mode == PlatformModes.ADMIN_CENTER.value:
+            tenant_entity_id = None
+        else:
+            tenant_entity_id = self.payload.tenant_entity_id
+
         dto = GetTenantUserPermissionsRequest.model_validate({
             "user_id": user_id,
             "platform_mode": current_platform_mode,
-            "tenant_entity_id": self.payload.tenant_entity_id,
+            "tenant_entity_id": tenant_entity_id
         })
 
         result = await GetTenantUserPermissions(db_session=self.db_session, request_dto=dto).run()
