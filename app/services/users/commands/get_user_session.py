@@ -41,9 +41,11 @@ class GetUserSession(BaseCommand):
     async def execute(self) -> dict[str, Any]:
         cached_session = await self._find_cached_session()
 
-        tenant_user_permissions = await self._get_user_permissions(user_id=self.payload.user_id)
-
         if cached_session:
+            current_platform_mode = cached_session.get("current_platform_mode") if cached_session else None
+
+            tenant_user_permissions = await self._get_user_permissions(
+                user_id=self.payload.user_id, current_platform_mode=current_platform_mode)
             cached_session["permissions"] = tenant_user_permissions
             return cached_session
 
@@ -77,7 +79,7 @@ class GetUserSession(BaseCommand):
             if not tenant_entities:
                 raise AppValidationError("No matching tenant entity found for the provided ID")
 
-        response = await self._generate_response(session, tenant_user, tenant_entities)
+        response = await self._generate_response(session, tenant_user, tenant_entities, self.platform_mode)
 
         return response
 
@@ -93,6 +95,7 @@ class GetUserSession(BaseCommand):
 
     async def _find_cached_session(self) -> dict[str, Any]:
         cached_key = self._get_cached_key()
+        await redis_cache.delete(cached_key)
         cached_session_raw = await redis_cache.get(cached_key)
         if cached_session_raw is None:
             return {}
@@ -165,7 +168,7 @@ class GetUserSession(BaseCommand):
             return PlatformModes.ANALYTICS.value
 
     async def _generate_response(
-            self, session: UserSession, tenant_user: TenantUser, tenant_entities
+            self, session: UserSession, tenant_user: TenantUser, tenant_entities, current_platform_mode
     ) -> dict[str, Any]:
         tenant_entities = [
             entity.to_dict() if hasattr(entity, "to_dict") else entity.__dict__
@@ -198,7 +201,10 @@ class GetUserSession(BaseCommand):
             "navigation_preferences": navigation_preferences,
             "active_session_counts": active_session_counts,
             "is_max_session_limit_reached": is_max_session_limit_reached,
-            "permissions": await self._get_user_permissions(user_id=tenant_user.user_id),
+            "current_platform_mode": current_platform_mode,
+            "permissions": await self._get_user_permissions(
+                user_id=tenant_user.user_id, current_platform_mode=current_platform_mode
+            ),
         }
 
         await redis_cache.set(self._get_cached_key(), json.dumps(response, default=str))
@@ -231,10 +237,10 @@ class GetUserSession(BaseCommand):
 
         return tenant_entities
 
-    async def _get_user_permissions(self, user_id: int):
+    async def _get_user_permissions(self, user_id: int, current_platform_mode):
         dto = GetTenantUserPermissionsRequest.model_validate({
             "user_id": user_id,
-            "platform_mode": self.platform_mode,
+            "platform_mode": current_platform_mode,
             "tenant_entity_id": self.payload.tenant_entity_id,
         })
 
