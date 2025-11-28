@@ -44,3 +44,4 @@ class TenantCommodityReadSummary(BaseSchema):
     sub_heading: str | None = None
     code: str
     description: str | None = None
+    code_type: str | None = None
