@@ -69,6 +69,7 @@ class ValidateRmsCsv2:
     def __init__(self, db_session=AsyncSession):
         self.db_session = db_session
 
+
     async def _validate_row(self, row: dict[str, Any]) -> dict[str, Any]:
         self.errors_count = 0
         self.total_auto_detections_count = 0
@@ -783,7 +784,13 @@ class ValidateRmsCsv2:
     def _search_location(filters) -> dict[str, Any]:
         search_dto = SearchTypeSenseLocationsRequest.model_validate({"filters": filters})
 
+        context_headers = get_context_headers()
+
+        tenant_entity_ids = int(context_headers.get("tenant_entity_id"))
+        search_dto.filters.tenant_entity_ids = [tenant_entity_ids]
+
         result = SearchTypesenseLocations(request_dto=search_dto).run()
+
         for loc in result.data:
             loc.pop("highlights", None)
 
