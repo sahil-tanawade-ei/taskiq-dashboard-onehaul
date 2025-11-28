@@ -28,3 +28,4 @@ class CreateLocationRequestDto(BaseSchema):
     cluster_type: str | None = None
     tags: str | list[str] | None = None
     ascii_name: str | None = None
+    tenant_entity_ids: list[int] | None = None
