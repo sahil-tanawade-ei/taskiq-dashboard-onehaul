@@ -71,7 +71,7 @@ class TenantChargeCodeRepository(BaseRepository):
                 )
                 .select_from(TenantChargeCode)
                 .join(TenantChargeCodeService, TenantChargeCodeService.tenant_charge_code_id == TenantChargeCode.id)
-                .where(TenantChargeCodeService.is_mandatory.is_(True))
+                .where(TenantChargeCodeService.is_mandatory.is_(True)).where(TenantChargeCode.state == TenantChargeCodeState.ACTIVE.value)
             )
 
             if tenant_entity_ids_list:
