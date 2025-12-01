@@ -24,17 +24,23 @@ class TenantCommodityMappingRepository(BaseRepository):
         super().__init__(db_session=db_session, model=TenantCommodityMapping)
         
     async def bulk_update_mappings_state(self, child_ids: list[int], group_id: int, new_state: str):
-        stmt = (
-            update(TenantCommodityMapping)
-            .where(
-                TenantCommodityMapping.child_tenant_commodity_id.in_(child_ids),
-                TenantCommodityMapping.tenant_commodity_group_id == group_id,
-                TenantCommodityMapping.is_deleted == False,
+        try:
+            stmt = (
+                update(TenantCommodityMapping)
+                .where(
+                    TenantCommodityMapping.child_tenant_commodity_id.in_(child_ids),
+                    TenantCommodityMapping.tenant_commodity_group_id == group_id,
+                    TenantCommodityMapping.is_deleted == False,
+                )
+                .values(state=new_state)
             )
-            .values(state=new_state)
-        )
-        await self.db_session.execute(stmt)
-        await self.db_session.flush()
+            await self.db_session.execute(stmt)
+            await self.db_session.flush()
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                message="Commodity mapping update failed",
+                details={"error": str(e)},
+            ) from e
         
     async def create_or_upsert_mappings(
         self, dtos: list[CreateTenantCommodityMappingRead]
