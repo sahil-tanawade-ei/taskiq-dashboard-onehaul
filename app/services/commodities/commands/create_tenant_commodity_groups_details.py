@@ -16,10 +16,6 @@ class CreateCommodityGroupDetails(AsyncBaseCommand):
         self.request_dto = request_dto
         self.db_session = db_session
         self.commodity_group_repo = CommodityGroupRepository(db_session)
-        self.current_user = request.state.current_user
-        self.current_tenant = request.state.current_tenant.id
-        self.current_tenant_entity_id = request.state.current_tenant_entity_id
-        
 
     async def execute(self):
         
@@ -28,9 +24,6 @@ class CreateCommodityGroupDetails(AsyncBaseCommand):
         commodity_group_request_dto = CreateCommodityGroupDetailRead.model_validate(
             {
                 **request.to_dict(),
-                "added_by_user_id": self.current_user['id'],
-                "tenant_id": self.current_tenant,
-                "tenant_entity_id": self.current_tenant_entity_id,
                 "state": TenantCommodityGroupsState.DRAFT
             }
         )

@@ -20,7 +20,7 @@ from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
 
 
 class GetCommodityGroupDetails(AsyncBaseCommand):
-    def __init__(self, request: Request, request_dto: GetCommodityGroupDetailsRequest, db_session: AsyncSession):
+    def __init__(self, request_dto: GetCommodityGroupDetailsRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session, with_transaction=False)
         self.request_dto = request_dto
         self.commodity_repo = TenantCommodityRepository(db_session=db_session)
