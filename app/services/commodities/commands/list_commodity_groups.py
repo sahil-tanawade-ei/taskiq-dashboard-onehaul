@@ -50,7 +50,6 @@ class ListCommodityGroups(AsyncBaseCommand):
 
         base_conditions = [
             TenantCommodityGroups.is_deleted == False,
-            TenantCommodityGroups.tenant_id == int(self.current_tenant),
             TenantCommodityGroups.tenant_entity_id == int(self.current_tenant_entity_id)
         ]
 
