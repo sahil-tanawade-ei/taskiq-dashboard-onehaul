@@ -106,7 +106,7 @@ class ValidateRmsCsv2:
         row["disabled_services"] = self.disabled_services
         row['errors_count'] = self.errors_count
         row['total_auto_detections_count'] = self.total_auto_detections_count
-        
+
         return row
 
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
@@ -745,8 +745,10 @@ class ValidateRmsCsv2:
 
         for service_name, data in services.items():
             if service_name != ServiceType.SEA_FCL_FREIGHT.value and service_name.split('-')[1] == ServiceType.HAULAGE_FREIGHT.value:
-                service_name = "-".join(service_name.split('-')[:2])
-            mandatory_code_data = self.mandatory_service_charge_codes.get(service_name, [])
+                charge_code_service_type = "-".join(service_name.split('-')[:2])
+            else:
+                charge_code_service_type = service_name
+            mandatory_code_data = self.mandatory_service_charge_codes.get(charge_code_service_type, [])
 
             mandatory_codes = []
             if mandatory_code_data:
