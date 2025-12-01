@@ -72,6 +72,9 @@ class ValidateRmsCsv2:
 
     async def _validate_row(self, row: dict[str, Any]) -> dict[str, Any]:
         self.errors_count = 0
+        self.set_added_services(row)
+        self.set_disabled_services(row)
+
         self.total_auto_detections_count = 0
 
         await self.set_mandatory_service_charge_codes()
@@ -80,7 +83,6 @@ class ValidateRmsCsv2:
         await self._validate_free_days(row, "origin_free_days")
         await self._validate_free_days(row, "destination_free_days")
 
-        await self._validate_added_services(row)
         await self._validate_origin_location(row)
         await self._validate_destination_location(row)
 
@@ -100,9 +102,11 @@ class ValidateRmsCsv2:
         await self._validate_validities(row)
         await self._validate_services(row)
         await self._validate_movement_via_location(row)
-
+        row["added_services"] = self.added_services
+        row["disabled_services"] = self.disabled_services
         row['errors_count'] = self.errors_count
         row['total_auto_detections_count'] = self.total_auto_detections_count
+        
         return row
 
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
@@ -183,12 +187,15 @@ class ValidateRmsCsv2:
 
         row[key] = free_days
 
-    async def _validate_added_services(self, row: dict[str, Any]) -> None:
+    def set_added_services(self, row: dict[str, Any]) -> None:
         added_services = row.get("added_services")
 
-        row["added_services"] = added_services
+        self.added_services = added_services
+    
+    def set_disabled_services(self, row: dict[str, Any]) -> None:
+        disabled_services = row.get("disabled_services") or []
 
-        return
+        self.disabled_services = disabled_services
 
     async def _validate_destination_location(self, row) -> None:
         location_filters_mappings = {
@@ -208,6 +215,8 @@ class ValidateRmsCsv2:
             "destination_location2": None,
             "destination_location3": None,
         }
+
+
 
         for key, location_filter in location_filters_mappings.items():
             location_input_data = row.get(key) or {}
@@ -237,6 +246,9 @@ class ValidateRmsCsv2:
             await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value,
                                                     entity_sub_type=key, query=val,
                                                     result=loc["main_location"])
+
+            self.set_haulage_services_leg(user_input_mappings, ChargeCodeApplicability.DESTINATION)
+
 
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
@@ -449,7 +461,9 @@ class ValidateRmsCsv2:
         origin_transportation_mode1 = row.get("origin_transportation_mode1")
         origin_transportation_mode2 = row.get("origin_transportation_mode2")
         # 1
-
+        
+        self.set_haulage_services_leg(user_input_mappings, ChargeCodeApplicability.ORIGIN)
+        
         if user_input_mappings['origin_location1'] and user_input_mappings['origin_location2'] and user_input_mappings[
             'origin_location3']:
             self._validate_transportation_mode(
@@ -1200,3 +1214,14 @@ class ValidateRmsCsv2:
 
         return services
 
+    
+    def set_haulage_services_leg(self, data_mappings: dict, applicability: ChargeCodeApplicability):
+        applicability = applicability.value
+        if data_mappings.get(f"{applicability}_location1"):
+            self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l1")
+            self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l1")
+
+        if data_mappings.get(f"{applicability}_location2"):
+            self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l2")
+            self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l2")
+        
