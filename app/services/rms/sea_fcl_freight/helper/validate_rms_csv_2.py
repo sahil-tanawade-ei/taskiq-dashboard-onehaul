@@ -719,12 +719,22 @@ class ValidateRmsCsv2:
         if not services:
             return
 
-        valid_services = [s.value for s in ServiceType] + [f"origin_{ServiceType.DOCUMENTS_AND_ADMIN.value}", f'origin_{ServiceType.PORT_AND_TERMINAL.value}', f'destination_{ServiceType.DOCUMENTS_AND_ADMIN.value}', f'destination_{ServiceType.PORT_AND_TERMINAL.value}']
+        valid_services = [s.value for s in ServiceType] + [f"origin-{ServiceType.DOCUMENTS_AND_ADMIN.value}",
+                                                           f'origin-{ServiceType.PORT_AND_TERMINAL.value}',
+                                                           f'destination-{ServiceType.DOCUMENTS_AND_ADMIN.value}',
+                                                           f'destination-{ServiceType.PORT_AND_TERMINAL.value}',
+                                                           f'origin-{ServiceType.HAULAGE_FREIGHT.value}-l1',
+                                                           f'origin-{ServiceType.HAULAGE_FREIGHT.value}-l2',
+                                                           f'destination-{ServiceType.HAULAGE_FREIGHT.value}-l1',
+                                                           f'destination-{ServiceType.HAULAGE_FREIGHT.value}-l2'
+                                                           ]
 
         for service_name, data in services.items():
+            if service_name != ServiceType.SEA_FCL_FREIGHT.value and service_name.split('-')[1] == ServiceType.HAULAGE_FREIGHT.value:
+                service_name = "-".join(service_name.split('-')[:2])
             mandatory_code_data = self.mandatory_service_charge_codes.get(service_name, [])
-            mandatory_codes = []
 
+            mandatory_codes = []
             if mandatory_code_data:
                 mandatory_codes = [code_item.get('mandatory_codes') for code_item in mandatory_code_data]
 
@@ -945,11 +955,15 @@ class ValidateRmsCsv2:
 
             if service == ServiceType.DOCUMENTS_AND_ADMIN.value:
                 for applicability in applicabilities:
-                    service = f"{applicability}_{ServiceType.DOCUMENTS_AND_ADMIN.value}"
+                    service = f"{applicability}-{ServiceType.DOCUMENTS_AND_ADMIN.value}"
 
             if service == ServiceType.PORT_AND_TERMINAL.value:
                 for applicability in applicabilities:
-                    service = f"{applicability}_{ServiceType.PORT_AND_TERMINAL.value}"
+                    service = f"{applicability}-{ServiceType.PORT_AND_TERMINAL.value}"
+
+            if service == ServiceType.HAULAGE_FREIGHT.value:
+                for applicability in applicabilities:
+                    service = f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}"
 
             code = charge_code_data.get('code')
             code_id = charge_code_data.get('id')
