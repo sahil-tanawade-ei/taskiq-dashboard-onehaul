@@ -9,6 +9,7 @@ from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCod
 class ServiceMandatoryChargesRequest(BaseSchema):
     service_type: ServiceType
     applicability: ChargeCodeApplicability
+    transportation_leg: str | None = None
 
 
 class GetServiceMandatoryChargesRequest(BaseSchema):
@@ -16,10 +17,12 @@ class GetServiceMandatoryChargesRequest(BaseSchema):
     tenant_entity_ids: int |  list[int] | None = None
 
 
+
 class ServiceMandatoryChargesResponse(BaseSchema):
     service_type: ServiceType
     applicability: ChargeCodeApplicability
     charges: list[TenantChargeCodeSummaryRead]
+    transportation_leg: str | None = None
 
 
 class GetServiceMandatoryChargesResponse(BaseSchema):
