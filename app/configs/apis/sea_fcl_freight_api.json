@@ -36,6 +36,15 @@
       "logistics": {
         "allowed": true
       }
+    },
+    "permissions": {
+      "any": [
+        {
+          "all": [
+            "sea_fcl_freight_rate_management_system/rates.view.default"
+          ]
+        }
+      ]
     }
   },
   "create_sea_fcl_freight_rate_attributes": {

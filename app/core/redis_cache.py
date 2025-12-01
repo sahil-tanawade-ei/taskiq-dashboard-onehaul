@@ -40,6 +40,15 @@ class RedisCache:
         value = await self.redis.get(key)
         return value.decode() if value else None
 
+    async def get_without_namespace(self, key: str) -> str | None:
+        if not self.redis:
+            try:
+                await self.connect()
+            except Exception as e:
+                raise ConnectionError(f"Redis is not connected: {e}")
+        value = await self.redis.get(key)
+        return value.decode() if value else None
+
     async def set(self, key: str, value: str, expire: int | None = None) -> None:
         if not self.redis:
             try:

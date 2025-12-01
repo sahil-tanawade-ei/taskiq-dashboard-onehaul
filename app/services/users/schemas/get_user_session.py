@@ -57,3 +57,5 @@ class GetUserSessionResponse(BaseModel):
     navigation_preferences: dict[str, TenantUserPreferenceRead] | None = None
     active_session_counts: int | None = None
     is_max_session_limit_reached: bool | None = None
+    permissions: dict
+    current_platform_mode: PlatformModes | None = None
