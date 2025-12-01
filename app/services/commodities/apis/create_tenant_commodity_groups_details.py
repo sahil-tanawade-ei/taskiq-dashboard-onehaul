@@ -17,7 +17,7 @@ async def create_tenant_commodity_groups_details(request: Request, request_dto: 
     db_session = request.state.db_session
     
     async with transaction(db_session):
-        request_dto.added_by_user_id = request.state.current_user
+        request_dto.added_by_user_id = request.state.current_user["id"]
         request_dto.tenant_entity_id = request.state.current_tenant_entity_id
         command = CreateCommodityGroupDetails(request=request, request_dto=request_dto, db_session=db_session)
         return await command.run()
