@@ -13,8 +13,6 @@ class CreateCommodityGroupDetailRequestDto(BaseSchema):
 class CreateCommodityGroupDetailRead(CreateCommodityGroupDetailRequestDto):
     id: int | None = None
     state: TenantCommodityGroupsState | None = None
-    tenant_entity_id: int | None = None
-    added_by_user_id: int | None = None
 
 class CreateCommodityGroupDetailResponseDto(BaseSchema):
     id: int
