@@ -56,22 +56,40 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "service_type": ServiceType.SEA_FCL_FREIGHT,
             "applicability": SeaFclFreightRateServiceApplicableAt.BOTH.value,
         },
-        "origin_port_and_terminal": {
+        "origin-port_and_terminal": {
             "service_type": ServiceType.PORT_AND_TERMINAL,
             "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
         },
-        "destination_port_and_terminal": {
+        "destination-port_and_terminal": {
             "service_type": ServiceType.PORT_AND_TERMINAL,
             "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
         },
-        "origin_document_and_admin": {
+        "origin-document_and_admin": {
             "service_type": ServiceType.DOCUMENTS_AND_ADMIN,
             "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
         },
-        "destination_document_and_admin": {
+        "destination-document_and_admin": {
             "service_type": ServiceType.DOCUMENTS_AND_ADMIN,
             "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
         },
+        "origin-haulage_fcl_freight-l1": {
+            "service_type": ServiceType.HAULAGE_FREIGHT,
+            "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
+        },
+        "destination-haulage_fcl_freight-l1": {
+            "service_type": ServiceType.HAULAGE_FREIGHT,
+            "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
+        },
+        "origin-haulage_fcl_freight-l2": {
+            "service_type": ServiceType.HAULAGE_FREIGHT,
+            "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
+        },
+        "destination-haulage_fcl_freight-l2": {
+            "service_type": ServiceType.HAULAGE_FREIGHT,
+            "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
+        },
+
+
     }
 
     def __init__(self, request_dto: ReviewBulkSeaFclFreightRatesRequest, db_session: AsyncSession):
@@ -210,8 +228,9 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         services: list[BulkSeaFclFreightRateService] = []
         services_data = row.get("services", {})
         added_services = row.get("added_services") or []
-
+        breakpoint()
         for service_name, service_data in services_data.items():
+
             definition = self.SERVICE_DEFINITIONS.get(service_name.lower())
             if not service_name in added_services:
                 continue
