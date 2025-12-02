@@ -98,6 +98,8 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
                 sea_fcl_freight_rate_version_id=version_id,
                 service_type=service.service_type,
                 applicability=service.applicability,
+                transportation_leg=service.transportation_leg,
+                transportation_mode=service.transportation_mode,
             )
 
             created_service = await CreateSeaFclFreightRateService(

@@ -75,18 +75,26 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         "origin-haulage_fcl_freight-l1": {
             "service_type": ServiceType.HAULAGE_FREIGHT,
             "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
+            "transportation_leg": 1,
+            "transportation_mode": "origin_transportation_mode1",
         },
         "destination-haulage_fcl_freight-l1": {
             "service_type": ServiceType.HAULAGE_FREIGHT,
             "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
+            "transportation_leg": 1,
+            "transportation_mode": "destination_transportation_mode1",
         },
         "origin-haulage_fcl_freight-l2": {
             "service_type": ServiceType.HAULAGE_FREIGHT,
             "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
+            "transportation_leg": 2,
+            "transportation_mode": "origin_transportation_mode2",
         },
         "destination-haulage_fcl_freight-l2": {
             "service_type": ServiceType.HAULAGE_FREIGHT,
             "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
+            "transportation_leg": 2,
+            "transportation_mode": "destination_transportation_mode2",
         },
 
 
@@ -268,12 +276,20 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     )
                 )
 
+            transportation_mode_key = definition.get("transportation_mode")
+            transportation_mode =None
+
+            if transportation_mode_key:
+                transportation_mode = row.get(transportation_mode_key, {}).get("user_input")
+
             services.append(
                 BulkSeaFclFreightRateService(
                     service_type=definition["service_type"],
                     applicability=SeaFclFreightRateServiceApplicableAt(definition["applicability"]),
                     payment_term=self._validate_payment_term(service_data),
                     rate_source_type=self._validate_rate_source_type(service_name, service_data),
+                    transportation_leg=definition.get("transportation_leg"),
+                    transportation_mode=transportation_mode,
                     charges=charges,
                 )
             )
