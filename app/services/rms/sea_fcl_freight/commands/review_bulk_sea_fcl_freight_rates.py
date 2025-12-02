@@ -228,7 +228,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         services: list[BulkSeaFclFreightRateService] = []
         services_data = row.get("services", {})
         added_services = row.get("added_services") or []
-        breakpoint()
+
         for service_name, service_data in services_data.items():
 
             definition = self.SERVICE_DEFINITIONS.get(service_name.lower())
