@@ -59,15 +59,15 @@ from app.services.containers.commands.list_tenant_containers import ListTenantCo
 from app.services.containers.schemas.list_tenant_containers import ListTenantContainersRequestDto
 from app.services.operators.commands.list_tenant_operators import ListTenantOperators
 from app.services.operators.schemas.list_tenant_operators import ListTenantOperatorsRequestDto
-from app.services.rms.commands.create_rms_data_matching_result import CreateRmsDataMatchingResult
 from app.services.rms.schemas.rms_data_matching_result_schema import RmsDataMatchingResultCreate
 from app.utils.fuzzy_matcher import FuzzyMatcher
 from app.utils.json_helper import get_int_value
 
 
 class ValidateRmsCsv2:
-    def __init__(self, db_session=AsyncSession):
+    def __init__(self, db_session=AsyncSession, mandatory_service_charge_codes: dict[str, Any] = None):
         self.db_session = db_session
+        self.mandatory_service_charge_codes = mandatory_service_charge_codes
 
 
     async def _validate_row(self, row: dict[str, Any]) -> dict[str, Any]:
@@ -77,7 +77,6 @@ class ValidateRmsCsv2:
 
         self.total_auto_detections_count = 0
 
-        await self.set_mandatory_service_charge_codes()
         self._validate_movement_type(row)
         self._validate_validity_basis(row)
         await self._validate_free_days(row, "origin_free_days")
@@ -948,52 +947,6 @@ class ValidateRmsCsv2:
             main['id'] = matched.id if matched else None
 
             return main
-
-    async def set_mandatory_service_charge_codes(self):
-        charge_code_repo = TenantChargeCodeRepository(db_session=self.db_session)
-
-        context_headers = get_context_headers()
-
-        tenant_entity_ids = int(context_headers.get("tenant_entity_id"))
-
-        response = await charge_code_repo.fetch_mandatory_service_charge_codes(tenant_entity_ids_list=[tenant_entity_ids])
-
-        service_charge_code_mappings = {}
-
-        for charge_code_data in response:
-            service = charge_code_data.get('service_type')
-            applicability = charge_code_data.get('applicability')
-
-            if applicability == ChargeCodeApplicability.BOTH.value:
-                applicabilities = [ChargeCodeApplicability.DESTINATION.value, ChargeCodeApplicability.ORIGIN.value]
-            else:
-                applicabilities = [applicability]
-
-            if service == ServiceType.DOCUMENTS_AND_ADMIN.value:
-                for applicability in applicabilities:
-                    service = f"{applicability}-{ServiceType.DOCUMENTS_AND_ADMIN.value}"
-
-            if service == ServiceType.PORT_AND_TERMINAL.value:
-                for applicability in applicabilities:
-                    service = f"{applicability}-{ServiceType.PORT_AND_TERMINAL.value}"
-
-            if service == ServiceType.HAULAGE_FREIGHT.value:
-                for applicability in applicabilities:
-                    service = f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}"
-
-            code = charge_code_data.get('code')
-            code_id = charge_code_data.get('id')
-            key = f"{code}_{code_id}"
-
-            if service not in service_charge_code_mappings:
-                codes_data = {"mandatory_codes": key, "default_unit": charge_code_data.get('default_unit')}
-                service_charge_code_mappings[service] = [codes_data]
-            else:
-                service_data = service_charge_code_mappings[service]
-                codes_data = {"mandatory_codes": key, "default_unit": charge_code_data.get('default_unit')}
-                service_data.append(codes_data)
-                service_charge_code_mappings[service] = service_data
-        self.mandatory_service_charge_codes = service_charge_code_mappings
 
     def _set_rate_source_type(self, data, mandatory_codes):
         rate_source_data = data.get("source")
