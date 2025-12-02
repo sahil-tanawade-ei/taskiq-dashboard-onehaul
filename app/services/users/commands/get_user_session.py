@@ -241,7 +241,6 @@ class GetUserSession(BaseCommand):
         return tenant_entities
 
     async def _get_user_permissions(self, user_id: int, current_platform_mode):
-        return {}
         if current_platform_mode == PlatformModes.ADMIN_CENTER.value:
             tenant_entity_id = None
         else:
