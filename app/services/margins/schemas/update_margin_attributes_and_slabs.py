@@ -1,6 +1,7 @@
 from app.constants.enums.margin_enums import MarginAttributeState
 from app.extensions.base_schema import BaseSchema
-from app.services.margins.schemas.margin_attribute import MarginAttributeRead, MarginAttributeValueWithSlabs
+from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
+from app.services.margins.schemas.margin_attribute import MarginAttributeValueWithSlabs
 
 
 class UpdateMarginAttributesAndSlabsRequest(BaseSchema):
@@ -10,5 +11,5 @@ class UpdateMarginAttributesAndSlabsRequest(BaseSchema):
 
 
 class UpdateMarginAttributesAndSlabsResponse(BaseSchema):
-    margin_attribute: MarginAttributeRead
+    margin_attribute: MarginAttributeWithDetails
 

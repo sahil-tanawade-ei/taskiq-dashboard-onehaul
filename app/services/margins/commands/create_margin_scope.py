@@ -16,4 +16,3 @@ class CreateMarginScope(AsyncBaseCommand):
         created_margin = await self.margin_repo.create_margin(margin_create_dto)
 
         return MarginRead.model_validate(created_margin)
-

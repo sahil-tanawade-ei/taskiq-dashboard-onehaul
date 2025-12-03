@@ -1,5 +1,6 @@
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
-from app.constants.enums.margin_enums import ServiceType, MarginType, MarginApplicability, MarginState
+from app.constants.enums.margin_enums import MarginType, MarginApplicability, MarginState
+from utility_app.constants.enums.global_enums import ServiceType
 from app.services.margins.schemas.margin import MarginRead
 
 class ListMarginsResponseDto(BaseListResponseDto):

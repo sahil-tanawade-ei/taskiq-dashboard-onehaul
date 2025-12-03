@@ -19,7 +19,6 @@ class MarginAttributeRepository(BaseRepository):
         margin_attribute = MarginAttribute(**dto.to_dict())
         try:
             await self.add_and_flush(margin_attribute)
-            # Use to_dict() to avoid accessing relationships during validation
             attribute_dict = margin_attribute.to_dict()
             return MarginAttributeRead.model_validate(attribute_dict)
         except Exception as e:
@@ -38,14 +37,13 @@ class MarginAttributeRepository(BaseRepository):
 
         try:
             await self.update_and_flush(margin_attribute)
-            # Use to_dict() to avoid accessing relationships during validation
             attribute_dict = margin_attribute.to_dict()
             return MarginAttributeRead.model_validate(attribute_dict)
         except Exception as e:
             raise AppDatabaseError(message="Failed to update margin attribute", details={"error": str(e)})
 
-    async def mark_as_inactive(self, margin_attribute: MarginAttribute) -> MarginAttributeRead:
-        margin_attribute.state = MarginAttributeState.INACTIVE.value
+    async def mark_as_discontinued(self, margin_attribute: MarginAttribute) -> MarginAttributeRead:
+        margin_attribute.state = MarginAttributeState.DISCONTINUED.value
         updated_margin_attribute = await self.update_columns(margin_attribute)
-    
+
         return MarginAttributeRead.model_validate(updated_margin_attribute)

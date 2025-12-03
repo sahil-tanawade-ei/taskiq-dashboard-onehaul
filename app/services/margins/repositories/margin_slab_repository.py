@@ -14,7 +14,6 @@ class MarginSlabRepository(BaseRepository):
         margin_slab = MarginSlab(**dto.to_dict())
         try:
             await self.add_and_flush(margin_slab)
-            # Use to_dict() to avoid accessing relationships during validation
             slab_dict = margin_slab.to_dict()
             return MarginSlabRead.model_validate(slab_dict)
         except Exception as e:
@@ -33,7 +32,6 @@ class MarginSlabRepository(BaseRepository):
 
         try:
             await self.update_and_flush(margin_slab)
-            # Use to_dict() to avoid accessing relationships during validation
             slab_dict = margin_slab.to_dict()
             return MarginSlabRead.model_validate(slab_dict)
         except Exception as e:
@@ -41,6 +39,12 @@ class MarginSlabRepository(BaseRepository):
 
     async def mark_as_inactive(self, margin_slab: MarginSlab) -> MarginSlabRead:
         margin_slab.state = MarginSlabState.INACTIVE.value
+        updated_margin_slab = await self.update_columns(margin_slab)
+
+        return MarginSlabRead.model_validate(updated_margin_slab)
+
+    async def mark_as_discontinued(self, margin_slab: MarginSlab) -> MarginSlabRead:
+        margin_slab.state = MarginSlabState.DISCONTINUED.value
         updated_margin_slab = await self.update_columns(margin_slab)
 
         return MarginSlabRead.model_validate(updated_margin_slab)

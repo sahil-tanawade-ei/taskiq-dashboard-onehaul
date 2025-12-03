@@ -26,19 +26,15 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
         created_margin_attributes = []
 
         for margin_attribute_data in self.request_dto.margin_attributes:
-            # Create margin attribute (exclude margin_attribute_value from the dict)
             attribute_dict = margin_attribute_data.to_dict(exclude={"margin_attribute_value"})
             create_margin_attribute_dto = MarginAttributeCreate.model_validate(attribute_dict)
             created_margin_attribute = await self.margin_attribute_repo.create_margin_attribute(create_margin_attribute_dto)
             
-            # Create margin attribute value (single value, one-to-one)
             created_margin_attribute_value = None
             created_slabs = []
             if margin_attribute_data.margin_attribute_value:
-                # Extract slabs before creating value
                 slabs_data = margin_attribute_data.margin_attribute_value.margin_slabs
                 
-                # Create margin attribute value (exclude slabs from the dict)
                 value_dict = margin_attribute_data.margin_attribute_value.to_dict(exclude={"margin_slabs"})
                 value_dict["margin_attribute_id"] = created_margin_attribute.id
                 create_value_dto = MarginAttributeValueCreate.model_validate(value_dict)
@@ -53,7 +49,6 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
                         created_slab = await self.margin_slab_repo.create_margin_slab(create_slab_dto)
                         created_slabs.append(created_slab)
             
-            # Construct response with MarginAttributeWithDetails
             attribute_dict = {
                 "id": created_margin_attribute.id,
                 "state": created_margin_attribute.state,
@@ -65,7 +60,6 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
             margin_attribute_with_details = MarginAttributeWithDetails.model_validate(attribute_dict)
             created_margin_attributes.append(margin_attribute_with_details)
 
-        # Update margin state to active after creating all attributes and slabs
         if created_margin_attributes:
             margin_id = self.request_dto.margin_attributes[0].margin_id
             margin = await self.margin_repo.find_by_id(margin_id)

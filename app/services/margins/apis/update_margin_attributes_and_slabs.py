@@ -12,6 +12,6 @@ async def update_margin_attributes_and_slabs(request: Request, request_dto: Upda
     db_session = request.state.db_session
     async with transaction(db_session):
         command = UpdateMarginAttributesAndSlabs(request_dto=request_dto, db_session=db_session)
-        margin_attribute_read = await command.execute()
-        return UpdateMarginAttributesAndSlabsResponse(margin_attribute=margin_attribute_read)
+        margin_attribute_with_details = await command.execute()
+        return UpdateMarginAttributesAndSlabsResponse(margin_attribute=margin_attribute_with_details)
 

@@ -14,7 +14,8 @@ from app.services.margins.repositories.margin_attribute_value_repository import 
 from app.services.margins.repositories.margin_slab_repository import MarginSlabRepository
 from app.services.margins.schemas.margin import MarginRead
 from app.services.margins.schemas.deactivate_margin import DeactivateMarginRequest
-
+from app.constants.enums.margin_enums import MarginAttributeState, MarginAttributeValueState, MarginSlabState
+from app.core.error_handler import AppValidationError
 
 class DeactivateMargin(AsyncBaseCommand):
     def __init__(self, request_dto: DeactivateMarginRequest, db_session: AsyncSession):
@@ -26,47 +27,52 @@ class DeactivateMargin(AsyncBaseCommand):
         self.margin_slab_repo = MarginSlabRepository(db_session)
 
     async def execute(self) -> MarginRead:
-        # Find margin by ID
         margin = await self.margin_repo.find_by_id(self.request_dto.margin_id)
-        
+
         if not margin:
             raise AppDatabaseError(
                 message="Margin not found",
                 details={"margin_id": self.request_dto.margin_id}
             )
-        
-        # Update margin state to inactive
-        updated_margin = await self.margin_repo.mark_as_inactive(margin=margin)
-        
-        # Find all margin attributes for this margin
-        query = select(MarginAttribute).where(MarginAttribute.margin_id == self.request_dto.margin_id)
+
+        if margin.state == MarginState.DISCONTINUED.value or margin.state == MarginState.INACTIVE.value:
+            state_message = "Discontinued" if margin.state == MarginState.DISCONTINUED.value else "Deactivated"
+            raise AppValidationError(
+                message=f"Margin is already {state_message}",
+                details={"margin_id": self.request_dto.margin_id}
+            )
+
+        updated_margin = await self.margin_repo.mark_as_discontinued(margin=margin)
+
+        query = select(MarginAttribute).where(
+            MarginAttribute.margin_id == self.request_dto.margin_id, 
+            MarginAttribute.state == MarginAttributeState.ACTIVE.value
+        )
         result = await self.db_session.execute(query)
         margin_attributes = result.scalars().all()
-        
-        # Update all margin attributes state to inactive
+
         for margin_attribute in margin_attributes:
-            updated_margin_attribute = await self.margin_attribute_repo.mark_as_inactive(margin_attribute=margin_attribute)
+            await self.margin_attribute_repo.mark_as_discontinued(margin_attribute=margin_attribute)
             
-            # Find and update margin attribute value state to inactive if it exists
             value_query = select(MarginAttributeValue).where(
-                MarginAttributeValue.margin_attribute_id == margin_attribute.id
+                MarginAttributeValue.margin_attribute_id == margin_attribute.id,
+                MarginAttributeValue.state == MarginAttributeValueState.ACTIVE.value
             )
             value_result = await self.db_session.execute(value_query)
             margin_attribute_value = value_result.scalar_one_or_none()
             
             if margin_attribute_value:
-                updated_margin_attribute_value = await self.margin_attribute_value_repo.mark_as_inactive(margin_attribute_value=margin_attribute_value)
+                await self.margin_attribute_value_repo.mark_as_discontinued(margin_attribute_value=margin_attribute_value)
             
-            # Find and update all margin slabs state to inactive
             slabs_query = select(MarginSlab).where(
-                MarginSlab.margin_attribute_id == margin_attribute.id
+                MarginSlab.margin_attribute_id == margin_attribute.id,
+                MarginSlab.state == MarginSlabState.ACTIVE.value
             )
             slabs_result = await self.db_session.execute(slabs_query)
             margin_slabs = slabs_result.scalars().all()
             
             for margin_slab in margin_slabs:
-                updated_margin_slab = await self.margin_slab_repo.mark_as_inactive(margin_slab=margin_slab)
-        
-        # Reload margin to get updated data
+                await self.margin_slab_repo.mark_as_discontinued(margin_slab=margin_slab)
+
         return MarginRead.model_validate(updated_margin)
 

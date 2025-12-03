@@ -1,10 +1,15 @@
 from app.constants.enums.margin_enums import (
     MarginApplicability,
     MarginState,
-    MarginType,
-    ServiceType,
+    MarginType
 )
+from utility_app.constants.enums.global_enums import ServiceType
 from app.extensions.base_schema import BaseSchema
+
+
+class RateOwningEntity(BaseSchema):
+    id: int
+    name: str
 
 
 class BaseMargin(BaseSchema):
@@ -30,7 +35,12 @@ class MarginUpdate(BaseSchema):
     state: MarginState | None = None
 
 
-class MarginRead(BaseMargin):
+class MarginRead(BaseSchema):
     id: int
+    service_type: ServiceType
+    margin_type: MarginType
+    margin_applicability: MarginApplicability
+    rate_owning_entities: list[RateOwningEntity] | None = None
+    rate_type: str | None = None
     state: MarginState
 

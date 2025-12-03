@@ -1,4 +1,3 @@
-from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
@@ -10,9 +9,9 @@ from app.services.margins.models.margin_slab import MarginSlab
 from app.services.margins.repositories.margin_attribute_repository import MarginAttributeRepository
 from app.services.margins.repositories.margin_attribute_value_repository import MarginAttributeValueRepository
 from app.services.margins.repositories.margin_slab_repository import MarginSlabRepository
-from app.services.margins.schemas.margin_attribute import MarginAttributeRead
-from app.services.margins.schemas.margin_attribute_value import MarginAttributeValueCreate, MarginAttributeValueRead
+from app.services.margins.schemas.margin_attribute_value import MarginAttributeValueCreate, MarginAttributeValueRead, MarginAttributeValueUpdate
 from app.services.margins.schemas.margin_slab import MarginSlabCreate, MarginSlabRead
+from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
 from app.services.margins.schemas.update_margin_attributes_and_slabs import UpdateMarginAttributesAndSlabsRequest, UpdateMarginAttributesAndSlabsResponse
 
 
@@ -24,8 +23,7 @@ class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
         self.margin_attribute_value_repo = MarginAttributeValueRepository(db_session)
         self.margin_slab_repo = MarginSlabRepository(db_session)
 
-    async def execute(self) -> MarginAttributeRead:
-        # Find margin attribute by ID
+    async def execute(self) -> MarginAttributeWithDetails:
         margin_attribute_model = await self.margin_attribute_repo.find_by_id(self.request_dto.margin_attribute_id)
         
         if not margin_attribute_model:
@@ -33,58 +31,62 @@ class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
                 message="Margin attribute not found",
                 details={"margin_attribute_id": self.request_dto.margin_attribute_id}
             )
-        
-        # Update state if provided
-        if self.request_dto.state is not None:
-            margin_attribute_model.state = self.request_dto.state
-            await self.margin_attribute_repo.update_and_flush(margin_attribute_model)
-        
-        # Update margin attribute value if provided
-        created_margin_attribute_value = None
+
+        updated_margin_attribute_value = None
+        created_slabs = []
+
         if self.request_dto.margin_attribute_value:
-            # Delete existing margin attribute value if it exists
-            delete_value_stmt = delete(MarginAttributeValue).where(
-                MarginAttributeValue.margin_attribute_id == self.request_dto.margin_attribute_id
-            )
-            await self.db_session.execute(delete_value_stmt)
-            await self.db_session.flush()
-            
-            # Extract slabs before creating value
             slabs_data = self.request_dto.margin_attribute_value.margin_slabs
             
-            # Create new margin attribute value (exclude slabs from the dict)
+            value_query = select(MarginAttributeValue).where(
+                MarginAttributeValue.margin_attribute_id == self.request_dto.margin_attribute_id
+            )
+            result = await self.db_session.execute(value_query)
+            existing_value = result.scalars().first()
+
+            if not existing_value:
+                raise AppDatabaseError(
+                    message="Margin attribute value not found",
+                    details={"margin_attribute_id": self.request_dto.margin_attribute_id}
+                )
+
             value_dict = self.request_dto.margin_attribute_value.to_dict(exclude={"margin_slabs"})
-            value_dict["margin_attribute_id"] = self.request_dto.margin_attribute_id
-            create_value_dto = MarginAttributeValueCreate.model_validate(value_dict)
-            created_margin_attribute_value = await self.margin_attribute_value_repo.create_margin_attribute_value(create_value_dto)
-            
-            # Delete all existing slabs for this margin attribute
-            delete_slabs_stmt = delete(MarginSlab).where(
+
+            update_value_dto = MarginAttributeValueUpdate(
+                id=existing_value.id,
+                **{k: v for k, v in value_dict.items() if v is not None}
+            )
+            updated_margin_attribute_value = await self.margin_attribute_value_repo.update_margin_attribute_value(update_value_dto)
+
+            # Mark all existing slabs as inactive
+            existing_slabs_query = select(MarginSlab).where(
                 MarginSlab.margin_attribute_id == self.request_dto.margin_attribute_id
             )
-            await self.db_session.execute(delete_slabs_stmt)
-            await self.db_session.flush()
+            existing_slabs_result = await self.db_session.execute(existing_slabs_query)
+            existing_slabs = existing_slabs_result.scalars().all()
             
+            for existing_slab in existing_slabs:
+                await self.margin_slab_repo.mark_as_inactive(existing_slab)
+
             # Create new slabs
             if slabs_data:
                 for slab_data in slabs_data:
                     slab_dict = slab_data.to_dict()
                     slab_dict["margin_attribute_id"] = self.request_dto.margin_attribute_id
                     create_slab_dto = MarginSlabCreate.model_validate(slab_dict)
-                    await self.margin_slab_repo.create_margin_slab(create_slab_dto)
-        
-        # Reload margin attribute to get updated data
-        reloaded_margin_attribute = await self.margin_attribute_repo.find_by_id(self.request_dto.margin_attribute_id)
-        
-        # Construct response
+                    created_slab = await self.margin_slab_repo.create_margin_slab(create_slab_dto)
+                    created_slabs.append(created_slab)
+
         attribute_dict = {
-            "id": reloaded_margin_attribute.id,
-            "margin_id": reloaded_margin_attribute.margin_id,
-            "state": reloaded_margin_attribute.state,
+            "id": margin_attribute_model.id,
+            "state": margin_attribute_model.state,
+            "margin_slabs": created_slabs
         }
-        if created_margin_attribute_value:
-            attribute_dict["margin_attribute_value"] = created_margin_attribute_value.to_dict()
-        margin_attribute_read = MarginAttributeRead.model_validate(attribute_dict)
-        
-        return margin_attribute_read
+
+        if updated_margin_attribute_value:
+            attribute_dict["margin_attribute_value"] = updated_margin_attribute_value
+
+        margin_attribute_with_details = MarginAttributeWithDetails.model_validate(attribute_dict)
+
+        return margin_attribute_with_details
 

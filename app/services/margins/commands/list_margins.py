@@ -6,6 +6,7 @@ from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.models.margin import Margin
 from app.services.margins.schemas.margin import MarginRead
 from app.services.margins.schemas.list_margins import ListMarginsRequestDto, ListMarginsResponseDto, DirectFilterFields, IndirectFilterFields
+from app.services.tenant.models.tenant_entity import TenantEntity
 
 
 class ListMargins(AsyncBaseCommand):
@@ -39,8 +40,37 @@ class ListMargins(AsyncBaseCommand):
 
         margins = await self.margin_repo.execute_query(query=query)
 
+        all_entity_ids = set()
+        for margin in margins:
+            if margin.rate_owning_entity_ids:
+                all_entity_ids.update(margin.rate_owning_entity_ids)
+
+        entity_id_to_name = {}
+        if all_entity_ids:
+            entity_query = select(TenantEntity).where(
+                TenantEntity.id.in_(list(all_entity_ids))
+            )
+            entity_result = await self.db_session.execute(entity_query)
+            entities = entity_result.scalars().all()
+            entity_id_to_name = {entity.id: entity.short_name for entity in entities}
+
+        margin_data = []
+        for margin in margins:
+            margin_dict = MarginRead.model_validate(margin).to_dict(exclude={"rate_owning_entity_ids"})
+
+            if margin.rate_owning_entity_ids:
+                margin_dict["rate_owning_entities"] = [
+                    {"id": entity_id, "name": entity_id_to_name.get(entity_id)}
+                    for entity_id in margin.rate_owning_entity_ids
+                    if entity_id_to_name.get(entity_id) is not None
+                ]
+            else:
+                margin_dict["rate_owning_entities"] = []
+
+            margin_data.append(MarginRead.model_validate(margin_dict))
+
         return ListMarginsResponseDto(
-            data = [MarginRead.model_validate(margin) for margin in margins],
+            data = margin_data,
             total_count = total_count,
             page = page,
             page_limit = page_limit,
