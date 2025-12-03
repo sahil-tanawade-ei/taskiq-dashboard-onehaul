@@ -187,7 +187,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 dto_dict['current_tenant'] = self.request_dto.current_tenant
                 validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
                 rate_dtos.append(validated_rate)
-            except Exception:
+            except Exception as e:
                 continue
 
         bulk_request = BulkCreateSeaFclFreightRateRequest(
@@ -475,6 +475,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 transportation_mode = (row.get(f"{applicability}_transportation_mode{leg}") or {}).get("user_input")
 
                 if transportation_mode == SeaFclFreightRateTransportationMode.TRAILER.value:
-                    trip_types[trip_type_key] = transportation_mode
+                    trip_types[trip_type_key] = (row.get(trip_type_key) or {}).get("user_input")
 
         return trip_types
