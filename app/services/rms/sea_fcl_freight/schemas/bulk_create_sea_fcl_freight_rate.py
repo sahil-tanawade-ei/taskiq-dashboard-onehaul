@@ -31,10 +31,6 @@ class BulkSeaFclFreightRateService(BaseSchema):
     charges: list[RequestSeaFclFreightRateServiceCharge] | None  = Field(default_factory=list)
     transportation_leg: int | None = None
     transportation_mode: str | None = None
-    origin_trip_type_mode1: TripType | None = None
-    origin_trip_type_mode2: TripType | None = None
-    destination_trip_type_mode1: TripType | None = None
-    destination_trip_type_mode2: TripType | None = None
 
 
 class BulkSeaFclFreightRateAttributes(CreateSeaFreightRateRequest):
@@ -48,6 +44,10 @@ class BulkSeaFclFreightRateAttributes(CreateSeaFreightRateRequest):
     remarks: str | None = None
     row_uniq_id: str | None = None
     current_tenant: TenantRead
+    origin_trip_type_mode1: TripType | None = None
+    origin_trip_type_mode2: TripType | None = None
+    destination_trip_type_mode1: TripType | None = None
+    destination_trip_type_mode2: TripType | None = None
 
 
 

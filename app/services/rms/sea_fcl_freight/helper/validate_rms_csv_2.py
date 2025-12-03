@@ -103,7 +103,7 @@ class ValidateRmsCsv2:
         await self._validate_services(row)
         await self._validate_movement_via_location(row)
 
-        #self._validate_trip_type(row)
+        self._validate_trip_type(row)
 
         row["added_services"] = self.added_services
         row["disabled_services"] = self.disabled_services
@@ -1210,6 +1210,7 @@ class ValidateRmsCsv2:
                 transportation_mode = (row.get(f"{applicability}_transportation_mode{leg}") or {}).get("user_input")
 
                 if transportation_mode == SeaFclFreightRateTransportationMode.TRAILER.value:
+
                     if not trip_type_input:
                         self._add_row_error(row=row, key=trip_type_key, value=None,
                                             message=f"Trip type is required for {applicability} {leg_type} Trailer transportation mode.",
@@ -1225,13 +1226,12 @@ class ValidateRmsCsv2:
                     if trip_type in values:
                         row[trip_type_key] = {"user_input": trip_type}
                     else:
-                        self._add_row_error(row=row, key=trip_type_key, value=None,
+                        self._add_row_error(row=row, key=trip_type_key, value=trip_type_input,
                                             message=f"Trip type is invalid for {applicability} {leg_type} Trailer transportation mode.",
                                             suggestions=None)
-
                 else:
                     if trip_type_input:
-                        self._add_row_error(row=row, key=trip_type_key, value=None,
+                        self._add_row_error(row=row, key=trip_type_key, value=trip_type_input,
                                             message=f"Trip type is not required for {applicability} {leg_type} this transportation mode.",
                                             suggestions=None)
                         continue

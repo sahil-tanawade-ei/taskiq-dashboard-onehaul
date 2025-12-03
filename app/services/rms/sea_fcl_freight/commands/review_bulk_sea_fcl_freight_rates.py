@@ -2,6 +2,7 @@ from typing import Any
 
 import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType, TradeType
 from utility_app.extensions.utils.read_file import ReadFile
 
@@ -12,7 +13,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateServicePaymentTerm,
-    SeaFclFreightRateServiceRateSourceType,
+    SeaFclFreightRateServiceRateSourceType, SeaFclFreightRateTransportationMode,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -215,6 +216,10 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "remarks": (row.get("remarks") or {}).get("user_input"),
             "services": self._build_services(row)
         }
+
+        trip_types_details = self.set_trip_types(row)
+
+        response.update(trip_types_details)
         origin_location_ids = self._get_origin_location_ids(row)
         response.update(origin_location_ids)
         origin_transportation_modes = self._get_origin_transportation_modes(row, origin_location_ids)
@@ -282,20 +287,18 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             if transportation_mode_key:
                 transportation_mode = row.get(transportation_mode_key, {}).get("user_input")
 
+            service_dto = BulkSeaFclFreightRateService(
+                service_type=definition["service_type"],
+                applicability=SeaFclFreightRateServiceApplicableAt(definition["applicability"]),
+                payment_term=self._validate_payment_term(service_data),
+                rate_source_type=self._validate_rate_source_type(service_name, service_data),
+                transportation_leg=definition.get("transportation_leg"),
+                transportation_mode=transportation_mode,
+                charges=charges,
+            )
+
             services.append(
-                BulkSeaFclFreightRateService(
-                    service_type=definition["service_type"],
-                    applicability=SeaFclFreightRateServiceApplicableAt(definition["applicability"]),
-                    payment_term=self._validate_payment_term(service_data),
-                    rate_source_type=self._validate_rate_source_type(service_name, service_data),
-                    transportation_leg=definition.get("transportation_leg"),
-                    transportation_mode=transportation_mode,
-                    origin_trip_type_mode1=row.get("origin_trip_type_mode1", {}).get("user_input"),
-                    origin_trip_type_mode2=row.get("origin_trip_type_mode2", {}).get("user_input"),
-                    destination_trip_type_mode1=row.get("destination_trip_type_mode1", {}).get("user_input"),
-                    destination_trip_type_mode2=row.get("destination_trip_type_mode2", {}).get("user_input"),
-                    charges=charges,
-                )
+                service_dto
             )
 
         return services
@@ -457,3 +460,21 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                                      added_rates_count=added_rates_count)
 
         await self.rms_redis_helper.set_redis_counts(dto)
+
+    def set_trip_types(self, row):
+        trip_types = {
+            "origin_trip_type_mode1": None,
+            "origin_trip_type_mode2": None,
+            "destination_trip_type_mode1": None,
+            "destination_trip_type_mode2": None,
+
+        }
+        for applicability in [ChargeCodeApplicability.ORIGIN.value, ChargeCodeApplicability.DESTINATION.value]:
+            for leg in ['1', '2']:
+                trip_type_key = f"{applicability}_trip_type_mode{leg}"
+                transportation_mode = (row.get(f"{applicability}_transportation_mode{leg}") or {}).get("user_input")
+
+                if transportation_mode == SeaFclFreightRateTransportationMode.TRAILER.value:
+                    trip_types[trip_type_key] = transportation_mode
+
+        return trip_types
