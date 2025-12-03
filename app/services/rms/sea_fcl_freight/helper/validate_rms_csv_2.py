@@ -771,6 +771,10 @@ class ValidateRmsCsv2:
                 if not is_value and code not in mandatory_codes:
                     continue
 
+                if service_name != ServiceType.SEA_FCL_FREIGHT.value and service_name.split('-')[1] == ServiceType.HAULAGE_FREIGHT.value:
+                    self._validate_haulage_service(row, service_name)
+
+
                 if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                     data['payment_term'] = {'user_input': None}
                     self.validate_included_line_items(item)
@@ -1179,4 +1183,18 @@ class ValidateRmsCsv2:
         if data_mappings.get(f"{applicability}_location2"):
             self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l2")
             self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l2")
-        
+
+
+    def _validate_haulage_service(self, row: dict, service_name):
+        keys = service_name.split('-')
+        leg = keys[2]
+        location_number = leg[-1]
+        location_key = f"{keys[0]}_location{location_number}"
+        location = row.get(location_key)
+
+        if location and (location.get('id') or location.get('user_input')):
+            return
+
+        self._add_row_error(row=row, key=location_key, value=None,
+                            message="Location is required for Haulage Freight service.",
+                            suggestions=None)
