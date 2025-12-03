@@ -7,7 +7,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateServiceRateSourceType,
-    SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateValidityBasis, TripType,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate import (
@@ -31,6 +31,10 @@ class BulkSeaFclFreightRateService(BaseSchema):
     charges: list[RequestSeaFclFreightRateServiceCharge] | None  = Field(default_factory=list)
     transportation_leg: int | None = None
     transportation_mode: str | None = None
+    origin_trip_type_mode1: TripType | None = None
+    origin_trip_type_mode2: TripType | None = None
+    destination_trip_type_mode1: TripType | None = None
+    destination_trip_type_mode2: TripType | None = None
 
 
 class BulkSeaFclFreightRateAttributes(CreateSeaFreightRateRequest):

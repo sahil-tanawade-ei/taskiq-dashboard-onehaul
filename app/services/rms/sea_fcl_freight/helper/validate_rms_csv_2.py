@@ -47,7 +47,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateServiceRateSourceType,
     SeaFclFreightRateTransportationMode,
-    SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateValidityBasis, TripType,
 )
 from app.core.request_context import get_context_headers
 from app.services.charge_codes.repositories.tenant_charge_code_repository import (
@@ -68,7 +68,6 @@ class ValidateRmsCsv2:
     def __init__(self, db_session=AsyncSession, mandatory_service_charge_codes: dict[str, Any] = None):
         self.db_session = db_session
         self.mandatory_service_charge_codes = mandatory_service_charge_codes
-
 
     async def _validate_row(self, row: dict[str, Any]) -> dict[str, Any]:
         self.errors_count = 0
@@ -101,6 +100,9 @@ class ValidateRmsCsv2:
         await self._validate_validities(row)
         await self._validate_services(row)
         await self._validate_movement_via_location(row)
+
+        self._validate_trip_type(row)
+
         row["added_services"] = self.added_services
         row["disabled_services"] = self.disabled_services
         row['errors_count'] = self.errors_count
@@ -183,14 +185,13 @@ class ValidateRmsCsv2:
                                                         suggestions=possible_types)
             row[key]['type'] = free_day_type
 
-
         row[key] = free_days
 
     def set_added_services(self, row: dict[str, Any]) -> None:
         added_services = row.get("added_services")
 
         self.added_services = added_services
-    
+
     def set_disabled_services(self, row: dict[str, Any]) -> None:
         disabled_services = row.get("disabled_services") or []
 
@@ -214,8 +215,6 @@ class ValidateRmsCsv2:
             "destination_location2": None,
             "destination_location3": None,
         }
-
-
 
         for key, location_filter in location_filters_mappings.items():
             location_input_data = row.get(key) or {}
@@ -247,7 +246,6 @@ class ValidateRmsCsv2:
                                                     result=loc["main_location"])
 
             self.set_haulage_services_leg(user_input_mappings, ChargeCodeApplicability.DESTINATION)
-
 
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
@@ -460,9 +458,7 @@ class ValidateRmsCsv2:
         origin_transportation_mode1 = row.get("origin_transportation_mode1")
         origin_transportation_mode2 = row.get("origin_transportation_mode2")
         # 1
-        
-        self.set_haulage_services_leg(user_input_mappings, ChargeCodeApplicability.ORIGIN)
-        
+
         if user_input_mappings['origin_location1'] and user_input_mappings['origin_location2'] and user_input_mappings[
             'origin_location3']:
             self._validate_transportation_mode(
@@ -743,7 +739,8 @@ class ValidateRmsCsv2:
                                                            ]
 
         for service_name, data in services.items():
-            if service_name != ServiceType.SEA_FCL_FREIGHT.value and service_name.split('-')[1] == ServiceType.HAULAGE_FREIGHT.value:
+            if service_name != ServiceType.SEA_FCL_FREIGHT.value and service_name.split('-')[
+                1] == ServiceType.HAULAGE_FREIGHT.value:
                 charge_code_service_type = "-".join(service_name.split('-')[:2])
             else:
                 charge_code_service_type = service_name
@@ -771,9 +768,9 @@ class ValidateRmsCsv2:
                 if not is_value and code not in mandatory_codes:
                     continue
 
-                if service_name != ServiceType.SEA_FCL_FREIGHT.value and service_name.split('-')[1] == ServiceType.HAULAGE_FREIGHT.value:
+                if service_name != ServiceType.SEA_FCL_FREIGHT.value and service_name.split('-')[
+                    1] == ServiceType.HAULAGE_FREIGHT.value:
                     self._validate_haulage_service(row, service_name)
-
 
                 if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                     data['payment_term'] = {'user_input': None}
@@ -847,7 +844,7 @@ class ValidateRmsCsv2:
                "state": state}
 
         request_dto = RmsDataMatchingResultCreate.model_validate(dto)
-        #CreateRmsDataMatchingResult.delay(request_dto.to_dict())
+        # CreateRmsDataMatchingResult.delay(request_dto.to_dict())
 
     def _validate_transportation_mode(self, row: dict[str, Any], key: str):
         mode_data = row.get(key)
@@ -1173,7 +1170,6 @@ class ValidateRmsCsv2:
 
         return services
 
-    
     def set_haulage_services_leg(self, data_mappings: dict, applicability: ChargeCodeApplicability):
         applicability = applicability.value
         if data_mappings.get(f"{applicability}_location1"):
@@ -1183,7 +1179,6 @@ class ValidateRmsCsv2:
         if data_mappings.get(f"{applicability}_location2"):
             self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l2")
             self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l2")
-
 
     def _validate_haulage_service(self, row: dict, service_name):
         keys = service_name.split('-')
@@ -1198,3 +1193,34 @@ class ValidateRmsCsv2:
         self._add_row_error(row=row, key=location_key, value=None,
                             message="Location is required for Haulage Freight service.",
                             suggestions=None)
+
+    def _validate_trip_type(self, row):
+        for applicability in [ChargeCodeApplicability.ORIGIN.value, ChargeCodeApplicability.DESTINATION.value]:
+            location_leg_mappings = {
+                'city/zone': 1,
+                'ICD/ramp': 2
+            }
+            for leg_type, leg in location_leg_mappings.items():
+                trip_type_key = f"{applicability}_trip_type_mode{leg}"
+                trip_type_input = (row.get(trip_type_key) or {}).get("user_input") or ""
+                transportation_mode = (row.get(f"{applicability}_transportation_mode{leg}") or {}).get("user_input")
+
+                if transportation_mode == SeaFclFreightRateTransportationMode.TRAILER.value:
+                    if not trip_type_input:
+                        self._add_row_error(row=row, key=trip_type_key, value=None,
+                                            message=f"Trip type is required for {applicability} {leg_type} Trailer transportation mode.",
+                                            suggestions=None)
+                        continue
+
+                    trip_type = self.clean_user_input(trip_type_input)
+                    values = list(TripType._value2member_map_)
+
+                    if trip_type not in values:
+                        trip_type = FuzzyMatcher(values).get_best_match(trip_type)
+
+                    if trip_type in values:
+                        row[trip_type_key] = {"user_input": trip_type}
+                    else:
+                        self._add_row_error(row=row, key=trip_type_key, value=None,
+                                            message=f"Trip type is invalid for {applicability} {leg_type} Trailer transportation mode.",
+                                            suggestions=None)

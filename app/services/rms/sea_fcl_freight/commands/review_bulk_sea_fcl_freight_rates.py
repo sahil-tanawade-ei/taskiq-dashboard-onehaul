@@ -47,6 +47,7 @@ from app.services.rms.sea_fcl_freight.schemas.review_bulk_sea_fcl_freight_rates 
 from app.utils.csv_manager import CSVManager
 from app.utils.json_helper import deep_parse_json
 
+
 # sample = https://cdn.onehaul.dev/uploads/fe82971ec615c254a45f38192768cb19/raw_rates-1rate.csv
 # after validation = https://cdn.onehaul.dev/uploads/b9ef301536c1950e5c9a05abea22643f/bulk-sea-fcl-freight-rates-validated-212.csv
 
@@ -96,7 +97,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "transportation_leg": 2,
             "transportation_mode": "destination_transportation_mode2",
         },
-
 
     }
 
@@ -277,7 +277,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 )
 
             transportation_mode_key = definition.get("transportation_mode")
-            transportation_mode =None
+            transportation_mode = None
 
             if transportation_mode_key:
                 transportation_mode = row.get(transportation_mode_key, {}).get("user_input")
@@ -290,6 +290,10 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     rate_source_type=self._validate_rate_source_type(service_name, service_data),
                     transportation_leg=definition.get("transportation_leg"),
                     transportation_mode=transportation_mode,
+                    origin_trip_type_mode1=row.get("origin_trip_type_mode1", {}).get("user_input"),
+                    origin_trip_type_mode2=row.get("origin_trip_type_mode2", {}).get("user_input"),
+                    destination_trip_type_mode1=row.get("destination_trip_type_mode1", {}).get("user_input"),
+                    destination_trip_type_mode2=row.get("destination_trip_type_mode2", {}).get("user_input"),
                     charges=charges,
                 )
             )
