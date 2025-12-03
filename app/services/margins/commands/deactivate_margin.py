@@ -36,7 +36,7 @@ class DeactivateMargin(AsyncBaseCommand):
             )
         
         # Update margin state to inactive
-        await self.margin_repo.mark_as_inactive(margin.id)
+        updated_margin = await self.margin_repo.mark_as_inactive(margin=margin)
         
         # Find all margin attributes for this margin
         query = select(MarginAttribute).where(MarginAttribute.margin_id == self.request_dto.margin_id)
@@ -45,7 +45,7 @@ class DeactivateMargin(AsyncBaseCommand):
         
         # Update all margin attributes state to inactive
         for margin_attribute in margin_attributes:
-            await self.margin_attribute_repo.mark_as_inactive(margin_attribute.id)
+            updated_margin_attribute = await self.margin_attribute_repo.mark_as_inactive(margin_attribute=margin_attribute)
             
             # Find and update margin attribute value state to inactive if it exists
             value_query = select(MarginAttributeValue).where(
@@ -55,7 +55,7 @@ class DeactivateMargin(AsyncBaseCommand):
             margin_attribute_value = value_result.scalar_one_or_none()
             
             if margin_attribute_value:
-                await self.margin_attribute_value_repo.mark_as_inactive(margin_attribute_value.id)
+                updated_margin_attribute_value = await self.margin_attribute_value_repo.mark_as_inactive(margin_attribute_value=margin_attribute_value)
             
             # Find and update all margin slabs state to inactive
             slabs_query = select(MarginSlab).where(
@@ -65,18 +65,8 @@ class DeactivateMargin(AsyncBaseCommand):
             margin_slabs = slabs_result.scalars().all()
             
             for margin_slab in margin_slabs:
-                await self.margin_slab_repo.mark_as_inactive(margin_slab.id)
+                updated_margin_slab = await self.margin_slab_repo.mark_as_inactive(margin_slab=margin_slab)
         
         # Reload margin to get updated data
-        updated_margin = await self.margin_repo.find_by_id(self.request_dto.margin_id)
-        
-        if not updated_margin:
-            raise AppDatabaseError(
-                message="Margin not found after update",
-                details={"margin_id": self.request_dto.margin_id}
-            )
-        
-        # Use to_dict() to avoid accessing relationships during validation
-        margin_dict = updated_margin.to_dict()
-        return MarginRead.model_validate(margin_dict)
+        return MarginRead.model_validate(updated_margin)
 

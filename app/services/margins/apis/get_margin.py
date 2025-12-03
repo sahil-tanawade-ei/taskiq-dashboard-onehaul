@@ -12,4 +12,4 @@ async def get_margin(request: Request, margin_id: int = Query(..., alias="id")):
     db_session = request.state.db_session
     request_dto = GetMarginRequest(id=margin_id)
     response = await GetMargin(request_dto=request_dto, db_session=db_session).run()
-    return GetMarginResponse(margin=response.margin, margin_attributes=response.margin_attributes)
+    return response

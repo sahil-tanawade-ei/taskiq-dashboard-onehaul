@@ -1,7 +1,7 @@
 {
-    "create_margin": {
+    "create_margin_scope": {
         "method": "POST",
-        "description": "Create a new margin",
+        "description": "Create a new margin scope",
         "access_type": "private",
         "platform_modes": {
             "admin_center": {
@@ -42,6 +42,16 @@
     "create_margin_attributes_and_slabs": {
         "method": "POST",
         "description": "Create margin attributes and slabs",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "update_margin_scope": {
+        "method": "PUT",
+        "description": "Update margin scope",
         "access_type": "private",
         "platform_modes": {
             "admin_center": {

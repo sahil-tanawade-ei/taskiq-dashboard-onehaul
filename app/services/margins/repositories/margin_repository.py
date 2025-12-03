@@ -39,13 +39,8 @@ class MarginRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(message="Failed to update margin", details={"error": str(e)})
 
-    async def mark_as_inactive(self, margin_id: int) -> MarginRead:
-        margin = await self.find_by_id(margin_id)
+    async def mark_as_inactive(self, margin: Margin) -> MarginRead:
+        margin.state = MarginState.INACTIVE.value
+        updated_margin = await self.update_columns(margin)
 
-        if not margin:
-            raise AppDatabaseError(message="Margin not found", details={"id": margin_id})
-
-        await self.update_columns(margin, state=MarginState.INACTIVE.value)
-        # Use to_dict() to avoid accessing relationships during validation
-        margin_dict = margin.to_dict()
-        return MarginRead.model_validate(margin_dict)
+        return MarginRead.model_validate(updated_margin)

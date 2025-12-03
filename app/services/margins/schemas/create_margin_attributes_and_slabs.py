@@ -1,5 +1,6 @@
 from app.extensions.base_schema import BaseSchema
-from app.services.margins.schemas.margin_attribute import MarginAttributeCreate, MarginAttributeRead
+from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
+from app.services.margins.schemas.margin_attribute import MarginAttributeCreate
 
 
 class CreateMarginAttributesAndSlabsRequest(BaseSchema):
@@ -7,5 +8,5 @@ class CreateMarginAttributesAndSlabsRequest(BaseSchema):
 
 
 class CreateMarginAttributesAndSlabsResponse(BaseSchema):
-    margin_attributes: list[MarginAttributeRead]
+    margin_attributes: list[MarginAttributeWithDetails]
 

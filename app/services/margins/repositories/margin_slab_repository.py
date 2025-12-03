@@ -39,13 +39,8 @@ class MarginSlabRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(message="Failed to update margin slab", details={"error": str(e)})
 
-    async def mark_as_inactive(self, margin_slab_id: int) -> MarginSlabRead:
-        margin_slab = await self.find_by_id(margin_slab_id)
+    async def mark_as_inactive(self, margin_slab: MarginSlab) -> MarginSlabRead:
+        margin_slab.state = MarginSlabState.INACTIVE.value
+        updated_margin_slab = await self.update_columns(margin_slab)
 
-        if not margin_slab:
-            raise AppDatabaseError(message="Margin slab not found", details={"id": margin_slab_id})
-
-        await self.update_columns(margin_slab, state=MarginSlabState.INACTIVE.value)
-        # Use to_dict() to avoid accessing relationships during validation
-        slab_dict = margin_slab.to_dict()
-        return MarginSlabRead.model_validate(slab_dict)
+        return MarginSlabRead.model_validate(updated_margin_slab)

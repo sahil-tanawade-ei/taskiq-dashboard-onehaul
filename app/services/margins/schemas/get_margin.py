@@ -1,3 +1,4 @@
+from app.constants.enums.margin_enums import MarginAttributeState
 from app.extensions.base_schema import BaseSchema
 from app.services.margins.schemas.margin import MarginRead
 from app.services.margins.schemas.margin_attribute import MarginAttributeRead
@@ -9,11 +10,13 @@ class GetMarginRequest(BaseSchema):
     id: int
 
 
-class MarginAttributeWithDetails(MarginAttributeRead):
+class MarginAttributeWithDetails(BaseSchema):
+    id: int
+    state: MarginAttributeState
+    margin_attribute_value: MarginAttributeValueRead | None = None
     margin_slabs: list[MarginSlabRead]
 
 
-class GetMarginResponse(BaseSchema):
-    margin: MarginRead
+class GetMarginResponse(MarginRead):
     margin_attributes: list[MarginAttributeWithDetails]
 

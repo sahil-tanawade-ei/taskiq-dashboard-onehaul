@@ -31,13 +31,13 @@ class GetMargin(AsyncBaseCommand):
         
         result = await self.db_session.execute(margin_query)
         margin = result.scalars().first()
-        
+
         if not margin:
             raise AppDatabaseError(message="Margin not found", details={"id": self.request_dto.id})
         
         # Build margin read
         margin_read = MarginRead.model_validate(margin)
-        
+
         # Build margin attributes with details
         margin_attributes_with_details = []
         
@@ -53,18 +53,18 @@ class GetMargin(AsyncBaseCommand):
             # Build attribute with details
             attribute_dict = {
                 "id": attribute.id,
-                "margin_id": attribute.margin_id,
                 "state": attribute.state,
                 "margin_slabs": slabs
             }
             if attribute_value:
                 attribute_dict["margin_attribute_value"] = attribute_value.to_dict()
-            
+
             margin_attribute_with_details = MarginAttributeWithDetails.model_validate(attribute_dict)
             margin_attributes_with_details.append(margin_attribute_with_details)
+
+        # Flatten margin fields into response
+        margin_dict = margin_read.to_dict()
+        margin_dict["margin_attributes"] = margin_attributes_with_details
         
-        return GetMarginResponse(
-            margin=margin_read,
-            margin_attributes=margin_attributes_with_details
-        )
+        return GetMarginResponse.model_validate(margin_dict)
 

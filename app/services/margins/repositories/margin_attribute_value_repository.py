@@ -41,14 +41,9 @@ class MarginAttributeValueRepository(BaseRepository):
         value_dict = margin_attribute_value.to_dict()
         return MarginAttributeValueRead.model_validate(value_dict)
 
-    async def mark_as_inactive(self, margin_attribute_value_id: int) -> MarginAttributeValueRead:
-        margin_attribute_value = await self.find_by_id(margin_attribute_value_id)
+    async def mark_as_inactive(self, margin_attribute_value: MarginAttributeValue) -> MarginAttributeValueRead:
+        margin_attribute_value.state = MarginAttributeValueState.INACTIVE.value
+        updated_margin_attribute_value = await self.update_columns(margin_attribute_value)
 
-        if not margin_attribute_value:
-            raise AppDatabaseError(message="Margin attribute value not found", details={"id": margin_attribute_value_id})
-
-        await self.update_columns(margin_attribute_value, state=MarginAttributeValueState.INACTIVE.value)
-        # Use to_dict() to avoid accessing relationships during validation
-        value_dict = margin_attribute_value.to_dict()
-        return MarginAttributeValueRead.model_validate(value_dict)
+        return MarginAttributeValueRead.model_validate(updated_margin_attribute_value)
 

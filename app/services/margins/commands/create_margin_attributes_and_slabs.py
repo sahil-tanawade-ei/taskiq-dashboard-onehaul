@@ -9,6 +9,7 @@ from app.services.margins.repositories.margin_slab_repository import MarginSlabR
 from app.services.margins.schemas.margin_attribute import MarginAttributeRead, MarginAttributeCreate
 from app.services.margins.schemas.margin_attribute_value import MarginAttributeValueCreate, MarginAttributeValueRead
 from app.services.margins.schemas.margin_slab import MarginSlabCreate, MarginSlabRead
+from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
 from app.services.margins.schemas.create_margin_attributes_and_slabs import CreateMarginAttributesAndSlabsRequest
 
 
@@ -21,7 +22,7 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
         self.margin_attribute_value_repo = MarginAttributeValueRepository(db_session)
         self.margin_slab_repo = MarginSlabRepository(db_session)
 
-    async def execute(self) -> list[MarginAttributeRead]:
+    async def execute(self) -> list[MarginAttributeWithDetails]:
         created_margin_attributes = []
 
         for margin_attribute_data in self.request_dto.margin_attributes:
@@ -52,17 +53,17 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
                         created_slab = await self.margin_slab_repo.create_margin_slab(create_slab_dto)
                         created_slabs.append(created_slab)
             
-            # Construct response by updating the existing MarginAttributeRead with the value
+            # Construct response with MarginAttributeWithDetails
+            attribute_dict = {
+                "id": created_margin_attribute.id,
+                "state": created_margin_attribute.state,
+                "margin_slabs": created_slabs
+            }
             if created_margin_attribute_value:
-                # Create a new dict with the attribute data and add the value
-                attribute_dict = created_margin_attribute.model_dump()
-                attribute_dict["margin_attribute_value"] = created_margin_attribute_value.model_dump()
-                margin_attribute_read = MarginAttributeRead.model_validate(attribute_dict)
-                for slab in created_slabs:
-                    margin_attribute_read.margin_attribute_value.margin_slabs.append(slab)
-            else:
-                margin_attribute_read = created_margin_attribute
-            created_margin_attributes.append(margin_attribute_read)
+                attribute_dict["margin_attribute_value"] = created_margin_attribute_value
+            
+            margin_attribute_with_details = MarginAttributeWithDetails.model_validate(attribute_dict)
+            created_margin_attributes.append(margin_attribute_with_details)
 
         # Update margin state to active after creating all attributes and slabs
         if created_margin_attributes:

@@ -24,4 +24,4 @@ class MarginAttributeUpdate(BaseSchema):
 
 class MarginAttributeRead(BaseMarginAttribute):
     id: int
-    margin_attribute_value: MarginAttributeValueRead | None = None
+    state: MarginAttributeState
