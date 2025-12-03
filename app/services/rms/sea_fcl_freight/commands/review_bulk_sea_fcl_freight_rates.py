@@ -290,10 +290,10 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     rate_source_type=self._validate_rate_source_type(service_name, service_data),
                     transportation_leg=definition.get("transportation_leg"),
                     transportation_mode=transportation_mode,
-                    origin_trip_type_mode1=row.get("origin_trip_type_mode1", {}).get("user_input"),
-                    origin_trip_type_mode2=row.get("origin_trip_type_mode2", {}).get("user_input"),
-                    destination_trip_type_mode1=row.get("destination_trip_type_mode1", {}).get("user_input"),
-                    destination_trip_type_mode2=row.get("destination_trip_type_mode2", {}).get("user_input"),
+                    origin_trip_type_mode1=(row.get("origin_trip_type_mode1") or {}).get("user_input"),
+                    origin_trip_type_mode2=(row.get("origin_trip_type_mode2") or {}).get("user_input"),
+                    destination_trip_type_mode1=( row.get("destination_trip_type_mode1") or {}).get("user_input"),
+                    destination_trip_type_mode2=( row.get("destination_trip_type_mode2") or {}).get("user_input"),
                     charges=charges,
                 )
             )
