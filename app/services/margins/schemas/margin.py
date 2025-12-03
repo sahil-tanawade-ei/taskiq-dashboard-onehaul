@@ -16,7 +16,7 @@ class BaseMargin(BaseSchema):
     service_type: ServiceType
     margin_type: MarginType
     margin_applicability: MarginApplicability
-    rate_owning_entity_ids: list[int] | None = None
+    rate_owning_tenant_entity_ids: list[int] | None = None
     rate_type: str | None = None
     state: MarginState = MarginState.DRAFT
 
@@ -30,7 +30,7 @@ class MarginUpdate(BaseSchema):
     service_type: ServiceType | None = None
     margin_type: MarginType | None = None
     margin_applicability: MarginApplicability | None = None
-    rate_owning_entity_ids: list[int] | None = None
+    rate_owning_tenant_entity_ids: list[int] | None = None
     rate_type: str | None = None
     state: MarginState | None = None
 
@@ -40,7 +40,7 @@ class MarginRead(BaseSchema):
     service_type: ServiceType
     margin_type: MarginType
     margin_applicability: MarginApplicability
-    rate_owning_entities: list[RateOwningEntity] | None = None
+    rate_owning_tenant_entities: list[RateOwningEntity] | None = None
     rate_type: str | None = None
     state: MarginState
 

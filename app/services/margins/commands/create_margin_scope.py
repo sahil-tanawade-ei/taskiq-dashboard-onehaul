@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.schemas.margin import MarginCreate, MarginRead
@@ -13,6 +14,28 @@ class CreateMarginScope(AsyncBaseCommand):
 
     async def execute(self) -> MarginRead:
         margin_create_dto = MarginCreate.model_validate(self.request_dto)
+
+        existing_margin = await self.margin_repo.find_existing_margin_by_scope(
+            margin_type=margin_create_dto.margin_type,
+            service_type=margin_create_dto.service_type,
+            margin_applicability=margin_create_dto.margin_applicability,
+            rate_type=margin_create_dto.rate_type,
+            rate_owning_tenant_entity_ids=margin_create_dto.rate_owning_tenant_entity_ids
+        )
+
+        if existing_margin:
+            raise AppValidationError(
+                message="Margin already exists for this scope",
+                details={
+                    "margin_id": existing_margin.id,
+                    "margin_type": existing_margin.margin_type,
+                    "service_type": existing_margin.service_type,
+                    "margin_applicability": existing_margin.margin_applicability,
+                    "rate_type": existing_margin.rate_type,
+                    "rate_owning_tenant_entity_ids": existing_margin.rate_owning_tenant_entity_ids,
+                }
+            )
+
         created_margin = await self.margin_repo.create_margin(margin_create_dto)
 
         return MarginRead.model_validate(created_margin)

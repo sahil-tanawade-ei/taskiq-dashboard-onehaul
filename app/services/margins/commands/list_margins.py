@@ -42,8 +42,8 @@ class ListMargins(AsyncBaseCommand):
 
         all_entity_ids = set()
         for margin in margins:
-            if margin.rate_owning_entity_ids:
-                all_entity_ids.update(margin.rate_owning_entity_ids)
+            if margin.rate_owning_tenant_entity_ids:
+                all_entity_ids.update(margin.rate_owning_tenant_entity_ids)
 
         entity_id_to_name = {}
         if all_entity_ids:
@@ -56,16 +56,16 @@ class ListMargins(AsyncBaseCommand):
 
         margin_data = []
         for margin in margins:
-            margin_dict = MarginRead.model_validate(margin).to_dict(exclude={"rate_owning_entity_ids"})
+            margin_dict = MarginRead.model_validate(margin).to_dict(exclude={"rate_owning_tenant_entity_ids"})
 
-            if margin.rate_owning_entity_ids:
-                margin_dict["rate_owning_entities"] = [
+            if margin.rate_owning_tenant_entity_ids:
+                margin_dict["rate_owning_tenant_entities"] = [
                     {"id": entity_id, "name": entity_id_to_name.get(entity_id)}
-                    for entity_id in margin.rate_owning_entity_ids
+                    for entity_id in margin.rate_owning_tenant_entity_ids
                     if entity_id_to_name.get(entity_id) is not None
                 ]
             else:
-                margin_dict["rate_owning_entities"] = []
+                margin_dict["rate_owning_tenant_entities"] = []
 
             margin_data.append(MarginRead.model_validate(margin_dict))
 

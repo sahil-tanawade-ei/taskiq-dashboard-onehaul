@@ -73,25 +73,25 @@ class GetMargin(AsyncBaseCommand):
             margin_attribute_with_details = MarginAttributeWithDetails.model_validate(attribute_dict)
             margin_attributes_with_details.append(margin_attribute_with_details)
 
-        margin_dict = margin_read.to_dict(exclude={"rate_owning_entity_ids"})
+        margin_dict = margin_read.to_dict(exclude={"rate_owning_tenant_entity_ids"})
         margin_dict["margin_attributes"] = margin_attributes_with_details
 
-        if margin.rate_owning_entity_ids:
+        if margin.rate_owning_tenant_entity_ids:
             entity_query = select(TenantEntity).where(
-                TenantEntity.id.in_(margin.rate_owning_entity_ids)
+                TenantEntity.id.in_(margin.rate_owning_tenant_entity_ids)
             )
             entity_result = await self.db_session.execute(entity_query)
             entities = entity_result.scalars().all()
 
             entity_id_to_name = {entity.id: entity.short_name for entity in entities}
 
-            margin_dict["rate_owning_entities"] = [
+            margin_dict["rate_owning_tenant_entities"] = [
                 {"id": entity_id, "name": entity_id_to_name.get(entity_id)}
-                for entity_id in margin.rate_owning_entity_ids
+                for entity_id in margin.rate_owning_tenant_entity_ids
                 if entity_id_to_name.get(entity_id) is not None
             ]
         else:
-            margin_dict["rate_owning_entities"] = []
+            margin_dict["rate_owning_tenant_entities"] = []
 
         return GetMarginResponse.model_validate(margin_dict)
 

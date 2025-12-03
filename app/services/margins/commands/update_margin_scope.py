@@ -25,8 +25,8 @@ class UpdateMarginScope(AsyncBaseCommand):
         if self.request_dto.rate_type is not None:
             margin.rate_type = self.request_dto.rate_type
         
-        if self.request_dto.rate_owning_entity_ids is not None:
-            margin.rate_owning_entity_ids = self.request_dto.rate_owning_entity_ids
+        if self.request_dto.rate_owning_tenant_entity_ids is not None:
+            margin.rate_owning_tenant_entity_ids = self.request_dto.rate_owning_tenant_entity_ids
         
         await self.margin_repo.update_and_flush(margin)
 
