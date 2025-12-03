@@ -82,6 +82,8 @@ class ValidateRmsCsv2:
         await self._validate_free_days(row, "destination_free_days")
 
         await self._validate_origin_location(row)
+
+
         await self._validate_destination_location(row)
 
         await self._validate_entity(
@@ -101,7 +103,7 @@ class ValidateRmsCsv2:
         await self._validate_services(row)
         await self._validate_movement_via_location(row)
 
-        self._validate_trip_type(row)
+        #self._validate_trip_type(row)
 
         row["added_services"] = self.added_services
         row["disabled_services"] = self.disabled_services
@@ -514,6 +516,7 @@ class ValidateRmsCsv2:
 
         if not user_input_mappings['origin_location1'] and not user_input_mappings['origin_location2'] and \
                 user_input_mappings['origin_location3']:
+
             row['origin_transportation_mode1'] = None
             row['origin_transportation_mode2'] = None
             return
@@ -1200,6 +1203,7 @@ class ValidateRmsCsv2:
                 'city/zone': 1,
                 'ICD/ramp': 2
             }
+
             for leg_type, leg in location_leg_mappings.items():
                 trip_type_key = f"{applicability}_trip_type_mode{leg}"
                 trip_type_input = (row.get(trip_type_key) or {}).get("user_input") or ""
@@ -1224,3 +1228,10 @@ class ValidateRmsCsv2:
                         self._add_row_error(row=row, key=trip_type_key, value=None,
                                             message=f"Trip type is invalid for {applicability} {leg_type} Trailer transportation mode.",
                                             suggestions=None)
+
+                else:
+                    if trip_type_input:
+                        self._add_row_error(row=row, key=trip_type_key, value=None,
+                                            message=f"Trip type is not required for {applicability} {leg_type} this transportation mode.",
+                                            suggestions=None)
+                        continue
