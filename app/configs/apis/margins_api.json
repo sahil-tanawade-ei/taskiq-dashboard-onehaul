@@ -68,5 +68,15 @@
                 "allowed": true
             }
         }
+    },
+    "get_margin_types_count": {
+        "method": "GET",
+        "description": "Get margin types count",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
     }
 }
