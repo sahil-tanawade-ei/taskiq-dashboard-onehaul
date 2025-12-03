@@ -1,0 +1,48 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+    
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.margins.repositories.margin_repository import MarginRepository
+from app.services.margins.models.margin import Margin
+from app.services.margins.schemas.margin import MarginRead
+from app.services.margins.schemas.list_margins import ListMarginsRequestDto, ListMarginsResponseDto, DirectFilterFields, IndirectFilterFields
+
+
+class ListMargins(AsyncBaseCommand):
+    def __init__(self, request_dto: ListMarginsRequestDto, db_session: AsyncSession):
+        super().__init__(db_session=db_session)
+        self.request_dto = request_dto
+        self.margin_repo = MarginRepository(db_session=db_session)
+
+    async def execute(self) -> ListMarginsResponseDto:
+        filters = self.request_dto.filters or {}
+        page = max(self.request_dto.page, 1)
+        page_limit = self.request_dto.page_limit
+        sort_by = self.request_dto.sort_by
+        sort_order = self.request_dto.sort_order
+
+        query = select(Margin)    
+
+        query = self.margin_repo.apply_direct_filter(
+            query, filters, allowed_fields = DirectFilterFields.model_fields.keys()
+        )
+
+        query = self.margin_repo.apply_indirect_filter(
+            query, filters, allowed_fields = IndirectFilterFields.model_fields.keys()
+        )
+
+        total_count = await self.margin_repo.find_total_count_by_query(query)
+
+        query = query.offset((page - 1) * page_limit).limit(page_limit) 
+        if sort_by or sort_order:
+            query = self.margin_repo.apply_sorting(query, sort_by, sort_order)
+
+        margins = await self.margin_repo.execute_query(query=query)
+
+        return ListMarginsResponseDto(
+            data = [MarginRead.model_validate(margin) for margin in margins],
+            total_count = total_count,
+            page = page,
+            page_limit = page_limit,
+            total_pages = (total_count + page_limit - 1) // page_limit,
+        )

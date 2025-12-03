@@ -1,0 +1,57 @@
+from sqlalchemy import ARRAY, ForeignKey, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
+
+from app.constants.enums.margin_enums import (
+    MarginApplicability,
+    MarginState,
+    MarginType,
+    ServiceType,
+)
+from app.core.error_handler import AppValidationError
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
+
+class Margin(PrimaryDbBaseModel):
+    __tablename__ = "margins"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    service_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    margin_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    margin_applicability: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    rate_owning_entity_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
+    rate_type: Mapped[str] = mapped_column(String, nullable=True)
+    state: Mapped[str] = mapped_column(String, nullable=False, index=True)
+
+    # Relationships
+    margin_attributes: Mapped[list["MarginAttribute"]] = relationship("MarginAttribute", back_populates="margin")
+
+    def __repr__(self) -> str:
+        return (
+            f"<Margin(id={self.id}, service_type='{self.service_type}', "
+            f"margin_type='{self.margin_type}', margin_applicability='{self.margin_applicability}', "
+            f"state='{self.state}, rate_type='{self.rate_type}')>"
+        )
+
+    @validates("service_type")
+    def validate_service_type(self, key, value: str) -> str:
+        if value not in ServiceType._value2member_map_:
+            raise AppValidationError(f"Service type {value} is not valid")
+        return value
+
+    @validates("margin_type")
+    def validate_margin_type(self, key, value: str) -> str:
+        if value not in MarginType._value2member_map_:
+            raise AppValidationError(f"Margin type {value} is not valid")
+        return value
+
+    @validates("margin_applicability")
+    def validate_margin_applicability(self, key, value: str) -> str:
+        if value not in MarginApplicability._value2member_map_:
+            raise AppValidationError(f"Margin applicability {value} is not valid")
+        return value
+
+    @validates("state")
+    def validate_state(self, key, value: str) -> str:
+        if value not in MarginState._value2member_map_:
+            raise AppValidationError(f"State {value} is not valid")
+        return value
+

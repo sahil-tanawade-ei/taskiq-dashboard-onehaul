@@ -1,0 +1,64 @@
+from sqlalchemy import Float, ForeignKey, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
+
+from app.constants.enums.margin_enums import (
+    MarginSlabMarginType,
+    MarginSlabState,
+    MarginSlabType,
+    MarginSlabUnit,
+)
+from app.core.error_handler import AppValidationError
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
+
+
+class MarginSlab(PrimaryDbBaseModel):
+    __tablename__ = "margin_slabs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    margin_attribute_id: Mapped[int] = mapped_column(ForeignKey("margin_attributes.id"), nullable=False, index=True)
+    slab_type: Mapped[str] = mapped_column(String, nullable=False)
+    slab_unit: Mapped[str | None] = mapped_column(String, nullable=True)
+    slab_lower_limit: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    slab_upper_limit: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    margin_type: Mapped[str] = mapped_column(String, nullable=False)
+    margin_value: Mapped[float | None] = mapped_column(Float, nullable=False)
+    margin_min_value: Mapped[float | None] = mapped_column(Float, nullable=True)
+    margin_max_value: Mapped[float | None] = mapped_column(Float, nullable=True)
+    currency: Mapped[str | None] = mapped_column(String, nullable=True)
+    state: Mapped[str] = mapped_column(String, nullable=False, index=True)
+
+    # Relationships
+    margin_attribute: Mapped["MarginAttribute"] = relationship("MarginAttribute", back_populates="margin_slabs")
+
+    def __repr__(self) -> str:
+        return (
+            f"<MarginSlab(id={self.id}, margin_attribute_id={self.margin_attribute_id}, "
+            f"slab_type='{self.slab_type}', margin_type='{self.margin_type}', "
+            f"slab_lower_limit={self.slab_lower_limit}, slab_upper_limit={self.slab_upper_limit})>",
+            f"margin_value='{self.margin_value}', margin_min_value='{self.margin_min_value}', margin_max_value='{self.margin_max_value}'",
+            f"currency='{self.currency}', state='{self.state}')>"
+        )
+
+    @validates("slab_type")
+    def validate_slab_type(self, key, value: str) -> str:
+        if value not in MarginSlabType._value2member_map_:
+            raise AppValidationError(f"Slab type {value} is not valid")
+        return value
+
+    @validates("slab_unit")
+    def validate_slab_unit(self, key, value: str | None) -> str | None:
+        if value is not None and value not in MarginSlabUnit._value2member_map_:
+            raise AppValidationError(f"Slab unit {value} is not valid")
+        return value
+
+    @validates("margin_type")
+    def validate_margin_type(self, key, value: str) -> str:
+        if value not in MarginSlabMarginType._value2member_map_:
+            raise AppValidationError(f"Margin type {value} is not valid")
+        return value
+
+    @validates("state")
+    def validate_state(self, key, value: str) -> str:
+        if value not in MarginSlabState._value2member_map_:
+            raise AppValidationError(f"State {value} is not valid")
+        return value
