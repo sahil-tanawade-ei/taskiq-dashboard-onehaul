@@ -18,12 +18,14 @@ class Margin(PrimaryDbBaseModel):
     service_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
     margin_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
     margin_applicability: Mapped[str] = mapped_column(String, nullable=False, index=True)
-    rate_owning_tenant_entity_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=False)
+    rate_owning_tenant_entity_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), nullable=False)
     rate_type: Mapped[str] = mapped_column(String, nullable=False)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    added_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
 
     # Relationships
     margin_attributes: Mapped[list["MarginAttribute"]] = relationship("MarginAttribute", back_populates="margin")
+    added_by_user: Mapped["User"] = relationship(foreign_keys=[added_by_user_id])
 
     def __repr__(self) -> str:
         return (
@@ -54,5 +56,17 @@ class Margin(PrimaryDbBaseModel):
     def validate_state(self, key, value: str) -> str:
         if value not in MarginState._value2member_map_:
             raise AppValidationError(f"State {value} is not valid")
+        return value
+    
+    @validates("added_by_user_id")
+    def validate_added_by_user_id(self, key, value: int) -> int:
+        if value is None:
+            raise AppValidationError("added_by_user_id is required")
+        return value
+
+    @validates("rate_owning_tenant_entity_ids")
+    def validate_rate_owning_tenant_entity_ids(self, key, value: list[int] | None) -> list[int] | None:
+        if value is not None and len(value) == 0:
+            raise AppValidationError("rate_owning_tenant_entity_ids cannot be an empty array. It must contain at least one entity ID or be None.")
         return value
 

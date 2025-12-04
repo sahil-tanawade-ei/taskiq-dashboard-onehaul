@@ -14,6 +14,7 @@ from app.services.margins.schemas.margin import MarginRead
 from app.services.margins.schemas.margin_attribute_value import MarginAttributeValueRead
 from app.services.margins.schemas.margin_slab import MarginSlabRead
 from app.services.tenant.models.tenant_entity import TenantEntity
+from app.services.users.schemas.user_schema import UserReadSummary
 
 
 class GetMargin(AsyncBaseCommand):
@@ -26,6 +27,7 @@ class GetMargin(AsyncBaseCommand):
             select(Margin)
             .where(Margin.id == self.request_dto.id)
             .options(
+                selectinload(Margin.added_by_user),
                 selectinload(Margin.margin_attributes)
                 .selectinload(MarginAttribute.margin_attribute_value),
                 selectinload(Margin.margin_attributes)
@@ -75,6 +77,11 @@ class GetMargin(AsyncBaseCommand):
 
         margin_dict = margin_read.to_dict(exclude={"rate_owning_tenant_entity_ids"})
         margin_dict["margin_attributes"] = margin_attributes_with_details
+
+        if margin.added_by_user:
+            margin_dict["added_by_user"] = UserReadSummary.model_validate(margin.added_by_user).to_dict()
+        else:
+            margin_dict["added_by_user"] = None
 
         if margin.rate_owning_tenant_entity_ids:
             entity_query = select(TenantEntity).where(

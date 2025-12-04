@@ -15,7 +15,7 @@ async def create_margin_scope(request: Request, request_dto: CreateMarginScopeRe
     db_session = request.state.db_session
 
     async with transaction(db_session):
-        command = CreateMarginScope(request_dto=request_dto, db_session=db_session)
-        margin_read = await command.run()
+        command = CreateMarginScope(request=request, request_dto=request_dto, db_session=db_session)
+        margin_read = await command.execute()
         return CreateMarginScopeResponse(id=margin_read.id, margin=margin_read)
 

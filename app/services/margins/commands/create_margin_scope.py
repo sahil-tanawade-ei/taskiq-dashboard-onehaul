@@ -4,16 +4,21 @@ from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.schemas.margin import MarginCreate, MarginRead
+from starlette.requests import Request
 
 
 class CreateMarginScope(AsyncBaseCommand):
-    def __init__(self, request_dto: MarginCreate, db_session: AsyncSession):
+    def __init__(self, request: Request, request_dto: MarginCreate, db_session: AsyncSession):
         super().__init__(db_session)
         self.request_dto = request_dto
         self.margin_repo = MarginRepository(db_session)
+        self.current_user = request.state.current_user
 
     async def execute(self) -> MarginRead:
-        margin_create_dto = MarginCreate.model_validate(self.request_dto)
+        margin_create_dto = MarginCreate.model_validate({
+            **self.request_dto.to_dict(),
+            "added_by_user_id": self.current_user['id']
+        })
 
         existing_margin = await self.margin_repo.find_existing_margin_by_scope(
             margin_type=margin_create_dto.margin_type,
