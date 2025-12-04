@@ -73,6 +73,7 @@ class ValidateRmsCsv2:
         self.errors_count = 0
         self.set_added_services(row)
         self.set_disabled_services(row)
+        self.set_haulage_services_leg(row)
 
         self.total_auto_detections_count = 0
 
@@ -101,7 +102,6 @@ class ValidateRmsCsv2:
         await self._validate_validities(row)
         await self._validate_services(row)
         await self._validate_movement_via_location(row)
-        self.set_haulage_services_leg(row)
         self._validate_trip_type(row)
 
         row["added_services"] = list(set(self.added_services))
@@ -1188,7 +1188,6 @@ class ValidateRmsCsv2:
                 location = row.get(location_key) or {}
 
                 if location.get("user_input") or location.get("id"):
-
                     self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l{leg}")
                     self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l{leg}")
 
