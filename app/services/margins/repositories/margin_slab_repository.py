@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import update
 
 from app.constants.enums.margin_enums import MarginSlabState
 from app.core.error_handler import AppDatabaseError
@@ -38,13 +39,25 @@ class MarginSlabRepository(BaseRepository):
             raise AppDatabaseError(message="Failed to update margin slab", details={"error": str(e)})
 
     async def mark_as_inactive(self, margin_slab: MarginSlab) -> MarginSlabRead:
+        """ Mark a margin slab as inactive when it is deleted"""
         margin_slab.state = MarginSlabState.INACTIVE.value
         updated_margin_slab = await self.update_columns(margin_slab)
 
         return MarginSlabRead.model_validate(updated_margin_slab)
-
+    
     async def mark_as_discontinued(self, margin_slab: MarginSlab) -> MarginSlabRead:
+        """ Mark a margin slab as discontinued when it has been discontinued"""
         margin_slab.state = MarginSlabState.DISCONTINUED.value
         updated_margin_slab = await self.update_columns(margin_slab)
 
         return MarginSlabRead.model_validate(updated_margin_slab)
+
+    async def bulk_update_slabs_inactive(self, margin_attribute_id: int) -> None:
+        """Bulk update all slabs for a given margin_attribute_id to INACTIVE state having ACTIVE state only"""
+        stmt = (
+            update(MarginSlab)
+            .where(MarginSlab.margin_attribute_id == margin_attribute_id, MarginSlab.state == MarginSlabState.ACTIVE.value)
+            .values(state=MarginSlabState.INACTIVE.value)
+        )
+        await self.db_session.execute(stmt)
+        await self.db_session.flush()

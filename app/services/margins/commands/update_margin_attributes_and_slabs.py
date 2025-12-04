@@ -58,15 +58,8 @@ class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
             )
             updated_margin_attribute_value = await self.margin_attribute_value_repo.update_margin_attribute_value(update_value_dto)
 
-            # Mark all existing slabs as inactive
-            existing_slabs_query = select(MarginSlab).where(
-                MarginSlab.margin_attribute_id == self.request_dto.margin_attribute_id
-            )
-            existing_slabs_result = await self.db_session.execute(existing_slabs_query)
-            existing_slabs = existing_slabs_result.scalars().all()
-            
-            for existing_slab in existing_slabs:
-                await self.margin_slab_repo.mark_as_inactive(existing_slab)
+            # Mark all existing slabs as inactive in one query
+            await self.margin_slab_repo.bulk_update_slabs_inactive(self.request_dto.margin_attribute_id)
 
             # Create new slabs
             if slabs_data:
