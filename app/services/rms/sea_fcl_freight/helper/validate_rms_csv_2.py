@@ -83,7 +83,6 @@ class ValidateRmsCsv2:
 
         await self._validate_origin_location(row)
 
-
         await self._validate_destination_location(row)
 
         await self._validate_entity(
@@ -197,6 +196,17 @@ class ValidateRmsCsv2:
     def set_disabled_services(self, row: dict[str, Any]) -> None:
         disabled_services = row.get("disabled_services") or []
 
+        haulage_services = [
+            f'origin-{ServiceType.HAULAGE_FREIGHT.value}-l1',
+            f'origin-{ServiceType.HAULAGE_FREIGHT.value}-l2',
+            f'destination-{ServiceType.HAULAGE_FREIGHT.value}-l1',
+            f'destination-{ServiceType.HAULAGE_FREIGHT.value}-l2'
+        ]
+        
+        for service in self.added_services:
+            if service in haulage_services:
+                disabled_services.append(service)
+
         self.disabled_services = disabled_services
 
     async def _validate_destination_location(self, row) -> None:
@@ -230,7 +240,6 @@ class ValidateRmsCsv2:
 
             val = self.clean_user_input(val)
             user_input_mappings[key] = val
-
 
             if not val or (row.get(key) or {}).get('is_auto_detected') or (row.get(key) or {}).get('id'):
                 continue
@@ -514,7 +523,6 @@ class ValidateRmsCsv2:
 
         if not user_input_mappings['origin_location1'] and not user_input_mappings['origin_location2'] and \
                 user_input_mappings['origin_location3']:
-
             row['origin_transportation_mode1'] = None
             row['origin_transportation_mode2'] = None
             return
