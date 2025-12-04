@@ -104,8 +104,8 @@ class ValidateRmsCsv2:
         self.set_haulage_services_leg(row)
         self._validate_trip_type(row)
 
-        row["added_services"] = self.added_services
-        row["disabled_services"] = self.disabled_services
+        row["added_services"] = list(set(self.added_services))
+        row["disabled_services"] = list(set(self.disabled_services))
         row['errors_count'] = self.errors_count
         row['total_auto_detections_count'] = self.total_auto_detections_count
 
