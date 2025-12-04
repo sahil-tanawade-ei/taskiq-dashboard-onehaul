@@ -17,11 +17,6 @@ class MarginAttributeCreate(BaseMarginAttribute):
     margin_attribute_value: MarginAttributeValueWithSlabs | None = None
 
 
-class MarginAttributeUpdate(BaseSchema):
-    id: int
-    margin_id: int | None = None
-
-
 class MarginAttributeRead(BaseMarginAttribute):
     id: int
     state: MarginAttributeState

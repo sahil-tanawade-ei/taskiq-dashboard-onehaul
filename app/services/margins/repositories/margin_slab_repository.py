@@ -5,7 +5,7 @@ from app.constants.enums.margin_enums import MarginSlabState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.margins.models.margin_slab import MarginSlab
-from app.services.margins.schemas.margin_slab import BaseMarginSlab, MarginSlabRead, MarginSlabUpdate
+from app.services.margins.schemas.margin_slab import BaseMarginSlab, MarginSlabRead
 
 class MarginSlabRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
@@ -19,24 +19,6 @@ class MarginSlabRepository(BaseRepository):
             return MarginSlabRead.model_validate(slab_dict)
         except Exception as e:
             raise AppDatabaseError(message="Failed to create margin slab", details={"error": str(e)})
-
-    async def update_margin_slab(self, dto: MarginSlabUpdate) -> MarginSlabRead:
-        margin_slab = await self.find_by_id(dto.id)
-
-        if not margin_slab:
-            raise AppDatabaseError(message="Margin slab not found", details={"id": dto.id})
-
-        update_fields = dto.to_dict(exclude_unset=True, exclude={"id"})
-
-        for field, value in update_fields.items():
-            setattr(margin_slab, field, value)
-
-        try:
-            await self.update_and_flush(margin_slab)
-            slab_dict = margin_slab.to_dict()
-            return MarginSlabRead.model_validate(slab_dict)
-        except Exception as e:
-            raise AppDatabaseError(message="Failed to update margin slab", details={"error": str(e)})
 
     async def mark_as_inactive(self, margin_slab: MarginSlab) -> MarginSlabRead:
         """ Mark a margin slab as inactive when it is deleted"""

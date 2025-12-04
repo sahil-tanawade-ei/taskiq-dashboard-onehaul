@@ -15,6 +15,7 @@ from app.services.margins.schemas.margin_attribute_value import MarginAttributeV
 from app.services.margins.schemas.margin_slab import MarginSlabRead
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.users.schemas.user_schema import UserReadSummary
+from app.services.currencies.schemas.tenant_currency import TenantCurrencyRead
 
 
 class GetMargin(AsyncBaseCommand):
@@ -31,7 +32,8 @@ class GetMargin(AsyncBaseCommand):
                 selectinload(Margin.margin_attributes)
                 .selectinload(MarginAttribute.margin_attribute_value),
                 selectinload(Margin.margin_attributes)
-                .selectinload(MarginAttribute.margin_slabs),
+                .selectinload(MarginAttribute.margin_slabs)
+                .selectinload(MarginSlab.tenant_currency_obj),
                 with_loader_criteria(
                     MarginAttribute,
                     MarginAttribute.state != MarginAttributeState.INACTIVE.value
@@ -61,9 +63,40 @@ class GetMargin(AsyncBaseCommand):
             attribute_value = None
             if attribute.margin_attribute_value:
                 attribute_value = MarginAttributeValueRead.model_validate(attribute.margin_attribute_value)
-            
-            slabs = [MarginSlabRead.model_validate(slab) for slab in attribute.margin_slabs]
-            
+
+            slabs = []
+            for slab in attribute.margin_slabs:
+                slab_dict = {
+                    "id": slab.id,
+                    "slab_type": slab.slab_type,
+                    "slab_unit": slab.slab_unit,
+                    "slab_lower_limit": slab.slab_lower_limit,
+                    "slab_upper_limit": slab.slab_upper_limit,
+                    "margin_type": slab.margin_type,
+                    "margin_value": slab.margin_value,
+                    "margin_min_value": slab.margin_min_value,
+                    "margin_max_value": slab.margin_max_value,
+                    "tenant_currency": slab.tenant_currency,  # This is now the string column value
+                    "tenant_currency_id": slab.tenant_currency_id,
+                    "state": slab.state,
+                }
+
+                if slab.tenant_currency_obj:
+                    tenant_currency_detail = TenantCurrencyRead.model_validate(slab.tenant_currency_obj)
+                    slab_dict["tenant_currency_detail"] = {
+                        "id": tenant_currency_detail.id,
+                        "name": tenant_currency_detail.name,
+                        "alphabetic_code": tenant_currency_detail.alphabetic_code,
+                        "numeric_code": tenant_currency_detail.numeric_code,
+                        "symbol": tenant_currency_detail.symbol,
+                        "fractional_unit": tenant_currency_detail.fractional_unit,
+                        "entity_flag": tenant_currency_detail.entity_flag,
+                    }
+                else:
+                    slab_dict["tenant_currency_detail"] = {}
+
+                slabs.append(MarginSlabRead.model_validate(slab_dict))
+
             attribute_dict = {
                 "id": attribute.id,
                 "state": attribute.state,

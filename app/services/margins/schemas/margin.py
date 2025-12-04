@@ -27,16 +27,6 @@ class MarginCreate(BaseMargin):
     pass
 
 
-class MarginUpdate(BaseSchema):
-    id: int
-    service_type: ServiceType | None = None
-    margin_type: MarginType | None = None
-    margin_applicability: MarginApplicability | None = None
-    rate_owning_tenant_entity_ids: list[int] | None = None
-    rate_type: str | None = None
-    state: MarginState | None = None
-
-
 class MarginRead(BaseSchema):
     id: int
     service_type: ServiceType

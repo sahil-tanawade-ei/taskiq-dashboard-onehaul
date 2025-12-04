@@ -6,7 +6,6 @@ from app.services.margins.models.margin_attribute import MarginAttribute
 from app.services.margins.schemas.margin_attribute import (
     MarginAttributeCreate,
     MarginAttributeRead,
-    MarginAttributeUpdate,
     MarginAttributeState
 )
 
@@ -24,23 +23,6 @@ class MarginAttributeRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(message="Failed to create margin attribute", details={"error": str(e)})
 
-    async def update_margin_attribute(self, dto: MarginAttributeUpdate) -> MarginAttributeRead:
-        margin_attribute = await self.find_by_id(dto.id)
-
-        if not margin_attribute:
-            raise AppDatabaseError(message="Margin attribute not found", details={"id": dto.id})
-
-        update_fields = dto.to_dict(exclude_unset=True, exclude={"id"})
-
-        for field, value in update_fields.items():
-            setattr(margin_attribute, field, value)
-
-        try:
-            await self.update_and_flush(margin_attribute)
-            attribute_dict = margin_attribute.to_dict()
-            return MarginAttributeRead.model_validate(attribute_dict)
-        except Exception as e:
-            raise AppDatabaseError(message="Failed to update margin attribute", details={"error": str(e)})
 
     async def mark_as_discontinued(self, margin_attribute: MarginAttribute) -> MarginAttributeRead:
         """ Mark a margin attribute as discontinued when it has been discontinued"""

@@ -16,7 +16,8 @@ class BaseMarginSlab(BaseSchema):
     margin_value: float | None = None
     margin_min_value: float | None = None
     margin_max_value: float | None = None
-    currency: str | None = None
+    tenant_currency: str
+    tenant_currency_id: int
     state: MarginSlabState = MarginSlabState.ACTIVE
 
 
@@ -24,22 +25,18 @@ class MarginSlabCreate(BaseMarginSlab):
     margin_attribute_id: int | None = None
 
 
-class MarginSlabUpdate(BaseSchema):
+class MarginSlabRead(BaseSchema):
     id: int
-    margin_attribute_id: int | None = None
-    slab_type: MarginSlabType | None = None
+    state: MarginSlabState
+    slab_type: MarginSlabType
     slab_unit: MarginSlabUnit | None = None
     slab_lower_limit: int | None = None
     slab_upper_limit: int | None = None
-    margin_type: MarginSlabMarginType | None = None
+    margin_type: MarginSlabMarginType
     margin_value: float | None = None
     margin_min_value: float | None = None
     margin_max_value: float | None = None
-    currency: str | None = None
-    state: MarginSlabState | None = None
-
-
-class MarginSlabRead(BaseMarginSlab):
-    id: int
-    state: MarginSlabState
+    tenant_currency: str
+    tenant_currency_id: int
+    tenant_currency_detail: dict | None = None
 
