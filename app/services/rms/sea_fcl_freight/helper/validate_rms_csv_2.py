@@ -102,7 +102,7 @@ class ValidateRmsCsv2:
         await self._validate_validities(row)
         await self._validate_services(row)
         await self._validate_movement_via_location(row)
-
+        self.set_haulage_services_leg(row)
         self._validate_trip_type(row)
 
         row["added_services"] = self.added_services
@@ -220,7 +220,6 @@ class ValidateRmsCsv2:
 
         for key, location_filter in location_filters_mappings.items():
             location_input_data = row.get(key) or {}
-
             if location_input_data.get('id') or location_input_data.get('is_auto_detected'):
                 location_data = self._clean_error_keys_data(location_input_data)
                 row[key] = location_data
@@ -231,6 +230,7 @@ class ValidateRmsCsv2:
 
             val = self.clean_user_input(val)
             user_input_mappings[key] = val
+
 
             if not val or (row.get(key) or {}).get('is_auto_detected') or (row.get(key) or {}).get('id'):
                 continue
@@ -246,8 +246,6 @@ class ValidateRmsCsv2:
             await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value,
                                                     entity_sub_type=key, query=val,
                                                     result=loc["main_location"])
-
-            self.set_haulage_services_leg(user_input_mappings, ChargeCodeApplicability.DESTINATION)
 
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
@@ -747,6 +745,11 @@ class ValidateRmsCsv2:
                 charge_code_service_type = "-".join(service_name.split('-')[:2])
             else:
                 charge_code_service_type = service_name
+
+            if service_name != ServiceType.SEA_FCL_FREIGHT.value and service_name.split('-')[
+                1] == ServiceType.HAULAGE_FREIGHT.value:
+                self._validate_haulage_service(row, service_name)
+
             mandatory_code_data = self.mandatory_service_charge_codes.get(charge_code_service_type, [])
 
             mandatory_codes = []
@@ -770,10 +773,6 @@ class ValidateRmsCsv2:
 
                 if not is_value and code not in mandatory_codes:
                     continue
-
-                if service_name != ServiceType.SEA_FCL_FREIGHT.value and service_name.split('-')[
-                    1] == ServiceType.HAULAGE_FREIGHT.value:
-                    self._validate_haulage_service(row, service_name)
 
                 if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                     data['payment_term'] = {'user_input': None}
@@ -1173,15 +1172,19 @@ class ValidateRmsCsv2:
 
         return services
 
-    def set_haulage_services_leg(self, data_mappings: dict, applicability: ChargeCodeApplicability):
-        applicability = applicability.value
-        if data_mappings.get(f"{applicability}_location1"):
-            self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l1")
-            self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l1")
+    def set_haulage_services_leg(self, row: dict):
+        for applicability in [ChargeCodeApplicability.ORIGIN.value, ChargeCodeApplicability.DESTINATION.value]:
+            for leg in ['1', '2']:
+                location_key = f"{applicability}_location{leg}"
+                location = row.get(location_key) or {}
 
-        if data_mappings.get(f"{applicability}_location2"):
-            self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l2")
-            self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l2")
+                if location.get("user_input") or location.get("id"):
+                    self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l1")
+                    self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l1")
+
+                if location.get("user_input") or location.get("id"):
+                    self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l2")
+                    self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l2")
 
     def _validate_haulage_service(self, row: dict, service_name):
         keys = service_name.split('-')
