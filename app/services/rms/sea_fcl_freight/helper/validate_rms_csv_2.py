@@ -732,6 +732,7 @@ class ValidateRmsCsv2:
             "Validity End date must be after the Validity start date.", suggestions=None)
 
     async def _validate_services(self, row: dict[str, Any]) -> None:
+
         services = self._set_added_services_default_values(row)
 
         if not services:
@@ -1187,12 +1188,10 @@ class ValidateRmsCsv2:
                 location = row.get(location_key) or {}
 
                 if location.get("user_input") or location.get("id"):
-                    self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l1")
-                    self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l1")
 
-                if location.get("user_input") or location.get("id"):
-                    self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l2")
-                    self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l2")
+                    self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l{leg}")
+                    self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l{leg}")
+
 
     def _validate_haulage_service(self, row: dict, service_name):
         keys = service_name.split('-')
