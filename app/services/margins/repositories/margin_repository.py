@@ -5,7 +5,7 @@ from sqlalchemy import or_, and_
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.margins.models.margin import Margin
-from app.services.margins.schemas.margin import MarginCreate, MarginRead, MarginUpdate, MarginState
+from app.services.margins.schemas.margin import MarginCreate, MarginRead, MarginState
 
 
 class MarginRepository(BaseRepository):
@@ -20,24 +20,6 @@ class MarginRepository(BaseRepository):
             return MarginRead.model_validate(margin_dict)
         except Exception as e:
             raise AppDatabaseError(message="Failed to create margin", details={"error": str(e)})
-
-    async def update_margin(self, dto: MarginUpdate) -> MarginRead:
-        margin = await self.find_by_id(dto.id)
-
-        if not margin:
-            raise AppDatabaseError(message="Margin not found", details={"id": dto.id})
-
-        update_fields = dto.to_dict(exclude_unset=True, exclude={"id"})
-
-        for field, value in update_fields.items():
-            setattr(margin, field, value)
-
-        try:
-            await self.update_and_flush(margin)
-            margin_dict = margin.to_dict()
-            return MarginRead.model_validate(margin_dict)
-        except Exception as e:
-            raise AppDatabaseError(message="Failed to update margin", details={"error": str(e)})
 
     async def mark_as_discontinued(self, margin: Margin) -> MarginRead:
         """ Mark a margin as discontinued when it has been discontinued"""
