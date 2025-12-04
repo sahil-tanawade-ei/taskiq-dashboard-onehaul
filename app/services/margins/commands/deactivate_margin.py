@@ -36,7 +36,7 @@ class DeactivateMargin(AsyncBaseCommand):
             )
 
         if margin.state == MarginState.DISCONTINUED.value or margin.state == MarginState.INACTIVE.value:
-            state_message = "Discontinued" if margin.state == MarginState.DISCONTINUED.value else "Deactivated"
+            state_message = margin.state.capitalize()
             raise AppValidationError(
                 message=f"Margin is already {state_message}",
                 details={"margin_id": self.request_dto.margin_id}

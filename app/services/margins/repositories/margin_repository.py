@@ -40,6 +40,7 @@ class MarginRepository(BaseRepository):
             raise AppDatabaseError(message="Failed to update margin", details={"error": str(e)})
 
     async def mark_as_discontinued(self, margin: Margin) -> MarginRead:
+        """ Mark a margin as discontinued when it has been discontinued"""
         margin.state = MarginState.DISCONTINUED.value
         updated_margin = await self.update_columns(margin)
 
@@ -59,6 +60,7 @@ class MarginRepository(BaseRepository):
             Margin.service_type == service_type,
             Margin.margin_applicability == margin_applicability,
             Margin.rate_type == rate_type,
+            Margin.state == MarginState.ACTIVE.value
         ]
 
         overlap_conditions = [Margin.rate_owning_tenant_entity_ids.any(entity_id) for entity_id in rate_owning_tenant_entity_ids]

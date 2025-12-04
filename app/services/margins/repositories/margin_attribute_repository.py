@@ -43,6 +43,7 @@ class MarginAttributeRepository(BaseRepository):
             raise AppDatabaseError(message="Failed to update margin attribute", details={"error": str(e)})
 
     async def mark_as_discontinued(self, margin_attribute: MarginAttribute) -> MarginAttributeRead:
+        """ Mark a margin attribute as discontinued when it has been discontinued"""
         margin_attribute.state = MarginAttributeState.DISCONTINUED.value
         updated_margin_attribute = await self.update_columns(margin_attribute)
 

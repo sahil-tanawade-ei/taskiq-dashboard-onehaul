@@ -38,6 +38,7 @@ class MarginAttributeValueRepository(BaseRepository):
         return MarginAttributeValueRead.model_validate(updated_margin_attribute_value)
 
     async def mark_as_discontinued(self, margin_attribute_value: MarginAttributeValue) -> MarginAttributeValueRead:
+        """ Mark a margin attribute value as discontinued when it has been discontinued"""
         margin_attribute_value.state = MarginAttributeValueState.DISCONTINUED.value
         updated_margin_attribute_value = await self.update_columns(margin_attribute_value)
 
