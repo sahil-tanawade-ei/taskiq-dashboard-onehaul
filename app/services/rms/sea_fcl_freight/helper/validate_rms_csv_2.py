@@ -1194,6 +1194,8 @@ class ValidateRmsCsv2:
                     self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l{leg}")
 
     def _validate_haulage_service(self, row: dict, service_name):
+        if service_name not in self.added_services:
+            return
         keys = service_name.split('-')
         leg = keys[2]
         location_number = leg[-1]
