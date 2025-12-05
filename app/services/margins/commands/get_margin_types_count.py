@@ -6,7 +6,7 @@ from app.extensions.base_command import AsyncBaseCommand
 from app.services.margins.models.margin import Margin
 from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.schemas.get_margin_types_count import GetMarginTypesCountResponse
-from app.constants.enums.margin_enums import MarginType
+from app.constants.enums.margin_enums import MarginType, MarginState
 
 
 class GetMarginTypesCount(AsyncBaseCommand):
@@ -19,6 +19,9 @@ class GetMarginTypesCount(AsyncBaseCommand):
             select(
                 Margin.margin_type,
                 func.count(Margin.id).label("count")
+            )
+            .where(
+                Margin.state == MarginState.ACTIVE.value
             )
             .group_by(Margin.margin_type)
         )
