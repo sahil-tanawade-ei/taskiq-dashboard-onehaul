@@ -21,8 +21,8 @@ class ListMargins(AsyncBaseCommand):
         filters = self.request_dto.filters or {}
         page = max(self.request_dto.page, 1)
         page_limit = self.request_dto.page_limit
-        sort_by = self.request_dto.sort_by
-        sort_order = self.request_dto.sort_order
+        sort_by = self.request_dto.sort_by or "id"
+        sort_order = self.request_dto.sort_order or "desc"
 
         query = select(Margin)
         query = query.options(selectinload(Margin.added_by_user))
@@ -38,8 +38,8 @@ class ListMargins(AsyncBaseCommand):
         total_count = await self.margin_repo.find_total_count_by_query(query)
 
         query = query.offset((page - 1) * page_limit).limit(page_limit) 
-        if sort_by or sort_order:
-            query = self.margin_repo.apply_sorting(query, sort_by, sort_order)
+
+        query = self.margin_repo.apply_sorting(query, sort_by, sort_order)
 
         margins = await self.margin_repo.execute_query(query=query)
 
