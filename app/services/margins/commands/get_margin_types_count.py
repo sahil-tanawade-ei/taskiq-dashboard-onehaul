@@ -5,26 +5,20 @@ from sqlalchemy import func
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.margins.models.margin import Margin
 from app.services.margins.repositories.margin_repository import MarginRepository
-from app.services.margins.schemas.get_margin_types_count import GetMarginTypesCountRequest, GetMarginTypesCountResponse
+from app.services.margins.schemas.get_margin_types_count import GetMarginTypesCountResponse
 from app.constants.enums.margin_enums import MarginType
 
 
 class GetMarginTypesCount(AsyncBaseCommand):
-    def __init__(self, request_dto: GetMarginTypesCountRequest, db_session: AsyncSession):
+    def __init__(self, db_session: AsyncSession):
         super().__init__(db_session)
-        self.request_dto = request_dto
         self.margin_repo = MarginRepository(db_session)
 
     async def execute(self) -> GetMarginTypesCountResponse:
-        tenant_entity_id = self.request_dto.tenant_entity_id
-
         count_query = (
             select(
                 Margin.margin_type,
                 func.count(Margin.id).label("count")
-            )
-            .where(
-                Margin.rate_owning_tenant_entity_ids.any(tenant_entity_id)
             )
             .group_by(Margin.margin_type)
         )
