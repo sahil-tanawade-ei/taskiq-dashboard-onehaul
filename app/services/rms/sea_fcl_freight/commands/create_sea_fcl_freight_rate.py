@@ -160,8 +160,12 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
             await CreateSeaFclFreightRateService(request_dto=service_dto, db_session=self.db_session).run()
 
     async def _create_rate_version(self, sea_fcl_freight_rate):
+
         create_dto = CreateSeaFclFreightRateVersionRequest.model_validate(
-            {"sea_fcl_freight_rate_id": sea_fcl_freight_rate.id, "remarks": self.request_dto.remarks}
+            {"sea_fcl_freight_rate_id": sea_fcl_freight_rate.id, "remarks": self.request_dto.remarks,
+             "origin_storage_free_days": self.request_dto.origin_storage_free_days, "destination_storage_free_days": self.request_dto.destination_storage_free_days}
         )
 
-        return await CreateSeaFclFreightRateVersion(request_dto=create_dto, db_session=self.db_session).run()
+        response = await CreateSeaFclFreightRateVersion(request_dto=create_dto, db_session=self.db_session).run()
+
+        return response

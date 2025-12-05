@@ -17,7 +17,7 @@ from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_attrib
     RequestSeaFclFreightRateServiceCharge,
 )
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
-    SeaFclFreightRateFreeDays,
+    SeaFclFreightRateFreeDays, SeaFclFreightRateVersionCreate,
 )
 from app.services.tenant.schemas.tenant_schema import TenantRead
 
@@ -31,6 +31,7 @@ class BulkSeaFclFreightRateService(BaseSchema):
     charges: list[RequestSeaFclFreightRateServiceCharge] | None  = Field(default_factory=list)
     transportation_leg: int | None = None
     transportation_mode: str | None = None
+    sea_fcl_freight_rate_version: SeaFclFreightRateVersionCreate | None = None
 
 
 class BulkSeaFclFreightRateAttributes(CreateSeaFreightRateRequest):
@@ -41,6 +42,8 @@ class BulkSeaFclFreightRateAttributes(CreateSeaFreightRateRequest):
     services: list[BulkSeaFclFreightRateService] = Field(default_factory=list)
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
+    origin_storage_free_days: dict | None = None
+    destination_storage_free_days: dict | None = None
     remarks: str | None = None
     row_uniq_id: str | None = None
     current_tenant: TenantRead
