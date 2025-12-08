@@ -213,6 +213,10 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "validity_basis": row.get("validity_basis").get("user_input"),
             "origin_free_days": self._get_freedays_dto(row, key="origin_free_days"),
             "destination_free_days": self._get_freedays_dto(row, key="destination_free_days"),
+            "origin_storage_free_days": self._get_storage_free_days(row,
+                                                                    applicability=ChargeCodeApplicability.ORIGIN.value),
+            "destination_storage_free_days": self._get_storage_free_days(row,
+                                                                         applicability=ChargeCodeApplicability.DESTINATION.value),
             "remarks": (row.get("remarks") or {}).get("user_input"),
             "services": self._build_services(row)
         }
@@ -451,6 +455,23 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "total_free_days": int((data.get("total_free_days") or {}).get("user_input") or 0),
 
         }
+
+    @staticmethod
+    def _get_storage_free_days(row, applicability: str) -> dict[str, Any]:
+        data = row.get(f"{applicability}_storage_free_days") or {}
+
+        type = (data.get("type") or {}).get("user_input")
+        count = int((data.get("total_free_days") or {}).get("user_input") or 0)
+
+        if not type:
+            return None
+        else:
+            response = {
+                "type": type,
+                "total_free_days": count,
+            }
+
+        return response
 
     async def set_redis_counts(self, total_records, processed_records, added_rates_count):
         errors_count = processed_records - added_rates_count

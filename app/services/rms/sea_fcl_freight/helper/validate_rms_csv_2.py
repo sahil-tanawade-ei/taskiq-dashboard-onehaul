@@ -103,6 +103,8 @@ class ValidateRmsCsv2:
         await self._validate_services(row)
         await self._validate_movement_via_location(row)
         self._validate_trip_type(row)
+        await self._validate_storage_free_days(row, "origin")
+        await self._validate_storage_free_days(row, "destination")
 
         row["added_services"] = list(set(self.added_services))
         row["disabled_services"] = list(set(self.disabled_services))
@@ -202,7 +204,7 @@ class ValidateRmsCsv2:
             f'destination-{ServiceType.HAULAGE_FREIGHT.value}-l1',
             f'destination-{ServiceType.HAULAGE_FREIGHT.value}-l2'
         ]
-        
+
         for service in self.added_services:
             if service in haulage_services:
                 disabled_services.append(service)
@@ -1191,8 +1193,9 @@ class ValidateRmsCsv2:
                     self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l{leg}")
                     self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l{leg}")
 
-
     def _validate_haulage_service(self, row: dict, service_name):
+        if service_name not in self.added_services:
+            return
         keys = service_name.split('-')
         leg = keys[2]
         location_number = leg[-1]
@@ -1244,3 +1247,33 @@ class ValidateRmsCsv2:
                                             message=f"Trip type is not required for {applicability} {leg_type} this transportation mode.",
                                             suggestions=None)
                         continue
+
+    async def _validate_storage_free_days(self, row, applicability: str) -> None:
+        free_days_data = row.get(f"{applicability}_storage_free_days") or {}
+
+        total_free_days_input = free_days_data.get("total_free_days", {}).get("user_input")
+
+        are_free_days_required = ((row.get(f"{applicability}_location1") or {}).get("user_input") or
+                                  (row.get(f"{applicability}_location1") or {}).get("id") or
+                                  (row.get(f"{applicability}_location2") or {}).get("id") or
+                                  (row.get(f"{applicability}_location2") or {}).get("id")
+                                  )
+
+        validated_free_days_data = {
+            "type": {"user_input": None},
+            "total_free_days": {"user_input": None}
+        }
+
+        if are_free_days_required:
+            validated_free_days_data['type'] = { "user_input": SeaFclFreightRateFreeDaysType.COMBINED.value }
+
+            if total_free_days_input and not isinstance(total_free_days_input, int):
+                self._add_nested_data_error(data = validated_free_days_data.get('total_free_days'), value = total_free_days_input, message="Total free days must be a number.", suggestions=None)
+
+            elif not total_free_days_input:
+                self._add_nested_data_error(data = validated_free_days_data.get('total_free_days'), value = total_free_days_input, message="Total free days is required.", suggestions=None)
+
+            else:
+                validated_free_days_data['total_free_days'] = { "user_input": total_free_days_input }
+
+        row[f"{applicability}_storage_free_days"] = validated_free_days_data
