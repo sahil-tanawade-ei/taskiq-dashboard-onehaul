@@ -76,6 +76,24 @@ class MarginSlab(PrimaryDbBaseModel):
             raise AppValidationError(f"For slab_type '{self.slab_type}', {key} must be None.")
         return value
 
+    @validates("margin_min_value")
+    def validate_margin_min_value(self, key, value: float | None) -> float | None:
+        if self.margin_type == MarginSlabMarginType.PERCENTAGE.value:
+            if value is None or value <= 0:
+                raise AppValidationError(f"Margin value min must be greater than 0 for margin type '{self.margin_type}'.")
+
+        return value
+
+    @validates("margin_max_value")
+    def validate_margin_max_value(self, key, value: float | None) -> float | None:
+        if self.margin_type == MarginSlabMarginType.PERCENTAGE.value:
+            if value is None or value <= 0:
+                raise AppValidationError(f"Margin value max must be greater than 0 for margin type '{self.margin_type}'.")
+
+            if value <= self.margin_min_value:
+                raise AppValidationError(f"Margin value max must be greater than margin value min for margin type '{self.margin_type}'.")
+        return value
+
     def _validate_slab_limits_flat(self) -> None:
         """
         Validate slab limits for flat slab type.
