@@ -17,6 +17,15 @@ class MarginApplicability(Enum):
     FALLBACK = "fallback"
 
 
+# Margin priority order - higher priority first
+# Change the sequence here to change the priority order
+MARGIN_APPLICABILITY_PRIORITY = [
+    MarginApplicability.OVERRIDE,
+    MarginApplicability.CUSTOM,
+    MarginApplicability.FALLBACK,
+]
+
+
 class MarginState(Enum):
     DRAFT = "draft"
     ACTIVE = "active"
@@ -46,7 +55,7 @@ class MarginSlabState(Enum):
 
 class MarginSlabType(Enum):
     FLAT = "flat"
-    SLAB = "slab"
+    TIERED = "tiered"
 
 
 class MarginSlabUnit(Enum):
