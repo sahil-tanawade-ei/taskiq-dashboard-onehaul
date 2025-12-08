@@ -59,15 +59,21 @@ class AssignTenantUserRoles(AsyncBaseCommand):
                 await self.tenant_user_role_repo.deactivate_tenant_user_role(tenant_user_role=role)
 
     async def _create_missing_roles(self, tenant_user, config, requested_entities: set):
+        base_payload = {
+            "tenant_user_id": tenant_user.id,
+            "user_id": tenant_user.user_id,
+            "platform_mode": self.request_dto.platform_mode,
+            "oh_role_id": config.oh_role_id
+        }
+
+        if not requested_entities:
+            create_dto = CreateTenantUserRoleRequest.model_validate(base_payload)
+            await CreateTenantUserRole(request_dto=create_dto, db_session=self.db_session).run()
+            return
+
         for entity_id in requested_entities:
             create_dto = CreateTenantUserRoleRequest.model_validate(
-                {
-                    "tenant_user_id": tenant_user.id,
-                    "user_id": tenant_user.user_id,
-                    "platform_mode": self.request_dto.platform_mode,
-                    "tenant_entity_id": entity_id,
-                    "oh_role_id": config.oh_role_id,
-                }
+                {**base_payload, "tenant_entity_id": entity_id}
             )
 
             await CreateTenantUserRole(request_dto=create_dto, db_session=self.db_session).run()
