@@ -783,6 +783,7 @@ class ValidateRmsCsv2:
                 is_value = item.get('value', {}).get('user_input')
 
                 if not is_value and code not in mandatory_codes:
+                    self.clean_included_line_items(item)
                     continue
 
                 if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
@@ -997,52 +998,17 @@ class ValidateRmsCsv2:
             data["source"]['rate_source_type'][
                 'user_input'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value if is_manual_source else SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
 
-    def validate_included_line_items(self, item) -> None:
-        value_data = item.get('value')
+    def clean_included_line_items(self, item) -> None:
+        currency_data = {'user_input': None}
 
-        if not value_data:
-            value_data = {'user_input': None}
-            item['value'] = value_data
+        value_data = {'user_input': None}
 
-        value_input = value_data.get('user_input')
+        unit_data = {'user_input': None}
+        item['unit'] = unit_data
+        item['currency'] = currency_data
+        item['value'] = value_data
 
-        value_input = self.clean_user_input(value_input)
 
-        if value_input:
-            value_input = self._add_nested_data_error(data=item.get('value'), value=value_input, message=
-            "Already included in freight, value must be empty.",
-                                                      suggestions=None)
-            item['value'] = value_input
-
-        currency_data = item.get('currency')
-
-        if not currency_data:
-            currency_data = {'user_input': None}
-            item['currency'] = currency_data
-
-        currency_input = currency_data.get('user_input')
-
-        currency_input = self.clean_user_input(currency_input)
-
-        if currency_input:
-            currency = self._add_nested_data_error(data=item.get('currency'), value=currency_input,
-                                                   message="Already included in freight, currency must be empty.",
-                                                   suggestions=None)
-            item['currency'] = currency
-
-        unit_data = item.get('unit')
-
-        if not unit_data:
-            unit_data = {'user_input': None}
-            item['unit'] = unit_data
-
-        unit_user_input = unit_data.get('user_input')
-        unit_user_input = self.clean_user_input(unit_user_input)
-
-        if not unit_user_input:
-            unit = self._add_nested_data_error(data=unit_data, value="", message="unit is required.",
-                                               suggestions=None)
-            item['unit'] = unit
 
     async def validate_mandatory_line_items(self, item) -> None:
         unit_data = item.get('unit')
@@ -1277,3 +1243,50 @@ class ValidateRmsCsv2:
                 validated_free_days_data['total_free_days'] = { "user_input": total_free_days_input }
 
         row[f"{applicability}_storage_free_days"] = validated_free_days_data
+
+    def validate_included_line_items(self, item) -> None:
+        value_data = item.get('value')
+
+        if not value_data:
+            value_data = {'user_input': None}
+            item['value'] = value_data
+
+        value_input = value_data.get('user_input')
+
+        value_input = self.clean_user_input(value_input)
+
+        if value_input:
+            value_input = self._add_nested_data_error(data=item.get('value'), value=value_input, message=
+            "Already included in freight, value must be empty.",
+                                                      suggestions=None)
+            item['value'] = value_input
+
+        currency_data = item.get('currency')
+
+        if not currency_data:
+            currency_data = {'user_input': None}
+            item['currency'] = currency_data
+
+        currency_input = currency_data.get('user_input')
+
+        currency_input = self.clean_user_input(currency_input)
+
+        if currency_input:
+            currency = self._add_nested_data_error(data=item.get('currency'), value=currency_input,
+                                                   message="Already included in freight, currency must be empty.",
+                                                   suggestions=None)
+            item['currency'] = currency
+
+        unit_data = item.get('unit')
+
+        if not unit_data:
+            unit_data = {'user_input': None}
+            item['unit'] = unit_data
+
+        unit_user_input = unit_data.get('user_input')
+        unit_user_input = self.clean_user_input(unit_user_input)
+
+        if not unit_user_input:
+            unit = self._add_nested_data_error(data=unit_data, value="", message="unit is required.",
+                                               suggestions=None)
+            item['unit'] = unit
