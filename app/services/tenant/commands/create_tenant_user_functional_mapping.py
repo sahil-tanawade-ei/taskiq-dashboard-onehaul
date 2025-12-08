@@ -5,6 +5,8 @@ from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.repositories.tenant_entity_branch_repository import (
     TenantEntityBranchRepository,
 )
+from app.core.redis_cache import redis_cache
+
 from app.services.tenant.repositories.tenant_user_functional_mapping_repository import (
     TenantUserFunctionalMappingRepository,
 )
@@ -46,6 +48,8 @@ class CreateTenantUserFunctionalMapping(AsyncBaseCommand):
             create_dto.tenant_entity_branch_id = branch.id
 
 
+
+
         functional_mapping = await self.functional_mapping_repo.create_tenant_user_functional_mapping(
             create_dto=create_dto
         )
@@ -54,5 +58,8 @@ class CreateTenantUserFunctionalMapping(AsyncBaseCommand):
             raise AppValidationError("Failed to create tenant user functional mapping.")
 
         await self.tenant_user_repo.mark_onboarding_completed(tenant_user)
+
+        cached_key_prefix = f"user:{tenant_user.user_id}:"
+        await redis_cache.flush_by_prefix(cached_key_prefix)
 
         return CreateTenantUserFunctionalMappingResponse.model_validate(functional_mapping)
