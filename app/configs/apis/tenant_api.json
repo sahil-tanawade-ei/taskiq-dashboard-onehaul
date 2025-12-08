@@ -362,5 +362,15 @@
         "allowed": true
       }
     }
+  },
+  "get_tenant_user_roles": {
+    "method": "GET",
+    "description": "Get Tenant User Roles",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }
