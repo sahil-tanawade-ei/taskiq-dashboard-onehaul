@@ -50,5 +50,11 @@
     "access_type": "private",
     "skip_totp_authentication": true,
     "allowed_all_platform_modes": true
+  },
+  "list_resource_roles": {
+    "method": "POST",
+    "description": "List Resource Roles",
+    "access_type": "private",
+    "allowed_all_platform_modes": true
   }
 }
