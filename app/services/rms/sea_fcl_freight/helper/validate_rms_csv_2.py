@@ -182,13 +182,46 @@ class ValidateRmsCsv2:
         if user_input not in possible_types:
             user_input = FuzzyMatcher(possible_types).get_best_match(user_input)
 
+
         if user_input not in possible_types:
-            free_day_type = self._add_nested_data_error(data=row[key].get("type"), value=user_input,
+            free_day_type = self._add_nested_data_error(data={}, value=user_input,
                                                         message="Invalid free days type",
                                                         suggestions=possible_types)
             row[key]['type'] = free_day_type
+            return
+
+        if user_input == SeaFclFreightRateFreeDaysType.COMBINED.value:
+            free_days = {
+                "type": {"user_input": SeaFclFreightRateFreeDaysType.COMBINED.value},
+                "total_free_days": free_days.get('total_free_days'),
+            }
+
+        if user_input == SeaFclFreightRateFreeDaysType.SPLIT.value:
+            detention_free_days_data = free_days.get('detention_free_days') or {}
+            detention_free_days = detention_free_days_data.get('user_input')
+
+            if not detention_free_days:
+                self._add_nested_data_error(data=detention_free_days_data, value=None,
+                                            message="Detention free days is required for split free days type.",
+                                            suggestions=None)
+
+            demurrage_free_days_data = free_days.get("demurrage_free_days") or {}
+            demurrage_free_days = demurrage_free_days_data.get("user_input")
+
+            if not demurrage_free_days:
+                self._add_nested_data_error(data=demurrage_free_days_data, value=None,
+                                            message="demurrage free days is required for split free days type.",
+                                            suggestions=None)
+            free_days = {
+                "type": {"user_input": SeaFclFreightRateFreeDaysType.SPLIT.value},
+                "total_free_days": {"user_input": None},
+            }
+
+            free_days['demurrage_free_days'] = demurrage_free_days_data
+            free_days['detention_free_days'] = detention_free_days_data
 
         row[key] = free_days
+
 
     def set_added_services(self, row: dict[str, Any]) -> None:
         added_services = row.get("added_services")
@@ -617,9 +650,7 @@ class ValidateRmsCsv2:
             return
 
         if movement_type == SeaFclFreightRateMovementType.DIRECT.value and val:
-            self._add_row_error(row=row, key=key, value=val,
-                                message="Movement via ports should be empty in case of direct shipment.",
-                                suggestions=None)
+            row[key] = {'user_input': None}
             return
 
         filters = {
@@ -1208,9 +1239,7 @@ class ValidateRmsCsv2:
                                             suggestions=None)
                 else:
                     if trip_type_input:
-                        self._add_row_error(row=row, key=trip_type_key, value=trip_type_input,
-                                            message=f"Trip type is not required for {applicability} {leg_type} this transportation mode.",
-                                            suggestions=None)
+                        row[trip_type_key] = {"user_input": None}
                         continue
 
     async def _validate_storage_free_days(self, row, applicability: str) -> None:
@@ -1240,7 +1269,11 @@ class ValidateRmsCsv2:
 
             else:
                 validated_free_days_data['total_free_days'] = { "user_input": total_free_days_input }
-
+        else:
+            validated_free_days_data = {
+                "type": {"user_input": None},
+                "total_free_days": {"user_input": None}
+            }
         row[f"{applicability}_storage_free_days"] = validated_free_days_data
 
     def validate_included_line_items(self, item) -> None:
