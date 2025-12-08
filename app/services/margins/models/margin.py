@@ -32,6 +32,8 @@ class Margin(PrimaryDbBaseModel):
             f"<Margin(id={self.id}, service_type='{self.service_type}', "
             f"margin_type='{self.margin_type}', margin_applicability='{self.margin_applicability}', "
             f"state='{self.state}, rate_type='{self.rate_type}')>"
+            f"rate_owning_tenant_entity_ids='{self.rate_owning_tenant_entity_ids}')>"
+            f"added_by_user_id='{self.added_by_user_id}')>"
         )
 
     @validates("service_type")
@@ -57,7 +59,7 @@ class Margin(PrimaryDbBaseModel):
         if value not in MarginState._value2member_map_:
             raise AppValidationError(f"State {value} is not valid")
         return value
-    
+
     @validates("added_by_user_id")
     def validate_added_by_user_id(self, key, value: int) -> int:
         if value is None:

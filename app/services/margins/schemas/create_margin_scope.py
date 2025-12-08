@@ -1,5 +1,6 @@
+from email import message
 from app.extensions.base_schema import BaseSchema
-from app.services.margins.schemas.margin import MarginCreate, MarginRead
+from app.services.margins.schemas.margin import MarginCreate
 
 
 class CreateMarginScopeRequest(MarginCreate):
@@ -8,5 +9,5 @@ class CreateMarginScopeRequest(MarginCreate):
 
 class CreateMarginScopeResponse(BaseSchema):
     id: int
-    margin: MarginRead
+    message: str
 

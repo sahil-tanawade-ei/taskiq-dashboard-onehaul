@@ -16,6 +16,6 @@ async def update_margin_scope(request: Request, request_dto: UpdateMarginScopeRe
 
     async with transaction(db_session):
         command = UpdateMarginScope(request_dto=request_dto, db_session=db_session)
-        margin_read = await command.execute()
-        return UpdateMarginScopeResponse(margin=margin_read)
+        response = await command.execute()
+        return response
 

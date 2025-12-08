@@ -16,6 +16,6 @@ async def deactivate_margin(request: Request, request_dto: DeactivateMarginReque
 
     async with transaction(db_session):
         command = DeactivateMargin(request_dto=request_dto, db_session=db_session)
-        margin_read = await command.execute()
-        return DeactivateMarginResponse(margin=margin_read)
+        response = await command.execute()
+        return response
 

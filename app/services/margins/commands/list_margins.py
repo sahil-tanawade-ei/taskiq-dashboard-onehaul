@@ -5,7 +5,7 @@ from sqlalchemy.orm import selectinload
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.models.margin import Margin
-from app.services.margins.schemas.margin import MarginRead
+from app.services.margins.schemas.margin import MarginReadSummary
 from app.services.margins.schemas.list_margins import ListMarginsRequestDto, ListMarginsResponseDto, DirectFilterFields, IndirectFilterFields
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.users.schemas.user_schema import UserReadSummary
@@ -59,7 +59,14 @@ class ListMargins(AsyncBaseCommand):
 
         margin_data = []
         for margin in margins:
-            margin_dict = MarginRead.model_validate(margin).to_dict(exclude={"rate_owning_tenant_entity_ids"})
+            margin_dict = {
+                "id": margin.id,
+                "service_type": margin.service_type,
+                "margin_type": margin.margin_type,
+                "margin_applicability": margin.margin_applicability,
+                "rate_type": margin.rate_type,
+                "state": margin.state,
+            }
 
             if margin.rate_owning_tenant_entity_ids:
                 margin_dict["rate_owning_tenant_entities"] = [
@@ -73,9 +80,9 @@ class ListMargins(AsyncBaseCommand):
             if margin.added_by_user:
                 margin_dict["added_by_user"] = UserReadSummary.model_validate(margin.added_by_user).to_dict()
             else:
-                margin_dict["added_by_user"] = None
+                margin_dict["added_by_user"] = {}
 
-            margin_data.append(MarginRead.model_validate(margin_dict))
+            margin_data.append(MarginReadSummary.model_validate(margin_dict))
 
         return ListMarginsResponseDto(
             data = margin_data,

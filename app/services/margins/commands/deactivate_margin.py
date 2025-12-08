@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy.orm import selectinload
 
 from app.constants.enums.margin_enums import MarginState
 from app.core.error_handler import AppDatabaseError
@@ -12,8 +13,7 @@ from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.repositories.margin_attribute_repository import MarginAttributeRepository
 from app.services.margins.repositories.margin_attribute_value_repository import MarginAttributeValueRepository
 from app.services.margins.repositories.margin_slab_repository import MarginSlabRepository
-from app.services.margins.schemas.margin import MarginRead
-from app.services.margins.schemas.deactivate_margin import DeactivateMarginRequest
+from app.services.margins.schemas.deactivate_margin import DeactivateMarginRequest, DeactivateMarginResponse
 from app.constants.enums.margin_enums import MarginAttributeState, MarginAttributeValueState, MarginSlabState
 from app.core.error_handler import AppValidationError
 
@@ -26,8 +26,10 @@ class DeactivateMargin(AsyncBaseCommand):
         self.margin_attribute_value_repo = MarginAttributeValueRepository(db_session)
         self.margin_slab_repo = MarginSlabRepository(db_session)
 
-    async def execute(self) -> MarginRead:
-        margin = await self.margin_repo.find_by_id(self.request_dto.margin_id)
+    async def execute(self) -> DeactivateMarginResponse:
+        query = select(Margin).where(Margin.id == self.request_dto.margin_id)
+        result = await self.db_session.execute(query)
+        margin = result.scalar_one_or_none()
 
         if not margin:
             raise AppDatabaseError(
@@ -74,5 +76,6 @@ class DeactivateMargin(AsyncBaseCommand):
             for margin_slab in margin_slabs:
                 await self.margin_slab_repo.mark_as_discontinued(margin_slab=margin_slab)
 
-        return MarginRead.model_validate(updated_margin)
+
+        return DeactivateMarginResponse(id=updated_margin.id, message="Margin deactivated successfully")
 

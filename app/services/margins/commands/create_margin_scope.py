@@ -1,9 +1,11 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.margins.repositories.margin_repository import MarginRepository
-from app.services.margins.schemas.margin import MarginCreate, MarginRead
+from app.services.margins.schemas.margin import MarginCreate
+from app.services.margins.schemas.create_margin_scope import CreateMarginScopeResponse
 from starlette.requests import Request
 
 
@@ -14,7 +16,7 @@ class CreateMarginScope(AsyncBaseCommand):
         self.margin_repo = MarginRepository(db_session)
         self.current_user = request.state.current_user
 
-    async def execute(self) -> MarginRead:
+    async def execute(self):
         margin_create_dto = MarginCreate.model_validate({
             **self.request_dto.to_dict(),
             "added_by_user_id": self.current_user['id']
@@ -28,6 +30,7 @@ class CreateMarginScope(AsyncBaseCommand):
             rate_owning_tenant_entity_ids=margin_create_dto.rate_owning_tenant_entity_ids
         )
 
+
         if existing_margin:
             raise AppValidationError(
                 message="Margin already exists for this scope",
@@ -38,9 +41,11 @@ class CreateMarginScope(AsyncBaseCommand):
                     "margin_applicability": existing_margin.margin_applicability,
                     "rate_type": existing_margin.rate_type,
                     "rate_owning_tenant_entity_ids": existing_margin.rate_owning_tenant_entity_ids,
+                    "state": existing_margin.state,
                 }
             )
 
         created_margin = await self.margin_repo.create_margin(margin_create_dto)
 
-        return MarginRead.model_validate(created_margin)
+        return CreateMarginScopeResponse(id=created_margin.id, message="Margin scope created successfully")
+

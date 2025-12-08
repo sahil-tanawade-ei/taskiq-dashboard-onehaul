@@ -27,13 +27,18 @@ class MarginCreate(BaseMargin):
     pass
 
 
-class MarginRead(BaseSchema):
+class MarginRead(BaseMargin):
+    id: int
+    state: MarginState
+
+
+class MarginReadSummary(BaseSchema):
     id: int
     service_type: ServiceType
     margin_type: MarginType
     margin_applicability: MarginApplicability
-    rate_owning_tenant_entities: list[RateOwningEntity] | None = None
-    rate_type: str | None = None
+    rate_type: str | None = None  
     state: MarginState
     added_by_user: UserReadSummary | None = None
+    rate_owning_tenant_entities: list[RateOwningEntity] | None = None
 

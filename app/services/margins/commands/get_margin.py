@@ -55,10 +55,17 @@ class GetMargin(AsyncBaseCommand):
         if not margin:
             raise AppDatabaseError(message="Margin not found", details={"id": self.request_dto.id})
 
-        margin_read = MarginRead.model_validate(margin)
+        margin_dict = {
+            "id": margin.id,
+            "service_type": margin.service_type,
+            "margin_type": margin.margin_type,
+            "margin_applicability": margin.margin_applicability,
+            "rate_type": margin.rate_type,
+            "state": margin.state,
+        }
 
         margin_attributes_with_details = []
-        
+
         for attribute in margin.margin_attributes:
             attribute_value = None
             if attribute.margin_attribute_value:
@@ -108,13 +115,12 @@ class GetMargin(AsyncBaseCommand):
             margin_attribute_with_details = MarginAttributeWithDetails.model_validate(attribute_dict)
             margin_attributes_with_details.append(margin_attribute_with_details)
 
-        margin_dict = margin_read.to_dict(exclude={"rate_owning_tenant_entity_ids"})
         margin_dict["margin_attributes"] = margin_attributes_with_details
 
         if margin.added_by_user:
             margin_dict["added_by_user"] = UserReadSummary.model_validate(margin.added_by_user).to_dict()
         else:
-            margin_dict["added_by_user"] = None
+            margin_dict["added_by_user"] = {}
 
         if margin.rate_owning_tenant_entity_ids:
             entity_query = select(TenantEntity).where(

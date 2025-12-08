@@ -9,4 +9,5 @@ router = MarginAPIRouter()
 @router.post("/list_margins", response_model=ListMarginsResponseDto)
 async def list_margins(request: Request, request_dto: ListMarginsRequestDto):
     db_session = request.state.db_session
-    return await ListMargins(request_dto=request_dto, db_session=db_session).execute()
+    response = await ListMargins(request_dto=request_dto, db_session=db_session).execute()
+    return response

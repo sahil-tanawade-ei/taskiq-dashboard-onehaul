@@ -1,5 +1,4 @@
 from app.extensions.base_schema import BaseSchema
-from app.services.margins.schemas.margin import MarginRead
 
 
 class UpdateMarginScopeRequest(BaseSchema):
@@ -9,5 +8,6 @@ class UpdateMarginScopeRequest(BaseSchema):
 
 
 class UpdateMarginScopeResponse(BaseSchema):
-    margin: MarginRead
+    id: int
+    message: str
 
