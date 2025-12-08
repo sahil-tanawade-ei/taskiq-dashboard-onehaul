@@ -788,7 +788,7 @@ class ValidateRmsCsv2:
 
                 if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                     data['payment_term'] = {'user_input': None}
-                    self.validate_included_line_items(item)
+                    self.clean_included_line_items(item)
                 else:
                     await self.validate_mandatory_line_items(item)
 
@@ -1007,7 +1007,6 @@ class ValidateRmsCsv2:
         item['unit'] = unit_data
         item['currency'] = currency_data
         item['value'] = value_data
-
 
 
     async def validate_mandatory_line_items(self, item) -> None:
