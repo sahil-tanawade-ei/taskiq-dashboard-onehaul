@@ -91,7 +91,7 @@ class MarginSlab(PrimaryDbBaseModel):
             other_limit = getattr(self, "slab_lower_limit", None)
 
         # Validate based on slab_type
-        if slab_type == MarginSlabType.TIERED.value:  # tiered/slab type
+        if slab_type == MarginSlabType.TIER.value:  # tiered/slab type
             if value is None:
                 raise AppValidationError(
                     f"For slab_type '{slab_type}', both slab_lower_limit and slab_upper_limit must be present. "
@@ -126,7 +126,7 @@ class MarginSlab(PrimaryDbBaseModel):
         lower_limit = self.slab_lower_limit
         upper_limit = self.slab_upper_limit
 
-        if slab_type == MarginSlabType.TIERED.value:  # tiered/slab type
+        if slab_type == MarginSlabType.TIER.value:  # tiered/slab type
             if lower_limit is None or upper_limit is None:
                 raise AppValidationError(
                     f"For slab_type '{slab_type}', both slab_lower_limit and slab_upper_limit must be present. "

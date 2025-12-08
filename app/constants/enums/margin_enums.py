@@ -55,7 +55,7 @@ class MarginSlabState(Enum):
 
 class MarginSlabType(Enum):
     FLAT = "flat"
-    TIERED = "tiered"
+    TIER = "tier"
 
 
 class MarginSlabUnit(Enum):
