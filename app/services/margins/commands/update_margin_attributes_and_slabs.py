@@ -13,6 +13,9 @@ from app.services.margins.schemas.margin_attribute_value import MarginAttributeV
 from app.services.margins.schemas.margin_slab import MarginSlabCreate, MarginSlabRead
 from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
 from app.services.margins.schemas.update_margin_attributes_and_slabs import UpdateMarginAttributesAndSlabsRequest, UpdateMarginAttributesAndSlabsResponse
+from app.constants.enums.margin_enums import ValueStructure
+from app.services.margins.schemas.margin_slab import ValidateSlabsDataTiered
+from app.core.error_handler import AppValidationError
 
 
 class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
@@ -60,6 +63,13 @@ class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
 
             # Mark all existing slabs as inactive in one query
             await self.margin_slab_repo.bulk_update_slabs_inactive(self.request_dto.margin_attribute_id)
+
+            if slabs_data is None or len(slabs_data) == 0:
+                raise AppValidationError(f"Slabs data is required for Margin Attributes.")
+
+            # Validate slabs data for tiered slabs:
+            if self.request_dto.margin_attribute_value.value_structure == ValueStructure.TIERED.value:
+                ValidateSlabsDataTiered(slabs_data=slabs_data)
 
             # Create new slabs
             if slabs_data:

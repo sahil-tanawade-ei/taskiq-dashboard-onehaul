@@ -12,6 +12,6 @@ async def create_margin_attributes_and_slabs(request: Request, request_dto: Crea
     db_session = request.state.db_session
     async with transaction(db_session):
         command = CreateMarginAttributesAndSlabs(request_dto=request_dto, db_session=db_session)
-        margin_attributes_read = await command.execute()
-        return CreateMarginAttributesAndSlabsResponse(margin_attributes=margin_attributes_read)
+        response = await command.execute()
+        return response
 

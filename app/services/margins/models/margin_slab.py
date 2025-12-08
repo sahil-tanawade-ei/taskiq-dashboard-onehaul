@@ -66,86 +66,29 @@ class MarginSlab(PrimaryDbBaseModel):
         return value
 
     @validates("slab_lower_limit", "slab_upper_limit")
-    def validate_slab_limits(self, key, value: int | None) -> int | None:
+    def validate_slab_limits_flat(self, key, value: int | None) -> int | None:
         """
         Validate slab limits based on slab_type:
-        - If slab_type is 'slab' (tiered): both lower_limit and upper_limit must be present
-        - If slab_type is 'flat': both lower_limit and upper_limit must be None
-        - When both are present, lower_limit must be less than upper_limit
+        - If slab_type is 'flat': {key} must be None
         """
-        # Get the current slab_type value (might be set before limits)
-        slab_type = getattr(self, "slab_type", None)
-        
-        # If slab_type is not set yet, we can't validate - skip validation
-        if slab_type is None:
-            return value
-        
-        # Check if this is lower_limit or upper_limit
-        is_lower = key == "slab_lower_limit"
-        is_upper = key == "slab_upper_limit"
-        
-        # Get the other limit value
-        if is_lower:
-            other_limit = getattr(self, "slab_upper_limit", None)
-        else:
-            other_limit = getattr(self, "slab_lower_limit", None)
 
-        # Validate based on slab_type
-        if slab_type == MarginSlabType.TIER.value:  # tiered/slab type
-            if value is None:
-                raise AppValidationError(
-                    f"For slab_type '{slab_type}', both slab_lower_limit and slab_upper_limit must be present. "
-                    f"{key} cannot be None."
-                )
-            # If both limits are now set, validate lower < upper
-            if is_lower and other_limit is not None:
-                if value >= other_limit:
-                    raise AppValidationError(
-                        f"slab_lower_limit ({value}) must be less than slab_upper_limit ({other_limit})"
-                    )
-            elif is_upper and other_limit is not None:
-                if other_limit >= value:
-                    raise AppValidationError(
-                        f"slab_lower_limit ({other_limit}) must be less than slab_upper_limit ({value})"
-                    )
-        elif slab_type == MarginSlabType.FLAT.value:  # flat type
-            if value is not None:
-                raise AppValidationError(
-                    f"For slab_type '{slab_type}', both slab_lower_limit and slab_upper_limit must be None. "
-                    f"{key} cannot have a value."
-                )
-        
+        if self.slab_type == MarginSlabType.FLAT.value and value is not None:
+            raise AppValidationError(f"For slab_type '{self.slab_type}', {key} must be None.")
         return value
 
-    def _validate_slab_limits_complete(self) -> None:
+    def _validate_slab_limits_flat(self) -> None:
         """
-        Complete validation of slab limits after all fields are set.
-        This ensures the final state is valid regardless of the order fields were set.
+        Validate slab limits for flat slab type.
         """
-        slab_type = self.slab_type
-        lower_limit = self.slab_lower_limit
-        upper_limit = self.slab_upper_limit
-
-        if slab_type == MarginSlabType.TIER.value:  # tiered/slab type
-            if lower_limit is None or upper_limit is None:
-                raise AppValidationError(
-                    f"For slab_type '{slab_type}', both slab_lower_limit and slab_upper_limit must be present. "
-                    f"Current values: slab_lower_limit={lower_limit}, slab_upper_limit={upper_limit}"
-                )
-            if lower_limit >= upper_limit:
-                raise AppValidationError(
-                    f"slab_lower_limit ({lower_limit}) must be less than slab_upper_limit ({upper_limit})"
-                )
-        elif slab_type == MarginSlabType.FLAT.value:  # flat type
-            if lower_limit is not None or upper_limit is not None:
-                raise AppValidationError(
-                    f"For slab_type '{slab_type}', both slab_lower_limit and slab_upper_limit must be None. "
-                    f"Current values: slab_lower_limit={lower_limit}, slab_upper_limit={upper_limit}"
-                )
+        if self.slab_type == MarginSlabType.FLAT.value:
+            if self.slab_lower_limit is not None:
+                raise AppValidationError(f"For slab_type '{self.slab_type}', slab_lower_limit must be None.")
+            if self.slab_upper_limit is not None:
+                raise AppValidationError(f"For slab_type '{self.slab_type}', slab_upper_limit must be None.")
 
 
 @event.listens_for(MarginSlab, "before_insert")
 @event.listens_for(MarginSlab, "before_update")
-def validate_margin_slab_limits(mapper, connection, target):
+def validate_margin_slab_limits_flat(mapper, connection, target):
     """Validate slab limits before insert or update."""
-    target._validate_slab_limits_complete()
+    target._validate_slab_limits_flat()
