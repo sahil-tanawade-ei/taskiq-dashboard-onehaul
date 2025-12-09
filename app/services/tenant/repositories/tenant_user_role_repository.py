@@ -1,5 +1,8 @@
+from typing import Any
+
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
 
 from app.constants.enums.tenant_enums import TenantUserRoleState
 from app.core.error_handler import AppDatabaseError
@@ -38,3 +41,13 @@ class TenantUserRoleRepository(BaseRepository):
             return TenantUserRoleRead.model_validate(tenant_user_role)
         except SQLAlchemyError as e:
             raise AppDatabaseError(details={"tenant_user_role": "Failed to deactivate tenant user role."}) from e
+
+    async def fetch_active_roles(self, filters: dict[str, Any]) -> list[TenantUserRoleRead]:
+        query = select(TenantUserRole).where(TenantUserRole.state == TenantUserRoleState.ACTIVE.value)
+
+        for field, value in filters.items():
+            query = query.where(getattr(TenantUserRole, field) == value)
+
+        tenant_user_roles = await self.execute_query(query=query)
+
+        return [TenantUserRoleRead.model_validate(role) for role in tenant_user_roles]

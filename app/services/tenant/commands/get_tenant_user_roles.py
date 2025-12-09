@@ -2,6 +2,7 @@ from collections import defaultdict
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.global_enums import MaxPageLimit
 from app.constants.enums.tenant_enums import TenantUserRoleState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -59,7 +60,7 @@ class GetTenantUserRoles(AsyncBaseCommand):
 
         command = ListResourceRoles(
             db_session=self.db_session,
-            request_dto={"filters": {"id": role_ids}},
+            request_dto={"filters": {"id": role_ids}, "page_limit": MaxPageLimit.MAX.value},
         )
         roles_details = await command.run()
 
