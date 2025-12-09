@@ -60,19 +60,16 @@ class ListTenantEntitiesForMargins(AsyncBaseCommand):
             rate_owning_tenant_entity_ids=tenant_entity_ids
         )
 
-        existing_margin_ids = [margin.id for margin in existing_margins]
+        existing_tenant_entity_ids = set(entity_id for margin in existing_margins for entity_id in margin.rate_owning_tenant_entity_ids)
 
         enriched_data = []
         for entity in tenant_entities_response.data:
             entity_id = entity.get("id")
-            
-            existing_margin = entity_id in existing_margin_ids
-
-            enriched_entity = {
+            existing_margin = entity_id in existing_tenant_entity_ids
+            enriched_data.append({
                 **entity,
                 "margin_exists": existing_margin
-            }
-            enriched_data.append(enriched_entity)
+            })
 
         return ListTenantEntitiesForMarginsResponseDto(
             data=enriched_data,
