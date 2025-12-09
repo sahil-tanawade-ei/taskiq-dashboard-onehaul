@@ -30,25 +30,23 @@ class CreateMarginScope(AsyncBaseCommand):
             "added_by_user_id": self.current_user['id']
         })
 
-        existing_margin = await self.margin_repo.find_existing_margin_by_scope(
+        existing_margins = await self.margin_repo.find_existing_margin_by_scope(
             margin_type=margin_create_dto.margin_type,
             service_type=margin_create_dto.service_type,
             margin_applicability=margin_create_dto.margin_applicability,
             rate_type=margin_create_dto.rate_type,
             rate_owning_tenant_entity_ids=margin_create_dto.rate_owning_tenant_entity_ids
-        ).first()
+        )
 
-        if existing_margin:
+        if existing_margins and len(existing_margins) > 0:
             raise AppValidationError(
                 message="Margin already exists for this scope",
                 details={
-                    "margin_id": existing_margin.id,
-                    "margin_type": existing_margin.margin_type,
-                    "service_type": existing_margin.service_type,
-                    "margin_applicability": existing_margin.margin_applicability,
-                    "rate_type": existing_margin.rate_type,
-                    "rate_owning_tenant_entity_ids": existing_margin.rate_owning_tenant_entity_ids,
-                    "state": existing_margin.state,
+                    "margin_type": self.request_dto.margin_type,
+                    "service_type": self.request_dto.service_type,
+                    "margin_applicability": self.request_dto.margin_applicability,
+                    "rate_type": self.request_dto.rate_type,
+                    "rate_owning_tenant_entity_ids": self.request_dto.rate_owning_tenant_entity_ids
                 }
             )
 
