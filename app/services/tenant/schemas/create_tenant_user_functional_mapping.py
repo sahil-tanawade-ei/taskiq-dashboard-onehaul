@@ -3,6 +3,11 @@ from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
 from app.extensions.base_schema import BaseSchema
 
 
+class RequestTenantUserRole(BaseSchema):
+    reporting_manager_id: int
+    oh_role_id: int
+
+
 class CreateTenantUserFunctionalMappingRequest(BaseSchema):
     tenant_user_id: int
     platform_mode: PlatformModes = PlatformModes.LOGISTICS
@@ -10,6 +15,7 @@ class CreateTenantUserFunctionalMappingRequest(BaseSchema):
     tenant_id: int | None = None
     tenant_product_unit_id: int | None = None
     tenant_entity_branch_id: int | None = None
+    tenant_user_roles: list[RequestTenantUserRole] | None = None
     state: TenantUserFunctionalMappingState = TenantUserFunctionalMappingState.ACTIVE
 
 

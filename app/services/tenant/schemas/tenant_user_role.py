@@ -11,6 +11,7 @@ class BaseTenantUserRole(BaseSchema):
     tenant_entity_id: int | None = None
     tenant_entity_branch_id: int | None = None
     oh_role_id: int
+    reporting_manager_id: int | None = None
 
 
 class TenantUserRoleCreate(BaseTenantUserRole):
@@ -21,6 +22,6 @@ class TenantUserRoleRead(BaseTenantUserRole):
     id: int
     state: TenantUserRoleState
 
+
 class TenantUserRoleReadSummary(BaseSchema):
     id: int
-
