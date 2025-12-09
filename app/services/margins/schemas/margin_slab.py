@@ -141,7 +141,7 @@ class ValidateSlabsDataTiered(BaseSchema):
             "errors_count": errors_count
         }
 
-        if error_messages:
+        if errors_count > 0:
             raise AppValidationError(errors)
 
         return self
