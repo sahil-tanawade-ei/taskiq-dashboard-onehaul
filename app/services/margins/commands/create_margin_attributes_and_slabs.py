@@ -41,8 +41,8 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
                 create_value_dto = MarginAttributeValueCreate.model_validate(value_dict)
                 created_margin_attribute_value = await self.margin_attribute_value_repo.create_margin_attribute_value(create_value_dto)
 
-                if slabs_data is None or len(slabs_data) == 0:
-                    raise AppValidationError(f"Slabs data is required for Margin Attributes.")
+                if slabs_data is None or len(slabs_data) <= 1:
+                    raise AppValidationError(f"At least 2 slabs are required for Margin Attributes.")
 
                 # Validate slabs data for tiered slabs:
                 if margin_attribute_data.margin_attribute_value.value_structure == ValueStructure.TIERED.value:
