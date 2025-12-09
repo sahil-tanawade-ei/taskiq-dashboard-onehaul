@@ -12,6 +12,7 @@ class BaseTenantUserRole(BaseSchema):
     tenant_entity_branch_id: int | None = None
     oh_role_id: int
     reporting_manager_id: int | None = None
+    oh_role_data_scope: str | None = None
 
 
 class TenantUserRoleCreate(BaseTenantUserRole):
