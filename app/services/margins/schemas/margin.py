@@ -6,6 +6,7 @@ from app.constants.enums.margin_enums import (
 from utility_app.constants.enums.global_enums import ServiceType
 from app.extensions.base_schema import BaseSchema
 from app.services.users.schemas.user_schema import UserReadSummary
+from datetime import datetime
 
 
 class RateOwningEntity(BaseSchema):
@@ -42,5 +43,6 @@ class MarginReadSummary(BaseSchema):
     state: MarginState
     added_by_user: UserReadSummary | None = None
     rate_owning_tenant_entities: list[RateOwningEntity] | None = None
+    created_at: datetime | None = None
     all_entities_selected: bool = False
 

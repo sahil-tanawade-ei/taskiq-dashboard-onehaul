@@ -68,6 +68,7 @@ class ListMargins(AsyncBaseCommand):
                 "rate_type": margin.rate_type,
                 "state": margin.state,
                 "all_entities_selected": margin.all_entities_selected,
+                "created_at": margin.created_at,
             }
 
             if margin.rate_owning_tenant_entity_ids and not margin.all_entities_selected:
