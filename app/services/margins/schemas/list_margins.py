@@ -12,7 +12,6 @@ class ListMarginsResponseDto(BaseListResponseDto):
 
 
 class DirectFilterFields(BaseSchema):
-    id: int | list[int] | None = None
     service_type: ServiceType | list[ServiceType] | None = None
     margin_type: MarginType | list[MarginType] | None = None
     margin_applicability: MarginApplicability | list[MarginApplicability] | None = None
@@ -22,7 +21,7 @@ class DirectFilterFields(BaseSchema):
 
 
 class IndirectFilterFields(BaseSchema):
-    pass
+    id: int | list[int] | None = None
 
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
@@ -30,6 +29,6 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
 
 
 class ListMarginsRequestDto(BaseListRequestDto):
-    filters: DirectFilterFields | None = None
+    filters: AllowedFilterFields | None = None
     sort_by: str | None = None
     sort_order: str | None = None

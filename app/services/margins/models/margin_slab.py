@@ -27,6 +27,7 @@ class MarginSlab(PrimaryDbBaseModel):
     tenant_currency: Mapped[str] = mapped_column(String, nullable=False)
     tenant_currency_id: Mapped[int] = mapped_column(ForeignKey("tenant_currencies.id"), nullable=False)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    slab_level: Mapped[int] = mapped_column(Integer, nullable=False)
 
     # Relationships
     margin_attribute: Mapped["MarginAttribute"] = relationship("MarginAttribute", back_populates="margin_slabs")
@@ -40,7 +41,7 @@ class MarginSlab(PrimaryDbBaseModel):
             f"margin_value='{self.margin_value}', margin_min_value='{self.margin_min_value}', margin_max_value='{self.margin_max_value}'",
             f"tenant_currency='{self.tenant_currency}', tenant_currency_id={self.tenant_currency_id}, state='{self.state}')>"
         )
-
+    
     @validates("slab_type")
     def validate_slab_type(self, key, value: str) -> str:
         if value not in MarginSlabType._value2member_map_:
@@ -92,6 +93,12 @@ class MarginSlab(PrimaryDbBaseModel):
 
             if value <= self.margin_min_value:
                 raise AppValidationError(f"Margin value max must be greater than margin value min for margin type '{self.margin_type}'.")
+        return value
+
+    @validates("slab_level")
+    def validate_slab_level(self, key, value: int) -> int:
+        if value <= 0:
+            raise AppValidationError(f"Slab level {value} must be greater than 0.")
         return value
 
     def _validate_slab_limits_flat(self) -> None:

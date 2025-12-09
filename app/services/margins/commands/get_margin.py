@@ -62,6 +62,7 @@ class GetMargin(AsyncBaseCommand):
             "margin_applicability": margin.margin_applicability,
             "rate_type": margin.rate_type,
             "state": margin.state,
+            "all_entities_selected": margin.all_entities_selected,
         }
 
         margin_attributes_with_details = []
@@ -86,6 +87,7 @@ class GetMargin(AsyncBaseCommand):
                     "tenant_currency": slab.tenant_currency,  # This is now the string column value
                     "tenant_currency_id": slab.tenant_currency_id,
                     "state": slab.state,
+                    "slab_level": slab.slab_level,
                 }
 
                 if slab.tenant_currency_obj:
@@ -122,7 +124,7 @@ class GetMargin(AsyncBaseCommand):
         else:
             margin_dict["added_by_user"] = {}
 
-        if margin.rate_owning_tenant_entity_ids:
+        if margin.rate_owning_tenant_entity_ids and not margin.all_entities_selected:
             entity_query = select(TenantEntity).where(
                 TenantEntity.id.in_(margin.rate_owning_tenant_entity_ids)
             )

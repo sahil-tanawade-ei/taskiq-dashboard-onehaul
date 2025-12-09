@@ -43,9 +43,10 @@ class ListMargins(AsyncBaseCommand):
 
         margins = await self.margin_repo.execute_query(query=query)
 
+        # Collect entity IDs only from margins that don't have all_entities_selected = True
         all_entity_ids = set()
         for margin in margins:
-            if margin.rate_owning_tenant_entity_ids:
+            if margin.rate_owning_tenant_entity_ids and not margin.all_entities_selected:
                 all_entity_ids.update(margin.rate_owning_tenant_entity_ids)
 
         entity_id_to_name = {}
@@ -66,9 +67,10 @@ class ListMargins(AsyncBaseCommand):
                 "margin_applicability": margin.margin_applicability,
                 "rate_type": margin.rate_type,
                 "state": margin.state,
+                "all_entities_selected": margin.all_entities_selected,
             }
 
-            if margin.rate_owning_tenant_entity_ids:
+            if margin.rate_owning_tenant_entity_ids and not margin.all_entities_selected:
                 margin_dict["rate_owning_tenant_entities"] = [
                     {"id": entity_id, "name": entity_id_to_name.get(entity_id)}
                     for entity_id in margin.rate_owning_tenant_entity_ids

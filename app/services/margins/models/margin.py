@@ -1,4 +1,4 @@
-from sqlalchemy import ARRAY, ForeignKey, Integer, String
+from sqlalchemy import ARRAY, Boolean, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.margin_enums import (
@@ -22,6 +22,7 @@ class Margin(PrimaryDbBaseModel):
     rate_type: Mapped[str] = mapped_column(String, nullable=False)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
     added_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    all_entities_selected: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
 
     # Relationships
     margin_attributes: Mapped[list["MarginAttribute"]] = relationship("MarginAttribute", back_populates="margin")

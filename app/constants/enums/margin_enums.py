@@ -103,3 +103,7 @@ class ApplicableServices(Enum):
 class DistributionMethod(Enum):
     EQUAL = "equal"
     WEIGHTED = "weighted"
+
+
+class RateType(Enum):
+    GENERAL = "general"

@@ -1,12 +1,11 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import or_, and_
+from sqlalchemy import or_, and_, Select, cast, Integer, String
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.margins.models.margin import Margin
 from app.services.margins.schemas.margin import MarginCreate, MarginRead, MarginState
-
 
 class MarginRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
@@ -42,7 +41,7 @@ class MarginRepository(BaseRepository):
             Margin.service_type == service_type,
             Margin.margin_applicability == margin_applicability,
             Margin.rate_type == rate_type,
-            Margin.state == MarginState.ACTIVE.value or Margin.state == MarginState.DRAFT.value
+            Margin.state == MarginState.ACTIVE.value
         ]
 
         overlap_conditions = [Margin.rate_owning_tenant_entity_ids.any(entity_id) for entity_id in rate_owning_tenant_entity_ids]
@@ -50,4 +49,10 @@ class MarginRepository(BaseRepository):
 
         query = select(Margin).where(and_(*conditions))
         result = await self.db_session.execute(query)
-        return result.scalars().first()
+        return result.scalars().all()
+
+    @staticmethod
+    def apply_id_filter(query: Select, id: int | str) -> Select:
+        if id:
+            return query.where(cast(Margin.id, String).ilike(f"%{id}%"))
+        return query

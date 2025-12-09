@@ -78,5 +78,15 @@
                 "allowed": true
             }
         }
+    },
+    "list_tenant_entities_for_margins": {
+        "method": "POST",
+        "description": "List tenant entities for margins",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
     }
 }
