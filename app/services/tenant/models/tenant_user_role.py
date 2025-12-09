@@ -27,6 +27,7 @@ class TenantUserRole(PrimaryDbBaseModel):
     reporting_manager_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
 
     oh_role_id: Mapped[int] = mapped_column(nullable=False)
+    oh_role_data_scope: Mapped[str] = mapped_column(nullable=True)
     state: Mapped[str] = mapped_column(nullable=False, index=True)
 
     tenant_product_seat: Mapped["TenantProductSeat"] = relationship(
