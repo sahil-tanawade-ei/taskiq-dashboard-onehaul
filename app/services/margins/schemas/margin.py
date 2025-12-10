@@ -23,6 +23,7 @@ class BaseMargin(BaseSchema):
     state: MarginState = MarginState.DRAFT
     added_by_user_id: int | None = None
     all_entities_selected: bool = False
+    is_default: bool = False
 
 
 class MarginCreate(BaseMargin):
@@ -45,4 +46,5 @@ class MarginReadSummary(BaseSchema):
     rate_owning_tenant_entities: list[RateOwningEntity] | None = None
     created_at: datetime | None = None
     all_entities_selected: bool = False
+    is_default: bool = False
 
