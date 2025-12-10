@@ -8,11 +8,11 @@ from app.services.margins.repositories.margin_attribute_value_repository import 
 from app.services.margins.repositories.margin_slab_repository import MarginSlabRepository
 from app.services.margins.schemas.margin_attribute import MarginAttributeCreate
 from app.services.margins.schemas.margin_attribute_value import MarginAttributeValueCreate
-from app.services.margins.schemas.margin_slab import MarginSlabCreate, ValidateSlabsDataTiered
+from app.services.margins.schemas.margin_slab import MarginSlabCreate
 from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
 from app.services.margins.schemas.create_margin_attributes_and_slabs import CreateMarginAttributesAndSlabsRequest, CreateMarginAttributesAndSlabsResponse
 from app.core.error_handler import AppValidationError
-from app.constants.enums.margin_enums import ValueStructure
+
 
 class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
     def __init__(self, request_dto: CreateMarginAttributesAndSlabsRequest, db_session: AsyncSession):
@@ -33,27 +33,23 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
             
             created_margin_attribute_value = None
             created_slabs = []
-            if margin_attribute_data.margin_attribute_value:
-                slabs_data = margin_attribute_data.margin_attribute_value.margin_slabs
 
-                value_dict = margin_attribute_data.margin_attribute_value.to_dict(exclude={"margin_slabs"})
-                value_dict["margin_attribute_id"] = created_margin_attribute.id
-                create_value_dto = MarginAttributeValueCreate.model_validate(value_dict)
-                created_margin_attribute_value = await self.margin_attribute_value_repo.create_margin_attribute_value(create_value_dto)
+            slabs_data = margin_attribute_data.margin_attribute_value.margin_slabs
 
-                if slabs_data is None or len(slabs_data) <= 1:
-                    raise AppValidationError(f"At least 2 slabs are required for Margin Attributes.")
+            value_dict = margin_attribute_data.margin_attribute_value.to_dict(exclude={"margin_slabs"})
+            value_dict["margin_attribute_id"] = created_margin_attribute.id
+            create_value_dto = MarginAttributeValueCreate.model_validate(value_dict)
+            created_margin_attribute_value = await self.margin_attribute_value_repo.create_margin_attribute_value(create_value_dto)
 
-                # Validate slabs data for tiered slabs:
-                if margin_attribute_data.margin_attribute_value.value_structure == ValueStructure.TIERED.value:
-                    ValidateSlabsDataTiered(slabs_data=slabs_data)
+            if slabs_data is None or len(slabs_data) <= 1:
+                raise AppValidationError(f"At least 2 slabs are required for Margin Attributes.")
 
-                for slab_data in slabs_data:
-                    slab_dict = slab_data.to_dict()
-                    slab_dict["margin_attribute_id"] = created_margin_attribute.id
-                    create_slab_dto = MarginSlabCreate.model_validate(slab_dict)
-                    created_slab = await self.margin_slab_repo.create_margin_slab(create_slab_dto)
-                    created_slabs.append(created_slab)
+            for slab_data in slabs_data:
+                slab_dict = slab_data.to_dict()
+                slab_dict["margin_attribute_id"] = created_margin_attribute.id
+                create_slab_dto = MarginSlabCreate.model_validate(slab_dict)
+                created_slab = await self.margin_slab_repo.create_margin_slab(create_slab_dto)
+                created_slabs.append(created_slab)
             
             attribute_dict = {
                 "id": created_margin_attribute.id,

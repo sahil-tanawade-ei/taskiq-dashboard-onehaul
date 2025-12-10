@@ -9,12 +9,10 @@ from app.services.margins.models.margin_slab import MarginSlab
 from app.services.margins.repositories.margin_attribute_repository import MarginAttributeRepository
 from app.services.margins.repositories.margin_attribute_value_repository import MarginAttributeValueRepository
 from app.services.margins.repositories.margin_slab_repository import MarginSlabRepository
-from app.services.margins.schemas.margin_attribute_value import MarginAttributeValueCreate, MarginAttributeValueRead, MarginAttributeValueUpdate
-from app.services.margins.schemas.margin_slab import MarginSlabCreate, MarginSlabRead
+from app.services.margins.schemas.margin_attribute_value import MarginAttributeValueUpdate
+from app.services.margins.schemas.margin_slab import MarginSlabCreate
 from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
-from app.services.margins.schemas.update_margin_attributes_and_slabs import UpdateMarginAttributesAndSlabsRequest, UpdateMarginAttributesAndSlabsResponse
-from app.constants.enums.margin_enums import ValueStructure
-from app.services.margins.schemas.margin_slab import ValidateSlabsDataTiered
+from app.services.margins.schemas.update_margin_attributes_and_slabs import UpdateMarginAttributesAndSlabsRequest
 from app.core.error_handler import AppValidationError
 
 
@@ -66,10 +64,6 @@ class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
 
             if slabs_data is None or len(slabs_data) <= 1:
                 raise AppValidationError(f"At least 2 slabs are required for Margin Attributes.")
-
-            # Validate slabs data for tiered slabs:
-            if self.request_dto.margin_attribute_value.value_structure == ValueStructure.TIERED.value:
-                ValidateSlabsDataTiered(slabs_data=slabs_data)
 
             # Create new slabs
             if slabs_data:
