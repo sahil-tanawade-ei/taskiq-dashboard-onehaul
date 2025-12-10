@@ -88,5 +88,15 @@
                 "allowed": true
             }
         }
+    },
+    "validate_slabs_data": {
+        "method": "POST",
+        "description": "Validate slabs data",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
     }
 }
