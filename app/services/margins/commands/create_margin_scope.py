@@ -7,8 +7,6 @@ from app.extensions.base_command import AsyncBaseCommand
 from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.schemas.margin import MarginCreate
 from app.services.margins.schemas.create_margin_scope import CreateMarginScopeResponse
-from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
-from app.services.tenant.models.tenant_entity import TenantEntity
 from starlette.requests import Request
 
 
@@ -17,13 +15,11 @@ class CreateMarginScope(AsyncBaseCommand):
         super().__init__(db_session)
         self.request_dto = request_dto
         self.margin_repo = MarginRepository(db_session)
-        self.tenant_entity_repo = TenantEntityRepository(db_session)
         self.current_user = request.state.current_user
 
     async def execute(self):
         if self.request_dto.all_entities_selected:
-            tenant_entities = await self.tenant_entity_repo.find_all_entities()
-            self.request_dto.rate_owning_tenant_entity_ids = [tenant_entity.id for tenant_entity in tenant_entities]
+            self.request_dto.rate_owning_tenant_entity_ids = []
 
         margin_create_dto = MarginCreate.model_validate({
             **self.request_dto.to_dict(),

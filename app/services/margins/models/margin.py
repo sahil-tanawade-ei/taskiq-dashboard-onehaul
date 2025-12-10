@@ -64,13 +64,21 @@ class Margin(PrimaryDbBaseModel):
 
     @validates("added_by_user_id")
     def validate_added_by_user_id(self, key, value: int) -> int:
-        if value is None:
+        if value is None or value == 0:
             raise AppValidationError("added_by_user_id is required")
         return value
 
     @validates("rate_owning_tenant_entity_ids")
-    def validate_rate_owning_tenant_entity_ids(self, key, value: list[int] | None) -> list[int] | None:
-        if value is not None and len(value) == 0:
-            raise AppValidationError("rate_owning_tenant_entity_ids cannot be an empty array. It must contain at least one entity ID or be None.")
+    def validate_rate_owning_tenant_entity_ids(self, key, value: list[int]) -> list[int]:
+        if self.margin_type == MarginType.GENERAL.value and len(value) == 0:
+            raise AppValidationError("rate_owning_tenant_entity_ids is required for general margin type")
+
+        if self.margin_type == MarginType.GENERAL.value and len(value) > 1:
+            raise AppValidationError("rate_owning_tenant_entity_ids must contain only one entity for general margin type")
         return value
 
+    @validates("all_entities_selected")
+    def validate_all_entities_selected(self, key, value: bool) -> bool:
+        if self.margin_type == MarginType.GENERAL.value and value:
+            raise AppValidationError("all_entities_selected must be false for general margin type")
+        return value

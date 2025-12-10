@@ -6,7 +6,6 @@ from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.margins.models.margin import Margin
 from app.services.margins.schemas.margin import MarginCreate, MarginRead, MarginState
-from app.constants.enums.margin_enums import MarginApplicability
 
 class MarginRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
@@ -42,11 +41,9 @@ class MarginRepository(BaseRepository):
             Margin.service_type == service_type,
             Margin.margin_applicability == margin_applicability,
             Margin.rate_type == rate_type,
-            Margin.state == MarginState.ACTIVE.value
+            Margin.state == MarginState.ACTIVE.value,
+            Margin.all_entities_selected == False
         ]
-
-        if margin_applicability == MarginApplicability.FALLBACK.value:
-            conditions.append(Margin.is_default == False)
 
         overlap_conditions = [Margin.rate_owning_tenant_entity_ids.any(entity_id) for entity_id in rate_owning_tenant_entity_ids]
         conditions.append(or_(*overlap_conditions))
