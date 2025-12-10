@@ -12,6 +12,7 @@ from app.services.margins.schemas.margin_slab import MarginSlabCreate
 from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
 from app.services.margins.schemas.create_margin_attributes_and_slabs import CreateMarginAttributesAndSlabsRequest, CreateMarginAttributesAndSlabsResponse
 from app.core.error_handler import AppValidationError
+from app.constants.enums.margin_enums import ValueStructure
 
 
 class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
@@ -41,7 +42,7 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
             create_value_dto = MarginAttributeValueCreate.model_validate(value_dict)
             created_margin_attribute_value = await self.margin_attribute_value_repo.create_margin_attribute_value(create_value_dto)
 
-            if slabs_data is None or len(slabs_data) <= 1:
+            if (margin_attribute_data.margin_attribute_value.value_structure == ValueStructure.TIERED.value) and (slabs_data is None or len(slabs_data) <= 1):
                 raise AppValidationError(f"At least 2 slabs are required for Margin Attributes.")
 
             for slab_data in slabs_data:

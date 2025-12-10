@@ -14,7 +14,7 @@ class MarginAttributeValueWithSlabs(BaseMarginAttributeValue):
 
 
 class MarginAttributeCreate(BaseMarginAttribute):
-    margin_attribute_value: MarginAttributeValueWithSlabs
+    margin_attribute_value: MarginAttributeValueWithSlabs | None = None
 
 
 class MarginAttributeRead(BaseMarginAttribute):
