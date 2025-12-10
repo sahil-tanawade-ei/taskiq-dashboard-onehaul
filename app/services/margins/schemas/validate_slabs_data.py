@@ -52,4 +52,5 @@ class SlabOutputData(BaseSchema):
 class ValidateSlabsDataResponse(BaseSchema):
     slabs_input_data: list[SlabOutputData]
     slabs_payload_data: list[SlabPayloadData]
+    errors_count: int
 

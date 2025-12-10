@@ -68,6 +68,7 @@ def _build_field_dict(slab_data: SlabInputData, key: str, value: Any, error_mess
 async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: AsyncSession) -> tuple[list[SlabInputData], list[SlabPayloadData]]:
     result = []
     payload = []
+    errors_count = 0
     
     for slab_data in slabs_data:
         # Extract and cast values from nested objects
@@ -190,10 +191,13 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
             "currency": currency,
         }
 
+        if any([level_error_message, lower_limit_error_message, upper_limit_error_message, unit_error_message, margin_value_error_message, margin_min_value_error_message, margin_max_value_error_message, currency_error_message]):
+            errors_count += 1
+
         payload.append(slab_payload)
         result.append(result_slab)
 
-    return result, payload
+    return result, payload, errors_count
 
 
 class ValidateSlabsData(AsyncBaseCommand):
@@ -202,6 +206,6 @@ class ValidateSlabsData(AsyncBaseCommand):
         self.request_dto = request_dto
     
     async def execute(self) -> ValidateSlabsDataResponse:
-        validated_slabs_data, validated_slabs_payload = await ValidateSlabsDataTiered(slabs_data=self.request_dto.slabs_input_data, db_session=self.db_session)
-        return ValidateSlabsDataResponse(slabs_input_data=validated_slabs_data, slabs_payload_data=validated_slabs_payload)
+        validated_slabs_data, validated_slabs_payload, errors_count = await ValidateSlabsDataTiered(slabs_data=self.request_dto.slabs_input_data, db_session=self.db_session)
+        return ValidateSlabsDataResponse(slabs_input_data=validated_slabs_data, slabs_payload_data=validated_slabs_payload, errors_count=errors_count)
 
