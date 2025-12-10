@@ -16,7 +16,6 @@ class SlabInputData(BaseSchema):
     margin_min_value: SlabField | float | None = None
     margin_max_value: SlabField | float | None = None
     currency: SlabField | str | int | None = None
-    _errors: SlabField | None = None
 
 
 class ValidateSlabsDataRequest(BaseSchema):

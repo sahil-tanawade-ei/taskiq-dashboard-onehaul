@@ -167,13 +167,6 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
         margin_min_value_dict = _build_field_dict(slab_data, "margin_min_value", margin_min_value, margin_min_value_error_message)
         margin_max_value_dict = _build_field_dict(slab_data, "margin_max_value", margin_max_value, margin_max_value_error_message)
         currency_value_dict = _build_field_dict(slab_data, "currency", currency, currency_error_message)
-
-        # Get _errors from Pydantic model
-        errors = getattr(slab_data, "_errors", None)
-        if errors is None or (isinstance(errors, SlabField) and errors.user_input is None):
-            errors = {}
-        elif isinstance(errors, SlabField):
-            errors = errors.user_input or {}
         
         result_slab = {
             "slab": level_value_dict,
@@ -184,7 +177,6 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
             "margin_min_value": margin_min_value_dict,
             "margin_max_value": margin_max_value_dict,
             "currency": currency_value_dict,
-            "_errors": errors
         }
 
         slab_payload = {
