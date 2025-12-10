@@ -45,6 +45,7 @@ class ImportCommoditiesFromUtility(AsyncBaseCommand):
     async def _import_utility_commodities(self,
                                           commodities: list[dict[str, Any]]) -> ImportCommoditiesFromUtilityResponse:
         for commodity in commodities:
+            commodity["id"] = commodity["id"]
             commodity["utility_commodity_id"] = commodity["id"]
             dto = CreateTenantCommodityRequest.model_validate(commodity)
             await CreateTenantCommodity(request_dto=dto, db_session=self.db_session).run()

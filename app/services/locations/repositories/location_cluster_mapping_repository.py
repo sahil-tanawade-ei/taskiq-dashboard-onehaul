@@ -50,8 +50,8 @@ class LocationClusterMappingRepository(BaseRepository):
             TenantLocationMapping.object_id == object_id,
             TenantLocationMapping.child_location_id.in_(child_ids)
         )
-        res = await self.execute_query(q)
-        return {r for r, in res}
+        res = await self.execute_all(q)
+        return set(res)
 
     async def update_mapping_status(self, cluster_id, location_id):
         await self.db_session.execute(
