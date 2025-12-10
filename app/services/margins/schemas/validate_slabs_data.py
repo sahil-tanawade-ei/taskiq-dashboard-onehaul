@@ -2,20 +2,20 @@ from typing import Any
 from app.extensions.base_schema import BaseSchema
 
 
-class SlabField(BaseSchema):
+class SlabInputField(BaseSchema):
     user_input: Any
-    error_message: str | None = None
+    # error_message: str | None = None
 
 
 class SlabInputData(BaseSchema):
-    slab: SlabField | int | None = None
-    lower_limit: SlabField | int | None = None
-    upper_limit: SlabField | int | None = None
-    unit: SlabField | str | None = None
-    margin_value: SlabField | float | None = None
-    margin_min_value: SlabField | float | None = None
-    margin_max_value: SlabField | float | None = None
-    currency: SlabField | str | int | None = None
+    slab: SlabInputField | int | None = None
+    lower_limit: SlabInputField | int | None = None
+    upper_limit: SlabInputField | int | None = None
+    unit: SlabInputField | str | None = None
+    margin_value: SlabInputField | float | None = None
+    margin_min_value: SlabInputField | float | None = None
+    margin_max_value: SlabInputField | float | None = None
+    currency: SlabInputField | str | int | None = None
 
 
 class ValidateSlabsDataRequest(BaseSchema):
@@ -33,7 +33,23 @@ class SlabPayloadData(BaseSchema):
     currency: str
 
 
+class SlabOutputField(BaseSchema):
+    user_input: Any
+    error_message: str | None = None
+
+
+class SlabOutputData(BaseSchema):
+    slab: SlabOutputField | int | None = None
+    lower_limit: SlabOutputField | int | None = None
+    upper_limit: SlabOutputField | int | None = None
+    unit: SlabOutputField | str | None = None
+    margin_value: SlabOutputField | float | None = None
+    margin_min_value: SlabOutputField | float | None = None
+    margin_max_value: SlabOutputField | float | None = None
+    currency: SlabOutputField | str | int | None = None
+
+
 class ValidateSlabsDataResponse(BaseSchema):
-    slabs_input_data: list[SlabInputData]
+    slabs_input_data: list[SlabOutputData]
     slabs_payload_data: list[SlabPayloadData]
 
