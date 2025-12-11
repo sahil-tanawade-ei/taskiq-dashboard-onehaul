@@ -15,6 +15,7 @@ from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
 from app.services.margins.schemas.update_margin_attributes_and_slabs import UpdateMarginAttributesAndSlabsRequest
 from app.core.error_handler import AppValidationError
 from app.constants.enums.margin_enums import ValueStructure, MarginSlabType, MarginSlabMarginType
+from app.constants.enums.margin_enums import ValueExpression
 
 
 class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
@@ -74,9 +75,9 @@ class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
             elif self.request_dto.margin_attribute_value.value_structure == ValueStructure.FLAT.value:
                 slab_type = MarginSlabType.FLAT.value
 
-            if self.request_dto.margin_attribute_value.margin_type == MarginSlabMarginType.PERCENTAGE.value:
+            if self.request_dto.margin_attribute_value.value_expression == ValueExpression.PERCENTAGE.value:
                 margin_type = MarginSlabMarginType.PERCENTAGE.value
-            elif self.request_dto.margin_attribute_value.margin_type == MarginSlabMarginType.ABSOLUTE.value:
+            elif self.request_dto.margin_attribute_value.value_expression == ValueExpression.ABSOLUTE_VALUE.value:
                 margin_type = MarginSlabMarginType.ABSOLUTE.value
 
             # Create new slabs

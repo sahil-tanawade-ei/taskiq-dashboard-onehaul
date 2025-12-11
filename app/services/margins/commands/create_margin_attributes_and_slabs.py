@@ -14,6 +14,7 @@ from app.services.margins.schemas.create_margin_attributes_and_slabs import Crea
 from app.core.error_handler import AppValidationError
 from app.constants.enums.margin_enums import ValueStructure
 from app.constants.enums.margin_enums import MarginSlabType, MarginSlabMarginType
+from app.constants.enums.margin_enums import ValueExpression
 
 
 class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
@@ -54,10 +55,10 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
             elif margin_attribute_data.margin_attribute_value.value_structure == ValueStructure.FLAT.value:
                 slab_type = MarginSlabType.FLAT.value
 
-            if margin_attribute_data.margin_attribute_value.margin_type == MarginSlabMarginType.PERCENTAGE.value:
+            if margin_attribute_data.margin_attribute_value.value_expression == ValueExpression.PERCENTAGE.value:
                 margin_type = MarginSlabMarginType.PERCENTAGE.value
-            elif margin_attribute_data.margin_attribute_value.margin_type == MarginSlabMarginType.ABSOLUTE.value:
-                margin_type = MarginSlabMarginType.ABSOLUTE.value
+            elif margin_attribute_data.margin_attribute_value.value_expression == ValueExpression.ABSOLUTE_VALUE.value:
+                margin_type = MarginSlabMarginType.ABSOLUTE_VALUE.value
 
             for slab_data in slabs_data:
                 slab_dict = slab_data.to_dict()

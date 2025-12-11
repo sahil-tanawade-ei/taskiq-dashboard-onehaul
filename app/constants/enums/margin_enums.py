@@ -66,7 +66,7 @@ class MarginSlabUnit(Enum):
 
 class MarginSlabMarginType(Enum):
     PERCENTAGE = "percentage"
-    ABSOLUTE = "absolute"
+    ABSOLUTE_VALUE = "absolute_value"
 
 
 class MarginRuleSource(Enum):
