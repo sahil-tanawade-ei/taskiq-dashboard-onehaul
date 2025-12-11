@@ -24,11 +24,23 @@ class BaseMarginSlab(BaseSchema):
     slab_level: int
 
 
-class CreateMarginSlabRequest(BaseMarginSlab):
+class BaseMarginSlabRequest(BaseSchema):
+    slab_unit: MarginSlabUnit | None = None
+    slab_lower_limit: int | None = None
+    slab_upper_limit: int | None = None
+    margin_value: float
+    margin_min_value: float | None = None
+    margin_max_value: float | None = None
+    tenant_currency: str
+    tenant_currency_id: int
+    slab_level: int
+
+
+class CreateMarginSlabRequest(BaseMarginSlabRequest):
     pass
 
 
-class UpdateMarginSlabRequest(BaseMarginSlab):
+class UpdateMarginSlabRequest(BaseMarginSlabRequest):
     pass
 
 
