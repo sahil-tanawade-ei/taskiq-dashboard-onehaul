@@ -14,6 +14,7 @@ from app.services.margins.schemas.margin_slab import MarginSlabCreate
 from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
 from app.services.margins.schemas.update_margin_attributes_and_slabs import UpdateMarginAttributesAndSlabsRequest
 from app.core.error_handler import AppValidationError
+from app.constants.enums.margin_enums import ValueStructure, MarginSlabType, MarginSlabMarginType
 
 
 class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
@@ -65,10 +66,25 @@ class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
             if slabs_data is None or len(slabs_data) <= 1:
                 raise AppValidationError(f"At least 2 slabs are required for Margin Attributes.")
 
+            slab_type = None
+            margin_type = None
+
+            if self.request_dto.margin_attribute_value.value_structure == ValueStructure.TIERED.value:
+                slab_type = MarginSlabType.TIER.value
+            elif self.request_dto.margin_attribute_value.value_structure == ValueStructure.FLAT.value:
+                slab_type = MarginSlabType.FLAT.value
+
+            if self.request_dto.margin_attribute_value.margin_type == MarginSlabMarginType.PERCENTAGE.value:
+                margin_type = MarginSlabMarginType.PERCENTAGE.value
+            elif self.request_dto.margin_attribute_value.margin_type == MarginSlabMarginType.ABSOLUTE.value:
+                margin_type = MarginSlabMarginType.ABSOLUTE.value
+
             # Create new slabs
             if slabs_data:
                 for slab_data in slabs_data:
                     slab_dict = slab_data.to_dict()
+                    slab_dict["slab_type"] = slab_type
+                    slab_dict["margin_type"] = margin_type
                     slab_dict["margin_attribute_id"] = self.request_dto.margin_attribute_id
                     create_slab_dto = MarginSlabCreate.model_validate(slab_dict)
                     created_slab = await self.margin_slab_repo.create_margin_slab(create_slab_dto)
