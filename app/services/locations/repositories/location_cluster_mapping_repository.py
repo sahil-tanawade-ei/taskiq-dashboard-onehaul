@@ -46,12 +46,14 @@ class LocationClusterMappingRepository(BaseRepository):
     async def get_existing_child_ids(self, object_id: int, child_ids: list[int]) -> set[int]:
         if not child_ids:
             return set()
+
         q = select(TenantLocationMapping.child_location_id).where(
             TenantLocationMapping.object_id == object_id,
-            TenantLocationMapping.child_location_id.in_(child_ids)
+            TenantLocationMapping.child_location_id.in_(child_ids),
         )
-        res = await self.execute_all(q)
-        return set(res)
+
+        res = await self.execute_query(q)
+        return {int(r) for r in res if r is not None}
 
     async def update_mapping_status(self, cluster_id, location_id):
         await self.db_session.execute(
