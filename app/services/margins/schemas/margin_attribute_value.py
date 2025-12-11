@@ -32,6 +32,7 @@ class MarginAttributeValueCreate(BaseMarginAttributeValue):
 
 
 class MarginAttributeValueUpdate(BaseSchema):
+    id: int
     value_structure: ValueStructure | None = None
     tier_basis: TierBasis | None = None
     value_expression: ValueExpression | None = None
