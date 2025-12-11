@@ -245,10 +245,12 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         services: list[BulkSeaFclFreightRateService] = []
         services_data = row.get("services", {})
         added_services = row.get("added_services") or []
+        self.set_haulage_services(services_data)
 
         for service_name, service_data in services_data.items():
-
             definition = self.SERVICE_DEFINITIONS.get(service_name.lower())
+
+
             if not service_name in added_services:
                 continue
 
@@ -289,7 +291,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             transportation_mode = None
 
             if transportation_mode_key:
-                transportation_mode = row.get(transportation_mode_key, {}).get("user_input")
+                transportation_mode = ( row.get(transportation_mode_key) or {}).get("user_input")
 
             service_dto = BulkSeaFclFreightRateService(
                 service_type=definition["service_type"],
@@ -499,3 +501,12 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     trip_types[trip_type_key] = (row.get(trip_type_key) or {}).get("user_input")
 
         return trip_types
+
+    def set_haulage_services(self, services_data: dict[str, Any]) -> None:
+        service_types = list(services_data.keys())
+
+        if not "origin-haulage_fcl_freight-l1" in service_types and "origin-haulage_fcl_freight-l2" in service_types:
+            services_data["origin-haulage_fcl_freight-l1"] = services_data.pop("origin-haulage_fcl_freight-l2")
+
+        if not "destination-haulage_fcl_freight-l1" in service_types and "destination-haulage_fcl_freight-l2" in service_types:
+            services_data["destination-haulage_fcl_freight-l1"] = services_data.pop("destination-haulage_fcl_freight-l2")
