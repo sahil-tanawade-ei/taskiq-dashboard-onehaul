@@ -18,6 +18,10 @@ class CreateMarginScope(AsyncBaseCommand):
         self.current_user = request.state.current_user
 
     async def execute(self):
+        # For all entities selected, set the rate owning tenant entity ids to an empty list
+        if self.request_dto.all_entities_selected:
+            self.request_dto.rate_owning_tenant_entity_ids = []
+
         margin_create_dto = MarginCreate.model_validate({
             **self.request_dto.to_dict(),
             "added_by_user_id": self.current_user['id']
