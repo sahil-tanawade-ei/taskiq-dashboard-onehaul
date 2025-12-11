@@ -1,5 +1,6 @@
 from typing import Any
 from app.extensions.base_schema import BaseSchema
+from pydantic import Field
 
 
 class SlabInputField(BaseSchema):
@@ -19,7 +20,7 @@ class SlabInputData(BaseSchema):
 
 
 class ValidateSlabsDataRequest(BaseSchema):
-    slabs_input_data: list[SlabInputData]
+    slabs_input_data: list[SlabInputData] = Field(min_length=2)
 
 
 class SlabPayloadData(BaseSchema):
