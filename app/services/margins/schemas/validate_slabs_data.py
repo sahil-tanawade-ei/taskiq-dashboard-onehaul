@@ -8,14 +8,14 @@ class SlabInputField(BaseSchema):
 
 
 class SlabInputData(BaseSchema):
-    slab: SlabInputField | int | None = None
-    lower_limit: SlabInputField | int | None = None
-    upper_limit: SlabInputField | int | None = None
+    slab: SlabInputField | str | int | None = None
+    lower_limit: SlabInputField | str | int | None = None
+    upper_limit: SlabInputField | str | int | None = None
     unit: SlabInputField | str | None = None
-    margin_value: SlabInputField | float | None = None
-    margin_min_value: SlabInputField | float | None = None
-    margin_max_value: SlabInputField | float | None = None
-    currency: SlabInputField | str | int | None = None
+    margin_value: SlabInputField | str | float | None = None
+    margin_min_value: SlabInputField | str | float | None = None
+    margin_max_value: SlabInputField | str | float | None = None
+    currency: SlabInputField | str | None = None
 
 
 class ValidateSlabsDataRequest(BaseSchema):

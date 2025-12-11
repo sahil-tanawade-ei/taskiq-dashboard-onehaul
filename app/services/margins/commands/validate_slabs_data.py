@@ -25,7 +25,7 @@ def _cast_to_int(value: Any, allow_infinity: bool = False) -> int | None:
         value_str = str(value).strip()
         if not value_str:
             return None
-        if allow_infinity and value_str.lower() == "infinity":
+        if allow_infinity:
             return None
         return int(value_str)
     except (ValueError, TypeError):
