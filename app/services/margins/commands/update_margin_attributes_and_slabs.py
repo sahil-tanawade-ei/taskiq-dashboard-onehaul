@@ -51,7 +51,7 @@ class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
                     details={"margin_attribute_id": self.request_dto.margin_attribute_id}
                 )
 
-            value_dict = self.request_dto.margin_attribute_value.to_dict(exclude={"margin_slabs"})
+            value_dict = self.request_dto.margin_attribute_value.to_dict(exclude={"margin_slabs", "id"})
 
             update_value_dto = MarginAttributeValueUpdate(
                 id=existing_value.id,
