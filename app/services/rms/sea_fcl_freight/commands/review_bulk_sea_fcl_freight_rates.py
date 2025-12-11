@@ -201,6 +201,10 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         return response
 
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
+
+        self.set_haulage_services(row, row['services'] or {})
+
+
         response = {
             "rate_detail_id": self.request_dto.rate_detail_id,
             "rate_source_id": row.get("rate_source_id"),
@@ -238,18 +242,15 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         movement_via_locations = self._get_movement_via_locations_data(row)
 
         response.update(movement_via_locations)
-
         return response
 
     def _build_services(self, row: dict[str, Any]) -> list[BulkSeaFclFreightRateService]:
         services: list[BulkSeaFclFreightRateService] = []
         services_data = row.get("services", {})
         added_services = row.get("added_services") or []
-        self.set_haulage_services(services_data)
 
         for service_name, service_data in services_data.items():
             definition = self.SERVICE_DEFINITIONS.get(service_name.lower())
-
 
             if not service_name in added_services:
                 continue
@@ -291,7 +292,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             transportation_mode = None
 
             if transportation_mode_key:
-                transportation_mode = ( row.get(transportation_mode_key) or {}).get("user_input")
+                transportation_mode = (row.get(transportation_mode_key) or {}).get("user_input")
 
             service_dto = BulkSeaFclFreightRateService(
                 service_type=definition["service_type"],
@@ -502,11 +503,25 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         return trip_types
 
-    def set_haulage_services(self, services_data: dict[str, Any]) -> None:
+    def set_haulage_services(self, row, services_data: dict[str, Any]) -> None:
         service_types = list(services_data.keys())
 
         if not "origin-haulage_fcl_freight-l1" in service_types and "origin-haulage_fcl_freight-l2" in service_types:
             services_data["origin-haulage_fcl_freight-l1"] = services_data.pop("origin-haulage_fcl_freight-l2")
+            row['origin_transportation_mode1'] = row.pop('origin_transportation_mode2')
+            row['origin_trip_type_mode1'] = row.pop('destination_trip_type_mode2')
+            added_services = row.get("added_services") or []
+            added_services = [x for x in added_services if x != "origin-haulage_fcl_freight-l2"]
+            added_services.append("origin-haulage_fcl_freight-l1")
+            row["added_services"] = added_services
 
         if not "destination-haulage_fcl_freight-l1" in service_types and "destination-haulage_fcl_freight-l2" in service_types:
-            services_data["destination-haulage_fcl_freight-l1"] = services_data.pop("destination-haulage_fcl_freight-l2")
+            services_data["destination-haulage_fcl_freight-l1"] = services_data.pop(
+                "destination-haulage_fcl_freight-l2")
+            row['destination_transportation_mode1'] = row.pop('destination_transportation_mode2')
+            row['destination_trip_type_mode1'] = row.pop('destination_trip_type_mode2')
+            added_services = row.get("added_services") or []
+            added_services = [x for x in added_services if x != "destination-haulage_fcl_freight-l2"]
+            added_services.append("destination-haulage_fcl_freight-l1")
+            row["added_services"] = added_services
+
