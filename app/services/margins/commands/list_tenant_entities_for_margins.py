@@ -57,7 +57,8 @@ class ListTenantEntitiesForMargins(AsyncBaseCommand):
             service_type=service_type,
             margin_applicability=margin_applicability,
             rate_type=rate_type,
-            rate_owning_tenant_entity_ids=tenant_entity_ids
+            rate_owning_tenant_entity_ids=tenant_entity_ids,
+            all_entities_selected=False
         )
 
         existing_tenant_entity_ids = set(entity_id for margin in existing_margins for entity_id in margin.rate_owning_tenant_entity_ids)

@@ -33,7 +33,8 @@ class MarginRepository(BaseRepository):
         service_type: str,
         margin_applicability: str,
         rate_type: str | None,
-        rate_owning_tenant_entity_ids: list[int] | None = None
+        rate_owning_tenant_entity_ids: list[int] | None = None,
+        all_entities_selected: bool = False
     ) -> Margin | None:
         """Check if a margin already exists with the same scope and overlapping entity IDs."""
         conditions = [
@@ -42,11 +43,13 @@ class MarginRepository(BaseRepository):
             Margin.margin_applicability == margin_applicability,
             Margin.rate_type == rate_type,
             Margin.state == MarginState.ACTIVE.value,
-            Margin.all_entities_selected == False
+            Margin.all_entities_selected == all_entities_selected
+            Margin.is_default == False
         ]
 
-        overlap_conditions = [Margin.rate_owning_tenant_entity_ids.any(entity_id) for entity_id in rate_owning_tenant_entity_ids]
-        conditions.append(or_(*overlap_conditions))
+        if rate_owning_tenant_entity_ids:
+            overlap_conditions = [Margin.rate_owning_tenant_entity_ids.any(entity_id) for entity_id in rate_owning_tenant_entity_ids]
+            conditions.append(or_(*overlap_conditions))
 
         query = select(Margin).where(and_(*conditions))
         result = await self.db_session.execute(query)

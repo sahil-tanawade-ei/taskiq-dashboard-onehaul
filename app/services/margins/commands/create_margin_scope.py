@@ -28,7 +28,8 @@ class CreateMarginScope(AsyncBaseCommand):
             service_type=margin_create_dto.service_type,
             margin_applicability=margin_create_dto.margin_applicability,
             rate_type=margin_create_dto.rate_type,
-            rate_owning_tenant_entity_ids=margin_create_dto.rate_owning_tenant_entity_ids
+            rate_owning_tenant_entity_ids=margin_create_dto.rate_owning_tenant_entity_ids,
+            all_entities_selected=margin_create_dto.all_entities_selected
         )
 
         if existing_margins and len(existing_margins) > 0:
@@ -39,7 +40,8 @@ class CreateMarginScope(AsyncBaseCommand):
                     "service_type": self.request_dto.service_type,
                     "margin_applicability": self.request_dto.margin_applicability,
                     "rate_type": self.request_dto.rate_type,
-                    "rate_owning_tenant_entity_ids": self.request_dto.rate_owning_tenant_entity_ids
+                    "rate_owning_tenant_entity_ids": self.request_dto.rate_owning_tenant_entity_ids,
+                    "all_entities_selected": self.request_dto.all_entities_selected
                 }
             )
 
