@@ -64,9 +64,6 @@ class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
             # Mark all existing slabs as inactive in one query
             await self.margin_slab_repo.bulk_update_slabs_inactive(self.request_dto.margin_attribute_id)
 
-            if slabs_data is None or len(slabs_data) <= 1:
-                raise AppValidationError(f"At least 2 slabs are required for Margin Attributes.")
-
             slab_type = None
             margin_type = None
 

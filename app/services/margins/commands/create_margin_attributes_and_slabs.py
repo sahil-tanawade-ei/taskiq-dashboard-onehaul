@@ -44,9 +44,6 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
             create_value_dto = MarginAttributeValueCreate.model_validate(value_dict)
             created_margin_attribute_value = await self.margin_attribute_value_repo.create_margin_attribute_value(create_value_dto)
 
-            if (margin_attribute_data.margin_attribute_value.value_structure == ValueStructure.TIERED.value) and (slabs_data is None or len(slabs_data) <= 1):
-                raise AppValidationError(f"At least 2 slabs are required for Margin Attributes.")
-
             slab_type = None
             margin_type = None
 
@@ -68,7 +65,7 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
                 create_slab_dto = MarginSlabCreate.model_validate(slab_dict)
                 created_slab = await self.margin_slab_repo.create_margin_slab(create_slab_dto)
                 created_slabs.append(created_slab)
-            
+
             attribute_dict = {
                 "id": created_margin_attribute.id,
                 "state": created_margin_attribute.state,
