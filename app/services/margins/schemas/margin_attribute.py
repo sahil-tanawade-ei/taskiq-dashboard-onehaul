@@ -1,20 +1,24 @@
 from app.constants.enums.margin_enums import MarginAttributeState
 from app.extensions.base_schema import BaseSchema
-from app.services.margins.schemas.margin_attribute_value import BaseMarginAttributeValue, MarginAttributeValueRead
-from app.services.margins.schemas.margin_slab import BaseMarginSlab, MarginSlabRead
-
+from app.services.margins.schemas.margin_attribute_value import CreateMarginAttributeValueRequest
+from app.services.margins.schemas.margin_attribute_value import UpdateMarginAttributeValueRequest
+from pydantic import Field
 
 class BaseMarginAttribute(BaseSchema):
     margin_id: int
     state: MarginAttributeState = MarginAttributeState.ACTIVE
 
 
-class MarginAttributeValueWithSlabs(BaseMarginAttributeValue):
-    margin_slabs: list[BaseMarginSlab]
+class CreateMarginAttributeRequest(BaseMarginAttribute):
+    margin_attribute_value: CreateMarginAttributeValueRequest
+
+
+class UpdateMarginAttributeRequest(BaseMarginAttribute):
+    margin_attribute_value: UpdateMarginAttributeValueRequest
 
 
 class MarginAttributeCreate(BaseMarginAttribute):
-    margin_attribute_value: MarginAttributeValueWithSlabs | None = None
+    pass
 
 
 class MarginAttributeRead(BaseMarginAttribute):

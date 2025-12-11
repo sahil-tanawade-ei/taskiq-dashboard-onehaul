@@ -15,13 +15,21 @@ class BaseMarginSlab(BaseSchema):
     slab_lower_limit: int | None = None
     slab_upper_limit: int | None = None
     margin_type: MarginSlabMarginType
-    margin_value: float | None = None
+    margin_value: float
     margin_min_value: float | None = None
     margin_max_value: float | None = None
     tenant_currency: str
     tenant_currency_id: int
     state: MarginSlabState = MarginSlabState.ACTIVE
-    slab_level: int | None = None
+    slab_level: int
+
+
+class CreateMarginSlabRequest(BaseMarginSlab):
+    pass
+
+
+class UpdateMarginSlabRequest(BaseMarginSlab):
+    pass
 
 
 class MarginSlabCreate(BaseMarginSlab):

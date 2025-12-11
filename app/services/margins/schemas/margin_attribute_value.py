@@ -8,7 +8,9 @@ from app.constants.enums.margin_enums import (
     ValueExpression,
     ValueStructure,
 )
-from app.services.margins.models import margin_attribute
+from app.services.margins.schemas.margin_slab import CreateMarginSlabRequest
+from app.services.margins.schemas.margin_slab import UpdateMarginSlabRequest
+from pydantic import Field
 
 
 class BaseMarginAttributeValue(BaseSchema):
@@ -21,13 +23,15 @@ class BaseMarginAttributeValue(BaseSchema):
     state: MarginAttributeValueState = MarginAttributeValueState.ACTIVE
 
 
+class CreateMarginAttributeValueRequest(BaseMarginAttributeValue):
+    margin_slabs: list[CreateMarginSlabRequest] = Field(min_length=1)
+
+
 class MarginAttributeValueCreate(BaseMarginAttributeValue):
     margin_attribute_id: int
 
 
 class MarginAttributeValueUpdate(BaseSchema):
-    id: int
-    margin_attribute_id: int | None = None
     value_structure: ValueStructure | None = None
     tier_basis: TierBasis | None = None
     value_expression: ValueExpression | None = None
@@ -35,6 +39,10 @@ class MarginAttributeValueUpdate(BaseSchema):
     applicable_services: ApplicableServices | None = None
     distribution_method: DistributionMethod | None = None
     state: MarginAttributeValueState | None = None
+
+
+class UpdateMarginAttributeValueRequest(MarginAttributeValueUpdate):
+    margin_slabs: list[UpdateMarginSlabRequest] = Field(min_length=1)
 
 
 class MarginAttributeValueRead(BaseMarginAttributeValue):
