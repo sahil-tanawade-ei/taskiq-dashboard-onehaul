@@ -1,5 +1,6 @@
 from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -25,7 +26,7 @@ def _cast_to_int(value: Any, allow_infinity: bool = False) -> int | None:
         value_str = str(value).strip()
         if not value_str:
             return None
-        if allow_infinity:
+        if value is None and allow_infinity:
             return None
         return int(value_str)
     except (ValueError, TypeError):
@@ -70,6 +71,11 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
     payload = []
     errors_count = 0
     
+    # Fetch all currency IDs once before the loop
+    query = select(TenantCurrency.id)
+    result_query = await db_session.execute(query)
+    tenant_currency_ids = set(str(currency_id) for currency_id in result_query.scalars().all())
+
     for slab_data in slabs_data:
         # Extract and cast values from nested objects
         level = _cast_to_int(_extract_field_value(slab_data, "slab"))
@@ -149,8 +155,6 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
         if currency is None:
             currency_error_message = "Currency is required."
         elif currency is not None:
-            tenant_currency_repo = TenantCurrencyRepository(db_session=db_session)
-            tenant_currency_ids = await tenant_currency_repo.get_existing_utility_currency_ids()
             if currency not in tenant_currency_ids:
                 currency_error_message = f"Currency ({currency}) is not valid."
 
