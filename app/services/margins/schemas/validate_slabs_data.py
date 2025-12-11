@@ -31,7 +31,8 @@ class SlabPayloadData(BaseSchema):
     margin_value: float
     margin_min_value: float | None
     margin_max_value: float | None
-    currency: str
+    tenant_currency_id: int | None
+    tenant_currency: str | None
 
 
 class SlabOutputField(BaseSchema):
@@ -47,7 +48,7 @@ class SlabOutputData(BaseSchema):
     margin_value: SlabOutputField | float | None = None
     margin_min_value: SlabOutputField | float | None = None
     margin_max_value: SlabOutputField | float | None = None
-    currency: SlabOutputField | str | int | None = None
+    currency: SlabOutputField | str | None = None
 
 
 class ValidateSlabsDataResponse(BaseSchema):
