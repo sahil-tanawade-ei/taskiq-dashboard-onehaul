@@ -101,6 +101,7 @@ class ValidateRmsCsv2:
 
         await self._validate_validities(row)
         await self._validate_services(row)
+
         await self._validate_movement_via_location(row)
         self._validate_trip_type(row)
         await self._validate_storage_free_days(row, "origin")
@@ -812,7 +813,6 @@ class ValidateRmsCsv2:
                 rate_source_type = (data.get('source', {}).get('rate_source_type') or {}).get('user_input')
 
                 is_value = item.get('value', {}).get('user_input')
-
                 if not is_value and code not in mandatory_codes:
                     self.clean_included_line_items(item)
                     continue
@@ -823,7 +823,7 @@ class ValidateRmsCsv2:
                 else:
                     await self.validate_mandatory_line_items(item)
 
-            if rate_source_type != SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+            if rate_source_type and rate_source_type != SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                 payment_term_data = data.get("payment_term")
 
                 if not payment_term_data:
@@ -848,7 +848,6 @@ class ValidateRmsCsv2:
                     data['payment_term'] = terms
                 else:
                     data['payment_term'] = {'user_input': payment_term_input}
-
         row['services'] = services
 
     @staticmethod
