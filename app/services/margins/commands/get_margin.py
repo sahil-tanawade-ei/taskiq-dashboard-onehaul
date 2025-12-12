@@ -64,6 +64,7 @@ class GetMargin(AsyncBaseCommand):
             "state": margin.state,
             "all_entities_selected": margin.all_entities_selected,
             "created_at": margin.created_at,
+            "is_default": margin.is_default,
         }
 
         margin_attributes_with_details = []
