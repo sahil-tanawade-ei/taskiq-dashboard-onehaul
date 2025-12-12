@@ -35,16 +35,11 @@ class ListTenantEntitiesForMargins(AsyncBaseCommand):
         tenant_entities_response = await list_tenant_entities_command.execute()
 
         filters = self.request_dto.filters
-        if not filters:
-            raise ValueError("Filters are required for margin scope parameters")
 
         margin_type = filters.margin_type
         service_type = filters.service_type
         margin_applicability = filters.margin_applicability
         rate_type = filters.rate_type
-
-        if margin_type is None or service_type is None or margin_applicability is None or rate_type is None:
-            raise ValueError("margin_type, service_type, margin_applicability, and rate_type are required")
 
         tenant_entity_ids = []
         for entity in tenant_entities_response.data:

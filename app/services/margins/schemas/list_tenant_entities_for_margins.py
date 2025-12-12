@@ -6,10 +6,10 @@ from app.constants.enums.margin_enums import RateType
 
 class DirectFilterFields(BaseSchema):
     search_query: str | None = None
-    margin_type: MarginType | None = None
-    service_type: ServiceType | None = None
-    margin_applicability: MarginApplicability | None = None
-    rate_type: RateType | None = None
+    margin_type: MarginType
+    service_type: ServiceType
+    margin_applicability: MarginApplicability
+    rate_type: RateType
 
 
 class IndirectFilterFields(BaseSchema):
@@ -21,7 +21,7 @@ class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
 
 
 class ListTenantEntitiesForMarginsRequestDto(BaseListRequestDto):
-    filters: AllowedFilterFields | None = None
+    filters: AllowedFilterFields
 
 
 class ListTenantEntitiesForMarginsResponseDto(BaseListResponseDto):
