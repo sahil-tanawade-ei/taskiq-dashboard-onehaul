@@ -43,8 +43,7 @@ class MarginRepository(BaseRepository):
             Margin.margin_applicability == margin_applicability,
             Margin.rate_type == rate_type,
             Margin.state == MarginState.ACTIVE.value,
-            Margin.all_entities_selected == all_entities_selected,
-            Margin.is_default == False
+            Margin.all_entities_selected == all_entities_selected
         ]
 
         if rate_owning_tenant_entity_ids:
