@@ -15,13 +15,13 @@ class DirectFilterFields(BaseSchema):
     service_type: ServiceType | list[ServiceType] | None = None
     margin_type: MarginType | list[MarginType] | None = None
     margin_applicability: MarginApplicability | list[MarginApplicability] | None = None
-    rate_owning_tenant_entity_ids: list[int] | None = None
     rate_type: str | None = None
     state: MarginState | list[MarginState] | None = None
 
 
 class IndirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
+    rate_owning_tenant_entity_ids: list[int] | None = None
 
 
 class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):

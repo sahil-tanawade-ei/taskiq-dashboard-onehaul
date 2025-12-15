@@ -59,3 +59,10 @@ class MarginRepository(BaseRepository):
         if id:
             return query.where(cast(Margin.id, String).ilike(f"%{id}%"))
         return query
+
+    @staticmethod
+    def apply_rate_owning_tenant_entity_ids_filter(query: Select, rate_owning_tenant_entity_ids: list[int] | None) -> Select:
+        if rate_owning_tenant_entity_ids:
+            overlap_conditions = [Margin.rate_owning_tenant_entity_ids.any(entity_id) for entity_id in rate_owning_tenant_entity_ids]
+            return query.where(or_(*overlap_conditions, Margin.all_entities_selected == True))
+        return query
