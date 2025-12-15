@@ -75,7 +75,7 @@ class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
             if self.request_dto.margin_attribute_value.value_expression == ValueExpression.PERCENTAGE.value:
                 margin_type = MarginSlabMarginType.PERCENTAGE.value
             elif self.request_dto.margin_attribute_value.value_expression == ValueExpression.ABSOLUTE_VALUE.value:
-                margin_type = MarginSlabMarginType.ABSOLUTE.value
+                margin_type = MarginSlabMarginType.ABSOLUTE_VALUE.value
 
             # Create new slabs
             if slabs_data:
