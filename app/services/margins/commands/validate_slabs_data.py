@@ -154,7 +154,7 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
         elif margin_min_value is not None and margin_max_value <= margin_min_value:
             margin_max_value_error_message = f"Margin max value ({margin_max_value}) must be greater than margin min value ({margin_min_value})"
 
-        if currency is None:
+        if currency is None or currency == "":
             currency_error_message = "Currency is required."
         elif currency is not None:
             if currency not in tenant_currencies_codes.keys():
@@ -165,7 +165,7 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
         else:
             tenant_currency_id = tenant_currencies_codes.get(currency, None)
 
-        if unit is None:
+        if unit is None or unit == "":
             unit_error_message = "Unit is required."
         elif unit is not None:
             if unit not in MarginSlabUnit._value2member_map_:
