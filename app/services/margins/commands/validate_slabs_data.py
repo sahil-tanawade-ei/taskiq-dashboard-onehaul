@@ -108,23 +108,23 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
             # Handle at frontend level by disabling the field - (Disabling Field should not send errors in tabulator (Ritik Goyal))
             pass
         elif lower_limit <= 0:
-            lower_limit_error_message = f"Slab lower limit ({lower_limit}) must be greater than 0."
+            lower_limit_error_message = f"Slab Lower Limit ({lower_limit}) must be greater than 0."
         
         # Validate that lower_limit is equal to 1 for 1st slab
         if level is not None and level == 1:
             if lower_limit != 1:
-                lower_limit_error_message = "Slab lower_limit must be equal to 1"
+                lower_limit_error_message = "Slab Lower Limit must be equal to 1"
         
         # Validate upper_limit for non-last slabs
         if level is not None and level < len(slabs_data):
             if upper_limit is None:
-                upper_limit_error_message = "Only the last slab can have upper_limit as infinity."
+                upper_limit_error_message = "Only the last slab can have Upper Limit as infinity."
             elif upper_limit <= 0:
-                upper_limit_error_message = f"Slab upper_limit ({upper_limit}) must be greater than 0."
+                upper_limit_error_message = f"Slab Upper Limit ({upper_limit}) must be greater than 0."
         
         # Validate upper_limit > lower_limit (when upper_limit is not null)
         if upper_limit is not None and lower_limit is not None and upper_limit <= lower_limit:
-            upper_limit_error_message = f"Slab upper_limit ({upper_limit}) must be greater than lower_limit ({lower_limit})."
+            upper_limit_error_message = f"Slab Upper Limit ({upper_limit}) must be greater than Lower Limit ({lower_limit})."
         
         # Validate ordering: next slab's lower_limit > previous slab's upper_limit
         if level is not None and level > 1:
@@ -133,7 +133,7 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
             prev_upper_limit = _cast_to_int(prev_upper_limit_input, allow_infinity=True)
             
             if lower_limit is not None and prev_upper_limit is not None and lower_limit <= prev_upper_limit:
-                lower_limit_error_message = f"Slab lower_limit ({lower_limit}) must be greater than previous slab's upper_limit ({prev_upper_limit})."
+                lower_limit_error_message = f"Slab Lower Limit ({lower_limit}) must be greater than previous slab's Upper Limit ({prev_upper_limit})."
         
         # Validate margin values (percent, min_value, max_value)
         # Assuming tiered slabs based on context
