@@ -104,7 +104,9 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
         
         # Validate lower_limit
         if lower_limit is None:
-            lower_limit_error_message = "Slab is missing lower_limit."
+            # lower_limit_error_message = "Slab is missing lower_limit."
+            # Handle at frontend level by disabling the field - (Disabling Field should not send errors in tabulator (Ritik Goyal))
+            pass
         elif lower_limit <= 0:
             lower_limit_error_message = f"Slab lower limit ({lower_limit}) must be greater than 0."
         
