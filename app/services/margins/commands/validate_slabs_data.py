@@ -140,7 +140,7 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
         if margin_value is None:
             margin_value_error_message = "Margin value is required."
         elif margin_value <= 0 or margin_value > 100:
-            margin_value_error_message = f"Margin value ({margin_value}) must be greater than 0 and less than 100."
+            margin_value_error_message = f"Margin value ({margin_value}) must be between 0 and 100."
 
         if margin_min_value is None:
             margin_min_value_error_message = "Margin min value is required."
