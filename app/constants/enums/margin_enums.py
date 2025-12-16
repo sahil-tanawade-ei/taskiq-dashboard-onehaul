@@ -59,7 +59,7 @@ class MarginSlabType(Enum):
 
 
 class MarginSlabUnit(Enum):
-    CONTAINER = "per_container"
+    PER_CONTAINER = "per_container"
     SHIPMENT_TOTAL = "shipment_total"
     PRIMARY_SERVICE_TOTAL = "primary_service_total"
 
