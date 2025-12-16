@@ -118,7 +118,7 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
         # Validate upper_limit for non-last slabs
         if level is not None and level < len(slabs_data):
             if upper_limit is None:
-                upper_limit_error_message = "Only the last slab can have Upper Limit as infinity."
+                upper_limit_error_message = "Only the last slab can have Upper Limit as Infinity/Empty."
             elif upper_limit <= 0:
                 upper_limit_error_message = f"Slab Upper Limit ({upper_limit}) must be greater than 0."
         
