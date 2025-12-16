@@ -32,7 +32,7 @@ def upgrade() -> None:
     sa.Column('margin_value', sa.Float(), nullable=True),
     sa.Column('margin_min_value', sa.Float(), nullable=True),
     sa.Column('margin_max_value', sa.Float(), nullable=True),
-    sa.Column('currency', sa.String(), nullable=True),
+    sa.Column('tenant_currency', sa.String(), nullable=True),
     sa.Column('state', sa.String(), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
