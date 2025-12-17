@@ -34,7 +34,7 @@ class MarginSlab(PrimaryDbBaseModel):
     # Relationships
     margin_attribute: Mapped["MarginAttribute"] = relationship("MarginAttribute", back_populates="margin_slabs")
     margin_currency_obj: Mapped["TenantCurrency"] = relationship("TenantCurrency", foreign_keys=[margin_currency_id])
-    slab_currency_obj: Mapped["TenantCurrency"] = relationship("TenantCurrency", foreign_keys=[slab_currency_id], optional=True)
+    slab_currency_obj: Mapped["TenantCurrency | None"] = relationship("TenantCurrency", foreign_keys=[slab_currency_id])
 
     def __repr__(self) -> str:
         return (
