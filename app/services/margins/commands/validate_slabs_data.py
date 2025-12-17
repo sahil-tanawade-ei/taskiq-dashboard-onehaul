@@ -124,7 +124,7 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
                 unit_error_message = f"Unit ({unit}) is not valid."
         
         # Determine if unit is volume (for integer validation of limits)
-        is_volume_unit = unit == "volume" if unit else False
+        is_volume_unit = unit == MarginSlabUnit.PER_CONTAINER.value if unit else False
 
         # Extract and cast lower_limit and upper_limit as floats
         lower_limit_raw = _extract_field_value(slab_data, "lower_limit")
