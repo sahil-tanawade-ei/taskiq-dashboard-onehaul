@@ -24,6 +24,8 @@ class BaseMarginAttributeValue(BaseSchema):
 
 
 class CreateMarginAttributeValueRequest(BaseMarginAttributeValue):
+    slab_currency: str
+    slab_currency_id: int
     margin_slabs: list[CreateMarginSlabRequest] = Field(min_length=1)
 
 
@@ -43,6 +45,8 @@ class MarginAttributeValueUpdate(BaseSchema):
 
 
 class UpdateMarginAttributeValueRequest(MarginAttributeValueUpdate):
+    slab_currency: str
+    slab_currency_id: int
     margin_slabs: list[UpdateMarginSlabRequest] = Field(min_length=1)
 
 

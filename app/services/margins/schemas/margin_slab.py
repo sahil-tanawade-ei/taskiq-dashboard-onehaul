@@ -1,4 +1,4 @@
-from re import A
+from re import A, S
 from app.constants.enums.margin_enums import (
     MarginSlabMarginType,
     MarginSlabState,
@@ -36,8 +36,8 @@ class BaseMarginSlabRequest(BaseSchema):
     margin_currency: str
     margin_currency_id: int
     slab_level: int
-    slab_currency: str
-    slab_currency_id: int
+    # slab_currency: str
+    # slab_currency_id: int
 
 
 class CreateMarginSlabRequest(BaseMarginSlabRequest):
@@ -50,6 +50,16 @@ class UpdateMarginSlabRequest(BaseMarginSlabRequest):
 
 class MarginSlabCreate(BaseMarginSlab):
     margin_attribute_id: int | None = None
+
+
+class CurrencyDetails(BaseSchema):
+    id: int
+    name: str
+    alphabetic_code: str
+    numeric_code: str
+    symbol: str
+    fractional_unit: str
+    entity_flag: str
 
 
 class MarginSlabRead(BaseSchema):
@@ -65,8 +75,8 @@ class MarginSlabRead(BaseSchema):
     margin_max_value: float | None = None
     margin_currency: str
     margin_currency_id: int
-    margin_currency_detail: dict | None = None
+    margin_currency_detail: CurrencyDetails | None = None
     slab_level: int | None = None
     slab_currency: str
     slab_currency_id: int
-    slab_currency_detail: dict | None = None
+    slab_currency_detail: CurrencyDetails | None = None
