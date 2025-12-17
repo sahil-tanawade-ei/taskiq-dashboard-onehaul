@@ -41,6 +41,26 @@ def _cast_to_float(value: Any) -> float | None:
         return None
 
 
+def _count_decimal_places(value: float) -> int:
+    """Count the number of decimal places in a float value."""
+    if value is None:
+        return 0
+    value_str = str(value)
+    if '.' not in value_str:
+        return 0
+    decimal_part = value_str.split('.')[1]
+    # Remove trailing zeros
+    decimal_part = decimal_part.rstrip('0')
+    return len(decimal_part)
+
+
+def _is_integer(value: float) -> bool:
+    """Check if a float value is actually an integer (no decimal part)."""
+    if value is None:
+        return False
+    return value == int(value)
+
+
 def _cast_to_str(value: Any) -> str | None:
     if value is None:
         return None
@@ -65,7 +85,7 @@ def _build_field_dict(slab_data: SlabInputData, key: str, value: Any, error_mess
     return field_dict
 
 
-async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: AsyncSession) -> tuple[list[SlabInputData], list[SlabPayloadData]]:
+async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: AsyncSession) -> tuple[list[SlabInputData], list[SlabPayloadData], int]:
     result = []
     payload = []
     errors_count = 0
@@ -79,8 +99,6 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
     for slab_data in slabs_data:
         # Extract and cast values from nested objects
         level = _cast_to_int(_extract_field_value(slab_data, "slab"))
-        lower_limit = _cast_to_int(_extract_field_value(slab_data, "lower_limit"))
-        upper_limit = _cast_to_int(_extract_field_value(slab_data, "upper_limit"), allow_infinity=True)
         unit = _cast_to_str(_extract_field_value(slab_data, "unit"))
         
         margin_value = _cast_to_float(_extract_field_value(slab_data, "margin_value"))
@@ -98,6 +116,23 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
         margin_max_value_error_message = None
         currency_error_message = None
 
+        # Validate unit first (moved to top to use for lower_limit and upper_limit validation)
+        if unit is None or unit == "":
+            unit_error_message = "Unit is required."
+        elif unit is not None:
+            if unit not in MarginSlabUnit._value2member_map_:
+                unit_error_message = f"Unit ({unit}) is not valid."
+        
+        # Determine if unit is volume (for integer validation of limits)
+        is_volume_unit = unit == "volume" if unit else False
+
+        # Extract and cast lower_limit and upper_limit as floats
+        lower_limit_raw = _extract_field_value(slab_data, "lower_limit")
+        upper_limit_raw = _extract_field_value(slab_data, "upper_limit")
+        
+        lower_limit = _cast_to_float(lower_limit_raw)
+        upper_limit = _cast_to_float(upper_limit_raw) if upper_limit_raw is not None else None
+
         # Validate level
         if level is None:
             level_error_message = "Slab level is required."
@@ -109,18 +144,26 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
             pass
         elif lower_limit <= 0:
             lower_limit_error_message = f"Slab Lower Limit ({lower_limit}) must be greater than 0."
-        
+        elif is_volume_unit and not _is_integer(lower_limit):
+            lower_limit_error_message = f"Slab Lower Limit ({lower_limit}) must be an integer when unit type is volume."
+        elif not is_volume_unit and _count_decimal_places(lower_limit) > 5:
+            lower_limit_error_message = f"Slab Lower Limit ({lower_limit}) cannot have more than 5 decimal places."
+
         # Validate that lower_limit is equal to 1 for 1st slab
         if level is not None and level == 1:
-            if lower_limit != 1:
+            if lower_limit is not None and lower_limit != 1:
                 lower_limit_error_message = "Slab Lower Limit must be equal to 1"
         
         # Validate upper_limit for non-last slabs
         if level is not None and level < len(slabs_data):
             if upper_limit is None:
-                upper_limit_error_message = "Only the last slab can have Upper Limit as Infinity/Empty."
+                upper_limit_error_message = "Only the last slab can have Upper Limit as Infinity/Null."
             elif upper_limit <= 0:
                 upper_limit_error_message = f"Slab Upper Limit ({upper_limit}) must be greater than 0."
+            elif is_volume_unit and not _is_integer(upper_limit):
+                upper_limit_error_message = f"Slab Upper Limit ({upper_limit}) must be an integer when unit type is volume."
+            elif not is_volume_unit and _count_decimal_places(upper_limit) > 5:
+                upper_limit_error_message = f"Slab Upper Limit ({upper_limit}) cannot have more than 5 decimal places."
         
         # Validate upper_limit > lower_limit (when upper_limit is not null)
         if upper_limit is not None and lower_limit is not None and upper_limit <= lower_limit:
@@ -130,8 +173,11 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
         if level is not None and level > 1:
             prev_slab_data = slabs_data[level - 2]
             prev_upper_limit_input = _extract_field_value(prev_slab_data, "upper_limit")
-            prev_upper_limit = _cast_to_int(prev_upper_limit_input, allow_infinity=True)
-            
+            if is_volume_unit:
+                prev_upper_limit_input = _cast_to_int(prev_upper_limit_input)
+            else:
+                prev_upper_limit = _cast_to_float(prev_upper_limit_input)
+
             if lower_limit is not None and prev_upper_limit is not None and lower_limit <= prev_upper_limit:
                 lower_limit_error_message = f"Slab Lower Limit ({lower_limit}) must be greater than previous slab's Upper Limit ({prev_upper_limit})."
         
@@ -164,12 +210,6 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
             tenant_currency_id = None
         else:
             tenant_currency_id = tenant_currencies_codes.get(currency, None)
-
-        if unit is None or unit == "":
-            unit_error_message = "Unit is required."
-        elif unit is not None:
-            if unit not in MarginSlabUnit._value2member_map_:
-                unit_error_message = f"Unit ({unit}) is not valid."
 
         level_value_dict = _build_field_dict(slab_data, "slab", level, level_error_message)
         lower_limit_value_dict = _build_field_dict(slab_data, "lower_limit", lower_limit, lower_limit_error_message)

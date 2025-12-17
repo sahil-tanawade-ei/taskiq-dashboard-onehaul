@@ -12,8 +12,8 @@ from app.extensions.base_schema import BaseSchema
 class BaseMarginSlab(BaseSchema):
     slab_type: MarginSlabType
     slab_unit: MarginSlabUnit | None = None
-    slab_lower_limit: int | None = None
-    slab_upper_limit: int | None = None
+    slab_lower_limit: float | None = None
+    slab_upper_limit: float | None = None
     margin_type: MarginSlabMarginType
     margin_value: float
     margin_min_value: float | None = None
@@ -26,8 +26,8 @@ class BaseMarginSlab(BaseSchema):
 
 class BaseMarginSlabRequest(BaseSchema):
     slab_unit: MarginSlabUnit | None = None
-    slab_lower_limit: int | None = None
-    slab_upper_limit: int | None = None
+    slab_lower_limit: float | None = None
+    slab_upper_limit: float | None = None
     margin_value: float
     margin_min_value: float | None = None
     margin_max_value: float | None = None
@@ -53,8 +53,8 @@ class MarginSlabRead(BaseSchema):
     state: MarginSlabState
     slab_type: MarginSlabType
     slab_unit: MarginSlabUnit | None = None
-    slab_lower_limit: int | None = None
-    slab_upper_limit: int | None = None
+    slab_lower_limit: float | None = None
+    slab_upper_limit: float | None = None
     margin_type: MarginSlabMarginType
     margin_value: float | None = None
     margin_min_value: float | None = None

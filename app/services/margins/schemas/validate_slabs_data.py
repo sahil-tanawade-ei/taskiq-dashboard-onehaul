@@ -25,8 +25,8 @@ class ValidateSlabsDataRequest(BaseSchema):
 
 class SlabPayloadData(BaseSchema):
     slab_level: int | None
-    slab_lower_limit: int | None
-    slab_upper_limit: int | None
+    slab_lower_limit: float | None
+    slab_upper_limit: float | None
     slab_unit: str | None
     margin_value: float | None
     margin_min_value: float | None

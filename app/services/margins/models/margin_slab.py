@@ -18,8 +18,8 @@ class MarginSlab(PrimaryDbBaseModel):
     margin_attribute_id: Mapped[int] = mapped_column(ForeignKey("margin_attributes.id"), nullable=False, index=True)
     slab_type: Mapped[str] = mapped_column(String, nullable=False)
     slab_unit: Mapped[str | None] = mapped_column(String, nullable=True)
-    slab_lower_limit: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    slab_upper_limit: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    slab_lower_limit: Mapped[float | None] = mapped_column(Float, nullable=True)
+    slab_upper_limit: Mapped[float | None] = mapped_column(Float, nullable=True)
     margin_type: Mapped[str] = mapped_column(String, nullable=False)
     margin_value: Mapped[float | None] = mapped_column(Float, nullable=False)
     margin_min_value: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -67,7 +67,7 @@ class MarginSlab(PrimaryDbBaseModel):
         return value
 
     @validates("slab_lower_limit", "slab_upper_limit")
-    def validate_slab_limits_flat(self, key, value: int | None) -> int | None:
+    def validate_slab_limits_flat(self, key, value: float | None) -> float | None:
         """
         Validate slab limits based on slab_type:
         - If slab_type is 'flat': {key} must be None
