@@ -50,7 +50,18 @@ class UpdateMarginAttributeValueRequest(MarginAttributeValueUpdate):
     margin_slabs: list[UpdateMarginSlabRequest] = Field(min_length=1)
 
 
+class CurrencyDetails(BaseSchema):
+    id: int
+    name: str
+    alphabetic_code: str
+    numeric_code: str
+    symbol: str
+    fractional_unit: str
+    entity_flag: str
+
+
 class MarginAttributeValueRead(BaseMarginAttributeValue):
     id: int
     state: MarginAttributeValueState
+    slab_currency_detail: CurrencyDetails | None = None
 

@@ -79,4 +79,3 @@ class MarginSlabRead(BaseSchema):
     slab_level: int | None = None
     slab_currency: str
     slab_currency_id: int
-    slab_currency_detail: CurrencyDetails | None = None

@@ -74,8 +74,27 @@ class GetMargin(AsyncBaseCommand):
 
         for attribute in margin.margin_attributes:
             attribute_value = None
+            attribute_value_dict = None
             if attribute.margin_attribute_value:
                 attribute_value = MarginAttributeValueRead.model_validate(attribute.margin_attribute_value)
+                attribute_value_dict = attribute_value.to_dict()
+                
+                # Get slab_currency_detail from the first slab (all slabs share the same slab_currency)
+                if attribute.margin_slabs:
+                    first_slab = attribute.margin_slabs[0]
+                    if first_slab.slab_currency_obj:
+                        slab_currency_detail = TenantCurrencyRead.model_validate(first_slab.slab_currency_obj)
+                        attribute_value_dict["slab_currency_detail"] = {
+                            "id": slab_currency_detail.id,
+                            "name": slab_currency_detail.name,
+                            "alphabetic_code": slab_currency_detail.alphabetic_code,
+                            "numeric_code": slab_currency_detail.numeric_code,
+                            "symbol": slab_currency_detail.symbol,
+                            "fractional_unit": slab_currency_detail.fractional_unit,
+                            "entity_flag": slab_currency_detail.entity_flag,
+                        }
+                    else:
+                        attribute_value_dict["slab_currency_detail"] = {}
 
             slabs = []
             for slab in attribute.margin_slabs:
@@ -111,20 +130,6 @@ class GetMargin(AsyncBaseCommand):
                 else:
                     slab_dict["margin_currency_detail"] = {}
 
-                if slab.slab_currency_obj:
-                    slab_currency_detail = TenantCurrencyRead.model_validate(slab.slab_currency_obj)
-                    slab_dict["slab_currency_detail"] = {
-                        "id": slab_currency_detail.id,
-                        "name": slab_currency_detail.name,
-                        "alphabetic_code": slab_currency_detail.alphabetic_code,
-                        "numeric_code": slab_currency_detail.numeric_code,
-                        "symbol": slab_currency_detail.symbol,
-                        "fractional_unit": slab_currency_detail.fractional_unit,
-                        "entity_flag": slab_currency_detail.entity_flag,
-                    }
-                else:
-                    slab_dict["slab_currency_detail"] = {}
-
                 slabs.append(MarginSlabRead.model_validate(slab_dict))
 
             attribute_dict = {
@@ -132,8 +137,8 @@ class GetMargin(AsyncBaseCommand):
                 "state": attribute.state,
                 "margin_slabs": slabs
             }
-            if attribute_value:
-                attribute_dict["margin_attribute_value"] = attribute_value.to_dict()
+            if attribute_value_dict:
+                attribute_dict["margin_attribute_value"] = attribute_value_dict
 
             margin_attribute_with_details = MarginAttributeWithDetails.model_validate(attribute_dict)
             margin_attributes_with_details.append(margin_attribute_with_details)

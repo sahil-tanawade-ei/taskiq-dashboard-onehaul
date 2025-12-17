@@ -15,7 +15,7 @@ from app.core.error_handler import AppValidationError
 from app.constants.enums.margin_enums import ValueStructure
 from app.constants.enums.margin_enums import MarginSlabType, MarginSlabMarginType
 from app.constants.enums.margin_enums import ValueExpression
-from app.services.currencies.repositories.tenant_currency_repository import TenantCurrencyRepository
+from app.constants.enums.margin_enums import TierBasis
 
 
 class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
@@ -31,6 +31,8 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
         created_margin_attributes = []
 
         for margin_attribute_data in self.request_dto.margin_attributes:
+            margin_attribute_value_data = margin_attribute_data.margin_attribute_value
+
             attribute_dict = margin_attribute_data.to_dict(exclude={"margin_attribute_value"})
             create_margin_attribute_dto = MarginAttributeCreate.model_validate(attribute_dict)
             created_margin_attribute = await self.margin_attribute_repo.create_margin_attribute(create_margin_attribute_dto)
@@ -48,20 +50,20 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
             slab_type = None
             margin_type = None
 
-            if margin_attribute_data.margin_attribute_value.value_structure == ValueStructure.TIERED.value:
+            if margin_attribute_value_data.value_structure == ValueStructure.TIERED.value:
                 slab_type = MarginSlabType.TIER.value
-            elif margin_attribute_data.margin_attribute_value.value_structure == ValueStructure.FLAT.value:
+            elif margin_attribute_value_data.value_structure == ValueStructure.FLAT.value:
                 slab_type = MarginSlabType.FLAT.value
 
-            if margin_attribute_data.margin_attribute_value.value_expression == ValueExpression.PERCENTAGE.value:
+            if margin_attribute_value_data.value_expression == ValueExpression.PERCENTAGE.value:
                 margin_type = MarginSlabMarginType.PERCENTAGE.value
-            elif margin_attribute_data.margin_attribute_value.value_expression == ValueExpression.ABSOLUTE_VALUE.value:
+            elif margin_attribute_value_data.value_expression == ValueExpression.ABSOLUTE_VALUE.value:
                 margin_type = MarginSlabMarginType.ABSOLUTE_VALUE.value
 
-            slab_currency = margin_attribute_data.margin_attribute_value.slab_currency
-            slab_currency_id = margin_attribute_data.margin_attribute_value.slab_currency_id
+            slab_currency = margin_attribute_value_data.slab_currency
+            slab_currency_id = margin_attribute_value_data.slab_currency_id
 
-            if slab_currency is None or slab_currency_id is None:
+            if (margin_attribute_value_data.value_structure == ValueStructure.TIERED.value) and (margin_attribute_value_data.tier_basis == TierBasis.SHIPMENT_TOTAL.value or margin_attribute_value_data.tier_basis == TierBasis.PRIMARY_SERVICE_TOTAL.value) and (slab_currency is None or slab_currency_id is None):
                 raise AppValidationError("Slab currency and slab currency id are required.")
 
             for slab_data in slabs_data:
