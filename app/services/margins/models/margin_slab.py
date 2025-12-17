@@ -21,7 +21,7 @@ class MarginSlab(PrimaryDbBaseModel):
     slab_lower_limit: Mapped[float | None] = mapped_column(Float, nullable=True)
     slab_upper_limit: Mapped[float | None] = mapped_column(Float, nullable=True)
     margin_type: Mapped[str] = mapped_column(String, nullable=False)
-    margin_value: Mapped[float | None] = mapped_column(Float, nullable=False)
+    margin_value: Mapped[float] = mapped_column(Float, nullable=False)
     margin_min_value: Mapped[float | None] = mapped_column(Float, nullable=True)
     margin_max_value: Mapped[float | None] = mapped_column(Float, nullable=True)
     tenant_currency: Mapped[str] = mapped_column(String, nullable=False)
