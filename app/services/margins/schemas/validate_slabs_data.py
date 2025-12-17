@@ -31,8 +31,8 @@ class SlabPayloadData(BaseSchema):
     margin_value: float | None
     margin_min_value: float | None
     margin_max_value: float | None
-    tenant_currency_id: int | None
-    tenant_currency: str | None
+    margin_currency_id: int | None
+    margin_currency: str | None
 
 
 class SlabOutputField(BaseSchema):

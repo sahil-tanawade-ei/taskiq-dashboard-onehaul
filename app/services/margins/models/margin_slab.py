@@ -24,14 +24,17 @@ class MarginSlab(PrimaryDbBaseModel):
     margin_value: Mapped[float] = mapped_column(Float, nullable=False)
     margin_min_value: Mapped[float | None] = mapped_column(Float, nullable=True)
     margin_max_value: Mapped[float | None] = mapped_column(Float, nullable=True)
-    tenant_currency: Mapped[str] = mapped_column(String, nullable=False)
-    tenant_currency_id: Mapped[int] = mapped_column(ForeignKey("tenant_currencies.id"), nullable=False)
+    margin_currency: Mapped[str] = mapped_column(String, nullable=False)
+    margin_currency_id: Mapped[int] = mapped_column(ForeignKey("tenant_currencies.id"), nullable=False)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
     slab_level: Mapped[int] = mapped_column(Integer, nullable=False)
+    slab_currency: Mapped[str] = mapped_column(String, nullable=False)
+    slab_currency_id: Mapped[int] = mapped_column(ForeignKey("tenant_currencies.id"), nullable=False)
 
     # Relationships
     margin_attribute: Mapped["MarginAttribute"] = relationship("MarginAttribute", back_populates="margin_slabs")
-    tenant_currency_obj: Mapped["TenantCurrency"] = relationship("TenantCurrency", foreign_keys=[tenant_currency_id])
+    margin_currency_obj: Mapped["TenantCurrency"] = relationship("TenantCurrency", foreign_keys=[margin_currency_id])
+    slab_currency_obj: Mapped["TenantCurrency"] = relationship("TenantCurrency", foreign_keys=[slab_currency_id])
 
     def __repr__(self) -> str:
         return (
@@ -39,7 +42,7 @@ class MarginSlab(PrimaryDbBaseModel):
             f"slab_type='{self.slab_type}', margin_type='{self.margin_type}', "
             f"slab_lower_limit={self.slab_lower_limit}, slab_upper_limit={self.slab_upper_limit})>",
             f"margin_value='{self.margin_value}', margin_min_value='{self.margin_min_value}', margin_max_value='{self.margin_max_value}'",
-            f"tenant_currency='{self.tenant_currency}', tenant_currency_id={self.tenant_currency_id}, state='{self.state}')>"
+            f"margin_currency='{self.margin_currency}', margin_currency_id={self.margin_currency_id}, state='{self.state}')>"
         )
     
     @validates("slab_type")

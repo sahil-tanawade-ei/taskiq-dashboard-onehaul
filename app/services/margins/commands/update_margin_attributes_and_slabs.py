@@ -77,6 +77,12 @@ class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
             elif self.request_dto.margin_attribute_value.value_expression == ValueExpression.ABSOLUTE_VALUE.value:
                 margin_type = MarginSlabMarginType.ABSOLUTE_VALUE.value
 
+            slab_currency = self.request_dto.margin_attribute_value.slab_currency
+            slab_currency_id = self.request_dto.margin_attribute_value.slab_currency_id
+
+            if slab_currency is None or slab_currency_id is None:
+                raise AppValidationError("Slab currency and slab currency id are required.")
+
             # Create new slabs
             if slabs_data:
                 for slab_data in slabs_data:
@@ -84,6 +90,8 @@ class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):
                     slab_dict["slab_type"] = slab_type
                     slab_dict["margin_type"] = margin_type
                     slab_dict["margin_attribute_id"] = self.request_dto.margin_attribute_id
+                    slab_dict["slab_currency"] = slab_currency
+                    slab_dict["slab_currency_id"] = slab_currency_id
                     create_slab_dto = MarginSlabCreate.model_validate(slab_dict)
                     created_slab = await self.margin_slab_repo.create_margin_slab(create_slab_dto)
                     created_slabs.append(created_slab)

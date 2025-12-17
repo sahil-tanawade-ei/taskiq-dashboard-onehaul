@@ -15,6 +15,7 @@ from app.core.error_handler import AppValidationError
 from app.constants.enums.margin_enums import ValueStructure
 from app.constants.enums.margin_enums import MarginSlabType, MarginSlabMarginType
 from app.constants.enums.margin_enums import ValueExpression
+from app.services.currencies.repositories.tenant_currency_repository import TenantCurrencyRepository
 
 
 class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
@@ -57,11 +58,19 @@ class CreateMarginAttributesAndSlabs(AsyncBaseCommand):
             elif margin_attribute_data.margin_attribute_value.value_expression == ValueExpression.ABSOLUTE_VALUE.value:
                 margin_type = MarginSlabMarginType.ABSOLUTE_VALUE.value
 
+            slab_currency = margin_attribute_data.margin_attribute_value.slab_currency
+            slab_currency_id = margin_attribute_data.margin_attribute_value.slab_currency_id
+
+            if slab_currency is None or slab_currency_id is None:
+                raise AppValidationError("Slab currency and slab currency id are required.")
+
             for slab_data in slabs_data:
                 slab_dict = slab_data.to_dict()
                 slab_dict["slab_type"] = slab_type
                 slab_dict["margin_type"] = margin_type
                 slab_dict["margin_attribute_id"] = created_margin_attribute.id
+                slab_dict["slab_currency"] = slab_currency
+                slab_dict["slab_currency_id"] = slab_currency_id
                 create_slab_dto = MarginSlabCreate.model_validate(slab_dict)
                 created_slab = await self.margin_slab_repo.create_margin_slab(create_slab_dto)
                 created_slabs.append(created_slab)

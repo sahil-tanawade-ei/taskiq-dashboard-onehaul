@@ -161,9 +161,9 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
                 currency_error_message = f"Currency ({currency}) is not valid."
 
         if currency_error_message is not None:
-            tenant_currency_id = None
+            margin_currency_id = None
         else:
-            tenant_currency_id = tenant_currencies_codes.get(currency, None)
+            margin_currency_id = tenant_currencies_codes.get(currency, None)
 
         if unit is None or unit == "":
             unit_error_message = "Unit is required."
@@ -199,8 +199,8 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
             "margin_value": margin_value,
             "margin_min_value": margin_min_value,
             "margin_max_value": margin_max_value,
-            "tenant_currency_id": tenant_currency_id,
-            "tenant_currency": currency,
+            "margin_currency_id": margin_currency_id,
+            "margin_currency": currency,
         }
 
         if any([level_error_message, lower_limit_error_message, upper_limit_error_message, unit_error_message, margin_value_error_message, margin_min_value_error_message, margin_max_value_error_message, currency_error_message]):

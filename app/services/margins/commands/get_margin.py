@@ -33,7 +33,8 @@ class GetMargin(AsyncBaseCommand):
                 .selectinload(MarginAttribute.margin_attribute_value),
                 selectinload(Margin.margin_attributes)
                 .selectinload(MarginAttribute.margin_slabs)
-                .selectinload(MarginSlab.tenant_currency_obj),
+                .selectinload(MarginSlab.margin_currency_obj),
+                selectinload(MarginSlab.slab_currency_obj),
                 with_loader_criteria(
                     MarginAttribute,
                     MarginAttribute.state != MarginAttributeState.INACTIVE.value
@@ -86,25 +87,39 @@ class GetMargin(AsyncBaseCommand):
                     "margin_value": slab.margin_value,
                     "margin_min_value": slab.margin_min_value,
                     "margin_max_value": slab.margin_max_value,
-                    "tenant_currency": slab.tenant_currency,  # This is now the string column value
-                    "tenant_currency_id": slab.tenant_currency_id,
+                    "margin_currency": slab.margin_currency,  # This is now the string column value
+                    "margin_currency_id": slab.margin_currency_id,
                     "state": slab.state,
                     "slab_level": slab.slab_level,
                 }
 
-                if slab.tenant_currency_obj:
-                    tenant_currency_detail = TenantCurrencyRead.model_validate(slab.tenant_currency_obj)
-                    slab_dict["tenant_currency_detail"] = {
-                        "id": tenant_currency_detail.id,
-                        "name": tenant_currency_detail.name,
-                        "alphabetic_code": tenant_currency_detail.alphabetic_code,
-                        "numeric_code": tenant_currency_detail.numeric_code,
-                        "symbol": tenant_currency_detail.symbol,
-                        "fractional_unit": tenant_currency_detail.fractional_unit,
-                        "entity_flag": tenant_currency_detail.entity_flag,
+                if slab.margin_currency_obj:
+                    margin_currency_detail = TenantCurrencyRead.model_validate(slab.margin_currency_obj)
+                    slab_dict["margin_currency_detail"] = {
+                        "id": margin_currency_detail.id,
+                        "name": margin_currency_detail.name,
+                        "alphabetic_code": margin_currency_detail.alphabetic_code,
+                        "numeric_code": margin_currency_detail.numeric_code,
+                        "symbol": margin_currency_detail.symbol,
+                        "fractional_unit": margin_currency_detail.fractional_unit,
+                        "entity_flag": margin_currency_detail.entity_flag,
                     }
                 else:
-                    slab_dict["tenant_currency_detail"] = {}
+                    slab_dict["margin_currency_detail"] = {}
+
+                if slab.slab_currency_obj:
+                    slab_currency_detail = TenantCurrencyRead.model_validate(slab.slab_currency_obj)
+                    slab_dict["slab_currency_detail"] = {
+                        "id": slab_currency_detail.id,
+                        "name": slab_currency_detail.name,
+                        "alphabetic_code": slab_currency_detail.alphabetic_code,
+                        "numeric_code": slab_currency_detail.numeric_code,
+                        "symbol": slab_currency_detail.symbol,
+                        "fractional_unit": slab_currency_detail.fractional_unit,
+                        "entity_flag": slab_currency_detail.entity_flag,
+                    }
+                else:
+                    slab_dict["slab_currency_detail"] = {}
 
                 slabs.append(MarginSlabRead.model_validate(slab_dict))
 
