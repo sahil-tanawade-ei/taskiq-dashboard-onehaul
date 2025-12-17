@@ -85,7 +85,7 @@ def _build_field_dict(slab_data: SlabInputData, key: str, value: Any, error_mess
     return field_dict
 
 
-async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: AsyncSession) -> tuple[list[SlabInputData], list[SlabPayloadData], int]:
+async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: AsyncSession) -> tuple[list[SlabInputData], list[SlabPayloadData]]:
     result = []
     payload = []
     errors_count = 0
