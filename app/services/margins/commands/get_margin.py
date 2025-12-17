@@ -34,7 +34,9 @@ class GetMargin(AsyncBaseCommand):
                 selectinload(Margin.margin_attributes)
                 .selectinload(MarginAttribute.margin_slabs)
                 .selectinload(MarginSlab.margin_currency_obj),
-                selectinload(MarginSlab.slab_currency_obj),
+                selectinload(Margin.margin_attributes)
+                .selectinload(MarginAttribute.margin_slabs)
+                .selectinload(MarginSlab.slab_currency_obj),
                 with_loader_criteria(
                     MarginAttribute,
                     MarginAttribute.state != MarginAttributeState.INACTIVE.value
