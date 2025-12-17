@@ -94,7 +94,7 @@ class GetMargin(AsyncBaseCommand):
                             "entity_flag": slab_currency_detail.entity_flag,
                         }
                     else:
-                        attribute_value_dict["slab_currency_detail"] = {}
+                        attribute_value_dict["slab_currency_detail"] = None
 
             slabs = []
             for slab in attribute.margin_slabs:
@@ -126,7 +126,7 @@ class GetMargin(AsyncBaseCommand):
                         "entity_flag": margin_currency_detail.entity_flag,
                     }
                 else:
-                    slab_dict["margin_currency_detail"] = {}
+                    slab_dict["margin_currency_detail"] = None
 
                 slabs.append(MarginSlabRead.model_validate(slab_dict))
 

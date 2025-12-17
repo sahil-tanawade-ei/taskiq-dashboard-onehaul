@@ -73,5 +73,5 @@ class MarginSlabRead(BaseSchema):
     margin_max_value: float | None = None
     margin_currency: str
     margin_currency_id: int
-    margin_currency_detail: CurrencyDetails | {}
+    margin_currency_detail: CurrencyDetails | None = None
     slab_level: int | None = None
