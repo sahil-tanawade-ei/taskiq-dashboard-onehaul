@@ -55,9 +55,9 @@ class CurrencyDetails(BaseSchema):
     name: str
     alphabetic_code: str
     numeric_code: str
-    symbol: str
-    fractional_unit: str
-    entity_flag: str
+    symbol: str | None = None       
+    fractional_unit: str | None = None
+    entity_flag: str | None = None
 
 
 class MarginAttributeValueRead(BaseMarginAttributeValue):
