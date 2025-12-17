@@ -93,6 +93,8 @@ class GetMargin(AsyncBaseCommand):
                     "margin_currency_id": slab.margin_currency_id,
                     "state": slab.state,
                     "slab_level": slab.slab_level,
+                    "slab_currency": slab.slab_currency,
+                    "slab_currency_id": slab.slab_currency_id,
                 }
 
                 if slab.margin_currency_obj:
