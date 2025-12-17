@@ -151,9 +151,9 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
 
         # Validate that lower_limit is equal to 1 for 1st slab
         if level is not None and level == 1:
-            if lower_limit is not None and lower_limit != 1:
+            if lower_limit is not None and _cast_to_int(lower_limit) != 1:
                 lower_limit_error_message = "Slab Lower Limit must be equal to 1"
-        
+
         # Validate upper_limit for non-last slabs
         if level is not None and level < len(slabs_data):
             if upper_limit is None:
@@ -173,10 +173,7 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
         if level is not None and level > 1:
             prev_slab_data = slabs_data[level - 2]
             prev_upper_limit_input = _extract_field_value(prev_slab_data, "upper_limit")
-            if is_volume_unit:
-                prev_upper_limit_input = _cast_to_int(prev_upper_limit_input)
-            else:
-                prev_upper_limit = _cast_to_float(prev_upper_limit_input)
+            prev_upper_limit = _cast_to_float(prev_upper_limit_input) if prev_upper_limit_input is not None else None
 
             if lower_limit is not None and prev_upper_limit is not None and lower_limit <= prev_upper_limit:
                 lower_limit_error_message = f"Slab Lower Limit ({lower_limit}) must be greater than previous slab's Upper Limit ({prev_upper_limit})."
@@ -210,6 +207,10 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
             tenant_currency_id = None
         else:
             tenant_currency_id = tenant_currencies_codes.get(currency, None)
+
+        if is_volume_unit:
+            lower_limit = _cast_to_int(lower_limit_raw)
+            upper_limit = _cast_to_int(upper_limit_raw) if upper_limit_raw is not None else None
 
         level_value_dict = _build_field_dict(slab_data, "slab", level, level_error_message)
         lower_limit_value_dict = _build_field_dict(slab_data, "lower_limit", lower_limit, lower_limit_error_message)
