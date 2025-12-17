@@ -45,8 +45,8 @@ class MarginAttributeValueUpdate(BaseSchema):
 
 
 class UpdateMarginAttributeValueRequest(MarginAttributeValueUpdate):
-    slab_currency: str
-    slab_currency_id: int
+    slab_currency: str | None = None
+    slab_currency_id: int | None = None
     margin_slabs: list[UpdateMarginSlabRequest] = Field(min_length=1)
 
 
