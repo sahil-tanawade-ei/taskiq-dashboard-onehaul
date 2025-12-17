@@ -28,13 +28,13 @@ class MarginSlab(PrimaryDbBaseModel):
     margin_currency_id: Mapped[int] = mapped_column(ForeignKey("tenant_currencies.id"), nullable=False)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
     slab_level: Mapped[int] = mapped_column(Integer, nullable=False)
-    slab_currency: Mapped[str] = mapped_column(String, nullable=False)
-    slab_currency_id: Mapped[int] = mapped_column(ForeignKey("tenant_currencies.id"), nullable=False)
+    slab_currency: Mapped[str | None] = mapped_column(String, nullable=True)
+    slab_currency_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_currencies.id"), nullable=True)
 
     # Relationships
     margin_attribute: Mapped["MarginAttribute"] = relationship("MarginAttribute", back_populates="margin_slabs")
     margin_currency_obj: Mapped["TenantCurrency"] = relationship("TenantCurrency", foreign_keys=[margin_currency_id])
-    slab_currency_obj: Mapped["TenantCurrency"] = relationship("TenantCurrency", foreign_keys=[slab_currency_id])
+    slab_currency_obj: Mapped["TenantCurrency"] = relationship("TenantCurrency", foreign_keys=[slab_currency_id], optional=True)
 
     def __repr__(self) -> str:
         return (

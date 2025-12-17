@@ -22,8 +22,8 @@ class BaseMarginSlab(BaseSchema):
     margin_currency_id: int
     state: MarginSlabState = MarginSlabState.ACTIVE
     slab_level: int
-    slab_currency: str
-    slab_currency_id: int
+    slab_currency: str | None = None
+    slab_currency_id: int | None = None
 
 
 class BaseMarginSlabRequest(BaseSchema):
