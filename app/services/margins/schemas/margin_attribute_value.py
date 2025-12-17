@@ -63,5 +63,5 @@ class CurrencyDetails(BaseSchema):
 class MarginAttributeValueRead(BaseMarginAttributeValue):
     id: int
     state: MarginAttributeValueState
-    slab_currency_detail: CurrencyDetails | None = None
+    slab_currency_detail: CurrencyDetails | {}
 
