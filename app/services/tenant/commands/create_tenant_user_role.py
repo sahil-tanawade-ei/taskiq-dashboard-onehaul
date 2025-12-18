@@ -16,7 +16,6 @@ class CreateTenantUserRole(AsyncBaseCommand):
 
     async def execute(self) -> CreateTenantUserRoleResponse:
         role_data_scopes = await self._get_role_data_scope()
-        import ipdb; ipdb.set_trace()
 
         if self.request_dto.data_scope not in role_data_scopes:
             raise AppValidationError(

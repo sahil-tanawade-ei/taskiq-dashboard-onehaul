@@ -82,18 +82,20 @@ class CreateTenantUserFunctionalMapping(AsyncBaseCommand):
 
     async def _create_roles(self, tenant_product_seat_id: int | None, tenant_user):
         for role in self.request_dto.tenant_user_roles or []:
-            role_request = CreateTenantUserRoleRequest.model_validate(
-                {
-                    "tenant_user_id": self.request_dto.tenant_user_id,
-                    "user_id": tenant_user.user_id,
-                    "tenant_entity_id": self.request_dto.tenant_entity_id,
-                    "tenant_entity_branch_id": self.request_dto.tenant_entity_branch_id,
-                    "tenant_product_seat_id": tenant_product_seat_id,
-                    "oh_role_id": role.oh_role_id,
-                    "reporting_manager_id": role.reporting_manager_id,
-                    "platform_mode": self.request_dto.platform_mode,
-                }
-            )
+            for oh_role_id in role.oh_role_ids:
+                role_request = CreateTenantUserRoleRequest.model_validate(
+                    {
+                        "tenant_user_id": self.request_dto.tenant_user_id,
+                        "user_id": tenant_user.user_id,
+                        "tenant_entity_id": self.request_dto.tenant_entity_id,
+                        "tenant_entity_branch_id": self.request_dto.tenant_entity_branch_id,
+                        "tenant_product_seat_id": tenant_product_seat_id,
+                        "oh_role_id": oh_role_id,
+                        "data_scope": role.data_scope,
+                        "reporting_manager_id": role.reporting_manager_id,
+                        "platform_mode": self.request_dto.platform_mode,
+                    }
+                )
 
             await CreateTenantUserRole(db_session=self.db_session, request_dto=role_request).run()
 
