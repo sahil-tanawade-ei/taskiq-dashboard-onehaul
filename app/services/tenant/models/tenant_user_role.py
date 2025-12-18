@@ -20,6 +20,9 @@ class TenantUserRole(PrimaryDbBaseModel):
     tenant_entity_branch_id: Mapped[int | None] = mapped_column(ForeignKey(
         "tenant_entity_branches.id"), nullable=True, index=True
     )
+    tenant_product_unit_id: Mapped[int | None] = mapped_column(
+        ForeignKey("tenant_product_units.id"), nullable=True, index=True
+    )
     tenant_product_seat_id: Mapped[int | None] = mapped_column(
         ForeignKey("tenant_product_seats.id"), nullable=True, index=True
     )

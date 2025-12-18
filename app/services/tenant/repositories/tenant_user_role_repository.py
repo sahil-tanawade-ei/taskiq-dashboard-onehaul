@@ -24,6 +24,8 @@ class TenantUserRoleRepository(BaseRepository):
                 "platform_mode": create_dto.platform_mode,
                 "tenant_entity_branch_id": create_dto.tenant_entity_branch_id,
                 "tenant_product_seat_id": create_dto.tenant_product_seat_id,
+                "tenant_product_unit_id": create_dto.tenant_product_unit_id,
+                "oh_role_id": create_dto.oh_role_id,
             }
         )
 

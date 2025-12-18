@@ -9,6 +9,7 @@ class BaseTenantUserRole(BaseSchema):
     user_id: int
     platform_mode: PlatformModes
     tenant_product_seat_id: int | None = None
+    tenant_product_unit_id: int | None = None
     tenant_entity_id: int | None = None
     tenant_entity_branch_id: int | None = None
     oh_role_id: int
