@@ -97,7 +97,7 @@ class CreateTenantUserFunctionalMapping(AsyncBaseCommand):
                     }
                 )
 
-            await CreateTenantUserRole(db_session=self.db_session, request_dto=role_request).run()
+                await CreateTenantUserRole(db_session=self.db_session, request_dto=role_request).run()
 
     async def _mark_onboarding_and_flush_cache(self, tenant_user):
         await self.tenant_user_repo.mark_onboarding_completed(tenant_user)
