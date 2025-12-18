@@ -64,4 +64,4 @@ class TenantUserFunctionalMappingWithEntityRead(BaseTenantUserFunctionalMapping)
 
 class TenantUserFunctionalMappingUpdate(BaseSchema):
     id: int
-    state: TenantUserFunctionalMappingState
+    state: TenantUserFunctionalMappingState | None = None
