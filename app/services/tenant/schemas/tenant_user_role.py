@@ -1,4 +1,5 @@
 from app.constants.enums.global_enums import PlatformModes
+from app.constants.enums.oh_admin_enums import ResourceRoleDataScope
 from app.constants.enums.tenant_enums import TenantUserRoleState
 from app.extensions.base_schema import BaseSchema
 
@@ -12,7 +13,7 @@ class BaseTenantUserRole(BaseSchema):
     tenant_entity_branch_id: int | None = None
     oh_role_id: int
     reporting_manager_id: int | None = None
-    oh_role_data_scope: str | None = None
+    data_scope: ResourceRoleDataScope
 
 
 class TenantUserRoleCreate(BaseTenantUserRole):

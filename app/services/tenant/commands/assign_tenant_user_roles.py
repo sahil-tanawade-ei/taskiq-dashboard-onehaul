@@ -9,7 +9,7 @@ from app.services.tenant.repositories.tenant_user_repository import TenantUserRe
 from app.services.tenant.repositories.tenant_user_role_repository import TenantUserRoleRepository
 from app.services.tenant.schemas.assign_tenant_user_roles import (
     AssignTenantUserRolesRequest,
-    AssignTenantUserRolesResponse,
+    AssignTenantUserRolesResponse, RequestTenantUserRoleAction,
 )
 from app.services.tenant.schemas.create_tenant_user_role import CreateTenantUserRoleRequest
 
@@ -36,12 +36,16 @@ class AssignTenantUserRoles(AsyncBaseCommand):
         return AssignTenantUserRolesResponse(tenant_user_id=tenant_user.id)
 
     async def _process_role_config(self, tenant_user, platform_mode: str, config):
-        existing_roles = await self._get_existing_roles(tenant_user.id, platform_mode, config.oh_role_id)
+        for oh_role_id in config.oh_role_ids:
+            existing_roles = await self._get_existing_roles(tenant_user.id, platform_mode, oh_role_id)
 
-        requested_entities = set(config.tenant_entity_ids or [])
+            requested_entities = set(config.tenant_entity_ids or [])
 
-        await self._deactivate_removed_roles(existing_roles, requested_entities)
-        await self._create_missing_roles(tenant_user, config, requested_entities)
+            if (self.request_dto.action == RequestTenantUserRoleAction.CREATE.value and not requested_entities) \
+                    or (self.request_dto.action == RequestTenantUserRoleAction.UPDATE.value):
+                await self._deactivate_removed_roles(existing_roles, requested_entities)
+
+            await self._create_missing_roles(tenant_user, config, requested_entities, oh_role_id)
 
     async def _get_existing_roles(self, tenant_user_id: int, platform_mode: str, oh_role_id: int):
         return await self.tenant_user_role_repo.find_multiples(
@@ -58,12 +62,13 @@ class AssignTenantUserRoles(AsyncBaseCommand):
             if role.tenant_entity_id not in requested_entities:
                 await self.tenant_user_role_repo.deactivate_tenant_user_role(tenant_user_role=role)
 
-    async def _create_missing_roles(self, tenant_user, config, requested_entities: set):
+    async def _create_missing_roles(self, tenant_user, config, requested_entities: set, oh_role_id: int):
         base_payload = {
             "tenant_user_id": tenant_user.id,
             "user_id": tenant_user.user_id,
             "platform_mode": self.request_dto.platform_mode,
-            "oh_role_id": config.oh_role_id
+            "oh_role_id": oh_role_id,
+            "data_scope": config.data_scope,
         }
 
         if not requested_entities:

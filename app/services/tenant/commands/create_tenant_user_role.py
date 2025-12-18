@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.auth.commands.get_resource_role_permissions import GetResourceRolePermissions
 from app.services.tenant.repositories.tenant_user_role_repository import TenantUserRoleRepository
@@ -14,8 +15,17 @@ class CreateTenantUserRole(AsyncBaseCommand):
         self.tenant_user_role_repo = TenantUserRoleRepository(db_session=db_session)
 
     async def execute(self) -> CreateTenantUserRoleResponse:
-        role_data_scope = await self._get_role_data_scope()
-        self.request_dto.oh_role_data_scope = role_data_scope
+        role_data_scopes = await self._get_role_data_scope()
+        import ipdb; ipdb.set_trace()
+
+        if self.request_dto.data_scope not in role_data_scopes:
+            raise AppValidationError(
+                details={
+                    "data_scope": (
+                        f"Invalid data scope provided. "
+                        f"Allowed data scopes are: {role_data_scopes}")
+                }
+            )
 
         create_dto = TenantUserRoleCreate.model_validate(self.request_dto)
 
@@ -28,4 +38,4 @@ class CreateTenantUserRole(AsyncBaseCommand):
             db_session=self.db_session, request_dto={"role_id": self.request_dto.oh_role_id}
         ).run()
 
-        return role_data["role_detail"].get("data_scope")
+        return role_data["role_detail"].get("data_scopes")
