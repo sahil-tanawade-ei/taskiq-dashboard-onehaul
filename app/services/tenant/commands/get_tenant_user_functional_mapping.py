@@ -82,29 +82,52 @@ class GetTenantUserFunctionalMapping(AsyncBaseCommand):
 
     @staticmethod
     def _filter_roles_for_mapping(mapping, tenant_user_roles):
+        mapping_seat_id = (
+            mapping.tenant_product_unit.tenant_product_seat_id
+            if mapping.tenant_product_unit else None
+        )
+
         return [
             role
             for role in tenant_user_roles
             if role.tenant_entity_id == mapping.tenant_entity_id
                and role.tenant_entity_branch_id == mapping.tenant_entity_branch_id
-               and role.tenant_product_seat_id == mapping.tenant_product_unit.tenant_product_seat_id
+               and role.tenant_product_seat_id == mapping_seat_id
         ]
 
     @staticmethod
     def _build_role_details(roles, role_details, rm_users_map):
-        result = []
+        grouped = {}
+
         for role in roles:
             role_info = role_details.get(role.oh_role_id)
             reporting_manager = rm_users_map.get(role.reporting_manager_id)
+            data_scope = role.data_scope
 
-            result.append(
-                {
-                    "role_detail": {
-                        "id": role_info["id"],
-                        "display_name": role_info["display_name"],
-                        "functions": role_info["functions"],
-                    },
+            if not role_info or not reporting_manager:
+                continue
+
+            group_key = (role.reporting_manager_id, data_scope)
+
+            if group_key not in grouped:
+                grouped[group_key] = {
+                    "role_functions": set(),
                     "reporting_manager": reporting_manager,
+                    "role_details": [],
+                    "data_scope": data_scope,
+                }
+
+            grouped[group_key]["role_details"].append(
+                {
+                    "id": role_info["id"],
+                    "display_name": role_info["display_name"],
+                    "functions": role_info["functions"],
                 }
             )
-        return result
+
+            grouped[group_key]["role_functions"].update(role_info["functions"])
+
+        for value in grouped.values():
+            value["role_functions"] = list(value["role_functions"])
+
+        return list(grouped.values())
