@@ -107,19 +107,20 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
             # lower_limit_error_message = "Slab is missing lower_limit."
             # Handle at frontend level by disabling the field - (Disabling Field should not send errors in tabulator (Ritik Goyal))
             pass
-        elif lower_limit <= 0:
+        elif lower_limit < 0:
             lower_limit_error_message = f"Slab Lower Limit ({lower_limit}) must be greater than 0."
-        
+
         # Validate that lower_limit is equal to 1 for 1st slab
         if level is not None and level == 1:
             if lower_limit != 1:
-                lower_limit_error_message = "Slab Lower Limit must be equal to 1"
+                pass
+                # lower_limit_error_message = "Slab Lower Limit must be equal to 1"
         
         # Validate upper_limit for non-last slabs
         if level is not None and level < len(slabs_data):
             if upper_limit is None:
                 upper_limit_error_message = "Only the last slab can have Upper Limit as Infinity/Null."
-            elif upper_limit <= 0:
+            elif upper_limit < 0:
                 upper_limit_error_message = f"Slab Upper Limit ({upper_limit}) must be greater than 0."
         
         # Validate upper_limit > lower_limit (when upper_limit is not null)
@@ -139,17 +140,17 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
         # Assuming tiered slabs based on context
         if margin_value is None:
             margin_value_error_message = "Margin value is required."
-        elif margin_value <= 0 or margin_value > 100:
+        elif margin_value < 0 or margin_value > 100:
             margin_value_error_message = f"Margin value ({margin_value}) must be between 0 and 100."
 
         if margin_min_value is None:
             margin_min_value_error_message = "Margin min value is required."
-        elif margin_min_value <= 0:
+        elif margin_min_value < 0:
             margin_min_value_error_message = f"Margin min value ({margin_min_value}) must be greater than 0"
 
         if margin_max_value is None:
             margin_max_value_error_message = "Margin max value is required."
-        elif margin_max_value <= 0:
+        elif margin_max_value < 0:
             margin_max_value_error_message = f"Margin max value ({margin_max_value}) must be greater than 0"
         elif margin_min_value is not None and margin_max_value <= margin_min_value:
             margin_max_value_error_message = f"Margin max value ({margin_max_value}) must be greater than margin min value ({margin_min_value})"
