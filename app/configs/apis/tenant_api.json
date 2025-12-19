@@ -20,7 +20,8 @@
         },
         {
           "all": [
-            "charge_codes/tenant_charge_code.view.default", "org_management/manage_org_2fa.edit.default"
+            "charge_codes/tenant_charge_code.view.default",
+            "org_management/manage_org_2fa.edit.default"
           ]
         }
       ]
@@ -351,5 +352,25 @@
     "description": "Get tenant user authentication configurations",
     "access_type": "private",
     "allowed_all_platform_modes": true
+  },
+  "assign_tenant_user_roles": {
+    "method": "POST",
+    "description": "Assign Tenant User Roles",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "get_tenant_user_roles": {
+    "method": "GET",
+    "description": "Get Tenant User Roles",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }

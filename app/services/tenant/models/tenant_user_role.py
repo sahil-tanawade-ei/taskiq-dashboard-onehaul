@@ -20,11 +20,17 @@ class TenantUserRole(PrimaryDbBaseModel):
     tenant_entity_branch_id: Mapped[int | None] = mapped_column(ForeignKey(
         "tenant_entity_branches.id"), nullable=True, index=True
     )
+    tenant_product_unit_id: Mapped[int | None] = mapped_column(
+        ForeignKey("tenant_product_units.id"), nullable=True, index=True
+    )
     tenant_product_seat_id: Mapped[int | None] = mapped_column(
         ForeignKey("tenant_product_seats.id"), nullable=True, index=True
     )
 
+    reporting_manager_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
+
     oh_role_id: Mapped[int] = mapped_column(nullable=False)
+    data_scope: Mapped[str] = mapped_column(nullable=False, index=True)
     state: Mapped[str] = mapped_column(nullable=False, index=True)
 
     tenant_product_seat: Mapped["TenantProductSeat"] = relationship(
