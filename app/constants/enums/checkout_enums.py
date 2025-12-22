@@ -19,3 +19,13 @@ class CheckoutSeaFclFreightState(enum.Enum):
 class CheckoutHaulageFclFreightState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
+class CheckoutDocumentAndAdminServiceState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+class CheckoutPortAndTerminalServiceState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
