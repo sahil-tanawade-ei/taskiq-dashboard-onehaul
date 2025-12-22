@@ -378,7 +378,7 @@
     "description": "Check Tenant User Functional Mapping",
     "access_type": "private",
     "platform_modes": {
-      "logistics": {
+      "admin_center": {
         "allowed": true
       }
     }

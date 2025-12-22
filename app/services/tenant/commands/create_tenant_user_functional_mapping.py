@@ -2,7 +2,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.tenant.commands.check_tenant_user_functional_mapping import CheckTenantUserFunctionalMapping
 from app.services.tenant.commands.create_tenant_user_role import CreateTenantUserRole
+from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_entity_branch_repository import (
     TenantEntityBranchRepository,
 )
@@ -13,6 +15,7 @@ from app.services.tenant.repositories.tenant_user_functional_mapping_repository 
     TenantUserFunctionalMappingRepository,
 )
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
+from app.services.tenant.schemas.check_tenant_user_functional_mapping import CheckTenantUserFunctionalMappingRequest
 from app.services.tenant.schemas.create_tenant_user_functional_mapping import (
     CreateTenantUserFunctionalMappingRequest,
     CreateTenantUserFunctionalMappingResponse,
@@ -34,6 +37,11 @@ class CreateTenantUserFunctionalMapping(AsyncBaseCommand):
 
     async def execute(self) -> CreateTenantUserFunctionalMappingResponse:
         tenant_user = await self._validate_tenant_user_exists_and_scope()
+
+        functional_mapping_exist = await self._check_functional_mapping(tenant_user)
+
+        if functional_mapping_exist:
+            raise AppValidationError(details={"functional_mapping": "already exists"})
 
         create_dto = TenantUserFunctionalMappingCreate.model_validate(self.request_dto)
 
@@ -105,3 +113,12 @@ class CreateTenantUserFunctionalMapping(AsyncBaseCommand):
 
         cached_key_prefix = f"user:{tenant_user.user_id}:"
         await redis_cache.flush_by_prefix(cached_key_prefix)
+
+    async def _check_functional_mapping(self, tenant_user: TenantUser) -> bool:
+        dto = CheckTenantUserFunctionalMappingRequest.model_validate(self.request_dto.to_dict())
+
+        mapping_check = await CheckTenantUserFunctionalMapping(
+            db_session=self.db_session, request_dto=dto
+        ).run()
+
+        return mapping_check.mapping_exist
