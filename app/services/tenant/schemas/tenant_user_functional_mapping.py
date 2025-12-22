@@ -8,7 +8,6 @@ from app.services.tenant.schemas.tenant_entity import TenantEntityRead
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchReadSummary
 from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsRead
 
-
 # ===================== Base & Create Schemas =====================
 
 

@@ -1,4 +1,5 @@
 from celery.schedules import crontab
+
 from app.services.users.commands.cleanup_expired_sessions import CleanupExpiredSessions
 
 CleanupExpiredSessions.as_task()

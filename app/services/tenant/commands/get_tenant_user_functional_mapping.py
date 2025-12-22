@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.global_enums import PlatformModes, MaxPageLimit
+from app.constants.enums.global_enums import MaxPageLimit, PlatformModes
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.auth.commands.list_resource_roles import ListResourceRoles
 from app.services.tenant.repositories.tenant_user_functional_mapping_repository import (

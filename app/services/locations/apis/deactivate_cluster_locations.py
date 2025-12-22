@@ -4,11 +4,11 @@ from app.db.transaction import transaction
 from app.services.locations.commands.deactivate_cluster_location import (
     DeactivateClusterLocation,
 )
+from app.services.locations.location_api_router import LocationAPIRouter
 from app.services.locations.schemas.deactivate_cluster_location import (
     DeactivateClusterLocationRequest,
     DeactivateClusterLocationResponse,
 )
-from app.services.locations.location_api_router import LocationAPIRouter
 
 router = LocationAPIRouter()
 

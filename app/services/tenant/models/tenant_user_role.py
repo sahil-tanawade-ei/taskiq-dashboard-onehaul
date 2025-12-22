@@ -1,5 +1,5 @@
 from sqlalchemy import ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column, validates, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.global_enums import PlatformModes
 from app.constants.enums.tenant_enums import TenantUserRoleState

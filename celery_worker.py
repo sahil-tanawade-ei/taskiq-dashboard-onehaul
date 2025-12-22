@@ -1,10 +1,10 @@
 import asyncio
 import importlib
+import os
 import threading
 import time
-import os
 from pathlib import Path
-from typing import Optional, cast
+from typing import cast
 
 from celery import Celery
 from celery.signals import worker_process_init, worker_process_shutdown
@@ -44,8 +44,8 @@ celery_app.conf.update(
 )
 
 # Persistent event loop (one per worker process)
-_loop: Optional[asyncio.AbstractEventLoop] = None
-_loop_thread: Optional[threading.Thread] = None
+_loop: asyncio.AbstractEventLoop | None = None
+_loop_thread: threading.Thread | None = None
 _loop_lock = threading.Lock()
 
 

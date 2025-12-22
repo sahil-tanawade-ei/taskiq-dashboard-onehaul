@@ -1,13 +1,16 @@
 import json
+
 from sqlalchemy.future import select
 
 from app.core.redis_cache import redis_cache
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.onefx.models.tenant_onefx_exchange_rate import TenantOnefxExchangeRate
-from app.services.onefx.repositories.tenant_onefx_exchange_rate_repository import TenantOnefxExchangeRateRepository
+from app.services.onefx.repositories.tenant_onefx_exchange_rate_repository import (
+    TenantOnefxExchangeRateRepository,
+)
 from app.services.onefx.schemas.get_tenant_onefx_exchange_rate import (
+    GetTenantOnefxExchangeRateRequest,
     GetTenantOnefxExchangeRateResponse,
-    GetTenantOnefxExchangeRateRequest
 )
 
 

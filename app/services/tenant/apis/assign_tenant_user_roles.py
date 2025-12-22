@@ -2,8 +2,10 @@ from starlette.requests import Request
 
 from app.db.transaction import transaction
 from app.services.tenant.commands.assign_tenant_user_roles import AssignTenantUserRoles
-from app.services.tenant.schemas.assign_tenant_user_roles import AssignTenantUserRolesResponse, \
-    AssignTenantUserRolesRequest
+from app.services.tenant.schemas.assign_tenant_user_roles import (
+    AssignTenantUserRolesRequest,
+    AssignTenantUserRolesResponse,
+)
 from app.services.tenant.tenant_api_router import TenantApiRouter
 
 router = TenantApiRouter()

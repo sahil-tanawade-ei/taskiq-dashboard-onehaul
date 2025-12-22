@@ -1,13 +1,18 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
-from sqlalchemy import select, func
-from app.extensions.base_command import AsyncBaseCommand
-from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
-from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
-from app.services.locations.schemas.create_location_cluster_details import CreateLocationClusterDetailRequestDto, CreateLocationClusterDetailResponseDto
+
 from app.core.error_handler import (
     AppValidationError,
 )
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.locations.repositories.location_cluster_repository import (
+    LocationClusterRepository,
+)
+from app.services.locations.schemas.create_location_cluster_details import (
+    CreateLocationClusterDetailRequestDto,
+    CreateLocationClusterDetailResponseDto,
+)
+
 
 class CreateLocationClusterDetails(AsyncBaseCommand):
     def __init__(self,request: Request, request_dto: CreateLocationClusterDetailRequestDto, db_session: AsyncSession):

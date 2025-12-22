@@ -57,7 +57,6 @@ from app.services.containers.commands.list_tenant_containers import ListTenantCo
 from app.services.containers.schemas.list_tenant_containers import ListTenantContainersRequestDto
 from app.services.operators.commands.list_tenant_operators import ListTenantOperators
 from app.services.operators.schemas.list_tenant_operators import ListTenantOperatorsRequestDto
-from app.services.rms.commands.create_rms_data_matching_result import CreateRmsDataMatchingResult
 from app.services.rms.schemas.rms_data_matching_result_schema import RmsDataMatchingResultCreate
 from app.utils.fuzzy_matcher import FuzzyMatcher
 from app.utils.json_helper import get_int_value

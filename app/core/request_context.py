@@ -1,19 +1,19 @@
 from contextvars import ContextVar
-from typing import Dict, Optional, Any
+from typing import Any
 
-request_context_headers: ContextVar[Optional[Dict[str, Any]]] = ContextVar(
+request_context_headers: ContextVar[dict[str, Any] | None] = ContextVar(
     "request_context_headers",
     default=None
 )
 
 
-def store_context_headers(headers: Dict[str, Any]) -> None:
+def store_context_headers(headers: dict[str, Any]) -> None:
     request_context_headers.set(
         {k: str(v) for k, v in (headers or {}).items()}
     )
 
 
-def add_context_headers(extra_headers: Dict[str, Any]) -> None:
+def add_context_headers(extra_headers: dict[str, Any]) -> None:
     current_headers = request_context_headers.get() or {}
     updated = current_headers.copy()
 
@@ -23,7 +23,7 @@ def add_context_headers(extra_headers: Dict[str, Any]) -> None:
     request_context_headers.set(updated)
 
 
-def get_context_headers() -> Dict[str, Any]:
+def get_context_headers() -> dict[str, Any]:
     headers = request_context_headers.get()
     return headers.copy() if headers else {}
 

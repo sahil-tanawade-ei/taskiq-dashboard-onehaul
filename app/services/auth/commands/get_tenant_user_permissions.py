@@ -1,16 +1,14 @@
 from copy import deepcopy
 from typing import Any
 
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.constants.enums.tenant_enums import TenantUserState
-from app.core.redis_cache import redis_cache
 from app.extensions.base_command import AsyncBaseCommand
 from app.internal.clients.admin_service_client import AdminServiceClient
 from app.services.auth.commands.get_resource_role_permissions import GetResourceRolePermissions
-
 from app.services.auth.schemas.get_tenant_user_permissions import (
     GetTenantUserPermissionsRequest,
     GetTenantUserPermissionsResponse,

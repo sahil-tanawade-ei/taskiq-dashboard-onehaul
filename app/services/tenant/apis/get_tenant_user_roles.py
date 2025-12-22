@@ -3,8 +3,10 @@ from starlette.requests import Request
 
 from app.constants.enums.global_enums import PlatformModes
 from app.services.tenant.commands.get_tenant_user_roles import GetTenantUserRoles
-from app.services.tenant.schemas.get_tenant_user_roles import GetTenantUserRolesResponse, GetTenantUserRolesRequest
-from app.services.tenant.schemas.tenant_user_role import TenantUserRoleReadSummary
+from app.services.tenant.schemas.get_tenant_user_roles import (
+    GetTenantUserRolesRequest,
+    GetTenantUserRolesResponse,
+)
 from app.services.tenant.tenant_api_router import TenantApiRouter
 
 router = TenantApiRouter()

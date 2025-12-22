@@ -1,19 +1,19 @@
+from sqlalchemy import case, exists, update
 from sqlalchemy.future import select
-from sqlalchemy import exists, update, case
-from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy.sql import Select, or_, and_, cast
+from sqlalchemy.sql import Select, and_, or_
+
+from app.constants.enums.location_enums import ClusterMapping, CreateCluster
 from app.core.error_handler import AppValidationError
-from app.constants.enums.location_enums import CreateCluster, ClusterMapping
 from app.extensions.base_repository import BaseRepository
-from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.locations.models.tenant_location import TenantLocation
-from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
+from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.locations.schemas.create_location_clusters_mappings import (
-    CreateLocationClusterMappingRequestDto
+    CreateLocationClusterMappingRequestDto,
 )
 from app.services.locations.schemas.update_location_cluster import (
     UpdateLocationClusterDetailRequestDto,
 )
+
 
 class LocationClusterMappingRepository(BaseRepository):
     def __init__(self, db_session):

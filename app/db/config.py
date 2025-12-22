@@ -1,13 +1,12 @@
-from pathlib import Path
 import os
-from typing import Optional
+from pathlib import Path
 
 import yaml
 
 
 class DBConfig:
 
-    def __init__(self, config_path: str = "database.yml", tenant: Optional[str] = None):
+    def __init__(self, config_path: str = "database.yml", tenant: str | None = None):
         self.config_path = Path(config_path)
         if not self.config_path.exists():
             raise FileNotFoundError(f"Database config not found at {self.config_path}")
@@ -19,7 +18,7 @@ class DBConfig:
         self.tenant = None
         self.set_tenant(tenant)
 
-    def set_tenant(self, tenant: Optional[str]):
+    def set_tenant(self, tenant: str | None):
         self.tenant = tenant
         if tenant:
             self.primary_db = self._raw.get(f"{tenant}_primary_db") or self._raw.get("primary_db") or {}

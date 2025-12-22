@@ -8,7 +8,6 @@ from app.constants.enums.tenant_enums import TenantUserRoleState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user_role import TenantUserRole
-from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.tenant.schemas.tenant_user_role import TenantUserRoleCreate, TenantUserRoleRead
 
 

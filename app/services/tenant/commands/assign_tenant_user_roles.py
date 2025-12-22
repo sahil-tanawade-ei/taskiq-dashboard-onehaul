@@ -4,12 +4,12 @@ from app.constants.enums.tenant_enums import TenantUserRoleState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.commands.create_tenant_user_role import CreateTenantUserRole
-
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
 from app.services.tenant.repositories.tenant_user_role_repository import TenantUserRoleRepository
 from app.services.tenant.schemas.assign_tenant_user_roles import (
     AssignTenantUserRolesRequest,
-    AssignTenantUserRolesResponse, RequestTenantUserRoleAction,
+    AssignTenantUserRolesResponse,
+    RequestTenantUserRoleAction,
 )
 from app.services.tenant.schemas.create_tenant_user_role import CreateTenantUserRoleRequest
 

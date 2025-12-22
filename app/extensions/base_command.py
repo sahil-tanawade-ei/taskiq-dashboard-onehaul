@@ -61,7 +61,7 @@ class AsyncBaseCommand(ABC):
 
             async def _run():
                 data_local = data or {}
-                from app.core.request_context import store_context_headers, clear_context_headers
+                from app.core.request_context import clear_context_headers, store_context_headers
 
                 headers = {}
                 if data_local.get("x_tenant") is not None:

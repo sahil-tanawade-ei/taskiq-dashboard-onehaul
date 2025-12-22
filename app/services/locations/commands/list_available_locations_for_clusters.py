@@ -1,16 +1,22 @@
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, distinct, desc, asc, and_
 from sqlalchemy.orm import selectinload
-from starlette.requests import Request
-from app.extensions.base_command import AsyncBaseCommand
-from utility_app.services.locations.repositories.location_repository import LocationRepository
-from utility_app.services.locations.schemas.list_locations import ListLocationRead, ListLocationsResponseDto
-from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
-from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
-from app.services.locations.schemas.list_available_locations_for_clusters import ListAvailableClusterLocationRequestDto, ListAvailableClusterLocationResponseDto, DirectFilterFields, IndirectFilterFields, ListLocationWithMappingRead
-from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
-from app.services.locations.models.tenant_location import TenantLocation
+
 from app.constants.enums.location_enums import CreateCluster
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.locations.models.tenant_location import TenantLocation
+from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
+from app.services.locations.repositories.location_cluster_mapping_repository import (
+    LocationClusterMappingRepository,
+)
+from app.services.locations.schemas.list_available_locations_for_clusters import (
+    DirectFilterFields,
+    IndirectFilterFields,
+    ListAvailableClusterLocationRequestDto,
+    ListAvailableClusterLocationResponseDto,
+    ListLocationWithMappingRead,
+)
+
 
 class ListAvailableLocationsForClusters(AsyncBaseCommand):
     def __init__(self, request_dto: ListAvailableClusterLocationRequestDto, db_session: AsyncSession):

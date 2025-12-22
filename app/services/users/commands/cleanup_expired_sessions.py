@@ -1,5 +1,4 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.sql.coercions import expect
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.users.repositories.user_session_repository import UserSessionRepository

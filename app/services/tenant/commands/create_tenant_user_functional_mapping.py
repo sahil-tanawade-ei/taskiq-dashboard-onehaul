@@ -1,14 +1,15 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppValidationError
+from app.core.redis_cache import redis_cache
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.tenant.commands.create_tenant_user_role import CreateTenantUserRole
 from app.services.tenant.repositories.tenant_entity_branch_repository import (
     TenantEntityBranchRepository,
 )
-from app.core.redis_cache import redis_cache
-from app.services.tenant.repositories.tenant_product_unit_repository import TenantProductUnitsRepository
-
+from app.services.tenant.repositories.tenant_product_unit_repository import (
+    TenantProductUnitsRepository,
+)
 from app.services.tenant.repositories.tenant_user_functional_mapping_repository import (
     TenantUserFunctionalMappingRepository,
 )

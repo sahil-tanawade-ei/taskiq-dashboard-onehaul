@@ -17,11 +17,11 @@ Usage: run from repo root:
 
 """
 
-import os
-import sys
-import subprocess
-import shutil
 import datetime
+import os
+import shutil
+import subprocess
+import sys
 
 DB_YML_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'database.yml')
 
@@ -66,7 +66,7 @@ def parse_database_yml(path):
 
     data = {}
     current = None
-    with open(path, 'r', encoding='utf-8') as f:
+    with open(path, encoding='utf-8') as f:
         for raw in f:
             line = raw.rstrip('\n')
             stripped = line.strip()

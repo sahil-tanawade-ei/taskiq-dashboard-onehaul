@@ -1,24 +1,29 @@
-from sqlalchemy import select, and_, or_, Select, update
-from sqlalchemy.orm import aliased
+from sqlalchemy import Select, and_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
+from utility_app.constants.enums.location_enums import LocationType
 
+from app.constants.enums.location_enums import CreateCluster
+from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
-from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
+from app.services.locations.commands.find_or_create_tenant_location import (
+    FindOrCreateTenantLocation,
+)
 from app.services.locations.models.tenant_location import TenantLocation
+from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
+from app.services.locations.repositories.location_cluster_mapping_repository import (
+    LocationClusterMappingRepository,
+)
+from app.services.locations.repositories.location_cluster_repository import (
+    LocationClusterRepository,
+)
 from app.services.locations.schemas.create_location_clusters_mappings import (
+    AllowedFilterFields,
     CreateLocationClusterMappingRequestDto,
     CreateLocationClusterMappingResponseDto,
     DirectFilterFields,
     IndirectFilterFields,
-    AllowedFilterFields,
 )
-from app.constants.enums.location_enums import CreateCluster
-from utility_app.constants.enums.location_enums import LocationType
-from app.core.error_handler import AppValidationError
-from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
-
-from app.services.locations.commands.find_or_create_tenant_location import FindOrCreateTenantLocation
 from app.services.locations.schemas.find_or_create_location import FindOrCreateLocationRequestDto
 
 

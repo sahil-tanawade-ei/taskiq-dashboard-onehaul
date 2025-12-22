@@ -1,5 +1,4 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from utility_app.services.currencies.commands.list_currencies import ListCurrencies
 from utility_app.services.currencies.schemas.list_currencies import ListCurrenciesRequestDto
 from utility_app.services.onefx.commands.get_onefx_exchange_rates import GetOnefxExchangeRates
@@ -7,8 +6,12 @@ from utility_app.services.onefx.schemas.get_onefx_exchange_rates import GetOnefx
 
 from app.constants.enums.global_enums import MaxPageLimit
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.onefx.commands.create_tenant_onefx_exchange_rate import CreateTenantOnefxExchangeRate
-from app.services.onefx.schemas.create_tenant_onefx_exchange_rate import CreateTenantOnefxExchangeRateRequest
+from app.services.onefx.commands.create_tenant_onefx_exchange_rate import (
+    CreateTenantOnefxExchangeRate,
+)
+from app.services.onefx.schemas.create_tenant_onefx_exchange_rate import (
+    CreateTenantOnefxExchangeRateRequest,
+)
 
 
 class SyncTenantOnefxExchangeRates(AsyncBaseCommand):

@@ -1,10 +1,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.services.onefx.commands.sync_onefx_exchange_rates import SyncOnefxExchangeRates
-from utility_app.services.onefx.repositories.onefx_exchange_rate_repository import OnefxExchangeRateRepository
-from utility_app.services.onefx.schemas.sync_onefx_exchange_rates import SyncOnefxExchangeRatesRequest
+from utility_app.services.onefx.schemas.sync_onefx_exchange_rates import (
+    SyncOnefxExchangeRatesRequest,
+)
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.onefx.commands.sync_tenant_onefx_exchange_rates import SyncTenantOnefxExchangeRates
+from app.services.onefx.commands.sync_tenant_onefx_exchange_rates import (
+    SyncTenantOnefxExchangeRates,
+)
 from app.services.onefx.schemas.update_onefx_exchange_rates import UpdateOnefxExchangeRatesRequest
 
 

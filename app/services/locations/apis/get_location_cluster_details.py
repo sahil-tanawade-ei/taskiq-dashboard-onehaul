@@ -1,12 +1,13 @@
-from starlette.requests import Request
 from fastapi import Query
+from starlette.requests import Request
+
 from app.constants.enums.location_enums import ClusterViewMode
+from app.services.locations.commands.get_location_cluster_details import GetLocationClusterDetails
+from app.services.locations.location_api_router import LocationAPIRouter
 from app.services.locations.schemas.get_location_cluster_details import (
     GetLocationClusterDetailsRequest,
     GetLocationClusterDetailsResponse,
 )
-from app.services.locations.commands.get_location_cluster_details import GetLocationClusterDetails
-from app.services.locations.location_api_router import LocationAPIRouter
 
 router = LocationAPIRouter()
 

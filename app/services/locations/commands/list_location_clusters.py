@@ -1,21 +1,22 @@
+from sqlalchemy import and_, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import func, and_, or_
-from starlette.requests import Request
 from sqlalchemy.orm import selectinload
+from starlette.requests import Request
+
 from app.constants.enums.location_enums import CreateCluster
+from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
-from app.extensions.base_command import AsyncBaseCommand
+from app.services.locations.repositories.location_cluster_repository import (
+    LocationClusterRepository,
+)
 from app.services.locations.schemas.list_location_clusters import (
+    DirectFilterFields,
+    IndirectFilterFields,
     ListLocationClustersRequestDto,
     ListLocationClustersResponseDto,
     ListLocationWithMappingRead,
-    DirectFilterFields,
-    IndirectFilterFields,
-)
-from app.services.locations.repositories.location_cluster_repository import (
-    LocationClusterRepository,
 )
 
 

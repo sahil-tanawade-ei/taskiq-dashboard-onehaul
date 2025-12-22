@@ -1,6 +1,5 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import Optional
 
 from fastapi import Header
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -9,10 +8,10 @@ from app.core.config import settings
 from app.db.config import db_config
 
 # Cache engines/sessionmakers per tenant to avoid recreating them on every request
-_engine_cache: dict[Optional[str], tuple[object, async_sessionmaker]] = {}
+_engine_cache: dict[str | None, tuple[object, async_sessionmaker]] = {}
 
 
-def _get_sessionmaker_for_tenant(tenant: Optional[str]) -> async_sessionmaker:
+def _get_sessionmaker_for_tenant(tenant: str | None) -> async_sessionmaker:
     key = tenant or None
     if key in _engine_cache:
         return _engine_cache[key][1]
@@ -41,7 +40,7 @@ def _get_sessionmaker_for_tenant(tenant: Optional[str]) -> async_sessionmaker:
     return session_maker
 
 
-async def get_primary_db(x_tenant: Optional[str] = Header(default=None, alias="x-tenant")) -> AsyncGenerator[AsyncSession, None]:
+async def get_primary_db(x_tenant: str | None = Header(default=None, alias="x-tenant")) -> AsyncGenerator[AsyncSession, None]:
     session_maker = _get_sessionmaker_for_tenant(x_tenant)
     async with session_maker() as session:
         try:
@@ -53,7 +52,7 @@ async def get_primary_db(x_tenant: Optional[str] = Header(default=None, alias="x
             await session.close()
 
 @asynccontextmanager
-async def get_primary_db_session(x_tenant: Optional[str] = None) -> AsyncGenerator[AsyncSession, None]:
+async def get_primary_db_session(x_tenant: str | None = None) -> AsyncGenerator[AsyncSession, None]:
     session_maker = _get_sessionmaker_for_tenant(x_tenant)
     async with session_maker() as session:
         try:

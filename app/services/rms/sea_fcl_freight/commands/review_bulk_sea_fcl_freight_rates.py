@@ -205,7 +205,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         for service_name, service_data in services_data.items():
             definition = self.SERVICE_DEFINITIONS.get(service_name.lower())
-            if not service_name in added_services:
+            if service_name not in added_services:
                 continue
 
             if not definition:

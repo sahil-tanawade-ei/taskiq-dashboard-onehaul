@@ -4,8 +4,10 @@ from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.auth.commands.get_resource_role_permissions import GetResourceRolePermissions
 from app.services.tenant.repositories.tenant_user_role_repository import TenantUserRoleRepository
-from app.services.tenant.schemas.create_tenant_user_role import CreateTenantUserRoleRequest, \
-    CreateTenantUserRoleResponse
+from app.services.tenant.schemas.create_tenant_user_role import (
+    CreateTenantUserRoleRequest,
+    CreateTenantUserRoleResponse,
+)
 from app.services.tenant.schemas.tenant_user_role import TenantUserRoleCreate
 
 

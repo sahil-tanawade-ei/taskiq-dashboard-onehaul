@@ -1,7 +1,7 @@
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.core.request_context import store_context_headers, add_context_headers
+from app.core.request_context import add_context_headers, store_context_headers
 
 
 class ContextHeadersMiddleware(BaseHTTPMiddleware):

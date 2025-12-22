@@ -2,13 +2,13 @@ import csv
 import os
 import tempfile
 import uuid
-from collections.abc import Generator
+from collections.abc import AsyncGenerator, Generator
 from io import StringIO
 from typing import Any
 
 import pandas as pd
 import requests
-from typing import AsyncGenerator
+
 from app.core.error_handler import AppValidationError
 from app.utils.r2_helper import generate_object_key, get_bucket_name, get_public_url, get_r2_client
 
