@@ -32,3 +32,11 @@ class CheckoutServiceChargeState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
 
+class CheckoutRouteState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+class CheckoutRouteServiceScope(enum.Enum):
+    ROUTE = "route"
+    POINT = "point"
+
