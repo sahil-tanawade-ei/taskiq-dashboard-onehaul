@@ -7,7 +7,7 @@ class BaseCheckoutDocumentAndAdminService(BaseSchema):
     location_id: int
     operator_id: int
     service_provider_id: int
-    is_primary: bool
+    is_primary: bool = False
 
 
 class CheckoutDocumentAndAdminServiceCreate(BaseCheckoutDocumentAndAdminService):
