@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, Boolean, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.checkout_enums import CheckoutPortAndTerminalServiceState
@@ -14,8 +14,8 @@ class CheckoutPortAndTerminalService(PrimaryDbBaseModel):
     location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
     operator_id: Mapped[int] = mapped_column(ForeignKey("tenant_operators.id"), nullable=False, index=True)
     service_provider_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
-    is_primary: Mapped[bool] = mapped_column(nullable=False, default=False)
-    state: Mapped[str] = mapped_column(nullable=False, index=True)
+    is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     # ============================= Representation ============================= #
 
