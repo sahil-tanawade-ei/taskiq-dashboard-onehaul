@@ -21,6 +21,39 @@ class BaseSchema(BaseModel):
                     data[k] = v.value
         return data
 
+    @classmethod
+    def shape(cls) -> dict[str, Any]:
+        schema = cls.model_json_schema()
+        defs = schema.get("$defs", {})
+
+        def resolve_ref(ref: str) -> dict[str, Any]:
+            ref_name = ref.split("/")[-1]
+            return defs.get(ref_name, {})
+
+        def extract(node: dict[str, Any]) -> Any:
+            if "$ref" in node:
+                return extract(resolve_ref(node["$ref"]))
+
+            if "allOf" in node:
+                for item in node["allOf"]:
+                    return extract(item)
+
+            node_type = node.get("type")
+
+            if node_type == "object":
+                return {
+                    key: extract(value)
+                    for key, value in node.get("properties", {}).items()
+                }
+
+            if node_type == "array":
+                items = node.get("items", {})
+                return [extract(items)]
+
+            return None
+
+        return extract({"type": "object", "properties": schema.get("properties", {})})
+
     @model_validator(mode="after")
     def store_context(self, info: ValidationInfo):
         self._ctx = info.context or {}
