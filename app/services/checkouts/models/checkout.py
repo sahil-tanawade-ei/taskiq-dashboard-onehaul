@@ -19,6 +19,9 @@ class Checkout(PrimaryDbBaseModel):
     __tablename__ = "checkouts"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    organization_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    organization_user_id: Mapped[int] = mapped_column(ForeignKey("organization_users.id"), nullable=False, index=True)
+    tenant_entity_id: Mapped[int] = mapped_column(ForeignKey("tenant_entities.id"), nullable=False, index=True)
 
     source_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
     source_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
@@ -52,6 +55,8 @@ class Checkout(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
 
+    organization = relationship("Organization", lazy="selectin")
+    organization_user = relationship("OrganizationUser", lazy="selectin")
     origin_location = relationship("TenantLocation", foreign_keys=[origin_location_id], lazy="selectin")
     destination_location = relationship("TenantLocation", foreign_keys=[destination_location_id], lazy="selectin")
     commodity = relationship("TenantCommodity", lazy="selectin")

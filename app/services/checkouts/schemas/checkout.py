@@ -5,6 +5,9 @@ from app.extensions.base_schema import BaseSchema
 
 
 class BaseCheckout(BaseSchema):
+    organization_id: int
+    organization_user_id: int
+    tenant_entity_id: int
     source_id: int
     source_type: CheckoutSourceType
     checkout_type: CheckoutType
