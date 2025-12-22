@@ -22,7 +22,7 @@ class CheckoutSeaFclFreightState(enum.Enum):
     INACTIVE = "inactive"
 
 
-class CheckoutHaulageFclFreightState(enum.Enum):
+class CheckoutHaulageFclFreightServiceState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
 

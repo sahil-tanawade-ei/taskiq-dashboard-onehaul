@@ -1,7 +1,7 @@
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import mapped_column, Mapped, relationship, validates
 
-from app.constants.enums.checkout_enums import CheckoutHaulageFclFreightState
+from app.constants.enums.checkout_enums import CheckoutHaulageFclFreightServiceState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
@@ -39,7 +39,7 @@ class CheckoutHaulageFclFreightService(PrimaryDbBaseModel):
 
     @validates("state")
     def validate_state(self, key: str, value: str) -> str:
-        allowed_states = CheckoutHaulageFclFreightState._value2member_map_
+        allowed_states = CheckoutHaulageFclFreightServiceState._value2member_map_
         if value not in allowed_states:
             raise AppValidationError(details={"state": "Invalid state"})
         return value
