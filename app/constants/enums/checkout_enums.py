@@ -6,6 +6,11 @@ class CheckoutType(enum.Enum):
     MULTI = "multi"
 
 
+class CheckoutSourceType(enum.Enum):
+    SEARCH = "search"
+    CONTRACT = "contract"
+
+
 class CheckoutState(enum.Enum):
     ACTIVE = "active"
     EXPIRED = "expired"
@@ -16,27 +21,32 @@ class CheckoutSeaFclFreightState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
 
+
 class CheckoutHaulageFclFreightState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
 
 class CheckoutDocumentAndAdminServiceState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
 
+
 class CheckoutPortAndTerminalServiceState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
 
 class CheckoutServiceChargeState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
 
+
 class CheckoutRouteState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
 
+
 class CheckoutRouteServiceScope(enum.Enum):
     ROUTE = "route"
     POINT = "point"
-

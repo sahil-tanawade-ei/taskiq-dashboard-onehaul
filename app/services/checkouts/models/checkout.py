@@ -10,7 +10,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutType
+from app.constants.enums.checkout_enums import CheckoutType, CheckoutSourceType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
@@ -83,4 +83,11 @@ class Checkout(PrimaryDbBaseModel):
         valid_states = [state.value for state in CheckoutType]
         if value not in valid_states:
             raise AppValidationError(details={"state": "Invalid checkout state"})
+        return value
+
+    @validates("source_type")
+    def validate_source_type(self, key, value):
+        valid_source_types = [source_type.value for source_type in CheckoutSourceType]
+        if value not in valid_source_types:
+            raise AppValidationError(details={"source_type": "Invalid checkout source type"})
         return value
