@@ -1,0 +1,17 @@
+import enum
+
+
+class CheckoutType(enum.Enum):
+    SINGLE = "single"
+    MULTI = "multi"
+
+
+class CheckoutState(enum.Enum):
+    ACTIVE = "active"
+    EXPIRED = "expired"
+    INACTIVE = "inactive"
+
+
+class CheckoutSeaFclFreightState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
