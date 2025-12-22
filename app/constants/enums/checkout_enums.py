@@ -28,4 +28,7 @@ class CheckoutPortAndTerminalServiceState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
 
+class CheckoutServiceChargeState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
 
