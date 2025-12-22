@@ -12,8 +12,8 @@ class CheckoutServiceCharge(PrimaryDbBaseModel):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     checkout_id: Mapped[int] = mapped_column(ForeignKey("checkouts.id"), nullable=False, index=True)
-    service_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
-    service_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    service_type: Mapped[str] = mapped_column(String, nullable=True, index=True)
+    service_id: Mapped[int] = mapped_column(Integer, nullable=True, index=True)
     charge_code: Mapped[str] = mapped_column(String, nullable=False, index=True)
     includes_charge_codes: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=False, default=[])
     currency: Mapped[str] = mapped_column(String, nullable=False, index=True)
