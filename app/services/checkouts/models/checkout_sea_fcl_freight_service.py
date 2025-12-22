@@ -22,6 +22,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     movement_type: Mapped[str] = mapped_column(String, nullable=True)
     movement_via_location_ids: Mapped[list[int] | None] = mapped_column(String, nullable=True)
     operator_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_operators.id"), nullable=True, index=True)
+    service_provider_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
     origin_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     destination_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     is_primary: Mapped[bool] = mapped_column(nullable=False, default=False)
@@ -32,10 +33,9 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     def __repr__(self) -> str:
         return (
             f"<CheckoutSeaFclFreightService(id={self.id}, checkout_id={self.checkout_id}, "
-            f"container_type='{self.container_type}', container_count={self.container_count}, "
-            f"commodity_id={self.commodity_id}, origin_location_id={self.origin_location_id}, "
-            f"destination_location_id={self.destination_location_id}, movement_type='{self.movement_type}', "
-            f"operator_id={self.operator_id}, is_primary={self.is_primary}, state='{self.state}')>"
+            f"origin_location_id={self.origin_location_id}, destination_location_id={self.destination_location_id}, "
+            f"operator_id={self.operator_id}, container_count={self.container_count}, is_primary={self.is_primary}, "
+            f"state='{self.state}')>"
         )
 
     # ============================= Relationships ============================= #
@@ -45,6 +45,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     destination_location = relationship("TenantLocation", foreign_keys=[destination_location_id], lazy="selectin")
     operator = relationship("TenantOperator", lazy="selectin")
     commodity = relationship("TenantCommodity", lazy="selectin")
+    service_provider = relationship("Organization", lazy="selectin")
 
     # =============================== Validations =============================== #
 

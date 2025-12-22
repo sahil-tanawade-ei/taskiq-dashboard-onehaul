@@ -15,3 +15,7 @@ class CheckoutState(enum.Enum):
 class CheckoutSeaFclFreightState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
+class CheckoutHaulageFclFreightState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
