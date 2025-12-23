@@ -39,6 +39,17 @@ class TenantContainerRepository(BaseRepository):
                 details={"error": str(e)},
             ) from e
 
+    async def get_distinct_container_types(self) -> list[str]:
+        try:
+            query = select(TenantContainer.container_type).distinct()
+            result = await self.db_session.execute(query)
+            return cast(list[str], result.scalars().all())
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                message="Failed to fetch distinct container types",
+                details={"error": str(e)},
+            ) from e
+
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
         search_query = search_query.lower()
