@@ -372,5 +372,15 @@
         "allowed": true
       }
     }
+  },
+  "check_tenant_user_functional_mapping": {
+    "method": "GET",
+    "description": "Check Tenant User Functional Mapping",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      }
+    }
   }
 }
