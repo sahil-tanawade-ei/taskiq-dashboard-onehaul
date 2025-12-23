@@ -2,6 +2,7 @@ from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.global_enums import PlatformModes
+from app.constants.enums.oh_admin_enums import ResourceRoleDataScope, ResourceFunction
 from app.constants.enums.tenant_enums import TenantUserRoleState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
@@ -31,6 +32,7 @@ class TenantUserRole(PrimaryDbBaseModel):
 
     oh_role_id: Mapped[int] = mapped_column(nullable=False)
     data_scope: Mapped[str] = mapped_column(nullable=False, index=True)
+    role_function: Mapped[str] = mapped_column(nullable=True, index=True)
     state: Mapped[str] = mapped_column(nullable=False, index=True)
 
     tenant_product_seat: Mapped["TenantProductSeat"] = relationship(
@@ -57,4 +59,17 @@ class TenantUserRole(PrimaryDbBaseModel):
     def validate_state(self, key: str, value: str) -> str:
         if value not in {e.value for e in TenantUserRoleState}:
             raise AppValidationError(f"Invalid state: {value}")
+        return value
+
+    @validates("data_scope")
+    def validate_data_scope(self, key: str, value: str) -> str:
+        if value not in {e.value for e in ResourceRoleDataScope}:
+            raise AppValidationError(f"Invalid data scope: {value}")
+        return value
+
+    @validates("role_function")
+    def validate_role_function(self, key: str, value: str) -> str:
+        valid_functions = {e.value for e in ResourceFunction}
+        if value and value not in valid_functions:
+            raise AppValidationError(f"Invalid role function: {value}")
         return value

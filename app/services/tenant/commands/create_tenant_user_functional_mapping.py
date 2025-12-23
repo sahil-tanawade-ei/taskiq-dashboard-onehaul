@@ -102,6 +102,7 @@ class CreateTenantUserFunctionalMapping(AsyncBaseCommand):
                         "tenant_product_unit_id": self.request_dto.tenant_product_unit_id,
                         "oh_role_id": oh_role_id,
                         "data_scope": role.data_scope,
+                        "role_function": role.role_function,
                         "reporting_manager_id": role.reporting_manager_id,
                         "platform_mode": self.request_dto.platform_mode,
                     }
