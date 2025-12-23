@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
@@ -132,25 +132,34 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
             tenant_user_id: int,
             tenant_entity_id: int,
             tenant_entity_branch_id: int | None,
-            tenant_product_unit_id: int | None
+            tenant_product_unit_id: int | None,
     ) -> bool:
-
         try:
             stmt = (
-                select(TenantUserFunctionalMapping)
-                .where(TenantUserFunctionalMapping.tenant_user_id == tenant_user_id)
-                .where(TenantUserFunctionalMapping.tenant_entity_id == tenant_entity_id)
-                .where(TenantUserFunctionalMapping.tenant_entity_branch_id == tenant_entity_branch_id)
-                .where(TenantUserFunctionalMapping.tenant_product_unit_id == tenant_product_unit_id)
-                .where(TenantUserFunctionalMapping.state == TenantUserFunctionalMappingState.ACTIVE.value)
+                select(TenantUserFunctionalMapping.id)
+                .where(
+                    TenantUserFunctionalMapping.tenant_user_id == tenant_user_id,
+                    TenantUserFunctionalMapping.tenant_entity_id == tenant_entity_id,
+                    TenantUserFunctionalMapping.state == TenantUserFunctionalMappingState.ACTIVE.value,
+
+                    or_(
+                        TenantUserFunctionalMapping.tenant_entity_branch_id.is_(None),
+                        tenant_entity_branch_id is None,
+                        TenantUserFunctionalMapping.tenant_entity_branch_id == tenant_entity_branch_id
+                    ),
+                    or_(
+                        TenantUserFunctionalMapping.tenant_product_unit_id.is_(None),
+                        tenant_product_unit_id is None,
+                        TenantUserFunctionalMapping.tenant_product_unit_id == tenant_product_unit_id,
+                    ),
+                )
+                .limit(1)
             )
 
             result = await self.execute_query(stmt)
+            return bool(result)
 
-            mapping_exists = True if result else False
-
-            return mapping_exists
         except SQLAlchemyError as e:
             raise AppDatabaseError(
-                "Database error occurred while checking for duplicate tenant user functional mappings"
+                "Database error occurred while checking duplicate tenant user functional mapping"
             ) from e
