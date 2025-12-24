@@ -2,7 +2,7 @@ from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.operators.schemas.tenant_operator import TenantOperatorRead
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_rate_card_schema import \
-    SearchSeaFclFreightRateCardBase
+    SearchSeaFclFreightRateCardBase, SearchSeaFclFreightRateCardRead
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
     SearchSeaFclFreightRoutesSummary,
 )
@@ -27,7 +27,7 @@ class ListRateCardsRequest(BaseListRequestDto):
     filters: AllFilterFields | None = None
 
 
-class ListRateCardsResponseObject(SearchSeaFclFreightRateCardBase):
+class ListRateCardsResponseObject(SearchSeaFclFreightRateCardRead):
     route_data: list[SearchSeaFclFreightRoutesSummary] = []
     services_data: list[SearchSeaFclFreightServiceSummary] = []
     operator_data: TenantOperatorRead | None = None
