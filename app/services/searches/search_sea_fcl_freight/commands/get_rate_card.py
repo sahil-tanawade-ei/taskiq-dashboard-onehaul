@@ -67,12 +67,13 @@ class GetRateCard(AsyncBaseCommand):
 
                 with_loader_criteria(
                     SearchServicesCharge,
-                    (SearchServicesCharge.state == SearchServicesChargesState.ACTIVE.value) & (
-                            SearchServicesCharge.is_deleted == False),
+                    SearchServicesCharge.state == SearchServicesChargesState.ACTIVE.value,
                     include_aliases=True,
-                )
+                ),
             )
-            .where(SearchSeaFclFreightService.rate_card_id == self.request_dto.rate_card_id)
+            .where(
+                SearchSeaFclFreightService.rate_card_id == self.request_dto.rate_card_id
+            )
         )
 
         result = await self.db_session.execute(stmt)
@@ -136,8 +137,11 @@ class GetRateCard(AsyncBaseCommand):
         response = {}
 
         key = ServiceType.SEA_FCL_FREIGHT.value
+        service_rates_data = []
 
         for service in services:
+            service_rates_object = RateCardServiceObject(charges=[], container_size = service.container_size, is_primary_service=True)
+
             if service.state != SearchSeaFclFreightServiceState.ACTIVE.value:
                 continue
 
@@ -145,15 +149,11 @@ class GetRateCard(AsyncBaseCommand):
 
             charges_results = self._fetch_service_charges(service, charges, None)
 
-            service_rates_data = response.get(key)
+            if charges_results:
+                service_rates_object.charges = charges_results
+            service_rates_data.append(service_rates_object)
 
-            if service_rates_data:
-                existing_charges = service_rates_data.charges
-                existing_charges.extend(charges_results)
-                service_rates_data.charges = existing_charges
-            else:
-                rate_service_data_object = RateCardServiceObject(charges=charges_results, is_primary_service=True)
-                response[key] = rate_service_data_object
+        response[key] = service_rates_data
 
         return response
 
@@ -162,6 +162,10 @@ class GetRateCard(AsyncBaseCommand):
             ServiceType.HAULAGE_FREIGHT.value: self.fetch_haulage_fcl_freight_charges,
             ServiceType.DOCUMENTS_AND_ADMIN.value: self.fetch_documentation_and_admin_charges,
             ServiceType.PORT_AND_TERMINAL.value: self.fetch_port_and_terminal_charges,
+        }
+
+        service_functions_mapping = {
+            ServiceType.DOCUMENTS_AND_ADMIN.value: self.fetch_documentation_and_admin_charges
         }
 
         for service_type, fetch_function in service_functions_mapping.items():
@@ -173,45 +177,76 @@ class GetRateCard(AsyncBaseCommand):
                 if haulage_service.state != SearchHaulageFclFreightState.ACTIVE.value:
                     continue
 
-                key = _service_rates_name_key(ServiceType.HAULAGE_FREIGHT.value, haulage_service)
+                key = _service_rates_name_key(ServiceType.PORT_AND_TERMINAL.value, haulage_service)
+
+                service_rates_data = services_data.get(key)
+
+                if not service_rates_data:
+                    service_rates_data = []
+                    services_data[key] = service_rates_data
+
+                service_rates_object = RateCardServiceObject(charges=[], container_size=service.container_size)
+
+                if haulage_service.included_in_primary_service:
+                    service_rates_object.included_in_primary_service = True
+
+                    service_rates_data = services_data[key]
+
+                    service_rates_data.append(service_rates_object)
+
+                    services_data[key] = service_rates_data
+                    continue
 
                 charges = haulage_service.charges
 
                 charges_results = self._fetch_service_charges(service, charges, haulage_service)
 
-                service_rates_data = services_data.get(key)
+                service_rates_object.charges = charges_results
 
-                if service_rates_data:
-                    existing_charges = service_rates_data.charges
-                    existing_charges.extend(charges_results)
-                    service_rates_data.charges = existing_charges
-                else:
-                    rate_service_data_object = RateCardServiceObject(charges=charges_results)
-                    services_data[key] = rate_service_data_object
+                service_rates_data = services_data[key]
 
+                service_rates_data.append(service_rates_object)
+
+                services_data[key] = service_rates_data
 
     def fetch_documentation_and_admin_charges(self, services_data, services):
         for service in services:
             for doc_admin_service in service.documentation_and_admin_services:
                 if doc_admin_service.state != SearchDocumentationAndAdminChargesState.ACTIVE.value:
-
                     continue
 
-                key = _service_rates_name_key(ServiceType.DOCUMENTS_AND_ADMIN.value, doc_admin_service)
+                key = _service_rates_name_key(ServiceType.PORT_AND_TERMINAL.value, doc_admin_service)
+
+                service_rates_data = services_data.get(key)
+
+                if not service_rates_data:
+                    service_rates_data = []
+                    services_data[key] = service_rates_data
+
+                service_rates_object = RateCardServiceObject(charges=[], container_size=service.container_size)
+
+                if doc_admin_service.included_in_primary_service:
+                    service_rates_object.included_in_primary_service = True
+
+                    service_rates_data = services_data[key]
+
+                    service_rates_data.append(service_rates_object)
+
+                    services_data[key] = service_rates_data
+                    continue
 
                 charges = doc_admin_service.charges
 
                 charges_results = self._fetch_service_charges(service, charges, doc_admin_service)
 
-                service_rates_data = services_data.get(key)
+                service_rates_object.charges = charges_results
 
-                if service_rates_data:
-                    existing_charges = service_rates_data.charges
-                    existing_charges.extend(charges_results)
-                    service_rates_data.charges = existing_charges
-                else:
-                    rate_service_data_object = RateCardServiceObject(charges=charges_results)
-                    services_data[key] = rate_service_data_object
+                service_rates_data = services_data[key]
+
+                service_rates_data.append(service_rates_object)
+
+                services_data[key] = service_rates_data
+
     def fetch_port_and_terminal_charges(self, services_data, services):
         for service in services:
             for port_terminal_service in service.port_and_terminal_services:
@@ -220,21 +255,38 @@ class GetRateCard(AsyncBaseCommand):
 
                 key = _service_rates_name_key(ServiceType.PORT_AND_TERMINAL.value, port_terminal_service)
 
+                service_rates_data = services_data.get(key)
+
+                if not service_rates_data:
+                    service_rates_data = []
+                    services_data[key] = service_rates_data
+
+                service_rates_object = RateCardServiceObject(charges=[], container_size=service.container_size)
+
+                if port_terminal_service.included_in_primary_service:
+                    service_rates_object.included_in_primary_service = True
+
+                    service_rates_data = services_data[key]
+
+                    service_rates_data.append(service_rates_object)
+
+                    services_data[key] = service_rates_data
+                    continue
+
                 charges = port_terminal_service.charges
 
                 charges_results = self._fetch_service_charges(service, charges, port_terminal_service)
 
-                service_rates_data = services_data.get(key)
+                service_rates_object.charges = charges_results
 
-                if service_rates_data:
-                    existing_charges = service_rates_data.charges
-                    existing_charges.extend(charges_results)
-                    service_rates_data.charges = existing_charges
-                else:
-                    rate_service_data_object = RateCardServiceObject(charges=charges_results)
-                    services_data[key] = rate_service_data_object
+                service_rates_data = services_data[key]
 
-    def _fetch_service_charges(self, primary_service, charges, additional_service=None ):
+                service_rates_data.append(service_rates_object)
+
+                services_data[key] = service_rates_data
+
+
+    def _fetch_service_charges(self, primary_service, charges, additional_service=None):
         charges_results = []
 
         for charge in charges:
