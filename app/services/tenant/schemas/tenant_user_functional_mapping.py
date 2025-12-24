@@ -7,6 +7,7 @@ from app.extensions.base_schema import BaseSchema
 from app.services.tenant.schemas.tenant_entity import TenantEntityRead
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchReadSummary
 from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsRead
+from app.services.tenant.schemas.tenant_user_schema import TenantUserRead
 
 # ===================== Base & Create Schemas =====================
 
@@ -57,6 +58,7 @@ class TenantUserFunctionalMappingWithEntityRead(BaseTenantUserFunctionalMapping)
     tenant_entity: TenantEntityRead
     tenant_entity_branch: TenantEntityBranchReadSummary | None = None
     tenant_product_unit: TenantProductUnitsRead | None = None
+    tenant_user: TenantUserRead | None = None
 
 
 # ===================== Update Schemas =====================

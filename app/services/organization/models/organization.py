@@ -15,7 +15,6 @@ class Organization(PrimaryDbBaseModel):
     tax_number: Mapped[str] = mapped_column(String, nullable=False, index=True, unique=True)
     owning_entity_id: Mapped[int] = mapped_column(ForeignKey("tenant_entities.id"), nullable=False)
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
-    kyc_state: Mapped[str] = mapped_column(String, default=OrganizationKycState.PENDING.value, nullable=False, index=True)
     state: Mapped[str] = mapped_column(String, default=OrganizationState.DRAFT.value, nullable=False, index=True)
 
     country: Mapped["TenantLocation"] = relationship("TenantLocation")
@@ -35,7 +34,7 @@ class Organization(PrimaryDbBaseModel):
     def __repr__(self) -> str:
         return (
             f"<Organization(id={self.id}, legal_name={self.legal_name}, trade_name={self.trade_name}, "
-            f"country_id={self.country_id}, state={self.state}, kyc_state={self.kyc_state})>"
+            f"country_id={self.country_id}, state={self.state})>"
             f"owning_entity_id={self.owning_entity_id}, owner_id={self.owner_id})>"
         )
 
@@ -43,10 +42,4 @@ class Organization(PrimaryDbBaseModel):
     def validate_state(self, _key, value: str) -> str:
         if value not in OrganizationState._value2member_map_:
             raise ValueError(f"Invalid state: {value}.")
-        return value
-
-    @validates("kyc_state")
-    def validate_kyc_state(self, _key, value: str | None) -> str | None:
-        if value is not None and value not in OrganizationKycState._value2member_map_:
-            raise ValueError(f"Invalid kyc_state: {value}.")
         return value

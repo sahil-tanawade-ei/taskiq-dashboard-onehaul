@@ -14,8 +14,9 @@ class ValidateOrganizationUniquenessRequestDto(BaseSchema):
 class ValidateOrganizationUniquenessResponseDto(BaseSchema):
     is_valid: bool
     message: str | None = None
+    description: str | None = None
     existing_organization: OrganizationReadSummary | None = None
-    existing_organization_persona: OrganizationPersonaReadSummary | None = None
+    # existing_organization_persona: OrganizationPersonaReadSummary | None = None
     existing_organization_user: OrganizationUserReadSummary | None = None
     action: str | None = None
 
