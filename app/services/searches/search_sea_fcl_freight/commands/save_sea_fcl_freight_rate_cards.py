@@ -1,3 +1,5 @@
+from re import search
+
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import PointServices, ServiceType
@@ -78,11 +80,26 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
 
     async def _create_rate_card(self, rate: SearchSeaFclFreightRatesResponse):
         requirement = self.request_dto.requirement
-        dto = CreateSearchSeaFclFreightRateCardRequest(search_id=requirement.search_id, requirement_id=requirement.id)
+
+        dto = self.get_rate_card_dto(requirement, rate)
 
         response = await CreateSearchSeaFclFreightRateCard(request_dto=dto, db_session=self.db_session).run()
 
         return response
+
+    def get_rate_card_dto(self, requirement, rate):
+        version_data = rate.version_data
+        dto = {
+            "search_id": requirement.search_id,
+            "requirement_id": requirement.id,
+            "validity_basis": version_data.validity_basis,
+            "validity_start_date": version_data.validity_start_date,
+            "validity_end_date": version_data.validity_end_date
+
+        }
+
+        dto = CreateSearchSeaFclFreightRateCardRequest(**dto)
+        return dto
 
     async def create_service_and_charges(self, rate: SearchSeaFclFreightRatesResponse, rate_card):
         services = rate.services

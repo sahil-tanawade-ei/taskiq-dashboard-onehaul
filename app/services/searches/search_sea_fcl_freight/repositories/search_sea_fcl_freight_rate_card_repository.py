@@ -19,7 +19,9 @@ class SearchSeaFclFreightRateCardRepository(BaseRepository):
 
     async def create_rate_card(self, payload: SearchSeaFclFreightRateCardCreate) -> SearchSeaFclFreightRateCardRead:
         try:
-            rate_card = SearchSeaFclFreightRateCard(**payload.to_dict())
+            payload = payload.model_dump(mode="python")
+
+            rate_card = SearchSeaFclFreightRateCard(**payload)
 
             await self.add_and_flush(rate_card)
 

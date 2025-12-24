@@ -8,9 +8,12 @@ from utility_app.services.locations.schemas.list_locations import (
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
+from app.services.operators.schemas.tenant_operator import TenantOperatorRead
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_rate_cards import (
     SearchSeaFclFreightRateCard,
 )
+from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import \
+    SearchSeaFclFreightService
 from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import (
     SearchSeaFclFreightRateCardRepository,
 )
@@ -30,8 +33,6 @@ from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight
 
 
 class ListRateCards(AsyncBaseCommand):
-    """List rate cards (with their route(s) and primary service) for a given search_id."""
-
     def __init__(self, request_dto: ListRateCardsRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
@@ -44,9 +45,14 @@ class ListRateCards(AsyncBaseCommand):
         sort_by = self.request_dto.sort_by
         sort_order = self.request_dto.sort_order
 
-        query = select(SearchSeaFclFreightRateCard).options(
-            selectinload(SearchSeaFclFreightRateCard.routes),
-            selectinload(SearchSeaFclFreightRateCard.sea_fcl_freight_services),
+        query = (
+            select(SearchSeaFclFreightRateCard)
+            .options(
+                selectinload(SearchSeaFclFreightRateCard.routes),
+
+                selectinload(SearchSeaFclFreightRateCard.sea_fcl_freight_services)
+                .selectinload(SearchSeaFclFreightService.operator)
+            )
         )
 
         query = self.repo.apply_direct_filter(
@@ -73,14 +79,15 @@ class ListRateCards(AsyncBaseCommand):
 
         response = []
         for card in rate_cards:
-            response_dto = ListRateCardsResponseObject()
-
-            route_details_list = self._fetch_all_routes_details( card, location_id_mappings)
+            response_dto = ListRateCardsResponseObject.model_validate(card)
+            route_details_list = self._fetch_all_routes_details(card, location_id_mappings)
             response_dto.route_data = route_details_list
-
             services = self._fetch_services_details(card)
-
             response_dto.services_data = services
+
+            operator = card.sea_fcl_freight_services[0].operator
+            response_dto.operator_data = TenantOperatorRead(**operator.to_dict())
+            response_dto.movement_type = card.sea_fcl_freight_services[0].movement_type
             response.append(response_dto)
 
         total_count = len(response)
@@ -114,7 +121,6 @@ class ListRateCards(AsyncBaseCommand):
         }
 
         return location_id_mappings
-
 
     def _fetch_services_details(self, card):
         services = []

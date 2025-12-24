@@ -68,7 +68,7 @@ async def _create_rate_cards(requirement_read, db_session):
         merge_rates(rates)
 
     if rates:
-        await create_services(requirement_read, rates.rates, search_routes_plans, db_session)
+        await save_rate_cards(requirement_read, rates.rates, search_routes_plans, db_session)
 
 
 async def _create_search(request_dto, db_session):
@@ -85,7 +85,7 @@ def merge_rates(rates):
     pass
 
 
-async def create_services(requirement_read, rates, search_routes_plans, db_session):
+async def save_rate_cards(requirement_read, rates, search_routes_plans, db_session):
     request_dto = SaveSeaFclFreightRateCardsRequest(rates=rates, requirement=requirement_read,
                                                     search_routes_plans=search_routes_plans)
 

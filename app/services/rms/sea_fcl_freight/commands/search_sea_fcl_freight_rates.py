@@ -69,7 +69,6 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
 
         results = result.scalars().all()
 
-        # Touch nested attributes while session is still active to ensure they are loaded and bound
         for r in results:
             # access current rate version
             crv = getattr(r, "current_rate_version", None)
