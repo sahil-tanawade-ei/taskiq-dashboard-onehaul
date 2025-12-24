@@ -1,7 +1,9 @@
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload, joinedload
+from sqlalchemy.orm import selectinload, joinedload, with_loader_criteria
 
+from app.constants.enums.rms_enums import SeaFclFreightRateServiceRateSourceType
+from app.constants.enums.search_sea_fcl_freight import RateSourceType
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
@@ -30,11 +32,21 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
         query = (
             select(SeaFclFreightRate)
             .options(
-                # use selectinload at the top level to ensure related rows are loaded and attached to session
                 selectinload(SeaFclFreightRate.current_rate_version)
                 .selectinload(SeaFclFreightRateVersion.services)
                 .selectinload(SeaFclFreightRateService.sea_fcl_freight_rate_charges)
-                .selectinload(SeaFclFreightRateCharge.tenant_charge_code)
+                .selectinload(SeaFclFreightRateCharge.tenant_charge_code),
+
+                with_loader_criteria(
+                    SeaFclFreightRateService,
+                    or_(
+                        SeaFclFreightRateService.sea_fcl_freight_rate_charges.any(),
+
+                        SeaFclFreightRateService.rate_source_type
+                        == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
+                    ),
+                    include_aliases=True
+                ),
             )
         )
 
@@ -44,9 +56,7 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
 
         results = result.scalars().all()
 
-        # Touch nested attributes while session is still active to ensure they are loaded and bound
         for r in results:
-            # access current rate version
             crv = getattr(r, "current_rate_version", None)
             if crv:
                 services = getattr(crv, "services", []) or []
@@ -74,7 +84,8 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
             )
             services = result.current_rate_version.services
 
-            rates_read_dto.services = [SeaFclFreightRateServiceReadSummaryWithChargesSummary.model_validate(service) for service in services ]
+            rates_read_dto.services = [SeaFclFreightRateServiceReadSummaryWithChargesSummary.model_validate(service) for
+                                       service in services]
 
             response.append(rates_read_dto)
         return response

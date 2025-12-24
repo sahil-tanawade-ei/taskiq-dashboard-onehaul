@@ -71,7 +71,6 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         }
 
         primary_service = None
-
         for service in services:
             service_type = service.service_type
 
@@ -281,6 +280,5 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             try:
                 dto = CreateSeaFclFreightRoutesRequest(**dto)
             except Exception as e:
-                breakpoint()
-
+                pass
             await CreateSearchSeaFclFreightRoutes(request_dto=dto, db_session=self.db_session).run()
