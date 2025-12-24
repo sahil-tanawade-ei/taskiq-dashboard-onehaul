@@ -1,5 +1,5 @@
-from sqlalchemy import Boolean, Index, Integer, String, text, ARRAY, ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column, validates, relationship
+from sqlalchemy import ARRAY, Boolean, ForeignKey, Index, Integer, String, text
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.commodity_enums import TenantCommodityState
 from app.extensions.base_model_mixin import PrimaryDbBaseModel

@@ -3,11 +3,11 @@ from starlette.requests import Request
 from app.services.commodities.commands.list_commodity_groups import (
     ListCommodityGroups,
 )
+from app.services.commodities.commodity_api_router import CommodityApiRouter
 from app.services.commodities.schemas.list_commodity_groups import (
     ListCommodityGroupsRequestDto,
     ListCommodityGroupsResponseDto,
 )
-from app.services.commodities.commodity_api_router import CommodityApiRouter
 
 router = CommodityApiRouter()
 

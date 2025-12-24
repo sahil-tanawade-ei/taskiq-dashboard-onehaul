@@ -1,4 +1,4 @@
-from sqlalchemy import select, or_, literal
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 

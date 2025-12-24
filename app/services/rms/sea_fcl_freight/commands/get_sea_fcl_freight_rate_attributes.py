@@ -4,19 +4,30 @@ from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateChargeState, SeaFclFreightRateState, \
-    SeaFclFreightRateServiceOrdering
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateChargeState,
+    SeaFclFreightRateServiceOrdering,
+    SeaFclFreightRateState,
+)
 from app.core.error_handler import AppValidationError
 from app.core.request_context import get_context_headers
 from app.extensions.base_command import AsyncBaseCommand
-
-from app.services.charge_codes.commands.list_tenant_charge_code_services import ListTenantChargeCodeServices
+from app.services.charge_codes.commands.list_tenant_charge_code_services import (
+    ListTenantChargeCodeServices,
+)
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
-
-from app.services.charge_codes.schemas.list_tenant_charge_code_services import ListTenantChargeCodeServicesRequest, \
-    AllowedFilterFields as ChargeCodeAllowedFilterFields
-from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeSummaryRead, TenantChargeCodeRead
-from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceWithChargeRead
+from app.services.charge_codes.schemas.list_tenant_charge_code_services import (
+    AllowedFilterFields as ChargeCodeAllowedFilterFields,
+)
+from app.services.charge_codes.schemas.list_tenant_charge_code_services import (
+    ListTenantChargeCodeServicesRequest,
+)
+from app.services.charge_codes.schemas.tenant_charge_code import (
+    TenantChargeCodeSummaryRead,
+)
+from app.services.charge_codes.schemas.tenant_charge_code_service import (
+    TenantChargeCodeServiceWithChargeRead,
+)
 from app.services.rms.schemas.rate_detail import RateDetailSummary
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import (
@@ -170,9 +181,7 @@ class GetSeaFclFreightRateAttributes(AsyncBaseCommand):
 
         if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
             service_name = key
-        elif service.service_type == ServiceType.PORT_AND_TERMINAL.value:
-            service_name = f"{service.applicability}-{key}"
-        elif service.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value:
+        elif service.service_type == ServiceType.PORT_AND_TERMINAL.value or service.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value:
             service_name = f"{service.applicability}-{key}"
         elif service.service_type == ServiceType.HAULAGE_FREIGHT.value:
             service_name = f"{service.applicability}-{key}-l{service.transportation_leg}"

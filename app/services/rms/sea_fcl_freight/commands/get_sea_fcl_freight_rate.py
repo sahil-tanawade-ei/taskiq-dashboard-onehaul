@@ -3,7 +3,9 @@ from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateServiceOrdering, SeaFclFreightRateServiceApplicableAt
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateServiceOrdering,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.models.tenant_location import TenantLocation
@@ -82,9 +84,7 @@ class GetSeaFclFreightRate(AsyncBaseCommand):
 
         if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
             service_name = key
-        elif service.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value:
-            service_name = f"{service.applicability}-{key}"
-        elif service.service_type == ServiceType.PORT_AND_TERMINAL.value:
+        elif service.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value or service.service_type == ServiceType.PORT_AND_TERMINAL.value:
             service_name = f"{service.applicability}-{key}"
         elif service.service_type == ServiceType.HAULAGE_FREIGHT.value:
             service_name = f"{service.applicability}-{key}-l{service.transportation_leg}"

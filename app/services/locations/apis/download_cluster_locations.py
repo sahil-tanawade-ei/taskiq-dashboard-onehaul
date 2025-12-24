@@ -1,17 +1,19 @@
-from io import StringIO
-import csv
 
 from fastapi.responses import StreamingResponse
 from starlette.requests import Request
-from app.utils.csv_manager import CSVManager
+
 from app.constants.enums.location_enums import ClusterLocationTypes
 from app.services.locations.commands.list_cluster_locations import ListClusterLocations
-from app.services.locations.schemas.list_cluster_locations import (
-    ListClusterLocationsRequestDto,
-    DownloadListClusterLocationsResponseDto
-)
 from app.services.locations.location_api_router import LocationAPIRouter
-from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
+from app.services.locations.repositories.location_cluster_repository import (
+    LocationClusterRepository,
+)
+from app.services.locations.schemas.list_cluster_locations import (
+    DownloadListClusterLocationsResponseDto,
+    ListClusterLocationsRequestDto,
+)
+from app.utils.csv_manager import CSVManager
+
 router = LocationAPIRouter()
 
 @router.post("/download_cluster_locations")

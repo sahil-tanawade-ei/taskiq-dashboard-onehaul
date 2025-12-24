@@ -4,7 +4,6 @@ from sqlalchemy.orm import selectinload, with_loader_criteria
 
 from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState
 from app.constants.enums.global_enums import MaxPageLimit
-from app.constants.enums.tenant_enums import TenantEntityState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
 from app.services.charge_codes.models.tenant_charge_code_service import TenantChargeCodeService
@@ -15,11 +14,13 @@ from app.services.charge_codes.schemas.list_tenant_charge_codes import (
     DirectFilterFields,
     IndirectFilterFields,
     ListTenantChargeCodesRequestDto,
-    ListTenantChargeCodesResponseDto, ListTenantChargeCodeWithServices,
+    ListTenantChargeCodesResponseDto,
+    ListTenantChargeCodeWithServices,
 )
-
-from app.services.tenant.schemas.list_tenant_entities import AllowedFilterFields as TenantEntityAllowedFilterFields
 from app.services.tenant.commands.list_tenant_entities import ListTenantEntities
+from app.services.tenant.schemas.list_tenant_entities import (
+    AllowedFilterFields as TenantEntityAllowedFilterFields,
+)
 from app.services.tenant.schemas.list_tenant_entities import ListTenantEntitiesRequestDto
 
 

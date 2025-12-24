@@ -4,9 +4,9 @@ from app.services.rms.sea_fcl_freight.commands.list_sea_fcl_rate_details import 
     ListSeaFclFreightRateDetails,
 )
 from app.services.rms.sea_fcl_freight.schemas.list_sea_fcl_rate_details_schema import (
+    AllFilterFields,
     ListSeaFclDraftRateDetailsRequest,
     ListSeaFclDraftRateDetailsResponse,
-    AllFilterFields
 )
 from app.services.rms.sea_fcl_freight.sea_fcl_freight_api_router import SeaFclFreightApiRouter
 

@@ -4,11 +4,11 @@ from app.db.transaction import transaction
 from app.services.commodities.commands.deactivate_commodity_group import (
     DeactivateCommoodityGroup,
 )
+from app.services.commodities.commodity_api_router import CommodityApiRouter
 from app.services.commodities.schemas.deactivate_commodity_group import (
     DeactivateCommodityGroupRequest,
     DeactivateCommodityGroupResponse,
 )
-from app.services.commodities.commodity_api_router import CommodityApiRouter
 
 router = CommodityApiRouter()
 

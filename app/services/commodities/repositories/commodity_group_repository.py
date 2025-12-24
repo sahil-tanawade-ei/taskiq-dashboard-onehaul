@@ -1,17 +1,24 @@
-from typing import Any
 from datetime import datetime
-from sqlalchemy.future import select
+from typing import Any
+
+from sqlalchemy import Date, String, func
 from sqlalchemy.exc import SQLAlchemyError
-from app.core.error_handler import AppDatabaseError
-from sqlalchemy.sql import Select, or_, and_, cast
-from sqlalchemy import func, String, Date
-from app.core.error_handler import AppValidationError
-from app.extensions.base_repository import BaseRepository
+from sqlalchemy.future import select
+from sqlalchemy.sql import Select, and_, cast, or_
+
 from app.constants.enums.location_enums import CreateCluster
-from app.services.users.models.user import User
+from app.core.error_handler import AppDatabaseError, AppValidationError
+from app.extensions.base_repository import BaseRepository
 from app.services.commodities.models.tenant_commodity_groups import TenantCommodityGroups
-from app.services.commodities.schemas.create_tenant_commodity_groups_details import CreateCommodityGroupDetailRequestDto, CreateCommodityGroupDetailRead
-from app.services.commodities.schemas.update_tenant_commodity_groups_details import UpdateCommodityGroupDetailRequestDto
+from app.services.commodities.schemas.create_tenant_commodity_groups_details import (
+    CreateCommodityGroupDetailRead,
+    CreateCommodityGroupDetailRequestDto,
+)
+from app.services.commodities.schemas.update_tenant_commodity_groups_details import (
+    UpdateCommodityGroupDetailRequestDto,
+)
+from app.services.users.models.user import User
+
 
 class CommodityGroupRepository(BaseRepository):
     def __init__(self, db_session):

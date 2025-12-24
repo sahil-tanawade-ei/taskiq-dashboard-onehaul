@@ -2,12 +2,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
-from app.services.tenant.repositories.tenant_user_functional_mapping_repository import \
-    TenantUserFunctionalMappingRepository
+from app.services.tenant.repositories.tenant_user_functional_mapping_repository import (
+    TenantUserFunctionalMappingRepository,
+)
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
-from app.services.tenant.schemas.check_tenant_user_functional_mapping import CheckTenantUserFunctionalMappingRequest, \
-    CheckTenantUserFunctionalMappingResponse
+from app.services.tenant.schemas.check_tenant_user_functional_mapping import (
+    CheckTenantUserFunctionalMappingRequest,
+    CheckTenantUserFunctionalMappingResponse,
+)
 
 
 class CheckTenantUserFunctionalMapping(AsyncBaseCommand):

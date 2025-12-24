@@ -1,4 +1,4 @@
-from fastapi import Query, Depends
+from fastapi import Depends
 from starlette.requests import Request
 
 from app.services.charge_codes.charge_code_api_router import ChargeCodeAPIRouter

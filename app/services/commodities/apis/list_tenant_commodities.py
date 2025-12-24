@@ -8,6 +8,7 @@ from utility_app.services.commodities.schemas.search_typesense_commodities impor
     SearchTypeSenseCommoditiesRequest,
 )
 
+from app.core.request_context import get_context_headers
 from app.services.commodities.commands.list_tenant_commodities import ListTenantCommodities
 from app.services.commodities.commodity_api_router import CommodityApiRouter
 from app.services.commodities.schemas.list_tenant_commodities import (
@@ -16,7 +17,6 @@ from app.services.commodities.schemas.list_tenant_commodities import (
     ListTenantCommoditiesResponseDto,
     TypesensePagination,
 )
-from app.core.request_context import get_context_headers
 
 router = CommodityApiRouter()
 

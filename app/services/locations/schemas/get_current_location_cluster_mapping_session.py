@@ -1,4 +1,4 @@
-from app.constants.enums.location_enums import ClusterMappingSessionType, ClusterMappingSessionState
+from app.constants.enums.location_enums import ClusterMappingSessionState, ClusterMappingSessionType
 from app.extensions.base_schema import BaseSchema
 from app.services.locations.schemas.location_cluster_session import ClusterLocationSessionRead
 

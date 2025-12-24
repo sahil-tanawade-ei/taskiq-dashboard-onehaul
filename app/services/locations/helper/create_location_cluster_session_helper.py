@@ -1,17 +1,16 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.services.locations.schemas.create_location_cluster_session import (
-    CreateClusterLocationSessionRequest,
-    CreateClusterLocationSessionResponse,
-)
 
+from app.constants.enums.location_enums import (
+    ClusterMappingSessionDataFormat,
+    ClusterMappingSessionState,
+    ClusterMappingSessionType,
+)
 from app.services.locations.commands.create_location_cluster_session import (
     CreateClusterLocationSession,
 )
-
-from app.constants.enums.location_enums import (
-    ClusterMappingSessionState,
-    ClusterMappingSessionType,
-    ClusterMappingSessionDataFormat
+from app.services.locations.schemas.create_location_cluster_session import (
+    CreateClusterLocationSessionRequest,
+    CreateClusterLocationSessionResponse,
 )
 
 

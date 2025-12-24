@@ -1,4 +1,4 @@
-from utility_app.constants.enums.charge_code_enums import ChargeCodeState, ChargeCodeServiceState
+from utility_app.constants.enums.charge_code_enums import ChargeCodeServiceState, ChargeCodeState
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
