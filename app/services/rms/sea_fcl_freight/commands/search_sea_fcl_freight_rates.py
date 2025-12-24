@@ -1,21 +1,31 @@
-from sqlalchemy import select, and_
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload, joinedload
+from sqlalchemy.orm import selectinload
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import SeaFclFreightRateCharge
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import \
-    SeaFclFreightRateServiceReadSummaryWithChargesSummary
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateVersionRead
-from app.services.rms.sea_fcl_freight.schemas.search_sea_fcl_freight_rates_schema import \
-    SearchSeaFclFreightRatesDtoSchema, SearchSeaFclFreightRateResponseDto, SearchSeaFclFreightRatesResponse
-
-from sqlalchemy import select, or_
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import (
+    SeaFclFreightRateCharge,
+)
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateService,
+)
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
+    SeaFclFreightRateVersion,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateServiceReadSummaryWithChargesSummary,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
+    SeaFclFreightRateVersionRead,
+)
+from app.services.rms.sea_fcl_freight.schemas.search_sea_fcl_freight_rates_schema import (
+    SearchSeaFclFreightRateResponseDto,
+    SearchSeaFclFreightRatesDtoSchema,
+    SearchSeaFclFreightRatesResponse,
+)
 
 
 class SearchSeaFclFreightRates(AsyncBaseCommand):

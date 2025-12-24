@@ -3,10 +3,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import \
-    SearchPortAndTerminalChargesService
-from app.services.searches.port_and_terminal.schemas.search_port_and_terminal_service_schema import \
-    SearchPortAndTerminalChargesServiceCreate, SearchPortAndTerminalChargesServiceRead
+from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import (
+    SearchPortAndTerminalChargesService,
+)
+from app.services.searches.port_and_terminal.schemas.search_port_and_terminal_service_schema import (
+    SearchPortAndTerminalChargesServiceCreate,
+    SearchPortAndTerminalChargesServiceRead,
+)
 
 
 class SearchPortAndTerminalChargesServiceRepository(BaseRepository):

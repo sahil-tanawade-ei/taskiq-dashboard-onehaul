@@ -4,11 +4,14 @@ from app.extensions.base_command import AsyncBaseCommand
 from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_requirement_repository import (
     SearchSeaFclFreightRequirementRepository,
 )
-from app.services.searches.search_sea_fcl_freight.schemas.create_search_sea_fcl_freight_requirement_schema import \
-    CreateSearchSeaFclFreightRequirementRequest, CreateSearchSeaFclFreightRequirementResponse
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_requirement_schema import (
-    SearchSeaFclFreightRequirementCreate
+from app.services.searches.search_sea_fcl_freight.schemas.create_search_sea_fcl_freight_requirement_schema import (
+    CreateSearchSeaFclFreightRequirementRequest,
+    CreateSearchSeaFclFreightRequirementResponse,
 )
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_requirement_schema import (
+    SearchSeaFclFreightRequirementCreate,
+)
+
 
 class CreateSearchSeaFclFreightRequirement(AsyncBaseCommand):
 

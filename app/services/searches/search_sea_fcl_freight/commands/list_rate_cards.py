@@ -1,24 +1,32 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from utility_app.services.locations.schemas.list_locations import (
+    AllowedFilterFields as LocationAllowedFilterFields,
+)
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.list_tenant_locations import ListTenantLocations
-from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_rate_cards import \
-    SearchSeaFclFreightRateCard
-from app.services.searches.search_sea_fcl_freight.schemas.list_rate_cards_schema import (
-    ListRateCardsRequest, ListRateCardsResponse, DirectFilterFields, IndirectFilterFields, ListRateCardsResponseObject,
-)
-
-from utility_app.services.locations.schemas.list_locations import AllowedFilterFields as LocationAllowedFilterFields
-
 from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
-from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import \
-    SearchSeaFclFreightRateCardRepository
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import \
-    SearchSeaFclFreightRoutesSummary
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import \
-    SearchSeaFclFreightServiceSummary
+from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_rate_cards import (
+    SearchSeaFclFreightRateCard,
+)
+from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import (
+    SearchSeaFclFreightRateCardRepository,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.list_rate_cards_schema import (
+    DirectFilterFields,
+    IndirectFilterFields,
+    ListRateCardsRequest,
+    ListRateCardsResponse,
+    ListRateCardsResponseObject,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
+    SearchSeaFclFreightRoutesSummary,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import (
+    SearchSeaFclFreightServiceSummary,
+)
 
 
 class ListRateCards(AsyncBaseCommand):

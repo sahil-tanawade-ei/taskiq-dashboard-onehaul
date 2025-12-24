@@ -1,9 +1,14 @@
-from sqlalchemy import Select, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload, with_loader_criteria
 from utility_app.constants.enums.global_enums import ServiceType
+from utility_app.services.locations.schemas.list_locations import (
+    AllowedFilterFields as LocationAllowedFilterFields,
+)
 
-from app.constants.enums.search_documention_and_admin_charges import SearchDocumentationAndAdminChargesState
+from app.constants.enums.search_documention_and_admin_charges import (
+    SearchDocumentationAndAdminChargesState,
+)
 from app.constants.enums.search_enums import SearchServicesChargesState
 from app.constants.enums.search_haulage_fcl_freight import SearchHaulageFclFreightState
 from app.constants.enums.search_port_and_terminal_charges import SearchPortAndTerminalChargesState
@@ -11,25 +16,32 @@ from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightServic
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
-from app.services.searches.documentation_and_admin.models.search_documentation_and_admin_service import \
-    SearchDocumentationAndAdminChargesService
-from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import \
-    SearchHaulageFclFreightService
+from app.services.searches.documentation_and_admin.models.search_documentation_and_admin_service import (
+    SearchDocumentationAndAdminChargesService,
+)
+from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import (
+    SearchHaulageFclFreightService,
+)
 from app.services.searches.models.search_service_charge import SearchServicesCharge
-from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import \
-    SearchPortAndTerminalChargesService
+from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import (
+    SearchPortAndTerminalChargesService,
+)
 from app.services.searches.search_sea_fcl_freight.helpers.sort_keys import _service_rates_name_key
-from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import \
-    SearchSeaFclFreightService
-from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_route_repository import \
-    SearchSeaFclFreightRouteRepository
-from app.services.searches.search_sea_fcl_freight.schemas.get_rate_card_schema import GetRateCardRequest, \
-    GetRateCardResponse, RateCardChargesObject, RateCardServiceObject
-
-from utility_app.services.locations.schemas.list_locations import AllowedFilterFields as LocationAllowedFilterFields
-
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import \
-    SearchSeaFclFreightRoutesSummary
+from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import (
+    SearchSeaFclFreightService,
+)
+from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_route_repository import (
+    SearchSeaFclFreightRouteRepository,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.get_rate_card_schema import (
+    GetRateCardRequest,
+    GetRateCardResponse,
+    RateCardChargesObject,
+    RateCardServiceObject,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
+    SearchSeaFclFreightRoutesSummary,
+)
 
 
 class GetRateCard(AsyncBaseCommand):
@@ -60,7 +72,7 @@ class GetRateCard(AsyncBaseCommand):
                     include_aliases=True,
                 )
             )
-            .where((SearchSeaFclFreightService.rate_card_id == self.request_dto.rate_card_id))
+            .where(SearchSeaFclFreightService.rate_card_id == self.request_dto.rate_card_id)
         )
 
         result = await self.db_session.execute(stmt)

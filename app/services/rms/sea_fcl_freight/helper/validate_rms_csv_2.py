@@ -4,9 +4,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import (
+    LocationCustomFilter,
     LocationFacilityType,
     LocationType,
-    TypesenseLocationPreset, LocationCustomFilter,
+    TypesenseLocationPreset,
 )
 from utility_app.services.commodities.commands.search_typesense_commodities import (
     SearchTypesenseCommodities,
@@ -47,12 +48,10 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateServiceRateSourceType,
     SeaFclFreightRateTransportationMode,
-    SeaFclFreightRateValidityBasis, TripType,
+    SeaFclFreightRateValidityBasis,
+    TripType,
 )
 from app.core.request_context import get_context_headers
-from app.services.charge_codes.repositories.tenant_charge_code_repository import (
-    TenantChargeCodeRepository,
-)
 from app.services.commodities.commands.list_tenant_commodities import ListTenantCommodities
 from app.services.commodities.schemas.list_tenant_commodities import ListTenantCommoditiesRequestDto
 from app.services.containers.commands.list_tenant_containers import ListTenantContainers

@@ -2,7 +2,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.searches.repositories.search_repository import SearchRepository
-from app.services.searches.schemas.create_search_schema import CreateSearchRequest, CreateSearchResponse
+from app.services.searches.schemas.create_search_schema import (
+    CreateSearchRequest,
+    CreateSearchResponse,
+)
 from app.services.searches.schemas.search_schema import SearchCreate
 
 

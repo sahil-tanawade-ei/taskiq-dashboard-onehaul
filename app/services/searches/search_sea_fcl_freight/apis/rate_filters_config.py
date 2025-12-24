@@ -1,5 +1,7 @@
 from app.services.searches.helper.fetch_week_days import fetch_week_ranges
-from app.services.searches.search_sea_fcl_freight.search_sea_fcl_freight_api_router import SearchSeaFclFreightApiRouter
+from app.services.searches.search_sea_fcl_freight.search_sea_fcl_freight_api_router import (
+    SearchSeaFclFreightApiRouter,
+)
 
 router = SearchSeaFclFreightApiRouter()
 

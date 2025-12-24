@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+
 def fetch_week_ranges(days: int = 30):
     today = date.today()
     end_date = today + timedelta(days=days - 1)

@@ -1,12 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.commodities.repositories.commodity_group_session_repository import CommodityGroupSessionRepository
+from app.services.commodities.repositories.commodity_group_session_repository import (
+    CommodityGroupSessionRepository,
+)
+from app.services.commodities.schemas.commodity_group_session import CommodityGroupSessionCreate
 from app.services.commodities.schemas.create_commodity_group_session import (
     CreateCommodityGroupSessionRequest,
     CreateCommodityGroupSessionResponse,
 )
-from app.services.commodities.schemas.commodity_group_session import CommodityGroupSessionCreate
 
 
 class CreateCommodityGroupSession(AsyncBaseCommand):

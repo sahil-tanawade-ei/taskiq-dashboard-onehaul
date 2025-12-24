@@ -2,7 +2,7 @@ from enum import Enum
 
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, HaulageLegs
+from app.constants.enums.rms_enums import HaulageLegs, SeaFclFreightRateServiceApplicableAt
 
 
 class SearchSeaFclFreightRouteState(Enum):

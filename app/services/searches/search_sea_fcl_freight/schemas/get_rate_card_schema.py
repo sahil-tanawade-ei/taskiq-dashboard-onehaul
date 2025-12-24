@@ -1,9 +1,9 @@
 from app.extensions.base_schema import BaseSchema
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
 from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeRead
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import \
-    SearchSeaFclFreightRoutesSummary
-
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
+    SearchSeaFclFreightRoutesSummary,
+)
 
 
 class GetRateCardRequest(BaseSchema):

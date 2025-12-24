@@ -10,13 +10,11 @@ from app.services.locations.repositories.location_cluster_mapping_repository imp
     LocationClusterMappingRepository,
 )
 from app.services.locations.schemas.list_cluster_locations import (
-
-
-    DownloadListLocationRead,
-    DownloadListClusterLocationsResponseDto,
     DirectFilterFields,
+    DownloadListClusterLocationsResponseDto,
+    DownloadListLocationRead,
     IndirectFilterFields,
-    ListClusterLocationsRequestDto
+    ListClusterLocationsRequestDto,
 )
 
 

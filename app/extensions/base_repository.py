@@ -1,7 +1,8 @@
 from collections.abc import Callable, Sequence
 from enum import Enum
 from typing import Any
-from sqlalchemy import Row, RowMapping, Select, asc, desc, func, ARRAY
+
+from sqlalchemy import ARRAY, Row, RowMapping, Select, asc, desc, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import Load, joinedload, selectinload

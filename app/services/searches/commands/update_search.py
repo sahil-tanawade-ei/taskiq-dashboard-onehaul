@@ -2,9 +2,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.searches.repositories.search_repository import SearchRepository
-from app.services.searches.schemas.update_search import UpdateSearchRequest
 from app.services.searches.schemas.create_search_schema import CreateSearchResponse
 from app.services.searches.schemas.search_schema import SearchUpdate
+from app.services.searches.schemas.update_search import UpdateSearchRequest
 
 
 class UpdateSearch(AsyncBaseCommand):

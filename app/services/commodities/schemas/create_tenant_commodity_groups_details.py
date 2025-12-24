@@ -1,6 +1,10 @@
-from app.extensions.base_schema import BaseSchema
-from utility_app.services.commodities.schemas.search_typesense_commodities import CommodityGroupServicesMapped
+from utility_app.services.commodities.schemas.search_typesense_commodities import (
+    CommodityGroupServicesMapped,
+)
+
 from app.constants.enums.commodity_enums import TenantCommodityGroupsState
+from app.extensions.base_schema import BaseSchema
+
 
 class CreateCommodityGroupDetailRequestDto(BaseSchema):
     name: str

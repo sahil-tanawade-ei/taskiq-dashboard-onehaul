@@ -1,13 +1,14 @@
 from typing import Any
+
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_route import SearchSeaFclFreightRoute
-
+from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_route import (
+    SearchSeaFclFreightRoute,
+)
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
-    SearchSeaFclFreightRoutesCreate,
     SearchSeaFclFreightRoutesRead,
 )
 

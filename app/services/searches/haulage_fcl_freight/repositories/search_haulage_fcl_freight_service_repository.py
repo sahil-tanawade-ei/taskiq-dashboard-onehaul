@@ -3,9 +3,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import SearchHaulageFclFreightService
-from app.services.searches.haulage_fcl_freight.schemas.search_haulage_fcl_freight_service_schema import \
-    SearchHaulageFclFreightServiceRead, SearchHaulageFclFreightServiceCreate
+from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import (
+    SearchHaulageFclFreightService,
+)
+from app.services.searches.haulage_fcl_freight.schemas.search_haulage_fcl_freight_service_schema import (
+    SearchHaulageFclFreightServiceCreate,
+    SearchHaulageFclFreightServiceRead,
+)
 
 
 class SearchHaulageFclFreightServiceRepository(BaseRepository):

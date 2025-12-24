@@ -1,8 +1,10 @@
-from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import \
-    SearchSeaFclFreightRoutesSummary
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import \
-    SearchSeaFclFreightServiceSummary
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
+    SearchSeaFclFreightRoutesSummary,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import (
+    SearchSeaFclFreightServiceSummary,
+)
 
 
 class DirectFilterFields(BaseSchema):

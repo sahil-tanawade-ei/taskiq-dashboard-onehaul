@@ -4,6 +4,7 @@ from sqlalchemy import Select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
@@ -12,7 +13,6 @@ from app.services.commodities.schemas.tenant_commodities import (
     TenantCommodityCreate,
     TenantCommodityRead,
 )
-from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
 
 
 class TenantCommodityRepository(BaseRepository):

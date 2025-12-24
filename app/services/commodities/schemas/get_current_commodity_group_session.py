@@ -1,4 +1,7 @@
-from app.constants.enums.commodity_enums import TenantCommodityGroupMappingSessionType, TenantCommodityGroupMappingSessionState
+from app.constants.enums.commodity_enums import (
+    TenantCommodityGroupMappingSessionState,
+    TenantCommodityGroupMappingSessionType,
+)
 from app.extensions.base_schema import BaseSchema
 from app.services.commodities.schemas.commodity_group_session import CommodityGroupSessionRead
 

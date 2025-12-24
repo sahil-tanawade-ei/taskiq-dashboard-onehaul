@@ -1,6 +1,8 @@
 from app.extensions.base_schema import BaseSchema
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeUpdate
-from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceUpdate
+from app.services.charge_codes.schemas.tenant_charge_code_service import (
+    TenantChargeCodeServiceUpdate,
+)
 
 
 class TenantChargeCodeServiceCreateOrUpdate(TenantChargeCodeServiceUpdate):

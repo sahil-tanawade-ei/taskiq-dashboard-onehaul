@@ -1,3 +1,3 @@
 
-class SeaFclFreightFilters_config():
+class SeaFclFreightFilters_config:
     pass

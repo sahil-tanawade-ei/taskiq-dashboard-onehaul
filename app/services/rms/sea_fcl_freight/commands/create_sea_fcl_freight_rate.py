@@ -103,7 +103,9 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
                                                          self.request_dto.movement_via_location_ids]
 
         if self.request_dto.container_id and self.request_dto.container_type is None:
-            from app.services.containers.repositories.tenant_container_repository import TenantContainerRepository
+            from app.services.containers.repositories.tenant_container_repository import (
+                TenantContainerRepository,
+            )
             tenant_container_repo = TenantContainerRepository(db_session=self.db_session)
             container = await tenant_container_repo.find_by('id', self.request_dto.container_id)
 

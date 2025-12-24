@@ -1,7 +1,6 @@
-from sqlalchemy import ForeignKey, String, Integer
+from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.constants.enums.commodity_enums import TenantCommodityMappingSelectionState
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 

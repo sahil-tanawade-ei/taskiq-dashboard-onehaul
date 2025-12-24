@@ -3,7 +3,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handler import AppValidationError
 from app.core.redis_cache import redis_cache
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.tenant.commands.check_tenant_user_functional_mapping import CheckTenantUserFunctionalMapping
+from app.services.tenant.commands.check_tenant_user_functional_mapping import (
+    CheckTenantUserFunctionalMapping,
+)
 from app.services.tenant.commands.create_tenant_user_role import CreateTenantUserRole
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.repositories.tenant_entity_branch_repository import (
@@ -16,7 +18,9 @@ from app.services.tenant.repositories.tenant_user_functional_mapping_repository 
     TenantUserFunctionalMappingRepository,
 )
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
-from app.services.tenant.schemas.check_tenant_user_functional_mapping import CheckTenantUserFunctionalMappingRequest
+from app.services.tenant.schemas.check_tenant_user_functional_mapping import (
+    CheckTenantUserFunctionalMappingRequest,
+)
 from app.services.tenant.schemas.create_tenant_user_functional_mapping import (
     CreateTenantUserFunctionalMappingRequest,
     CreateTenantUserFunctionalMappingResponse,

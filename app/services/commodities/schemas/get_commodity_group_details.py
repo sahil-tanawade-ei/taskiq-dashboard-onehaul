@@ -1,8 +1,14 @@
 
 from datetime import datetime
+
+from utility_app.services.commodities.schemas.search_typesense_commodities import (
+    CommodityGroupServicesMapped,
+)
+
 from app.constants.enums.commodity_enums import TenantCommodityGroupsState
 from app.extensions.base_schema import BaseSchema
-from utility_app.services.commodities.schemas.search_typesense_commodities import CommodityGroupServicesMapped
+
+
 class GetCommodityGroupDetailsRequest(BaseSchema):
     id: int | None = None
     tenant_commodity_id: int | None = None

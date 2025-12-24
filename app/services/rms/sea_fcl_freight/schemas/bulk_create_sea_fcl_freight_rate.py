@@ -7,7 +7,8 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateServiceRateSourceType,
-    SeaFclFreightRateValidityBasis, TripType,
+    SeaFclFreightRateValidityBasis,
+    TripType,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate import (
@@ -17,7 +18,8 @@ from app.services.rms.sea_fcl_freight.schemas.create_sea_fcl_freight_rate_attrib
     RequestSeaFclFreightRateServiceCharge,
 )
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
-    SeaFclFreightRateFreeDays, SeaFclFreightRateVersionCreate,
+    SeaFclFreightRateFreeDays,
+    SeaFclFreightRateVersionCreate,
 )
 from app.services.tenant.schemas.tenant_schema import TenantRead
 

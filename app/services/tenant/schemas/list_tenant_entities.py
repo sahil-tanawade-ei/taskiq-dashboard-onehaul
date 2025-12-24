@@ -1,6 +1,7 @@
 
-from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.constants.enums.tenant_enums import TenantEntityState
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
+
 
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
