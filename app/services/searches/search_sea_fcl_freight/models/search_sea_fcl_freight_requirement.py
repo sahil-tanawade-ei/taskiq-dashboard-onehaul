@@ -21,10 +21,7 @@ class SearchSeaFclFreightRequirement(PrimaryDbBaseModel):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
-    # relations
     search_id: Mapped[int] = mapped_column(ForeignKey('searches.id'), nullable=False, index=True)
-
-    # basic fields
     service_term: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     origin_location_id: Mapped[int | None] = mapped_column(ForeignKey('tenant_locations.id'), nullable=True, index=True)
@@ -36,10 +33,9 @@ class SearchSeaFclFreightRequirement(PrimaryDbBaseModel):
     destination_location_id: Mapped[int | None] = mapped_column(ForeignKey('tenant_locations.id'), nullable=True, index=True)
 
     commodity_id: Mapped[int | None] = mapped_column(ForeignKey('tenant_commodities.id'), nullable=True, index=True)
-
     containers_attributes: Mapped[dict | list | None] = mapped_column(JSONB, nullable=True)
-
     container_type: Mapped[str] = mapped_column(String, nullable=True, index=False)
+    cargo_weight: Mapped[float | None] = mapped_column(nullable=True, default=0.0)
 
     state: Mapped[str] = mapped_column(String, nullable=False, index=True, default=SearchState.ACTIVE.value)
 

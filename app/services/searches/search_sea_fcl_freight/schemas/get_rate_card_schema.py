@@ -10,16 +10,19 @@ class GetRateCardRequest(BaseSchema):
     rate_card_id: int
 
 class RateCardChargesObject(SearchServicesChargeRead):
-    container_size: str | None = None
     charge_code_data: TenantChargeCodeRead | None = None
 
 
 class RateCardServiceObject(BaseSchema):
     charges: list[RateCardChargesObject] = []
     is_primary_service: bool = False
+    included_in_primary_service: bool = False
+    container_size: str | None = None
+
+
 
 
 class GetRateCardResponse(BaseSchema):
     rate_card_id: int
     routes_data: list[SearchSeaFclFreightRoutesSummary] = []
-    services_data: dict[str, RateCardServiceObject]
+    services_data: dict[str, list[RateCardServiceObject]]

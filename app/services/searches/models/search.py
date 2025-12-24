@@ -14,6 +14,7 @@ class Search(PrimaryDbBaseModel):
     id: Mapped[int] = mapped_column(primary_key=True)
 
     organization_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    organization_persona_id: Mapped[int] = mapped_column(ForeignKey("organization_personas.id"), nullable=True, index=True)
     organization_user_id: Mapped[int] = mapped_column(ForeignKey("organization_users.id"), nullable=False, index=True)
 
     primary_service: Mapped[str] = mapped_column(String, nullable=False, index=True)
@@ -29,6 +30,7 @@ class Search(PrimaryDbBaseModel):
     # Relationships
     organization: Mapped["Organization"] = relationship()
     organization_user: Mapped["OrganizationUser"] = relationship(foreign_keys=[organization_user_id])
+    organization_persona: Mapped["OrganizationPersona"] = relationship(foreign_keys=[organization_persona_id])
     created_by_user: Mapped["User"] = relationship(foreign_keys=[created_by_user_id])
 
     def __repr__(self) -> str:
