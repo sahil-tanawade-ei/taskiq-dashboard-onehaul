@@ -9,7 +9,6 @@ class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     state: OrganizationState | list[OrganizationState] | None = None
     user_id: int | list[int] | None = None
-    organization_id: int | list[int] | None = None
 
 
 class IndirectFilterFields(BaseSchema):
@@ -21,8 +20,10 @@ class AllFilterFields(DirectFilterFields, IndirectFilterFields):
 
 
 class ListOrganizationUsersRequestDto(BaseListRequestDto):
+    organization_persona_id: int
     filters: AllFilterFields | None = None
 
 
 class ListOrganizationUsersResponseDto(BaseListResponseDto):
     data: list[OrganizationUserWithUserRead] = []
+

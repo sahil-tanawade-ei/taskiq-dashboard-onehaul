@@ -1,9 +1,13 @@
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
-from app.services.organization.schemas.organization import OrganizationRead
+from app.services.organization.schemas.organization_persona import OrganizationPersonaReadSummary
+from app.constants.enums.organization_enums import OrganizationPersonaType
 
 
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
+    organization_id: int | list[int] | None = None
+    tenant_entity_id: int | list[int] | None = None
+    persona_type: OrganizationPersonaType | list[OrganizationPersonaType] | None = None
 
 
 class IndirectFilterFields(BaseSchema):
@@ -14,11 +18,11 @@ class AllFilterFields(DirectFilterFields, IndirectFilterFields):
     pass
 
 
-# ========= DTOs =========
-
 class ListOrganizationsRequestDto(BaseListRequestDto):
     filters: AllFilterFields | None = None
 
 
 class ListOrganizationsResponseDto(BaseListResponseDto):
-    data: list[OrganizationRead] = []
+    data: list[OrganizationPersonaReadSummary] = []
+
+

@@ -1,8 +1,11 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select as future_select
 from sqlalchemy.orm import selectinload
 
+from app.core.error_handler import AppNotFoundError, AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.organization.models.organization_persona import OrganizationPersona
 from app.services.organization.models.organization_user import OrganizationUser
 from app.services.organization.repositories.organization_user_repository import (
     OrganizationUserRepository,
@@ -31,8 +34,20 @@ class ListOrganizationUsers(AsyncBaseCommand):
         page_limit = self.request_dto.page_limit
         sort_by = self.request_dto.sort_by
         sort_order = self.request_dto.sort_order
+        organization_persona_id = self.request_dto.organization_persona_id
 
-        query = select(OrganizationUser).options(selectinload(OrganizationUser.user))
+        persona_query = select(OrganizationPersona).where(
+            OrganizationPersona.id == organization_persona_id
+        )
+        persona_result = await self.db_session.execute(persona_query)
+        persona = persona_result.scalar_one_or_none()
+
+        if not persona:
+            raise AppNotFoundError(f"Organization persona with id {organization_persona_id} not found")
+
+        query = select(OrganizationUser).where(
+            OrganizationUser.organization_persona_id == persona.id
+        ).options(selectinload(OrganizationUser.user))
 
         query = self.organization_user_repo.apply_direct_filter(
             query, filters, allowed_fields=DirectFilterFields.model_fields.keys()
