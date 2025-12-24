@@ -1,0 +1,55 @@
+from sre_parse import State
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+
+from app.core.error_handler import AppValidationError
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.margins.repositories.margin_repository import MarginRepository
+from app.services.margins.schemas.margin import MarginCreate
+from app.services.margins.schemas.create_margin_scope import CreateMarginScopeResponse
+from starlette.requests import Request
+
+
+class CreateMarginScope(AsyncBaseCommand):
+    def __init__(self, request: Request, request_dto: MarginCreate, db_session: AsyncSession):
+        super().__init__(db_session)
+        self.request_dto = request_dto
+        self.margin_repo = MarginRepository(db_session)
+        self.current_user = request.state.current_user
+
+    async def execute(self):
+        # For all entities selected, set the rate owning tenant entity ids to an empty list
+        if self.request_dto.all_entities_selected:
+            self.request_dto.rate_owning_tenant_entity_ids = []
+
+        margin_create_dto = MarginCreate.model_validate({
+            **self.request_dto.to_dict(),
+            "added_by_user_id": self.current_user['id']
+        })
+
+        existing_margins = await self.margin_repo.find_existing_margin_by_scope(
+            margin_type=margin_create_dto.margin_type,
+            service_type=margin_create_dto.service_type,
+            margin_applicability=margin_create_dto.margin_applicability,
+            rate_type=margin_create_dto.rate_type,
+            rate_owning_tenant_entity_ids=margin_create_dto.rate_owning_tenant_entity_ids,
+            all_entities_selected=margin_create_dto.all_entities_selected
+        )
+
+        if existing_margins and len(existing_margins) > 0:
+            raise AppValidationError(
+                message="Margin already exists for this scope",
+                details={
+                    "margin_type": self.request_dto.margin_type,
+                    "service_type": self.request_dto.service_type,
+                    "margin_applicability": self.request_dto.margin_applicability,
+                    "rate_type": self.request_dto.rate_type,
+                    "rate_owning_tenant_entity_ids": self.request_dto.rate_owning_tenant_entity_ids,
+                    "all_entities_selected": self.request_dto.all_entities_selected
+                }
+            )
+
+        created_margin = await self.margin_repo.create_margin(margin_create_dto)
+
+        return CreateMarginScopeResponse(id=created_margin.id, message="Margin scope created successfully")
+
