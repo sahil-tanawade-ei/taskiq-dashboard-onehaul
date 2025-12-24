@@ -22,8 +22,10 @@ class OrganizationUserRead(BaseOrganizationUser):
     state: OrganizationState
 
 
-class OrganizationUserWithUserRead(BaseOrganizationUser):
+class OrganizationUserWithUserRead(BaseSchema):
     id: int
+    organization_id: int
+    organization_persona_id: int
     user: UserRead
 
     @model_serializer

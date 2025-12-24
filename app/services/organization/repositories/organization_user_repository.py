@@ -11,6 +11,7 @@ from app.services.organization.schemas.organization_user import (
     OrganizationUserRead,
 )
 from app.services.users.models.user import User
+from sqlalchemy.future import select
 
 
 class OrganizationUserRepository(BaseRepository):
@@ -25,6 +26,14 @@ class OrganizationUserRepository(BaseRepository):
             return OrganizationUserRead.model_validate(organization_user)
         except SQLAlchemyError as e:
             raise AppDatabaseError("Failed to create organization user", details={"error": str(e)})
+
+    async def get_organization_user_by_id(self, id: int) -> OrganizationUserRead | None:
+        query = select(OrganizationUser).where(OrganizationUser.id == id)
+        result = await self.db_session.execute(query)
+        organization_user = result.scalar_one_or_none()
+        if organization_user is None:
+            return None
+        return OrganizationUserRead.model_validate(organization_user)
 
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:

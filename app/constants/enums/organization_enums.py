@@ -2,8 +2,78 @@ from enum import Enum
 
 
 class OrganizationState(Enum):
+    DRAFT = 'draft'
     ACTIVE = 'active'
     INACTIVE = 'inactive'
+    BLOCKED = 'blocked'
+    BLACKLISTED = 'blacklisted'
+
+
+class OrganizationPersonaState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
+    BLOCKED = 'blocked'
+
+
+class OrganizationUserState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
+
+
+class OrganizationStakeholderState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
+
+
+class OrganizationVerificationState(Enum):
+    PENDING = 'pending'
+    VERIFIED = 'verified'
+    REJECTED = 'rejected'
+
+
+class OrganizationKycState(Enum):
+    PENDING = 'pending'
+    APPROVED = 'approved'
+    REJECTED = 'rejected'
+
+
+class OrganizationActivationState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
+
+
+class OrganizationDocumentVerificationState(Enum):
+    PENDING = 'pending'
+    VERIFIED = 'verified'
+    REJECTED = 'rejected'
+
+
+class WorkScope(Enum):
+    OWNER = 'owner'
+    MANAGER = 'manager'
+    EMPLOYEE = 'employee'
+
+
+class OrganizationPocState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
+
+
+class OrganizationAddressState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
+
+
+class OrganizationAddressPocState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
+
+
+class OrganizationAction(Enum):
+    CREATE_ORGANIZATION = 'create_organization'
+    CREATE_ORGANIZATION_PERSONA = 'create_organization_persona'
+    CREATE_USER = 'create_user'
+    CREATE_ORGANIZATION_USER = "create_organization_user"
 
 
 class OrganizationPersonaType(Enum):
@@ -11,11 +81,17 @@ class OrganizationPersonaType(Enum):
     BUYER = 'buyer'
 
 
-class OrganizationPersonaState(Enum):
-    ACTIVE = 'active'
-    INACTIVE = 'inactive'
+class OrganizationStakeholderMappedTo(Enum):
+    USER = 'user'
+    ACCOUNT = 'account'
 
 
-class OrganizationUserState(Enum):
-    ACTIVE = 'active'
-    INACTIVE = 'inactive'
+class OrganizationStakeholderType(Enum):
+    ACCOUNT_OWNER = 'account_owner'
+    CREDIT_CONTROLLER = 'credit_controller'
+    SALES_AGENT = 'sales_agent'
+
+
+class OrganizationDocumentSourceType(Enum):
+    ORGANIZATION_PERSONA = 'organization_persona'
+    ORGANIZATION_ADDRESS = 'organization_address'
