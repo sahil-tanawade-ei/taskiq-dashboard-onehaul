@@ -8,7 +8,7 @@ from app.services.organization.schemas.create_organization_persona import (
     CreateOrganizationPersonaRequestDto,
     CreateOrganizationPersonaResponseDto,
 )
-from app.services.organization.schemas.organization_persona import OrganizationPersonaCreate
+from app.services.organization.schemas.create_organization_persona import OrganizationPersonaCreate
 
 
 class CreateOrganizationPersona(AsyncBaseCommand):
