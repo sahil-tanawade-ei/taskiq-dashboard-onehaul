@@ -9,11 +9,11 @@ from app.extensions.base_schema import BaseSchema
 class BaseSearch(BaseSchema):
     organization_id: int
     organization_user_id: int
+    organization_persona_id: int
     primary_service: ServiceType
     services: list[ServiceType] | None = None
     search_type: str | None = None
     expired_at: datetime | None = None
-    state: SearchState
     created_by_user_id: int
 
 
@@ -23,6 +23,7 @@ class SearchCreate(BaseSearch):
 
 class SearchRead(BaseSearch):
     id: int
+    state: SearchState
     created_at: datetime | None = None
     updated_at: datetime | None = None
 

@@ -9,6 +9,12 @@ from app.constants.enums.search_enums import SearchSeaFclFreightRequirementState
 from app.extensions.base_schema import BaseSchema
 
 
+class RequirementContainerObject(BaseSchema):
+    id: int
+    containers_count: int
+    container_size: str
+
+
 class SearchSeaFclFreightRequirementBase(BaseSchema):
     search_id: int
     service_term: ServiceTerm
@@ -24,16 +30,15 @@ class SearchSeaFclFreightRequirementBase(BaseSchema):
     destination_location_id: int | None = None
 
     commodity_id: int | None = None
-
-    containers_attributes: list[Any] | dict[str, Any] | None = None
-
-    state: SearchSeaFclFreightRequirementState | None = None
+    containers_attributes: list[RequirementContainerObject]
     validity_start: datetime | None = None
     validity_end: datetime | None = None
+    container_type: str
+    cargo_weight: float = 0.0
 
 
 class SearchSeaFclFreightRequirementCreate(SearchSeaFclFreightRequirementBase):
-    pass
+    state: SearchSeaFclFreightRequirementState = SearchSeaFclFreightRequirementState.ACTIVE
 
 
 class SearchSeaFclFreightRequirementUpdate(SearchSeaFclFreightRequirementBase):
@@ -59,7 +64,6 @@ class SearchSeaFclFreightRequirementUpdate(SearchSeaFclFreightRequirementBase):
 
 class SearchSeaFclFreightRequirementRead(SearchSeaFclFreightRequirementBase):
     id: int
-    search_id: int
-
+    state: SearchSeaFclFreightRequirementState
     created_at: datetime | None = None
     updated_at: datetime | None = None
