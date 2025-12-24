@@ -1,7 +1,8 @@
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import selectinload, with_loader_criteria
 
+from app.constants.enums.rms_enums import SeaFclFreightRateServiceRateSourceType
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
@@ -40,11 +41,25 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
         query = (
             select(SeaFclFreightRate)
             .options(
-                # use selectinload at the top level to ensure related rows are loaded and attached to session
+                # Load versions
                 selectinload(SeaFclFreightRate.current_rate_version)
                 .selectinload(SeaFclFreightRateVersion.services)
                 .selectinload(SeaFclFreightRateService.sea_fcl_freight_rate_charges)
-                .selectinload(SeaFclFreightRateCharge.tenant_charge_code)
+                .selectinload(SeaFclFreightRateCharge.tenant_charge_code),
+
+                # 🔥 Filter services conditionally
+                with_loader_criteria(
+                    SeaFclFreightRateService,
+                    or_(
+                        # case 1: has charges
+                        SeaFclFreightRateService.sea_fcl_freight_rate_charges.any(),
+
+                        # case 2: included_in_sea_fcl_freight
+                        SeaFclFreightRateService.rate_source_type
+                        == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value,
+                    ),
+                    include_aliases=True
+                ),
             )
         )
 

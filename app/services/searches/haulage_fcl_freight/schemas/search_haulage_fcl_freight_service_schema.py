@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from app.constants.enums.search_haulage_fcl_freight import SearchHaulageFclFreightState
 from app.extensions.base_schema import BaseSchema
 
 
@@ -19,15 +20,14 @@ class SearchHaulageFclFreightServiceBase(BaseSchema):
     total_amount_currency: str | None = None
 
     is_primary_service: bool | None = None
+    included_in_primary_service: bool | None = False
 
     all_services_total_amount: float | None = None
     all_services_total_amount_currency: str | None = None
 
-    state: str | None = None
-
 
 class SearchHaulageFclFreightServiceCreate(SearchHaulageFclFreightServiceBase):
-    pass
+    state: SearchHaulageFclFreightState | None = SearchHaulageFclFreightState.ACTIVE
 
 
 class SearchHaulageFclFreightServiceUpdate(SearchHaulageFclFreightServiceBase):

@@ -18,7 +18,7 @@ class SearchDocumentationAndAdminChargesServiceBase(BaseSchema):
     is_primary_service: bool | None = None
     primary_service_type: str | None = None
     applicability: ChargeCodeApplicability | None = None
-
+    included_in_primary_service: bool | None = False
     all_services_total_amount: float | None = None
     all_services_total_amount_currency: str | None = None
 

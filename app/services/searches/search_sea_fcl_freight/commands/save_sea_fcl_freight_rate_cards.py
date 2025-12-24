@@ -3,6 +3,7 @@ from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicabilit
 from utility_app.constants.enums.global_enums import PointServices, ServiceType
 
 from app.constants.enums.charge_code_enums import TenantChargeCodeState
+from app.constants.enums.rms_enums import SeaFclFreightRateServiceRateSourceType
 from app.constants.enums.search_sea_fcl_freight import RateSourceType
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.sea_fcl_freight.schemas.search_sea_fcl_freight_rates_schema import (
@@ -158,6 +159,8 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             "primary_service_id": primary_service.id,
             "primary_service_type": ServiceType.SEA_FCL_FREIGHT.value,
             "applicability": service.applicability,
+            "included_in_primary_service": True if service.rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value else False,
+
         }
 
         dto = CreateSearchDocumentationAndAdminChargesServiceRequest(**dto)
