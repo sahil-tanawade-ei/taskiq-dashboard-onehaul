@@ -1,23 +1,31 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy.orm import selectinload
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization import Organization
-from app.services.organization.repositories.organization_repository import OrganizationRepository
+from app.services.organization.models.organization_persona import OrganizationPersona
+from app.services.organization.repositories.organization_persona_repository import (
+    OrganizationPersonaRepository,
+)
 from app.services.organization.schemas.list_organizations import (
     DirectFilterFields,
     IndirectFilterFields,
     ListOrganizationsRequestDto,
     ListOrganizationsResponseDto,
 )
-from app.services.organization.schemas.organization import OrganizationRead
+from app.services.organization.schemas.organization_persona import OrganizationPersonaReadSummary
+from app.services.organization.models.organization_user import OrganizationUser
+from app.services.organization.models.organization_stakeholder import OrganizationStakeholder
+from app.services.users.models.user import User
+from app.constants.enums.organization_enums import OrganizationStakeholderType
 
 
 class ListOrganizations(AsyncBaseCommand):
     def __init__(self, request_dto: ListOrganizationsRequestDto, db_session: AsyncSession):
         super().__init__(db_session, False)
         self.request_dto = request_dto
-        self.organization_repo = OrganizationRepository(db_session=db_session)
+        self.organization_persona_repo = OrganizationPersonaRepository(db_session=db_session)
 
     async def execute(self) -> ListOrganizationsResponseDto:
         filters = self.request_dto.filters or {}
@@ -26,28 +34,124 @@ class ListOrganizations(AsyncBaseCommand):
         sort_by = self.request_dto.sort_by
         sort_order = self.request_dto.sort_order
 
-        query = select(Organization)
+        query = select(OrganizationPersona).options(
+            selectinload(OrganizationPersona.organization).selectinload(Organization.country),
+            selectinload(OrganizationPersona.tenant_entity),
+            selectinload(OrganizationPersona.organization_users).selectinload(OrganizationUser.user),
+            selectinload(OrganizationPersona.organization_stakeholders).selectinload(OrganizationStakeholder.stakeholder)
+        )
 
-        query = self.organization_repo.apply_direct_filter(
+        query = self.organization_persona_repo.apply_direct_filter(
             query, filters, allowed_fields=DirectFilterFields.model_fields.keys()
         )
 
-        query = self.organization_repo.apply_indirect_filter(
+        query = self.organization_persona_repo.apply_indirect_filter(
             query, filters, allowed_fields=IndirectFilterFields.model_fields.keys()
         )
 
-        total_count = await self.organization_repo.find_total_count_by_query(query)
+        total_count = await self.organization_persona_repo.find_total_count_by_query(query)
 
         query = query.offset((page - 1) * page_limit).limit(page_limit)
+        query = self.organization_persona_repo.apply_sorting(query, sort_by, sort_order)
 
-        query = self.organization_repo.apply_sorting(query, sort_by, sort_order)
+        organization_personas = await self.organization_persona_repo.execute_query(query=query)
 
-        organizations = await self.organization_repo.execute_query(query=query)
+        data = []
+        for op in organization_personas:
+            persona_data = {
+                "id": op.id,
+                "persona_type": op.persona_type,
+                "business_name": op.business_name,
+                "business_type": op.business_type,
+                "organization_id": op.organization_id,
+                "state": op.state,
+                "display_id": op.display_id,
+                "created_at": op.created_at,
+                "updated_at": op.updated_at,
+            }
+
+            if op.organization:
+                persona_data["organization"] = {
+                    "id": op.organization.id,
+                    "legal_name": op.organization.legal_name,
+                    "trade_name": op.organization.trade_name,
+                    "tax_number": op.organization.tax_number,
+                    "kyc_state": op.organization.kyc_state,
+                    "country_details": None,
+                }
+                if op.organization.country:
+                    persona_data["organization"]["country_details"] = {
+                        "id": op.organization.country.id,
+                        "name": op.organization.country.name,
+                        "code": op.organization.country.country_code,
+                    }
+            
+            # if op.tenant_entity:
+            #     persona_data["tenant_entity"] = {
+            #         "id": op.tenant_entity.id,
+            #         "legal_name": op.tenant_entity.legal_name,
+            #         "short_name": op.tenant_entity.short_name,
+            #     }
+
+            # if op.organization_users:
+            #     persona_data["organization_users"] = [
+            #         {
+            #             "id": ou.id,
+            #             "user": {
+            #                 "id": ou.user.id,
+            #                 "name": ou.user.name,
+            #                 "email": ou.user.email,
+            #                 "primary_mobile_number": ou.user.primary_mobile_number,
+            #                 "primary_mobile_country_code": ou.user.primary_mobile_country_code,
+            #             },
+            #             "state": ou.state,
+            #         }
+            #         for ou in op.organization_users
+            #     ]
+
+            if op.organization_stakeholders:
+                persona_data["organization_stakeholders"] = [
+                    {
+                        "id": os.id,
+                        "organization_persona_id": os.organization_persona_id,
+                        "organization_user_id": os.organization_user_id,
+                        "mapped_to": os.mapped_to,
+                        "stakeholder_id": os.stakeholder_id,
+                        "stakeholder": {
+                            "id": os.stakeholder.id,
+                            "name": os.stakeholder.name,
+                            "email": os.stakeholder.email,
+                            "primary_mobile_number": os.stakeholder.primary_mobile_number,
+                            "primary_mobile_country_code": os.stakeholder.primary_mobile_country_code,
+                        },  
+                        "state": os.state,
+                        "stakeholder_type": os.stakeholder_type,
+                        "stakeholder_rm_ids": os.stakeholder_rm_ids,
+                        "functional_mapping_id": os.functional_mapping_id,
+                        "service_type": os.service_type,
+                    }
+                    for os in op.organization_stakeholders
+                ]       
+                
+                # Get sales agent stakeholder
+                sales_agent_stakeholder = next(
+                    (os for os in op.organization_stakeholders 
+                     if os.stakeholder_type == OrganizationStakeholderType.SALES_AGENT.value),
+                    None
+                )
+
+                if sales_agent_stakeholder and sales_agent_stakeholder.stakeholder:
+                    persona_data["account_owner"] = sales_agent_stakeholder.stakeholder.name
+                else:
+                    persona_data["account_owner"] = None
+
+            data.append(OrganizationPersonaReadSummary.model_validate(persona_data))
 
         return ListOrganizationsResponseDto(
-            data=[OrganizationRead.model_validate(organization) for organization in organizations],
+            data=data,
             total_count=total_count,
             page=page,
             page_limit=page_limit,
             total_pages=(total_count + page_limit - 1) // page_limit,
         )
+
