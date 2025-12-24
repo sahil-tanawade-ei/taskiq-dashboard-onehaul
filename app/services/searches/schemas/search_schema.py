@@ -4,6 +4,9 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.search_enums import SearchState
 from app.extensions.base_schema import BaseSchema
+from app.services.organization.schemas.organization import OrganizationReadSummary
+from app.services.organization.schemas.organization_persona import OrganizationPersonaReadSummary
+from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
 
 
 class BaseSearch(BaseSchema):
@@ -34,3 +37,9 @@ class SearchUpdate(BaseSchema):
     search_type: str | None = None
     expired_at: datetime | None = None
     state: str | None = None
+
+class SearchReadWithOrganizationDetails(SearchRead):
+    organization: OrganizationReadSummary
+    organization_persona: OrganizationPersonaReadSummary
+    organization_user: OrganizationUserReadSummary
+

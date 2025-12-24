@@ -67,3 +67,12 @@ class SearchSeaFclFreightRequirementRead(SearchSeaFclFreightRequirementBase):
     state: SearchSeaFclFreightRequirementState
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+class SearchSeaFclFreightRequirementReadSummary(BaseSchema):
+    id: int
+    search_id: int
+    service_term: ServiceTerm
+    container_type: str
+    cargo_weight: float
+    validity_start: datetime | None = None
+    containers_attributes: list[RequirementContainerObject]
