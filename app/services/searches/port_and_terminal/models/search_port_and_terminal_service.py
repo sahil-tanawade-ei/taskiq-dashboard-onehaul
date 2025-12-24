@@ -48,6 +48,8 @@ class SearchPortAndTerminalChargesService(PrimaryDbBaseModel):
     validity_end_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     validity_basis: Mapped[str] = mapped_column(String, nullable=True)
 
+    included_in_primary_service: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+
 
     # Relationship
     location: Mapped['TenantLocation'] = relationship('TenantLocation', foreign_keys=[location_id])
