@@ -50,5 +50,15 @@
         "allowed": true
       }
     }
+  },
+  "get_requirement": {
+    "method": "GET",
+    "description": "Get Requirement",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

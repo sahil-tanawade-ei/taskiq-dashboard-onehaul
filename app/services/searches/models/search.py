@@ -28,10 +28,10 @@ class Search(PrimaryDbBaseModel):
     created_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
 
     # Relationships
-    organization: Mapped["Organization"] = relationship()
-    organization_user: Mapped["OrganizationUser"] = relationship(foreign_keys=[organization_user_id])
-    organization_persona: Mapped["OrganizationPersona"] = relationship(foreign_keys=[organization_persona_id])
-    created_by_user: Mapped["User"] = relationship(foreign_keys=[created_by_user_id])
+    organization: Mapped["Organization"] = relationship('Organization', foreign_keys=[organization_id])
+    organization_user: Mapped["OrganizationUser"] = relationship('OrganizationUser', foreign_keys=[organization_user_id])
+    organization_persona: Mapped["OrganizationPersona"] = relationship('OrganizationPersona', foreign_keys=[organization_persona_id])
+    created_by_user: Mapped["User"] = relationship('User', foreign_keys=[created_by_user_id])
 
     def __repr__(self) -> str:
         return (
