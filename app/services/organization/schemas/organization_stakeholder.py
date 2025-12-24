@@ -14,7 +14,7 @@ class BaseOrganizationStakeholder(BaseSchema):
     functional_mapping_id: int | None = None
     service_type: str | None = None
     state: str = OrganizationStakeholderState.ACTIVE.value
-    
+
 
 class OrganizationStakeholderRead(BaseOrganizationStakeholder):
     id: int

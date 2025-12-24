@@ -65,6 +65,8 @@ class ListOrganizations(AsyncBaseCommand):
                 "business_type": op.business_type,
                 "organization_id": op.organization_id,
                 "state": op.state,
+                "kyc_state": op.kyc_state,
+                "activation_state": op.activation_state,
                 "display_id": op.display_id,
                 "created_at": op.created_at,
                 "updated_at": op.updated_at,
@@ -76,7 +78,6 @@ class ListOrganizations(AsyncBaseCommand):
                     "legal_name": op.organization.legal_name,
                     "trade_name": op.organization.trade_name,
                     "tax_number": op.organization.tax_number,
-                    "kyc_state": op.organization.kyc_state,
                     "country_details": None,
                 }
                 if op.organization.country:

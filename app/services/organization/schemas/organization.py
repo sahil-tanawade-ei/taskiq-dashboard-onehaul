@@ -13,7 +13,6 @@ class OrganizationCreate(BaseOrganization):
     owning_entity_id: int
     owner_id: int
     state: OrganizationState = OrganizationState.ACTIVE
-    kyc_state: OrganizationKycState = OrganizationKycState.PENDING
 
 
 class OrganizationRead(BaseOrganization):
@@ -33,5 +32,4 @@ class OrganizationReadSummary(BaseSchema):
     trade_name: str
     country_details: CountryReadSummary | None = None
     tax_number: str
-    kyc_state: str | None = None
 

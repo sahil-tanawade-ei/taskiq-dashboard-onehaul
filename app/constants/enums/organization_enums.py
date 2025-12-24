@@ -39,12 +39,14 @@ class OrganizationKycState(Enum):
 
 class OrganizationActivationState(Enum):
     ACTIVE = 'active'
-    INACTIVE = 'inactive'
+    PENDING = 'pending'
+    REJECTED = 'rejected'
 
 
 class OrganizationDocumentVerificationState(Enum):
     PENDING = 'pending'
     VERIFIED = 'verified'
+    UNVERIFIED = 'unverified'
     REJECTED = 'rejected'
 
 
