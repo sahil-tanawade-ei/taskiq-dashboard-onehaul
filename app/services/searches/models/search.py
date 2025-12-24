@@ -2,11 +2,10 @@ from datetime import datetime
 
 from sqlalchemy import ARRAY, DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.extensions.base_model_mixin import PrimaryDbBaseModel
 from app.core.error_handler import AppValidationError
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
 class Search(PrimaryDbBaseModel):

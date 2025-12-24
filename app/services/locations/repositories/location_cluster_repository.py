@@ -11,11 +11,16 @@ from app.extensions.base_repository import BaseRepository
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
-
+from app.services.locations.schemas.create_location_cluster_details import (
+    CreateLocationClusterDetailRead,
+    CreateLocationClusterDetailRequestDto,
+)
+from app.services.locations.schemas.update_location_cluster import (
+    UpdateLocationClusterDetailRequestDto,
+)
 from app.services.users.models.user import User
 
-from app.services.locations.schemas.create_location_cluster_details import CreateLocationClusterDetailRequestDto, CreateLocationClusterDetailRead
-from app.services.locations.schemas.update_location_cluster import UpdateLocationClusterDetailRequestDto
+
 class LocationClusterRepository(BaseRepository):
     def __init__(self, db_session):
         super().__init__(db_session, model=TenantLocationClusters)

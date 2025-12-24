@@ -83,7 +83,7 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
         data = [ListSeaFclFreightRateRead.model_validate(rate) for rate in rates]
         data = self._sort_services(data)
 
-        for item, rate in zip(data, rates):
+        for item, rate in zip(data, rates, strict=False):
             item.total_freight_price = await item.get_total_freight_price(self.db_session)
             item.total_price = await item.get_total_price(self.db_session)
 
@@ -110,9 +110,7 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
 
         if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
             service_name = key
-        elif service.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value:
-            service_name = f"{service.applicability}-{key}"
-        elif service.service_type == ServiceType.PORT_AND_TERMINAL.value:
+        elif service.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value or service.service_type == ServiceType.PORT_AND_TERMINAL.value:
             service_name = f"{service.applicability}-{key}"
         elif service.service_type == ServiceType.HAULAGE_FREIGHT.value:
             service_name = f"{service.applicability}-{key}-l{service.transportation_leg}"

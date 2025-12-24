@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.searches.models.search import Search
-from app.services.searches.schemas.search_schema import SearchCreate, SearchUpdate, SearchRead
+from app.services.searches.schemas.search_schema import SearchCreate, SearchRead, SearchUpdate
 
 
 class SearchRepository(BaseRepository):

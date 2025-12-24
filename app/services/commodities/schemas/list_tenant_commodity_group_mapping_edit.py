@@ -1,8 +1,10 @@
+from typing import Literal
+
+from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
+
+from app.constants.enums.commodity_enums import TenantCommodityMappingSelectionState
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityRead
-from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
-from app.constants.enums.commodity_enums import TenantCommodityMappingSelectionState
-from typing import Literal
 
 
 class DirectFilterFields(BaseSchema):

@@ -1,7 +1,7 @@
 import enum
 
 from app.constants.enums.global_enums import PlatformModes
-from app.constants.enums.oh_admin_enums import ResourceRoleDataScope, ResourceFunction
+from app.constants.enums.oh_admin_enums import ResourceRoleDataScope
 from app.extensions.base_schema import BaseSchema
 
 

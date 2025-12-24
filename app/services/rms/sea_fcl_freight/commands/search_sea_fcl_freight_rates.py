@@ -1,23 +1,31 @@
-from sqlalchemy import select, and_
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload, joinedload, with_loader_criteria
+from sqlalchemy.orm import selectinload
 
-from app.constants.enums.rms_enums import SeaFclFreightRateServiceRateSourceType
-from app.constants.enums.search_sea_fcl_freight import RateSourceType
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate import SeaFclFreightRate
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import SeaFclFreightRateService
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import SeaFclFreightRateVersion
-from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import SeaFclFreightRateCharge
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import \
-    SeaFclFreightRateServiceReadSummaryWithChargesSummary
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateVersionRead
-from app.services.rms.sea_fcl_freight.schemas.search_sea_fcl_freight_rates_schema import \
-    SearchSeaFclFreightRatesDtoSchema, SearchSeaFclFreightRateResponseDto, SearchSeaFclFreightRatesResponse
-
-from sqlalchemy import select, or_
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_charge import (
+    SeaFclFreightRateCharge,
+)
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateService,
+)
+from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
+    SeaFclFreightRateVersion,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
+    SeaFclFreightRateServiceReadSummaryWithChargesSummary,
+)
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
+    SeaFclFreightRateVersionRead,
+)
+from app.services.rms.sea_fcl_freight.schemas.search_sea_fcl_freight_rates_schema import (
+    SearchSeaFclFreightRateResponseDto,
+    SearchSeaFclFreightRatesDtoSchema,
+    SearchSeaFclFreightRatesResponse,
+)
 
 
 class SearchSeaFclFreightRates(AsyncBaseCommand):
@@ -32,21 +40,11 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
         query = (
             select(SeaFclFreightRate)
             .options(
+                # use selectinload at the top level to ensure related rows are loaded and attached to session
                 selectinload(SeaFclFreightRate.current_rate_version)
                 .selectinload(SeaFclFreightRateVersion.services)
                 .selectinload(SeaFclFreightRateService.sea_fcl_freight_rate_charges)
-                .selectinload(SeaFclFreightRateCharge.tenant_charge_code),
-
-                with_loader_criteria(
-                    SeaFclFreightRateService,
-                    or_(
-                        SeaFclFreightRateService.sea_fcl_freight_rate_charges.any(),
-
-                        SeaFclFreightRateService.rate_source_type
-                        == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
-                    ),
-                    include_aliases=True
-                ),
+                .selectinload(SeaFclFreightRateCharge.tenant_charge_code)
             )
         )
 
@@ -56,7 +54,9 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
 
         results = result.scalars().all()
 
+        # Touch nested attributes while session is still active to ensure they are loaded and bound
         for r in results:
+            # access current rate version
             crv = getattr(r, "current_rate_version", None)
             if crv:
                 services = getattr(crv, "services", []) or []
@@ -84,8 +84,7 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
             )
             services = result.current_rate_version.services
 
-            rates_read_dto.services = [SeaFclFreightRateServiceReadSummaryWithChargesSummary.model_validate(service) for
-                                       service in services]
+            rates_read_dto.services = [SeaFclFreightRateServiceReadSummaryWithChargesSummary.model_validate(service) for service in services ]
 
             response.append(rates_read_dto)
         return response

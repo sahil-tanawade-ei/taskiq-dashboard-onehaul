@@ -7,7 +7,8 @@ from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_
     SearchSeaFclFreightService,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import (
-    SearchSeaFclFreightServiceCreate, SearchSeaFclFreightServiceRead,
+    SearchSeaFclFreightServiceCreate,
+    SearchSeaFclFreightServiceRead,
 )
 
 

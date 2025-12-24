@@ -1,8 +1,9 @@
 from datetime import datetime
-from app.extensions.base_schema import BaseSchema
-from app.constants.enums.search_enums import SearchState
+
 from utility_app.constants.enums.global_enums import ServiceType
-from app.constants.enums.search_enums import SearchType
+
+from app.constants.enums.search_enums import SearchState, SearchType
+from app.extensions.base_schema import BaseSchema
 from app.services.searches.schemas import SearchRead
 
 

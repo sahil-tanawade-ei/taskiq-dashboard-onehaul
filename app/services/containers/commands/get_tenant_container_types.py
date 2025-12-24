@@ -1,7 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.containers.repositories.tenant_container_repository import TenantContainerRepository
+from app.services.containers.repositories.tenant_container_repository import (
+    TenantContainerRepository,
+)
 
 
 class GetTenantContainerTypes(AsyncBaseCommand):

@@ -1,15 +1,16 @@
-from sqlalchemy import select, func, distinct, literal_column, text
+from sqlalchemy import distinct, func, literal_column, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.sql import Select
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.commodities.repositories.commodity_group_repository import CommodityGroupRepository
-from app.services.commodities.models.tenant_commodity_groups import TenantCommodityGroups
+from app.services.commodities.repositories.commodity_group_repository import (
+    CommodityGroupRepository,
+)
 from app.services.commodities.schemas.list_commodity_group_tags import (
+    ListCommodityGroupTagsRead,
     ListCommodityGroupTagsRequestDto,
     ListCommodityGroupTagsResponseDto,
-    ListCommodityGroupTagsRead
 )
+
 
 class ListCommodityGroupTags(AsyncBaseCommand):
     def __init__(self, request_dto: ListCommodityGroupTagsRequestDto, db_session: AsyncSession):

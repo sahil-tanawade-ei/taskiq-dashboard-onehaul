@@ -1,16 +1,27 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.rms.sea_fcl_freight.commands.search_sea_fcl_freight_rates import SearchSeaFclFreightRates
-from app.services.rms.sea_fcl_freight.schemas.search_sea_fcl_freight_rates_schema import \
-    SearchSeaFclFreightRatesFilters, SearchSeaFclFreightRatesDtoSchema, SearchSeaFclFreightRatesResponse
-from app.services.searches.search_sea_fcl_freight.helpers.build_locations_search_blocks import build_route
-from app.services.searches.search_sea_fcl_freight.helpers.build_search_plans import build_search_plans, \
-    build_all_subroutes, route_to_raw_locations
-from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import \
-    SearchRoutesPlans
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_requirement_schema import \
-    SearchSeaFclFreightRequirementRead
+from app.services.rms.sea_fcl_freight.commands.search_sea_fcl_freight_rates import (
+    SearchSeaFclFreightRates,
+)
+from app.services.rms.sea_fcl_freight.schemas.search_sea_fcl_freight_rates_schema import (
+    SearchSeaFclFreightRatesDtoSchema,
+    SearchSeaFclFreightRatesFilters,
+)
+from app.services.searches.search_sea_fcl_freight.helpers.build_locations_search_blocks import (
+    build_route,
+)
+from app.services.searches.search_sea_fcl_freight.helpers.build_search_plans import (
+    build_all_subroutes,
+    build_search_plans,
+    route_to_raw_locations,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import (
+    SearchRoutesPlans,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_requirement_schema import (
+    SearchSeaFclFreightRequirementRead,
+)
 
 
 class FetchSearchSeaFclFreightRates(AsyncBaseCommand):

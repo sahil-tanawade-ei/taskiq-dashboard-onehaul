@@ -1,8 +1,10 @@
 from __future__ import annotations
-from typing import Any
-from pydantic import Field, model_validator
+
+from app.constants.enums.commodity_enums import (
+    TenantCommodityGroupsState,
+    TenantCommodityType,
+)
 from app.extensions.base_schema import BaseSchema
-from app.constants.enums.commodity_enums import TenantCommodityMappingSelectionState, TenantCommodityGroupsState, TenantCommodityType
 
 
 class CommodityNode(BaseSchema):

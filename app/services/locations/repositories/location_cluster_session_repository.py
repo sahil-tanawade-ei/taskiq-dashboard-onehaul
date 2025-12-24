@@ -5,12 +5,15 @@ from sqlalchemy.future import select
 from app.constants.enums.location_enums import ClusterMappingSessionState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.locations.models.tenant_location_cluster_mapping_sessions import ClusterMappingSessions
+from app.services.locations.models.tenant_location_cluster_mapping_sessions import (
+    ClusterMappingSessions,
+)
 from app.services.locations.schemas.location_cluster_session import (
     ClusterLocationSessionCreate,
     ClusterLocationSessionRead,
-    ClusterLocationSessionUpdate
+    ClusterLocationSessionUpdate,
 )
+
 
 class ClusterLocationSessionRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):

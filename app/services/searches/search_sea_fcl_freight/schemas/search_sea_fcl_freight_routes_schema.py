@@ -1,4 +1,5 @@
 from utility_app.constants.enums.global_enums import ServiceType
+
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightRouteState
 from app.extensions.base_schema import BaseSchema
 from app.services.locations.schemas.tenant_location import TenantLocationRead

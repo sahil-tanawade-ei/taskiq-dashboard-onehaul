@@ -11,9 +11,9 @@ from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 if TYPE_CHECKING:
-    from app.services.searches.models.search import Search
-    from app.services.locations.models.tenant_location import TenantLocation
     from app.services.commodities.models.tenant_commodity import TenantCommodity
+    from app.services.locations.models.tenant_location import TenantLocation
+    from app.services.searches.models.search import Search
 
 
 class SearchSeaFclFreightRequirement(PrimaryDbBaseModel):

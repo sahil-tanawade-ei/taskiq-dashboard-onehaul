@@ -1,20 +1,26 @@
 from sqlalchemy import ARRAY, Boolean, Float, ForeignKey, Integer, String, and_
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
+from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
-from app.services.searches.documentation_and_admin.models.search_documentation_and_admin_service import \
-    SearchDocumentationAndAdminChargesService
-from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import SearchHaulageFclFreightService
+from app.services.searches.documentation_and_admin.models.search_documentation_and_admin_service import (
+    SearchDocumentationAndAdminChargesService,
+)
+from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import (
+    SearchHaulageFclFreightService,
+)
 from app.services.searches.models.search_service_charge import SearchServicesCharge
-from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import \
-    SearchPortAndTerminalChargesService
+from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import (
+    SearchPortAndTerminalChargesService,
+)
 
 # Import the rate card model module at runtime so the mapped class is registered
 # before SQLAlchemy resolves relationships. This avoids mapper init order issues.
-from app.services.searches.search_sea_fcl_freight.models import search_sea_fcl_freight_rate_cards as _rate_card_module
+from app.services.searches.search_sea_fcl_freight.models import (
+    search_sea_fcl_freight_rate_cards as _rate_card_module,
+)
 
 
 class SearchSeaFclFreightService(PrimaryDbBaseModel):

@@ -1,7 +1,11 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
-from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType, ClusterLocationTypes
+from utility_app.constants.enums.location_enums import (
+    ClusterLocationTypes,
+    LocationFacilityType,
+    LocationType,
+)
 
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.core.base_hooks import BaseHooks
@@ -57,7 +61,7 @@ class SeaFclFreightRateHook(BaseHooks):
             raise AppValidationError(details={"error": "Origin location not found."})
 
         if (origin_location.type == LocationType.LOCALITY.value or
-                origin_location.type == LocationType.FACILITY.value and origin_location.facility_type in ALLOWED_FACILITY_TYPES
+                (origin_location.type == LocationType.FACILITY.value and origin_location.facility_type in ALLOWED_FACILITY_TYPES)
                 or (
                         origin_location.type == LocationType.CLUSTER.value
                         and all(
@@ -93,9 +97,9 @@ class SeaFclFreightRateHook(BaseHooks):
             raise AppValidationError(details={"error": "Origin main port not found."})
 
         if (
-                origin_main_port.type == LocationType.FACILITY.value and origin_main_port.facility_type == LocationFacilityType.SEAPORT.value
+                (origin_main_port.type == LocationType.FACILITY.value and origin_main_port.facility_type == LocationFacilityType.SEAPORT.value)
                 or
-                origin_main_port.type == LocationType.CLUSTER.value and ClusterLocationTypes.SEAPORT.value in origin_main_port.cluster_location_types
+                (origin_main_port.type == LocationType.CLUSTER.value and ClusterLocationTypes.SEAPORT.value in origin_main_port.cluster_location_types)
         ):
             pass
         else:
@@ -116,9 +120,9 @@ class SeaFclFreightRateHook(BaseHooks):
             raise AppValidationError(details={"error": "Destination main port not found."})
 
         if (
-                destination_main_port.type == LocationType.FACILITY.value and destination_main_port.facility_type == LocationFacilityType.SEAPORT.value
+                (destination_main_port.type == LocationType.FACILITY.value and destination_main_port.facility_type == LocationFacilityType.SEAPORT.value)
                 or
-                destination_main_port.type == LocationType.CLUSTER.value and ClusterLocationTypes.SEAPORT.value in destination_main_port.cluster_location_types
+                (destination_main_port.type == LocationType.CLUSTER.value and ClusterLocationTypes.SEAPORT.value in destination_main_port.cluster_location_types)
         ):
             pass
         else:
@@ -141,7 +145,7 @@ class SeaFclFreightRateHook(BaseHooks):
             raise AppValidationError(details={"error": "Destination location not found."})
 
         if (destination_location.type == LocationType.LOCALITY.value or
-                destination_location.type == LocationType.FACILITY.value and destination_location.facility_type in ALLOWED_FACILITY_TYPES
+                (destination_location.type == LocationType.FACILITY.value and destination_location.facility_type in ALLOWED_FACILITY_TYPES)
                 or (
                         destination_location.type == LocationType.CLUSTER.value
                         and all(

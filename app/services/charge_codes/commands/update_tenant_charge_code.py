@@ -1,9 +1,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from utility_app.services.charge_codes.helper.chargecodes_typesense_helper import TypesenseChargeCodesHelper
+from utility_app.services.charge_codes.helper.chargecodes_typesense_helper import (
+    TypesenseChargeCodesHelper,
+)
 
 from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.charge_codes.commands.index_typesense_charge_codes import IndexTypeSenseChargeCodes
+from app.services.charge_codes.commands.index_typesense_charge_codes import (
+    IndexTypeSenseChargeCodes,
+)
 from app.services.charge_codes.repositories.tenant_charge_code_repository import (
     TenantChargeCodeRepository,
 )

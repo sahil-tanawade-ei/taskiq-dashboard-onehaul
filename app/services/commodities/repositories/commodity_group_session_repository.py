@@ -5,12 +5,15 @@ from sqlalchemy.future import select
 from app.constants.enums.commodity_enums import TenantCommodityGroupMappingSessionState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.commodities.models.tenant_commodity_groups_mapping_sessions import CommodityGroupMappingSessions
+from app.services.commodities.models.tenant_commodity_groups_mapping_sessions import (
+    CommodityGroupMappingSessions,
+)
 from app.services.commodities.schemas.commodity_group_session import (
     CommodityGroupSessionCreate,
     CommodityGroupSessionRead,
-    CommodityGroupSessionUpdate
+    CommodityGroupSessionUpdate,
 )
+
 
 class CommodityGroupSessionRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):

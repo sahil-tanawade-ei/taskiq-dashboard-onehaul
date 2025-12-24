@@ -6,21 +6,25 @@ from app.services.searches.schemas.create_search_schema import CreateSearchReque
 from app.services.searches.search_sea_fcl_freight.commands.create_requirement import (
     CreateSearchSeaFclFreightRequirement,
 )
-from app.services.searches.search_sea_fcl_freight.commands.fetch_search_sea_fcl_freight_rates import \
-    FetchSearchSeaFclFreightRates
-from app.services.searches.search_sea_fcl_freight.commands.save_sea_fcl_freight_rate_cards import \
-    SaveSeaFclFreightRateCards
-
+from app.services.searches.search_sea_fcl_freight.commands.fetch_search_sea_fcl_freight_rates import (
+    FetchSearchSeaFclFreightRates,
+)
+from app.services.searches.search_sea_fcl_freight.commands.save_sea_fcl_freight_rate_cards import (
+    SaveSeaFclFreightRateCards,
+)
 from app.services.searches.search_sea_fcl_freight.schemas.create_search_sea_fcl_freight_requirement_schema import (
     CreateSearchSeaFclFreightRequirementRequest,
     CreateSearchSeaFclFreightRequirementResponse,
 )
-from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import \
-    SaveSeaFclFreightRateCardsRequest
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_requirement_schema import \
-    SearchSeaFclFreightRequirementRead
-
-from app.services.searches.search_sea_fcl_freight.search_sea_fcl_freight_api_router import SearchSeaFclFreightApiRouter
+from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import (
+    SaveSeaFclFreightRateCardsRequest,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_requirement_schema import (
+    SearchSeaFclFreightRequirementRead,
+)
+from app.services.searches.search_sea_fcl_freight.search_sea_fcl_freight_api_router import (
+    SearchSeaFclFreightApiRouter,
+)
 
 router = SearchSeaFclFreightApiRouter()
 

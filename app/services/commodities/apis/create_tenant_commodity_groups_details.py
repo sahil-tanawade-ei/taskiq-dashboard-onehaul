@@ -4,11 +4,11 @@ from app.db.transaction import transaction
 from app.services.commodities.commands.create_tenant_commodity_groups_details import (
     CreateCommodityGroupDetails,
 )
+from app.services.commodities.commodity_api_router import CommodityApiRouter
 from app.services.commodities.schemas.create_tenant_commodity_groups_details import (
     CreateCommodityGroupDetailRequestDto,
     CreateCommodityGroupDetailResponseDto,
 )
-from app.services.commodities.commodity_api_router import CommodityApiRouter
 
 router = CommodityApiRouter()
 

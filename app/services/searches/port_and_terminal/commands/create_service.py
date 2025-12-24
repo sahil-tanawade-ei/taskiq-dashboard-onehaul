@@ -1,11 +1,15 @@
 from collections.abc import Mapping
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.searches.port_and_terminal.repositories.search_port_and_terminal_service_repository import \
-    SearchPortAndTerminalChargesServiceRepository
-from app.services.searches.port_and_terminal.schemas.create_search_port_and_terminal_service_schema import \
-    CreateSearchPortAndTerminalChargesServiceRequest, CreateSearchPortAndTerminalChargesServiceResponse
+from app.services.searches.port_and_terminal.repositories.search_port_and_terminal_service_repository import (
+    SearchPortAndTerminalChargesServiceRepository,
+)
+from app.services.searches.port_and_terminal.schemas.create_search_port_and_terminal_service_schema import (
+    CreateSearchPortAndTerminalChargesServiceRequest,
+    CreateSearchPortAndTerminalChargesServiceResponse,
+)
 
 
 class CreateSearchPortAndTerminalChargesService(AsyncBaseCommand):

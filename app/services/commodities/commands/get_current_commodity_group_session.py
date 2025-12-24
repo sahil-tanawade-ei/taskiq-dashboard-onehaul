@@ -1,6 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.commodities.repositories.commodity_group_session_repository import CommodityGroupSessionRepository
+from app.services.commodities.repositories.commodity_group_session_repository import (
+    CommodityGroupSessionRepository,
+)
 from app.services.commodities.schemas.get_current_commodity_group_session import (
     GetCurrentCommodityGroupSessionRequest,
     GetCurrentCommodityGroupSessionResponse,

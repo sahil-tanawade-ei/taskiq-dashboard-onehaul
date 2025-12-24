@@ -1,9 +1,12 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from utility_app.services.charge_codes.schemas.delete_typesense_charge_code import DeleteTypesenseChargeCode
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.charge_codes.commands.index_typesense_charge_codes import IndexTypeSenseChargeCodes
-from app.services.charge_codes.repositories.tenant_charge_code_repository import TenantChargeCodeRepository
+from app.services.charge_codes.commands.index_typesense_charge_codes import (
+    IndexTypeSenseChargeCodes,
+)
+from app.services.charge_codes.repositories.tenant_charge_code_repository import (
+    TenantChargeCodeRepository,
+)
 from app.services.charge_codes.schemas.deativate_tenant_charge_code_schema import (
     DeactivateTenantChargeCodeRequest,
     DeactivateTenantChargeCodeResponse,

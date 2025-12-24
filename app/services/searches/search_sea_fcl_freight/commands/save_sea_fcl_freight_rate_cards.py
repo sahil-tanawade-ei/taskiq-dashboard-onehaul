@@ -1,42 +1,64 @@
-from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
-from utility_app.constants.enums.global_enums import ServiceType, PointServices
+from utility_app.constants.enums.global_enums import PointServices, ServiceType
 
 from app.constants.enums.charge_code_enums import TenantChargeCodeState
-from app.constants.enums.search_sea_fcl_freight import RateSourceType, SearchSeaFclFreightRoutesOrder
+from app.constants.enums.search_sea_fcl_freight import RateSourceType
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.rms.sea_fcl_freight.schemas.search_sea_fcl_freight_rates_schema import \
-    SearchSeaFclFreightRatesResponse
+from app.services.rms.sea_fcl_freight.schemas.search_sea_fcl_freight_rates_schema import (
+    SearchSeaFclFreightRatesResponse,
+)
 from app.services.searches.commands.create_search_service_charge import CreateSearchServicesCharge
-from app.services.searches.documentation_and_admin.commands.create_service import \
-    CreateSearchDocumentationAndAdminChargesService
-from app.services.searches.documentation_and_admin.schemas.create_search_documentation_and_admin_schema import \
-    CreateSearchDocumentationAndAdminChargesServiceRequest
-from app.services.searches.haulage_fcl_freight.commands.create_service import CreateSearchHaulageFreightService
-from app.services.searches.haulage_fcl_freight.schemas.create_search_haulage_fcl_freight_service_schema import \
-    CreateSearchHaulageFreightServiceRequest
-from app.services.searches.port_and_terminal.commands.create_service import CreateSearchPortAndTerminalChargesService
-from app.services.searches.port_and_terminal.schemas.create_search_port_and_terminal_service_schema import \
-    CreateSearchPortAndTerminalChargesServiceRequest
-from app.services.searches.schemas.create_search_service_charge_schema import CreateSearchServicesChargeRequest
-from app.services.searches.search_sea_fcl_freight.commands.create_routes import CreateSearchSeaFclFreightRoutes
-
-from app.services.searches.search_sea_fcl_freight.commands.create_sea_fcl_freight_rate_card import \
-    CreateSearchSeaFclFreightRateCard
-from app.services.searches.search_sea_fcl_freight.commands.create_service import CreateSearchSeaFclFreightService
-
-from app.services.searches.search_sea_fcl_freight.helpers.fetch_exchange_rates import fetch_exchange_rates
-from app.services.searches.search_sea_fcl_freight.helpers.sort_keys import _sort_services, \
-    build_services_for_route
-from app.services.searches.search_sea_fcl_freight.schemas.create_sea_fcl_freight_routes_schema import \
-    CreateSeaFclFreightRoutesRequest
-from app.services.searches.search_sea_fcl_freight.schemas.create_search_sea_fcl_freight_rate_card_schema import \
-    CreateSearchSeaFclFreightRateCardRequest
-from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import \
-    SaveSeaFclFreightRateCardsRequest
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import \
-    SearchSeaFclFreightServiceCreate, SearchSeaFclFreightServiceRead
+from app.services.searches.documentation_and_admin.commands.create_service import (
+    CreateSearchDocumentationAndAdminChargesService,
+)
+from app.services.searches.documentation_and_admin.schemas.create_search_documentation_and_admin_schema import (
+    CreateSearchDocumentationAndAdminChargesServiceRequest,
+)
+from app.services.searches.haulage_fcl_freight.commands.create_service import (
+    CreateSearchHaulageFreightService,
+)
+from app.services.searches.haulage_fcl_freight.schemas.create_search_haulage_fcl_freight_service_schema import (
+    CreateSearchHaulageFreightServiceRequest,
+)
+from app.services.searches.port_and_terminal.commands.create_service import (
+    CreateSearchPortAndTerminalChargesService,
+)
+from app.services.searches.port_and_terminal.schemas.create_search_port_and_terminal_service_schema import (
+    CreateSearchPortAndTerminalChargesServiceRequest,
+)
+from app.services.searches.schemas.create_search_service_charge_schema import (
+    CreateSearchServicesChargeRequest,
+)
+from app.services.searches.search_sea_fcl_freight.commands.create_routes import (
+    CreateSearchSeaFclFreightRoutes,
+)
+from app.services.searches.search_sea_fcl_freight.commands.create_sea_fcl_freight_rate_card import (
+    CreateSearchSeaFclFreightRateCard,
+)
+from app.services.searches.search_sea_fcl_freight.commands.create_service import (
+    CreateSearchSeaFclFreightService,
+)
+from app.services.searches.search_sea_fcl_freight.helpers.fetch_exchange_rates import (
+    fetch_exchange_rates,
+)
+from app.services.searches.search_sea_fcl_freight.helpers.sort_keys import (
+    _sort_services,
+    build_services_for_route,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.create_sea_fcl_freight_routes_schema import (
+    CreateSeaFclFreightRoutesRequest,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.create_search_sea_fcl_freight_rate_card_schema import (
+    CreateSearchSeaFclFreightRateCardRequest,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import (
+    SaveSeaFclFreightRateCardsRequest,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import (
+    SearchSeaFclFreightServiceCreate,
+    SearchSeaFclFreightServiceRead,
+)
 
 
 class SaveSeaFclFreightRateCards(AsyncBaseCommand):
@@ -71,6 +93,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         }
 
         primary_service = None
+
         for service in services:
             service_type = service.service_type
 
@@ -279,6 +302,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                 dto["destination_location_id"] = None if dto["is_point_service"] else dto.get("destination_location_id")
             try:
                 dto = CreateSeaFclFreightRoutesRequest(**dto)
-            except Exception as e:
-                pass
+            except Exception:
+                breakpoint()
+
             await CreateSearchSeaFclFreightRoutes(request_dto=dto, db_session=self.db_session).run()

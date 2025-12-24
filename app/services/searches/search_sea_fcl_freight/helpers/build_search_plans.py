@@ -1,4 +1,4 @@
-from typing import TypedDict, List, Optional
+from typing import TypedDict
 
 
 class LinearPoint(TypedDict):
@@ -6,14 +6,14 @@ class LinearPoint(TypedDict):
     location_id: int
 
 
-def build_search_plans(route: dict) -> List[LinearPoint]:
+def build_search_plans(route: dict) -> list[LinearPoint]:
     origin = route["origin"]
     destination = route["destination"]
 
     if not origin.get("main_port_id") or not destination.get("main_port_id"):
         raise ValueError("Both origin and destination main_port_id are required")
 
-    linear_route: List[LinearPoint] = []
+    linear_route: list[LinearPoint] = []
 
     # -------- ORIGIN SIDE --------
     if origin.get("location_id"):
@@ -55,7 +55,7 @@ def build_search_plans(route: dict) -> List[LinearPoint]:
     return linear_route
 
 
-from typing import List, TypedDict
+from typing import TypedDict
 
 
 class LinearPoint(TypedDict):
@@ -64,13 +64,13 @@ class LinearPoint(TypedDict):
 
 
 class SearchPlan(TypedDict):
-    route: List[LinearPoint]
+    route: list[LinearPoint]
     priority: int
 
 
 def build_all_subroutes(
-        linear_route: List[LinearPoint],
-) -> List[SearchPlan]:
+        linear_route: list[LinearPoint],
+) -> list[SearchPlan]:
     # Find mandatory anchors
     p3_index = next(i for i, p in enumerate(linear_route) if p["point"] == "P3")
     p4_index = next(i for i, p in enumerate(linear_route) if p["point"] == "P4")
@@ -78,7 +78,7 @@ def build_all_subroutes(
     if p4_index <= p3_index:
         raise ValueError("Invalid route ordering: P4 must be after P3")
 
-    subroutes: List[List[LinearPoint]] = []
+    subroutes: list[list[LinearPoint]] = []
 
     # Left expansion: P3, P2, P1 (if present)
     left_indices = list(range(0, p3_index + 1))

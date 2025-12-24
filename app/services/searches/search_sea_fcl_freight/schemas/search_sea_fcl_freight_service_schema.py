@@ -1,10 +1,13 @@
 from __future__ import annotations
+
 from datetime import datetime
 from typing import Any
 
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightServiceState
 from app.extensions.base_schema import BaseSchema
-from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import SeaFclFreightRateFreeDays
+from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
+    SeaFclFreightRateFreeDays,
+)
 
 
 class SearchSeaFclFreightServiceBase(BaseSchema):

@@ -7,7 +7,8 @@ from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_
     SearchSeaFclFreightRateCard,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_rate_card_schema import (
-    SearchSeaFclFreightRateCardCreate, SearchSeaFclFreightRateCardRead,
+    SearchSeaFclFreightRateCardCreate,
+    SearchSeaFclFreightRateCardRead,
 )
 
 

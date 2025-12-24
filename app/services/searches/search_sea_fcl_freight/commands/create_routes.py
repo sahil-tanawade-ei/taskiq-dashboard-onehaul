@@ -1,15 +1,17 @@
 from collections.abc import Mapping
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_route_repository import (
     SearchSeaFclFreightRouteRepository,
 )
-from app.services.searches.search_sea_fcl_freight.schemas.create_sea_fcl_freight_routes_schema import \
-    CreateSeaFclFreightRoutesResponse, CreateSeaFclFreightRoutesRequest
+from app.services.searches.search_sea_fcl_freight.schemas.create_sea_fcl_freight_routes_schema import (
+    CreateSeaFclFreightRoutesRequest,
+    CreateSeaFclFreightRoutesResponse,
+)
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
     SearchSeaFclFreightRoutesCreate,
-    SearchSeaFclFreightRoutesRead,
 )
 
 

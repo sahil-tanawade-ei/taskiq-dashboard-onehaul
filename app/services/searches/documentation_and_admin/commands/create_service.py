@@ -1,11 +1,15 @@
 from collections.abc import Mapping
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.searches.documentation_and_admin.repositories.search_documentation_and_admin_repository import \
-    SearchDocumentationAndAdminChargesServiceRepository
-from app.services.searches.documentation_and_admin.schemas.create_search_documentation_and_admin_schema import \
-    CreateSearchDocumentationAndAdminChargesServiceRequest, CreateSearchDocumentationAndAdminChargesServiceResponse
+from app.services.searches.documentation_and_admin.repositories.search_documentation_and_admin_repository import (
+    SearchDocumentationAndAdminChargesServiceRepository,
+)
+from app.services.searches.documentation_and_admin.schemas.create_search_documentation_and_admin_schema import (
+    CreateSearchDocumentationAndAdminChargesServiceRequest,
+    CreateSearchDocumentationAndAdminChargesServiceResponse,
+)
 
 
 class CreateSearchDocumentationAndAdminChargesService(AsyncBaseCommand):

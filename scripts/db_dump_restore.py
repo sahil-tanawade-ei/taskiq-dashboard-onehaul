@@ -17,12 +17,12 @@ Usage: run from repo root:
 
 """
 
-import os
-import sys
-import subprocess
-import shutil
 import datetime
+import os
 import re
+import shutil
+import subprocess
+import sys
 import tempfile
 
 DB_YML_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'database.yml')
@@ -76,7 +76,7 @@ def parse_database_yml(path):
 
     data = {}
     current = None
-    with open(path, 'r', encoding='utf-8') as f:
+    with open(path, encoding='utf-8') as f:
         for raw in f:
             line = raw.rstrip('\n')
             stripped = line.strip()
@@ -253,7 +253,7 @@ def detect_and_build_exclusion_list(dump_file, excluded_tables):
             return (None, [])
 
         # Read schema SQL
-        with open(tmp_schema, 'r', encoding='utf-8', errors='ignore') as f:
+        with open(tmp_schema, encoding='utf-8', errors='ignore') as f:
             schema_sql = f.read()
 
         # Find CREATE VIEW blocks and see if they reference any excluded table names
@@ -283,7 +283,7 @@ def detect_and_build_exclusion_list(dump_file, excluded_tables):
             return (None, [])
 
         # Read original list and remove lines matching these dependent objects
-        with open(tmp_list, 'r', encoding='utf-8', errors='ignore') as lf:
+        with open(tmp_list, encoding='utf-8', errors='ignore') as lf:
             lines = lf.readlines()
 
         # Build set of tokens to remove e.g. ('VIEW','public','vw_location_hierarchy')

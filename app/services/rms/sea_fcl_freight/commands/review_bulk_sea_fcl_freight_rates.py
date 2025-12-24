@@ -13,7 +13,8 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
     SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateServicePaymentTerm,
-    SeaFclFreightRateServiceRateSourceType, SeaFclFreightRateTransportationMode,
+    SeaFclFreightRateServiceRateSourceType,
+    SeaFclFreightRateTransportationMode,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -47,7 +48,6 @@ from app.services.rms.sea_fcl_freight.schemas.review_bulk_sea_fcl_freight_rates 
 )
 from app.utils.csv_manager import CSVManager
 from app.utils.json_helper import deep_parse_json
-
 
 # sample = https://cdn.onehaul.dev/uploads/fe82971ec615c254a45f38192768cb19/raw_rates-1rate.csv
 # after validation = https://cdn.onehaul.dev/uploads/b9ef301536c1950e5c9a05abea22643f/bulk-sea-fcl-freight-rates-validated-212.csv
@@ -187,7 +187,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                 dto_dict['current_tenant'] = self.request_dto.current_tenant
                 validated_rate = BulkSeaFclFreightRateAttributes.model_validate(rate_data)
                 rate_dtos.append(validated_rate)
-            except Exception as e:
+            except Exception:
                 continue
 
         bulk_request = BulkCreateSeaFclFreightRateRequest(
@@ -252,7 +252,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         for service_name, service_data in services_data.items():
             definition = self.SERVICE_DEFINITIONS.get(service_name.lower())
 
-            if not service_name in added_services:
+            if service_name not in added_services:
                 continue
 
             if not definition:
@@ -506,7 +506,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
     def set_haulage_services(self, row, services_data: dict[str, Any]) -> None:
         service_types = list(services_data.keys())
 
-        if not "origin-haulage_fcl_freight-l1" in service_types and "origin-haulage_fcl_freight-l2" in service_types:
+        if "origin-haulage_fcl_freight-l1" not in service_types and "origin-haulage_fcl_freight-l2" in service_types:
             services_data["origin-haulage_fcl_freight-l1"] = services_data.pop("origin-haulage_fcl_freight-l2")
             row['origin_transportation_mode1'] = row.pop('origin_transportation_mode2')
             row['origin_trip_type_mode1'] = row.pop('destination_trip_type_mode2')
@@ -515,7 +515,7 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             added_services.append("origin-haulage_fcl_freight-l1")
             row["added_services"] = added_services
 
-        if not "destination-haulage_fcl_freight-l1" in service_types and "destination-haulage_fcl_freight-l2" in service_types:
+        if "destination-haulage_fcl_freight-l1" not in service_types and "destination-haulage_fcl_freight-l2" in service_types:
             services_data["destination-haulage_fcl_freight-l1"] = services_data.pop(
                 "destination-haulage_fcl_freight-l2")
             row['destination_transportation_mode1'] = row.pop('destination_transportation_mode2')

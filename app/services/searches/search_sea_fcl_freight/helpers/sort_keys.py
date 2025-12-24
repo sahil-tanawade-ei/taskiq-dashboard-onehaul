@@ -1,17 +1,13 @@
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightRoutesOrder
-
 
 def _service_name_sort_key(service) -> str | None:
     key = f"{service.service_type}"
 
     if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
         service_sort_key = key
-    elif service.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value:
-        service_sort_key = f"{service.applicability}-{key}"
-    elif service.service_type == ServiceType.PORT_AND_TERMINAL.value:
+    elif service.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value or service.service_type == ServiceType.PORT_AND_TERMINAL.value:
         service_sort_key = f"{service.applicability}-{key}"
     elif service.service_type == ServiceType.HAULAGE_FREIGHT.value:
         service_sort_key = f"{service.applicability}-{key}-l{service.transportation_leg}"
@@ -28,9 +24,7 @@ def _service_rates_name_key(service_type, service) -> str | None:
 
     if service_type == ServiceType.SEA_FCL_FREIGHT.value:
         service_rates_name_key = key
-    elif service_type == ServiceType.DOCUMENTS_AND_ADMIN.value:
-        service_rates_name_key = f"{service.applicability}-{key}"
-    elif service_type == ServiceType.PORT_AND_TERMINAL.value:
+    elif service_type == ServiceType.DOCUMENTS_AND_ADMIN.value or service_type == ServiceType.PORT_AND_TERMINAL.value:
         service_rates_name_key = f"{service.applicability}-{key}"
     elif service_type == ServiceType.HAULAGE_FREIGHT.value:
         service_rates_name_key = f"{service.applicability}-{key}-l{service.transportation_leg}-{service.transportation_mode}"
@@ -55,16 +49,15 @@ def _sort_services(services):
     return {"ordered_services": services}
 
 
-from typing import List, Dict
 
 
-def build_services_for_route(route_points: List[Dict]) -> List[Dict]:
+def build_services_for_route(route_points: list[dict]) -> list[dict]:
     """
     Convert a linear route into a structured array of service objects
     with associated point ranges and sequence.
     """
     points = {p["point"]: p["location_id"] for p in route_points}
-    services: List[Dict] = []
+    services: list[dict] = []
     seq = 1  # initialize sequence
 
     # --- ORIGIN SIDE ---

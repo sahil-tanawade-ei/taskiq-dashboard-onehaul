@@ -1,12 +1,14 @@
 from fastapi import Query
 from starlette.requests import Request
 
-from app.services.commodities.commands.get_current_commodity_group_session import GetCurrentCommodityGroupSession
+from app.services.commodities.commands.get_current_commodity_group_session import (
+    GetCurrentCommodityGroupSession,
+)
+from app.services.commodities.commodity_api_router import CommodityApiRouter
 from app.services.commodities.schemas.get_current_commodity_group_session import (
     GetCurrentCommodityGroupSessionRequest,
     GetCurrentCommodityGroupSessionResponse,
 )
-from app.services.commodities.commodity_api_router import CommodityApiRouter
 
 router = CommodityApiRouter()
 

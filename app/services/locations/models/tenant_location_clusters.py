@@ -1,5 +1,5 @@
-from sqlalchemy import ForeignKey, String, ARRAY
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
+from sqlalchemy import ARRAY, ForeignKey, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 

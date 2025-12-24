@@ -5,17 +5,16 @@ Revises: ecaeb74ecbe1
 Create Date: 2025-11-07 00:14:44.299859
 
 """
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects import postgresql
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = 'f5d576da539f'
-down_revision: Union[str, None] = 'ecaeb74ecbe1'
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | None = 'ecaeb74ecbe1'
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:

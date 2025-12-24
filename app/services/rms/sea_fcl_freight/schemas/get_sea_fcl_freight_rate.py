@@ -1,11 +1,12 @@
 from pydantic import computed_field
-from utility_app.constants.enums.global_enums import TradeType, ServiceType
+from utility_app.constants.enums.global_enums import ServiceType, TradeType
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
+    SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateState,
     SeaFclFreightRateTransportationMode,
-    TripType, SeaFclFreightRateServiceApplicableAt,
+    TripType,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary

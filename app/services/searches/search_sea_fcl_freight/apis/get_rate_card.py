@@ -1,10 +1,13 @@
+from fastapi import Query
 from starlette.requests import Request
 
-from fastapi import Query
-
 from app.services.searches.search_sea_fcl_freight.commands.get_rate_card import GetRateCard
-from app.services.searches.search_sea_fcl_freight.schemas.get_rate_card_schema import GetRateCardRequest
-from app.services.searches.search_sea_fcl_freight.search_sea_fcl_freight_api_router import SearchSeaFclFreightApiRouter
+from app.services.searches.search_sea_fcl_freight.schemas.get_rate_card_schema import (
+    GetRateCardRequest,
+)
+from app.services.searches.search_sea_fcl_freight.search_sea_fcl_freight_api_router import (
+    SearchSeaFclFreightApiRouter,
+)
 
 router = SearchSeaFclFreightApiRouter()
 

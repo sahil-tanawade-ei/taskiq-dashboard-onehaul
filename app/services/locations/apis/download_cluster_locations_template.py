@@ -1,24 +1,22 @@
-from io import StringIO
-import csv
 
 from fastapi.responses import StreamingResponse
 from starlette.requests import Request
-from app.utils.csv_manager import CSVManager
+
 from app.constants.enums.location_enums import (
-    SeaportHeaders,
-    PostalCodeHeaders,
+    ClusterLocationTypes,
     ICDHeaders,
     LocalityHeaders,
-    ClusterLocationTypes,
-)
-from app.services.locations.commands.list_cluster_locations import ListClusterLocations
-from app.services.locations.schemas.download_cluster_locations_template import (
-    DownloadClusterLocationsTemplateRequestDTO,
+    PostalCodeHeaders,
+    SeaportHeaders,
 )
 from app.services.locations.location_api_router import LocationAPIRouter
 from app.services.locations.repositories.location_cluster_repository import (
     LocationClusterRepository,
 )
+from app.services.locations.schemas.download_cluster_locations_template import (
+    DownloadClusterLocationsTemplateRequestDTO,
+)
+from app.utils.csv_manager import CSVManager
 
 router = LocationAPIRouter()
 
@@ -55,7 +53,7 @@ async def download_cluster_locations_template(
 
     rows_count = 50
     
-    rows = [{header: "" for header in headers_list} for _ in range(rows_count)]
+    rows = [dict.fromkeys(headers_list, "") for _ in range(rows_count)]
 
     generator = csv_manager._rows_to_csv_bytes(rows)
 

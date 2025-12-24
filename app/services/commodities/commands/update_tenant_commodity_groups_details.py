@@ -1,10 +1,20 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
+
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.commodities.repositories.commodity_group_repository import CommodityGroupRepository
-from app.services.commodities.repositories.tenant_commodity_repository import TenantCommodityRepository
-from app.services.commodities.schemas.update_tenant_commodity_groups_details import UpdateCommodityGroupDetailRequestDto, UpdateCommodityGroupDetailResponseDto
 from app.services.commodities.commands.index_typesense_commodities import IndexTypesenseCommodities
+from app.services.commodities.repositories.commodity_group_repository import (
+    CommodityGroupRepository,
+)
+from app.services.commodities.repositories.tenant_commodity_repository import (
+    TenantCommodityRepository,
+)
+from app.services.commodities.schemas.update_tenant_commodity_groups_details import (
+    UpdateCommodityGroupDetailRequestDto,
+    UpdateCommodityGroupDetailResponseDto,
+)
+
+
 class UpdateCommodityGroupDetails(AsyncBaseCommand):
     def __init__(self,request: Request, request_dto: UpdateCommodityGroupDetailRequestDto, db_session: AsyncSession):
         super().__init__(db_session=db_session)

@@ -5,8 +5,8 @@ from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_fr
     SearchSeaFclFreightRequirementRepository,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_requirement_schema import (
-    SearchSeaFclFreightRequirementUpdate,
     SearchSeaFclFreightRequirementRead,
+    SearchSeaFclFreightRequirementUpdate,
 )
 
 

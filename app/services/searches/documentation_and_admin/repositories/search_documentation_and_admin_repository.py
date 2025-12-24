@@ -3,10 +3,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.searches.documentation_and_admin.models.search_documentation_and_admin_service import \
-    SearchDocumentationAndAdminChargesService
-from app.services.searches.documentation_and_admin.schemas.search_documentation_and_admin_schema import \
-    SearchDocumentationAndAdminChargesServiceCreate, SearchDocumentationAndAdminChargesServiceRead
+from app.services.searches.documentation_and_admin.models.search_documentation_and_admin_service import (
+    SearchDocumentationAndAdminChargesService,
+)
+from app.services.searches.documentation_and_admin.schemas.search_documentation_and_admin_schema import (
+    SearchDocumentationAndAdminChargesServiceCreate,
+    SearchDocumentationAndAdminChargesServiceRead,
+)
 
 
 class SearchDocumentationAndAdminChargesServiceRepository(BaseRepository):

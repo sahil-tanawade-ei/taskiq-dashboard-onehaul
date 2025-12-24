@@ -1,9 +1,10 @@
 from __future__ import annotations
+
 from datetime import datetime
 from typing import Any
 
-
 from utility_app.constants.enums.global_enums import ServiceTerm
+
 from app.constants.enums.search_enums import SearchSeaFclFreightRequirementState
 from app.extensions.base_schema import BaseSchema
 

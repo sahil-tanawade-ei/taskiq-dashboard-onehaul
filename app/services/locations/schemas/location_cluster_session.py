@@ -1,8 +1,8 @@
 from typing import Any
 
 from app.constants.enums.location_enums import (
-    ClusterMappingSessionState,
     ClusterMappingSessionDataFormat,
+    ClusterMappingSessionState,
     ClusterMappingSessionType,
 )
 from app.extensions.base_schema import BaseSchema

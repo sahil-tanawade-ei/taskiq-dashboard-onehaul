@@ -1,14 +1,14 @@
-from sqlalchemy import ForeignKey, Integer, String, DateTime
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
-
+from app.services.searches.models.search import Search
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_requirement import (
     SearchSeaFclFreightRequirement,
 )
-from app.services.searches.models.search import Search
 
 
 class SearchSeaFclFreightRateCard(PrimaryDbBaseModel):

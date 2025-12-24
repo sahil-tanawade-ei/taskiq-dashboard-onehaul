@@ -1,9 +1,9 @@
-from typing import TypedDict, Optional
+from typing import TypedDict
 
 
 class RouteSide(TypedDict):
-    location_id: Optional[int]
-    leg1_location_id: Optional[int]
+    location_id: int | None
+    leg1_location_id: int | None
     main_port_id: int
 
 
