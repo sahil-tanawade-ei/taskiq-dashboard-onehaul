@@ -34,6 +34,7 @@ class CreateSeaFreightRateRequest(BaseSchema):
     operator_id: int
     commodity_id: int
     container_id: int
+    container_type: str | None = None
     trade_type: TradeType
     with_services: bool = True
     remarks: str | None = Field(default=None, exclude=True)

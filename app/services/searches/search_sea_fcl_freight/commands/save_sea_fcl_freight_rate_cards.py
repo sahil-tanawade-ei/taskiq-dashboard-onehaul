@@ -1,0 +1,286 @@
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
+from utility_app.constants.enums.global_enums import ServiceType, PointServices
+
+from app.constants.enums.charge_code_enums import TenantChargeCodeState
+from app.constants.enums.search_sea_fcl_freight import RateSourceType, SearchSeaFclFreightRoutesOrder
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.rms.sea_fcl_freight.schemas.search_sea_fcl_freight_rates_schema import \
+    SearchSeaFclFreightRatesResponse
+from app.services.searches.commands.create_search_service_charge import CreateSearchServicesCharge
+from app.services.searches.documentation_and_admin.commands.create_service import \
+    CreateSearchDocumentationAndAdminChargesService
+from app.services.searches.documentation_and_admin.schemas.create_search_documentation_and_admin_schema import \
+    CreateSearchDocumentationAndAdminChargesServiceRequest
+from app.services.searches.haulage_fcl_freight.commands.create_service import CreateSearchHaulageFreightService
+from app.services.searches.haulage_fcl_freight.schemas.create_search_haulage_fcl_freight_service_schema import \
+    CreateSearchHaulageFreightServiceRequest
+from app.services.searches.port_and_terminal.commands.create_service import CreateSearchPortAndTerminalChargesService
+from app.services.searches.port_and_terminal.schemas.create_search_port_and_terminal_service_schema import \
+    CreateSearchPortAndTerminalChargesServiceRequest
+from app.services.searches.schemas.create_search_service_charge_schema import CreateSearchServicesChargeRequest
+from app.services.searches.search_sea_fcl_freight.commands.create_routes import CreateSearchSeaFclFreightRoutes
+
+from app.services.searches.search_sea_fcl_freight.commands.create_sea_fcl_freight_rate_card import \
+    CreateSearchSeaFclFreightRateCard
+from app.services.searches.search_sea_fcl_freight.commands.create_service import CreateSearchSeaFclFreightService
+
+from app.services.searches.search_sea_fcl_freight.helpers.fetch_exchange_rates import fetch_exchange_rates
+from app.services.searches.search_sea_fcl_freight.helpers.sort_keys import _sort_services, \
+    build_services_for_route
+from app.services.searches.search_sea_fcl_freight.schemas.create_sea_fcl_freight_routes_schema import \
+    CreateSeaFclFreightRoutesRequest
+from app.services.searches.search_sea_fcl_freight.schemas.create_search_sea_fcl_freight_rate_card_schema import \
+    CreateSearchSeaFclFreightRateCardRequest
+from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import \
+    SaveSeaFclFreightRateCardsRequest
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import \
+    SearchSeaFclFreightServiceCreate, SearchSeaFclFreightServiceRead
+
+
+class SaveSeaFclFreightRateCards(AsyncBaseCommand):
+    def __init__(self, request_dto: SaveSeaFclFreightRateCardsRequest, db_session: AsyncSession):
+        super().__init__(db_session=db_session)
+        self.request_dto = request_dto
+        self.routes_service_mappings = []
+        self.rate_card_id = None
+
+    async def execute(self):
+        rates = self.request_dto.rates
+        for rate in rates:
+            rate_card = await self._create_rate_card(rate)
+            self.rate_card_id = rate_card.id
+            await self.create_service_and_charges(rate, rate_card)
+
+    async def _create_rate_card(self, rate: SearchSeaFclFreightRatesResponse):
+        requirement = self.request_dto.requirement
+        dto = CreateSearchSeaFclFreightRateCardRequest(search_id=requirement.search_id, requirement_id=requirement.id)
+
+        response = await CreateSearchSeaFclFreightRateCard(request_dto=dto, db_session=self.db_session).run()
+
+        return response
+
+    async def create_service_and_charges(self, rate: SearchSeaFclFreightRatesResponse, rate_card):
+        services = rate.services
+        service_functions_mapping = {
+            ServiceType.SEA_FCL_FREIGHT.value: self.create_sea_fcl_freight_services,
+            ServiceType.HAULAGE_FREIGHT.value: self.create_haulage_fcl_freight_services,
+            ServiceType.DOCUMENTS_AND_ADMIN.value: self.create_document_and_admin_services,
+            ServiceType.PORT_AND_TERMINAL.value: self.create_port_and_terminal_services,
+        }
+
+        primary_service = None
+
+        for service in services:
+            service_type = service.service_type
+
+            if service_type == ServiceType.SEA_FCL_FREIGHT.value:
+                primary_service = await service_functions_mapping[service_type](service, rate,
+                                                                                rate_card)
+                await self.create_search_services_charge(primary_service, service)
+
+        if not primary_service:
+            return
+
+        for service in services:
+            service_type = service.service_type
+            if service_type != ServiceType.SEA_FCL_FREIGHT.value:
+                response = await service_functions_mapping[service_type](primary_service,
+                                                                         service, rate, rate_card)
+                await self.create_search_services_charge(response, service)
+
+        await self.create_route(services)
+
+    async def create_port_and_terminal_services(self, primary_service, service, rate,
+                                                rate_card):
+        if service.applicability == ChargeCodeApplicability.ORIGIN.value:
+            location_id = rate.origin_main_port_id
+        else:
+            location_id = rate.destination_main_port_id
+
+        dto = {
+            "rate_card_id": rate_card.id,
+            "location_id": location_id,
+            "operator_id": primary_service.operator_id,
+            "service_provider_id": None,
+            "is_primary_service": False,
+            "primary_service_id": primary_service.id,
+            "primary_service_type": ServiceType.SEA_FCL_FREIGHT.value,
+            "applicability": service.applicability,
+
+        }
+
+        dto = CreateSearchPortAndTerminalChargesServiceRequest(**dto)
+
+        response = await CreateSearchPortAndTerminalChargesService(request_dto=dto,
+                                                                   db_session=self.db_session).run()
+        service_sort_key = f"{service.applicability}-{ServiceType.PORT_AND_TERMINAL.value}"
+
+        self.routes_service_mappings.append({"id": response.id, "service_sort_key": service_sort_key})
+        return response
+
+    async def create_document_and_admin_services(self, primary_service, service, rate,
+                                                 rate_card):
+        if service.applicability == ChargeCodeApplicability.ORIGIN.value:
+            location_id = rate.origin_main_port_id
+        else:
+            location_id = rate.destination_main_port_id
+
+        dto = {
+            "rate_card_id": rate_card.id,
+            "location_id": location_id,
+            "operator_id": primary_service.operator_id,
+            "service_provider_id": None,
+            "is_primary_service": False,
+            "primary_service_id": primary_service.id,
+            "primary_service_type": ServiceType.SEA_FCL_FREIGHT.value,
+            "applicability": service.applicability,
+        }
+
+        dto = CreateSearchDocumentationAndAdminChargesServiceRequest(**dto)
+        response = await  CreateSearchDocumentationAndAdminChargesService(request_dto=dto,
+                                                                          db_session=self.db_session).run()
+
+        service_sort_key = f"{service.applicability}-{ServiceType.DOCUMENTS_AND_ADMIN.value}"
+
+        self.routes_service_mappings.append({"id": response.id, "service_sort_key": service_sort_key})
+        return response
+
+    async def create_sea_fcl_freight_services(self, service, rate,
+                                              rate_card) -> SearchSeaFclFreightServiceRead:
+        requirement = self.request_dto.requirement
+        origin_free_days = rate.version_data.origin_free_days
+        destination_free_days = rate.version_data.destination_free_days
+
+        dto = {
+            "rate_card_id": rate_card.id,
+            "origin_location_id": requirement.origin_main_port_id,
+            "destination_location_id": rate.destination_main_port_id,
+            "movement_type": rate.movement_type,
+            "movement_via_location_ids": rate.movement_via_location_ids,
+            "operator_id": rate.operator_id,
+            "service_provider_id": None,
+            "is_primary_service": True,
+            "origin_free_days": origin_free_days.to_dict(),
+            "destination_free_days": destination_free_days.to_dict(),
+            "container_id": rate.container_id,
+            "container_size": rate.container_type,
+            "rate_source_id": rate.id,
+            "rate_source_type": RateSourceType.RMS.value,
+
+        }
+        currency = 'USD'
+        exchange_rates = fetch_exchange_rates()
+
+        # total_amount = calculate_total_amount(currency=currency, charges=service.sea_fcl_freight_rate_charges,exchange_rates=exchange_rates)
+
+        dto = SearchSeaFclFreightServiceCreate.model_validate(dto)
+
+        primary_service = await CreateSearchSeaFclFreightService(request_dto=dto, db_session=self.db_session).run()
+
+        self.routes_service_mappings.append(
+            {"id": primary_service.id, "service_sort_key": ServiceType.SEA_FCL_FREIGHT.value})
+        return primary_service
+
+    async def create_haulage_fcl_freight_services(self, primary_service, service, rate,
+                                                  rate_card):
+        if service.applicability == ChargeCodeApplicability.ORIGIN.value:
+            if service.transportation_leg == 1:
+                origin_location_id = rate.origin_leg1_location_id or rate.origin_location_id
+                destination_location_id = primary_service.origin_location_id
+            elif service.transportation_leg == 2:
+                origin_location_id = rate.origin_location_id
+                destination_location_id = rate.origin_leg1_location_id or primary_service.origin_location_id
+            else:
+                origin_location_id = None
+                destination_location_id = None
+
+        elif service.applicability == ChargeCodeApplicability.DESTINATION.value:
+            if service.transportation_leg == 1:
+                origin_location_id = primary_service.destination_location_id
+                destination_location_id = rate.destination_leg1_location_id or rate.destination_location_id
+            elif service.transportation_leg == 2:
+                origin_location_id = rate.destination_leg1_location_id or primary_service.destination_location_id
+                destination_location_id = rate.destination_location_id
+            else:
+                origin_location_id = None
+                destination_location_id = None
+
+        else:
+            origin_location_id = None
+            destination_location_id = None
+
+        dto = {
+            "rate_card_id": rate_card.id,
+            "origin_location_id": origin_location_id,
+            "destination_location_id": destination_location_id,
+            "operator_id": primary_service.operator_id,
+            "service_provider_id": None,
+            "is_primary_service": False,
+            "primary_service_id": primary_service.id,
+            "primary_service_type": ServiceType.SEA_FCL_FREIGHT.value,
+            "transportation_leg": service.transportation_leg,
+            "applicability": service.applicability,
+            "state": "active",
+        }
+
+        dto = CreateSearchHaulageFreightServiceRequest(**dto)
+        response = await CreateSearchHaulageFreightService(request_dto=dto, db_session=self.db_session).run()
+
+        service_sort_key = f"{service.applicability}-haulage_fcl_freight-l{service.transportation_leg}"
+
+        self.routes_service_mappings.append({"id": response.id, "service_sort_key": service_sort_key})
+        return response
+
+    async def create_search_services_charge(self, response, service):
+        charges = service.sea_fcl_freight_rate_charges
+        for charge in charges:
+            dto = {
+                "service_id": response.id,
+                "service_type": service.service_type,
+                "charge_code": charge.charge_code,
+                "charge_code_id": charge.charge_code_id,
+                "currency": charge.currency,
+                "unit": charge.unit,
+                "value": charge.value,
+                "included_charge_ids": charge.included_charge_ids,
+                "state": TenantChargeCodeState.ACTIVE.value
+            }
+
+            dto = CreateSearchServicesChargeRequest(**dto)
+            await CreateSearchServicesCharge(request_dto=dto, db_session=self.db_session).run()
+
+    async def create_route(self, services):
+        data = _sort_services(services)
+
+        priority_1_plan = next(
+            (plan for plan in self.request_dto.search_routes_plans.routes_plans if plan["priority"] == 1),
+            None
+        )
+        services_mappings = build_services_for_route(priority_1_plan["route"])
+        for route_service in services_mappings:
+            selected_service = next(
+                (s for s in self.routes_service_mappings if
+                 s.get('service_sort_key') == route_service.get('service_sort_key')),
+                None
+            )
+            point_service = [e.value for e in PointServices]
+            dto = {
+                "rate_card_id": self.rate_card_id,
+                "origin_location_id": route_service.get("from_point"),
+                "destination_location_id": route_service.get("to_point"),
+                "service_type": route_service.get("service_type"),
+                "is_point_service": True if route_service.get("service_type") in point_service else False,
+                "sequence": route_service.get("sequence"),
+            }
+
+            if selected_service:
+                dto["service_id"] = selected_service.get("id")
+                dto["destination_location_id"] = None if dto["is_point_service"] else dto.get("destination_location_id")
+            try:
+                dto = CreateSeaFclFreightRoutesRequest(**dto)
+            except Exception as e:
+                breakpoint()
+
+            await CreateSearchSeaFclFreightRoutes(request_dto=dto, db_session=self.db_session).run()

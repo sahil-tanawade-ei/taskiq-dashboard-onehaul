@@ -1,0 +1,72 @@
+from sqlalchemy import ARRAY, Integer, String, Float
+from sqlalchemy.orm import Mapped, mapped_column, validates
+from utility_app.constants.enums.global_enums import ServiceType
+
+from app.constants.enums.search_enums import SearchState
+from app.core.error_handler import AppValidationError
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
+
+
+class SearchServicesCharge(PrimaryDbBaseModel):
+    __tablename__ = 'search_service_charges'
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    service_id: Mapped[int] = mapped_column(
+        nullable=False, index=True
+    )
+
+    service_type: Mapped[str] = mapped_column(String, nullable=False, index=False)
+
+    charge_code: Mapped[str | None] = mapped_column(String, nullable=True)
+    charge_code_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+
+    currency: Mapped[str | None] = mapped_column(String, nullable=True)
+    unit: Mapped[str | None] = mapped_column(String, nullable=True)
+    value: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+    included_charge_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
+
+    state: Mapped[str] = mapped_column(String, nullable=False, index=True, default=SearchState.ACTIVE.value)
+
+    # NOTE:
+    # The explicit SQLAlchemy `relationship()` declarations to other service models
+    # were removed to avoid circular-import and mapper-initialization errors.
+    # If you need convenience accessors, prefer one of the following:
+    # - define relationships using string targets in other modules, or
+    # - perform queries via repository/Session when required (recommended), or
+    # - add lazy properties that perform a lookup at runtime.
+
+    def __repr__(self) -> str:
+        return (
+            f"<SearchServicesCharge(id={self.id}, service_id={self.service_id}, "
+            f"charge_code={self.charge_code}, value={self.value})>"
+        )
+
+    @validates('included_charge_ids')
+    def validate_included_charge_ids(self, key: str, value):
+        if value is None:
+            return value
+        if not isinstance(value, (list, tuple)):
+            raise AppValidationError('included_charge_ids must be an array of integers')
+        for v in value:
+            if not isinstance(v, int):
+                raise AppValidationError('included_charge_ids must contain only integers')
+        return list(value)
+
+    @validates('service_type', 'charge_code', 'currency', 'unit')
+    def validate_strings(self, key: str, val: str | None):
+        if val is None:
+            return val
+        if not isinstance(val, str):
+            raise AppValidationError(f"{key} must be a string")
+        return val
+
+    @validates('value')
+    def validate_value(self, key: str, val):
+        if val is None:
+            return val
+        try:
+            v = float(val)
+        except Exception:
+            raise AppValidationError(f"{key} must be a number")
+        return v

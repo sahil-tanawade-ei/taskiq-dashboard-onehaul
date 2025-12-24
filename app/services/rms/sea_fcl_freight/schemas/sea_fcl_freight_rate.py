@@ -33,6 +33,7 @@ class BaseSeaFclFreightRate(BaseSchema):
     operator_id: int
     commodity_id: int
     container_id: int
+    container_type: str
     trade_type: TradeType
     rate_source_id: str | None = None
 
@@ -113,6 +114,7 @@ class SeaFclFreightRateUpdate(BaseSchema):
     operator_id: int | None = None
     commodity_id: int | None = None
     container_id: int | None = None
+    container_type: str | None = None
     trade_type: TradeType | None = None
 
 

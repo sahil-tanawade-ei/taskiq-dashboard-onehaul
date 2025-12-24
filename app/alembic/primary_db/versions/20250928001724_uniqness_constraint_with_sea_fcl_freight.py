@@ -5,15 +5,17 @@ Revises: cd421627a6cd
 Create Date: 2025-09-28 00:17:24.081304
 
 """
-from collections.abc import Sequence
+from typing import Sequence, Union
 
 from alembic import op
+import sqlalchemy as sa
+
 
 # revision identifiers, used by Alembic.
 revision: str = '120cf15346bd'
-down_revision: str | None = 'cd421627a6cd'
-branch_labels: str | Sequence[str] | None = None
-depends_on: str | Sequence[str] | None = None
+down_revision: Union[str, None] = 'cd421627a6cd'
+branch_labels: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:

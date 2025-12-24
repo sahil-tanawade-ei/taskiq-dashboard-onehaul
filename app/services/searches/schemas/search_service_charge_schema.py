@@ -1,0 +1,51 @@
+from __future__ import annotations
+from datetime import datetime
+
+from app.constants.enums.search_enums import SearchState
+from app.extensions.base_schema import BaseSchema
+
+
+class SearchServicesChargeBase(BaseSchema):
+    service_id: int
+    service_type: str
+
+    charge_code: str | None = None
+    charge_code_id: int | None = None
+
+    currency: str | None = None
+    unit: str | None = None
+    value: float | None = None
+
+    included_charge_ids: list[int] | None = None
+
+    state: SearchState | None = None
+
+
+class SearchServicesChargeCreate(SearchServicesChargeBase):
+    """Schema for creating a SearchServicesCharge."""
+    pass
+
+
+class SearchServicesChargeUpdate(BaseSchema):
+    """Schema for updating a SearchServicesCharge (all fields optional)."""
+    service_id: int | None = None
+    service_type: str | None = None
+
+    charge_code: str | None = None
+    charge_code_id: int | None = None
+
+    currency: str | None = None
+    unit: str | None = None
+    value: float | None = None
+
+    included_charge_ids: list[int] | None = None
+
+    state: SearchState | None = None
+
+
+class SearchServicesChargeRead(SearchServicesChargeBase):
+    id: int
+    service_id: int
+
+    created_at: datetime | None = None
+    updated_at: datetime | None = None

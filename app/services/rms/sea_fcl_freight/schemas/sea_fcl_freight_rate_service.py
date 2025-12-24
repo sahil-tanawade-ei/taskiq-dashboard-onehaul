@@ -17,6 +17,7 @@ from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_charge import
     SeaFclFreightRateChargeReadWithCharge,
 )
 
+
 # =============================== Base & Create Schemas =================================
 
 class BaseSeaFclFreightRateService(BaseSchema):
@@ -53,6 +54,7 @@ class SeaFclFreightRateServiceReadSummary(BaseSchema):
     transportation_leg: int | None = None
     transportation_mode: SeaFclFreightRateTransportationMode | None = None
     service_sort_key: str | None = None
+
     @computed_field
     def service_name(self) -> str | None:
         key = f"{self.service_type}"

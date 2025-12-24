@@ -83,7 +83,7 @@ class ListSeaFclFreightRates(AsyncBaseCommand):
         data = [ListSeaFclFreightRateRead.model_validate(rate) for rate in rates]
         data = self._sort_services(data)
 
-        for item, rate in zip(data, rates, strict=False):
+        for item, rate in zip(data, rates):
             item.total_freight_price = await item.get_total_freight_price(self.db_session)
             item.total_price = await item.get_total_price(self.db_session)
 

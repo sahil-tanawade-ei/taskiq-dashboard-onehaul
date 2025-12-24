@@ -47,6 +47,8 @@ class SeaFclFreightRateRepository(BaseRepository):
         try:
             sea_fcl_freight_rate = SeaFclFreightRate(**dto.to_dict())
             sea_fcl_freight_rate = await self.add_and_flush(sea_fcl_freight_rate)
+
+
             return SeaFclFreightRateRead.model_validate(sea_fcl_freight_rate)
         except Exception as e:
             raise e

@@ -44,6 +44,7 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
         if rate_detail is None:
             raise AppValidationError(f"Rate detail with id {self.request_dto.rate_detail_id} does not exist.")
 
+
         create_dto = await self._get_create_dto()
 
         sea_fcl_freight_rate = await self.sea_fcl_freight_rate_repo.create_sea_fcl_freight(create_dto)
@@ -100,6 +101,14 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
             updated_data['movement_via_location_ids'] = [mapping_dict[movement_via_location_id] for
                                                          movement_via_location_id in
                                                          self.request_dto.movement_via_location_ids]
+
+        if self.request_dto.container_id and self.request_dto.container_type is None:
+            from app.services.containers.repositories.tenant_container_repository import TenantContainerRepository
+            tenant_container_repo = TenantContainerRepository(db_session=self.db_session)
+            container = await tenant_container_repo.find_by('id', self.request_dto.container_id)
+
+            if container:
+                updated_data['container_type'] = container.default_short_code
 
         return SeaFclFreightRateCreate.model_validate(updated_data)
 

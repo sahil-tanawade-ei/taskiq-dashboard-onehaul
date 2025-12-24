@@ -1,0 +1,238 @@
+from sqlalchemy import Select, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload, with_loader_criteria
+from utility_app.constants.enums.global_enums import ServiceType
+
+from app.constants.enums.search_documention_and_admin_charges import SearchDocumentationAndAdminChargesState
+from app.constants.enums.search_enums import SearchServicesChargesState
+from app.constants.enums.search_haulage_fcl_freight import SearchHaulageFclFreightState
+from app.constants.enums.search_port_and_terminal_charges import SearchPortAndTerminalChargesState
+from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightServiceState
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.locations.commands.list_tenant_locations import ListTenantLocations
+from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
+from app.services.searches.documentation_and_admin.models.search_documentation_and_admin_service import \
+    SearchDocumentationAndAdminChargesService
+from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import \
+    SearchHaulageFclFreightService
+from app.services.searches.models.search_service_charge import SearchServicesCharge
+from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import \
+    SearchPortAndTerminalChargesService
+from app.services.searches.search_sea_fcl_freight.helpers.sort_keys import _service_rates_name_key
+from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import \
+    SearchSeaFclFreightService
+from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_route_repository import \
+    SearchSeaFclFreightRouteRepository
+from app.services.searches.search_sea_fcl_freight.schemas.get_rate_card_schema import GetRateCardRequest, \
+    GetRateCardResponse, RateCardChargesObject, RateCardServiceObject
+
+from utility_app.services.locations.schemas.list_locations import AllowedFilterFields as LocationAllowedFilterFields
+
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import \
+    SearchSeaFclFreightRoutesSummary
+
+
+class GetRateCard(AsyncBaseCommand):
+    def __init__(self, request_dto: GetRateCardRequest, db_session: AsyncSession):
+        super().__init__(db_session=db_session)
+        self.request_dto = request_dto
+        self.routes_repo = SearchSeaFclFreightRouteRepository(db_session=db_session)
+
+    async def execute(self) -> GetRateCardResponse:
+        stmt = (
+            select(SearchSeaFclFreightService)
+            .options(
+                selectinload(SearchSeaFclFreightService.charges),
+
+                selectinload(SearchSeaFclFreightService.port_and_terminal_services)
+                .selectinload(SearchPortAndTerminalChargesService.charges),
+
+                selectinload(SearchSeaFclFreightService.documentation_and_admin_services)
+                .selectinload(SearchDocumentationAndAdminChargesService.charges),
+
+                selectinload(SearchSeaFclFreightService.haulage_freight_services)
+                .selectinload(SearchHaulageFclFreightService.charges),
+
+                with_loader_criteria(
+                    SearchServicesCharge,
+                    (SearchServicesCharge.state == SearchServicesChargesState.ACTIVE.value) & (
+                            SearchServicesCharge.is_deleted == False),
+                    include_aliases=True,
+                )
+            )
+            .where((SearchSeaFclFreightService.rate_card_id == self.request_dto.rate_card_id))
+        )
+
+        result = await self.db_session.execute(stmt)
+
+        services = result.scalars().all()
+
+        services_data = self.fetch_primary_services_data(services)
+
+        self.fetch_other_services_data(services_data, services)
+
+        routes_data = await self.fetch_route_details()
+
+        return GetRateCardResponse(
+            rate_card_id=self.request_dto.rate_card_id,
+            routes_data=routes_data,
+            services_data=services_data,
+        )
+
+    async def fetch_route_details(self):
+        routes = await self.routes_repo.find_multiples({"rate_card_id": self.request_dto.rate_card_id})
+
+        location_id_mappings = await self._fetch_tenant_locations(routes)
+
+        route_details_list = []
+
+        for route in routes:
+            origin_location = location_id_mappings.get(route.origin_location_id)
+            destination_location = location_id_mappings.get(route.destination_location_id)
+
+            dto = route.to_dict()
+            dto["origin_location"] = origin_location
+            dto["destination_location"] = destination_location
+            dto["rate_card_id"] = self.request_dto.rate_card_id
+
+            route_response_dto = SearchSeaFclFreightRoutesSummary(**dto)
+            route_details_list.append(route_response_dto)
+
+        return route_details_list
+
+    async def _fetch_tenant_locations(self, routes):
+        location_ids = set()
+
+        for route in routes:
+            if route.origin_location_id is not None:
+                location_ids.add(route.origin_location_id)
+            if route.destination_location_id is not None:
+                location_ids.add(route.destination_location_id)
+
+        filters = LocationAllowedFilterFields(id=list(location_ids))
+        dto = TenantLocationRequestDto(filters=filters)
+        response = await ListTenantLocations(request_dto=dto, db_session=self.db_session).execute()
+
+        location_id_mappings = {
+            location.id: location
+            for location in response.data
+        }
+
+        return location_id_mappings
+
+    def fetch_primary_services_data(self, services):
+        response = {}
+
+        key = ServiceType.SEA_FCL_FREIGHT.value
+
+        for service in services:
+            if service.state != SearchSeaFclFreightServiceState.ACTIVE.value:
+                continue
+
+            charges = service.charges
+
+            charges_results = self._fetch_service_charges(service, charges, None)
+
+            service_rates_data = response.get(key)
+
+            if service_rates_data:
+                existing_charges = service_rates_data.charges
+                existing_charges.extend(charges_results)
+                service_rates_data.charges = existing_charges
+            else:
+                rate_service_data_object = RateCardServiceObject(charges=charges_results, is_primary_service=True)
+                response[key] = rate_service_data_object
+
+        return response
+
+    def fetch_other_services_data(self, services_data, services):
+        service_functions_mapping = {
+            ServiceType.HAULAGE_FREIGHT.value: self.fetch_haulage_fcl_freight_charges,
+            ServiceType.DOCUMENTS_AND_ADMIN.value: self.fetch_documentation_and_admin_charges,
+            ServiceType.PORT_AND_TERMINAL.value: self.fetch_port_and_terminal_charges,
+        }
+
+        for service_type, fetch_function in service_functions_mapping.items():
+            fetch_function(services_data, services)
+
+    def fetch_haulage_fcl_freight_charges(self, services_data, services):
+        for service in services:
+            for haulage_service in service.haulage_freight_services:
+                if haulage_service.state != SearchHaulageFclFreightState.ACTIVE.value:
+                    continue
+
+                key = _service_rates_name_key(ServiceType.HAULAGE_FREIGHT.value, haulage_service)
+
+                charges = haulage_service.charges
+
+                charges_results = self._fetch_service_charges(service, charges, haulage_service)
+
+                service_rates_data = services_data.get(key)
+
+                if service_rates_data:
+                    existing_charges = service_rates_data.charges
+                    existing_charges.extend(charges_results)
+                    service_rates_data.charges = existing_charges
+                else:
+                    rate_service_data_object = RateCardServiceObject(charges=charges_results)
+                    services_data[key] = rate_service_data_object
+
+
+    def fetch_documentation_and_admin_charges(self, services_data, services):
+        for service in services:
+            for doc_admin_service in service.documentation_and_admin_services:
+                if doc_admin_service.state != SearchDocumentationAndAdminChargesState.ACTIVE.value:
+
+                    continue
+
+                key = _service_rates_name_key(ServiceType.DOCUMENTS_AND_ADMIN.value, doc_admin_service)
+
+                charges = doc_admin_service.charges
+
+                charges_results = self._fetch_service_charges(service, charges, doc_admin_service)
+
+                service_rates_data = services_data.get(key)
+
+                if service_rates_data:
+                    existing_charges = service_rates_data.charges
+                    existing_charges.extend(charges_results)
+                    service_rates_data.charges = existing_charges
+                else:
+                    rate_service_data_object = RateCardServiceObject(charges=charges_results)
+                    services_data[key] = rate_service_data_object
+    def fetch_port_and_terminal_charges(self, services_data, services):
+        for service in services:
+            for port_terminal_service in service.port_and_terminal_services:
+                if port_terminal_service.state != SearchPortAndTerminalChargesState.ACTIVE.value:
+                    continue
+
+                key = _service_rates_name_key(ServiceType.PORT_AND_TERMINAL.value, port_terminal_service)
+
+                charges = port_terminal_service.charges
+
+                charges_results = self._fetch_service_charges(service, charges, port_terminal_service)
+
+                service_rates_data = services_data.get(key)
+
+                if service_rates_data:
+                    existing_charges = service_rates_data.charges
+                    existing_charges.extend(charges_results)
+                    service_rates_data.charges = existing_charges
+                else:
+                    rate_service_data_object = RateCardServiceObject(charges=charges_results)
+                    services_data[key] = rate_service_data_object
+
+    def _fetch_service_charges(self, primary_service, charges, additional_service=None ):
+        charges_results = []
+
+        for charge in charges:
+            if charge.state != SearchServicesChargesState.ACTIVE.value:
+                continue
+
+            charge_data = charge.to_dict()
+            charge_data['container_size'] = primary_service.container_size
+
+            charge_response_object = RateCardChargesObject(**charge_data)
+            charges_results.append(charge_response_object)
+
+        return charges_results
