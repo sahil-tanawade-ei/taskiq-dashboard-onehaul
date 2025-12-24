@@ -38,6 +38,10 @@ class SearchDocumentationAndAdminChargesService(PrimaryDbBaseModel):
     all_services_total_amount: Mapped[float | None] = mapped_column(Float, nullable=True)
     all_services_total_amount_currency: Mapped[str | None] = mapped_column(String, nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=True, index=True)
+
+    included_in_primary_service: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+
+
     # Relationships
     location: Mapped['TenantLocation'] = relationship('TenantLocation', foreign_keys=[location_id])
 

@@ -303,6 +303,6 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             try:
                 dto = CreateSeaFclFreightRoutesRequest(**dto)
             except Exception:
-                breakpoint()
+                pass
 
             await CreateSearchSeaFclFreightRoutes(request_dto=dto, db_session=self.db_session).run()
