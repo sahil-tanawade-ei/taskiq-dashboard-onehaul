@@ -7,19 +7,11 @@ from app.constants.enums.search_enums import SearchSeaFclFreightRequirementState
 from app.extensions.base_schema import BaseSchema
 from app.services.searches.schemas.search_schema import SearchCreate
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_requirement_schema import (
-    SearchSeaFclFreightRequirementRead,
+    SearchSeaFclFreightRequirementRead, SearchSeaFclFreightRequirementCreate,
 )
 
 
-class RequirementContainerObject(BaseSchema):
-    id: int
-    containers_count: int
-    container_size: str
-
-
-class CreateSearchSeaFclFreightRequirementRequest(BaseSchema):
-    search_id: int | None = None
-    service_term: ServiceTerm
+class CreateSearchSeaFclFreightRequirementRequest(SearchSeaFclFreightRequirementCreate):
     origin_location_id1: int = Field(..., exclude=True)
     origin_location_id2: int | None = Field(default=None, exclude=True)
     origin_location_id3: int | None = Field(default=None, exclude=True)
@@ -27,12 +19,6 @@ class CreateSearchSeaFclFreightRequirementRequest(BaseSchema):
     destination_location_id1: int = Field(..., exclude=True)
     destination_location_id2: int | None = Field(default=None, exclude=True)
     destination_location_id3: int | None = Field(default=None, exclude=True)
-    containers_attributes: list[RequirementContainerObject]
-    state: SearchSeaFclFreightRequirementState | None = SearchSeaFclFreightRequirementState.ACTIVE
-
-    commodity_id: int
-    validity_start: datetime | None = None
-    validity_end: datetime | None = None
 
     @computed_field
     def origin_location_id(self) -> int:
