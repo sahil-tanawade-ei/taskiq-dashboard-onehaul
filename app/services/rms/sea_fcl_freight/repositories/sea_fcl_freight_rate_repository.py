@@ -306,12 +306,12 @@ class SeaFclFreightRateRepository(BaseRepository):
 
         for service in services:
             service_type = service["service_type"]
-            applicable_at = service["applicable_at"]
+            applicability = service["applicability"]
             conditions.append(
                 SeaFclFreightRate.current_rate_services.any(
                     and_(
                         SeaFclFreightRateService.service_type == service_type,
-                        SeaFclFreightRateService.applicable_at == applicable_at,
+                        SeaFclFreightRateService.applicability == applicability,
                         or_(
                             SeaFclFreightRateCharge.sea_fcl_freight_rate_service_id == SeaFclFreightRateService.id,
                             SeaFclFreightRateService.rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value,

@@ -1,7 +1,8 @@
 from datetime import datetime
 
-from app.constants.enums.location_enums import ClusterLocationTypes, ClusterTypes, CreateCluster
-from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
+
+from app.constants.enums.location_enums import CreateCluster, ClusterTypes, ClusterLocationTypes, CreateClusterMethod
+from app.extensions.base_schema import BaseSchema, BaseListRequestDto, BaseListResponseDto
 from app.services.users.schemas.user_schema import UserReadSummary
 
 
@@ -39,6 +40,8 @@ class ListLocationWithMappingRead(BaseSchema):
     added_by_user: UserReadSummary | None = None
     created_at: datetime | None = None
     total_location_count: int | None = None 
+    addition_mode: CreateClusterMethod | None = CreateClusterMethod.MANUAL.value
+
     
 class ListLocationClustersResponseDto(BaseListResponseDto):
     data: list[ListLocationWithMappingRead] | None = None

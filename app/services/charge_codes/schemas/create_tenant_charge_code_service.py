@@ -1,8 +1,9 @@
 from app.constants.enums.charge_code_enums import TenantChargeCodeServiceState
 from app.extensions.base_schema import BaseSchema
+from app.services.charge_codes.schemas.tenant_charge_code_service import TenantChargeCodeServiceCreate
 
 
-class CreateTenantChargeCodeServiceRequest(BaseSchema):
+class CreateTenantChargeCodeServiceRequest(TenantChargeCodeServiceCreate):
     tenant_charge_code_id: int
     service_type: str
     service_charge_type: str
@@ -10,7 +11,7 @@ class CreateTenantChargeCodeServiceRequest(BaseSchema):
     utility_charge_code_service_id: int | None = None
     default_currency: str | None = None
     transportation_mode: str | None = None
-    applicable_at: str | None = None
+    applicability: str | None = None
     state: TenantChargeCodeServiceState = TenantChargeCodeServiceState.ACTIVE
 
 

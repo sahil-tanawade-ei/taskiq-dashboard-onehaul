@@ -12,6 +12,7 @@ from app.services.commodities.schemas.tenant_commodities import (
     TenantCommodityCreate,
     TenantCommodityRead,
 )
+from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
 
 
 class TenantCommodityRepository(BaseRepository):
@@ -50,25 +51,10 @@ class TenantCommodityRepository(BaseRepository):
         if not group_type:
             return query
 
-        filters = {
-            "chapter": [
-                TenantCommodity.chapter.is_not(None),
-                TenantCommodity.heading.is_(None),
-                TenantCommodity.sub_heading.is_(None)
-            ],
-            "heading": [
-                TenantCommodity.chapter.is_not(None),
-                TenantCommodity.heading.is_not(None),
-                TenantCommodity.sub_heading.is_(None)
-            ],
-            "sub_heading": [
-                TenantCommodity.chapter.is_not(None),
-                TenantCommodity.heading.is_not(None),
-                TenantCommodity.sub_heading.is_not(None)
-            ]
-        }
+        level = CommodityLevelMappings[group_type.upper()].value
 
-        if group_type in filters:
-            return query.where(*filters[group_type])
+        query = query.where(
+            TenantCommodity.level == level
+        )
 
         return query

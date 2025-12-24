@@ -10,10 +10,12 @@ from app.services.users.schemas.user_schema import UserReadSummary
 class DirectFilterFields(BaseSchema):
     rate_addition_mode: RateAdditionMode = RateAdditionMode.MANUAL_BULK_ADD
     state: RateDetailState | None = None
+    procuring_entity_id: int | None = None
 
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None
+
     pass
 
 

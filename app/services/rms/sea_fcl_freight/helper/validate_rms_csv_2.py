@@ -1,11 +1,12 @@
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 from utility_app.constants.enums.location_enums import (
     LocationFacilityType,
     LocationType,
-    TypesenseLocationPreset,
+    TypesenseLocationPreset, LocationCustomFilter,
 )
 from utility_app.services.commodities.commands.search_typesense_commodities import (
     SearchTypesenseCommodities,
@@ -46,8 +47,9 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateServiceRateSourceType,
     SeaFclFreightRateTransportationMode,
-    SeaFclFreightRateValidityBasis,
+    SeaFclFreightRateValidityBasis, TripType,
 )
+from app.core.request_context import get_context_headers
 from app.services.charge_codes.repositories.tenant_charge_code_repository import (
     TenantChargeCodeRepository,
 )
@@ -63,21 +65,25 @@ from app.utils.json_helper import get_int_value
 
 
 class ValidateRmsCsv2:
-    def __init__(self, db_session=AsyncSession):
+    def __init__(self, db_session=AsyncSession, mandatory_service_charge_codes: dict[str, Any] = None):
         self.db_session = db_session
+        self.mandatory_service_charge_codes = mandatory_service_charge_codes
 
     async def _validate_row(self, row: dict[str, Any]) -> dict[str, Any]:
         self.errors_count = 0
+        self.set_added_services(row)
+        self.set_disabled_services(row)
+        self.set_haulage_services_leg(row)
+
         self.total_auto_detections_count = 0
 
-        await self.set_mandatory_service_charge_codes()
         self._validate_movement_type(row)
         self._validate_validity_basis(row)
         await self._validate_free_days(row, "origin_free_days")
         await self._validate_free_days(row, "destination_free_days")
 
-        await self._validate_added_services(row)
         await self._validate_origin_location(row)
+
         await self._validate_destination_location(row)
 
         await self._validate_entity(
@@ -95,10 +101,17 @@ class ValidateRmsCsv2:
 
         await self._validate_validities(row)
         await self._validate_services(row)
-        await self._validate_movement_via_location(row)
 
+        await self._validate_movement_via_location(row)
+        self._validate_trip_type(row)
+        await self._validate_storage_free_days(row, "origin")
+        await self._validate_storage_free_days(row, "destination")
+
+        row["added_services"] = list(set(self.added_services))
+        row["disabled_services"] = list(set(self.disabled_services))
         row['errors_count'] = self.errors_count
         row['total_auto_detections_count'] = self.total_auto_detections_count
+
         return row
 
     def _validate_movement_type(self, row: dict[str, Any]) -> None:
@@ -170,40 +183,89 @@ class ValidateRmsCsv2:
         if user_input not in possible_types:
             user_input = FuzzyMatcher(possible_types).get_best_match(user_input)
 
+
         if user_input not in possible_types:
-            free_day_type = self._add_nested_data_error(data=row[key].get("type"), value=user_input,
+            free_day_type = self._add_nested_data_error(data={}, value=user_input,
                                                         message="Invalid free days type",
                                                         suggestions=possible_types)
             row[key]['type'] = free_day_type
+            return
 
-        # if user_input == SeaFclFreightRateFreeDaysType.COMBINED.value:
-        #
-        # elif user_input == SeaFclFreightRateFreeDaysType.SPLIT.value:
+        if user_input == SeaFclFreightRateFreeDaysType.COMBINED.value:
+            free_days = {
+                "type": {"user_input": SeaFclFreightRateFreeDaysType.COMBINED.value},
+                "total_free_days": free_days.get('total_free_days'),
+            }
+
+        if user_input == SeaFclFreightRateFreeDaysType.SPLIT.value:
+            detention_free_days_data = free_days.get('detention_free_days') or {}
+            detention_free_days = detention_free_days_data.get('user_input')
+
+            if not detention_free_days:
+                self._add_nested_data_error(data=detention_free_days_data, value=None,
+                                            message="Detention free days is required for split free days type.",
+                                            suggestions=None)
+
+            demurrage_free_days_data = free_days.get("demurrage_free_days") or {}
+            demurrage_free_days = demurrage_free_days_data.get("user_input")
+
+            if not demurrage_free_days:
+                self._add_nested_data_error(data=demurrage_free_days_data, value=None,
+                                            message="demurrage free days is required for split free days type.",
+                                            suggestions=None)
+            free_days = {
+                "type": {"user_input": SeaFclFreightRateFreeDaysType.SPLIT.value},
+                "total_free_days": {"user_input": None},
+            }
+
+            free_days['demurrage_free_days'] = demurrage_free_days_data
+            free_days['detention_free_days'] = detention_free_days_data
 
         row[key] = free_days
 
-    async def _validate_added_services(self, row: dict[str, Any]) -> None:
+
+    def set_added_services(self, row: dict[str, Any]) -> None:
         added_services = row.get("added_services")
 
-        row["added_services"] = added_services
+        self.added_services = added_services
 
-        return
+    def set_disabled_services(self, row: dict[str, Any]) -> None:
+        disabled_services = row.get("disabled_services") or []
+
+        haulage_services = [
+            f'origin-{ServiceType.HAULAGE_FREIGHT.value}-l1',
+            f'origin-{ServiceType.HAULAGE_FREIGHT.value}-l2',
+            f'destination-{ServiceType.HAULAGE_FREIGHT.value}-l1',
+            f'destination-{ServiceType.HAULAGE_FREIGHT.value}-l2'
+        ]
+
+        for service in self.added_services:
+            if service in haulage_services:
+                disabled_services.append(service)
+
+        self.disabled_services = disabled_services
 
     async def _validate_destination_location(self, row) -> None:
-        key_mappings = {
-            "destination_location1": [LocationFacilityType.DEPOT.value],
-            "destination_location2": [LocationFacilityType.ICD.value],
-            "destination_location3": [LocationFacilityType.SEAPORT.value],
+        location_filters_mappings = {
+            "destination_location1": {
+                "custom_filter": LocationCustomFilter.BULK_LOCATION1.value,
+            },
+            "destination_location2": {
+                "facility_type": LocationFacilityType.ICD.value,
+            },
+            "destination_location3": {
+                "facility_type": LocationFacilityType.SEAPORT.value
+            },
         }
+
         user_input_mappings = {
             "destination_location1": None,
             "destination_location2": None,
             "destination_location3": None,
         }
 
-        for key, facility_type in key_mappings.items():
+        for key, location_filter in location_filters_mappings.items():
             location_input_data = row.get(key) or {}
-
             if location_input_data.get('id') or location_input_data.get('is_auto_detected'):
                 location_data = self._clean_error_keys_data(location_input_data)
                 row[key] = location_data
@@ -220,21 +282,22 @@ class ValidateRmsCsv2:
 
             filters = {
                 "search_query": str(val),
-                "type": LocationType.FACILITY.value,
-                "facility_type": facility_type,
                 "typesense_preset": TypesenseLocationPreset.LOCATION_VALIDATION
             }
 
+            filters.update(location_filter)
+
             loc = self._search_location(filters)
             await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value,
-                                                    entity_sub_type=facility_type[0], query=val,
+                                                    entity_sub_type=key, query=val,
                                                     result=loc["main_location"])
 
             if loc["main_location"]:
                 loc["main_location"]['is_auto_detected'] = True
                 self.total_auto_detections_count += 1
                 country_ids = self._get_location_country_ids(row, location_type='origin')
-                country_id = int(loc["main_location"].get('country_id'))
+
+                country_id = loc["main_location"].get('country_id')
 
                 if country_id in country_ids:
                     self._add_row_error(row=row, key=key, value=None,
@@ -375,10 +438,16 @@ class ValidateRmsCsv2:
             return
 
     async def _validate_origin_location(self, row) -> None:
-        key_mappings = {
-            "origin_location1": [LocationFacilityType.DEPOT.value],
-            "origin_location2": [LocationFacilityType.ICD.value],
-            "origin_location3": [LocationFacilityType.SEAPORT.value],
+        location_filters_mappings = {
+            "origin_location1": {
+                "custom_filter": LocationCustomFilter.BULK_LOCATION1.value,
+            },
+            "origin_location2": {
+                "facility_type": LocationFacilityType.ICD.value,
+            },
+            "origin_location3": {
+                "facility_type": LocationFacilityType.SEAPORT.value
+            },
         }
 
         user_input_mappings = {
@@ -386,7 +455,7 @@ class ValidateRmsCsv2:
             "origin_location2": None,
             "origin_location3": None,
         }
-        for key, facility_type in key_mappings.items():
+        for key, location_filters in location_filters_mappings.items():
             location_input_data = row.get(key) or {}
 
             if location_input_data.get('id') or location_input_data.get('is_auto_detected'):
@@ -406,15 +475,14 @@ class ValidateRmsCsv2:
 
             filters = {
                 "search_query": str(val),
-                "type": LocationType.FACILITY.value,
-                "facility_type": facility_type,
                 "typesense_preset": TypesenseLocationPreset.LOCATION_VALIDATION
             }
+            filters.update(location_filters)
 
             loc = self._search_location(filters)
 
             await self._create_data_matching_result(entity_type=RmsDataMatchingResultEntityType.LOCATION.value,
-                                                    entity_sub_type=facility_type[0], query=val,
+                                                    entity_sub_type=key, query=val,
                                                     result=loc["main_location"])
 
             if loc["main_location"]:
@@ -583,16 +651,15 @@ class ValidateRmsCsv2:
             return
 
         if movement_type == SeaFclFreightRateMovementType.DIRECT.value and val:
-            self._add_row_error(row=row, key=key, value=val,
-                                message="Movement via ports should be empty in case of direct shipment.",
-                                suggestions=None)
+            row[key] = {'user_input': None}
             return
 
         filters = {
             "search_query": str(val),
             "type": LocationType.FACILITY.value,
             "facility_type": [LocationFacilityType.SEAPORT.value],
-            "typesense_preset": TypesenseLocationPreset.LOCATION_VALIDATION
+            "typesense_preset": TypesenseLocationPreset.LOCATION_VALIDATION,
+            "omit_cluster_locations": True
         }
 
         loc = self._search_location(filters)
@@ -699,16 +766,36 @@ class ValidateRmsCsv2:
             "Validity End date must be after the Validity start date.", suggestions=None)
 
     async def _validate_services(self, row: dict[str, Any]) -> None:
+
         services = self._set_added_services_default_values(row)
 
         if not services:
             return
 
-        valid_services = [s.value for s in ServiceType] + ['origin_sea_fcl_local', 'destination_sea_fcl_local']
-        for service_name, data in services.items():
-            mandatory_code_data = self.mandatory_service_charge_codes.get(service_name, [])
-            mandatory_codes = []
+        valid_services = [s.value for s in ServiceType] + [f"origin-{ServiceType.DOCUMENTS_AND_ADMIN.value}",
+                                                           f'origin-{ServiceType.PORT_AND_TERMINAL.value}',
+                                                           f'destination-{ServiceType.DOCUMENTS_AND_ADMIN.value}',
+                                                           f'destination-{ServiceType.PORT_AND_TERMINAL.value}',
+                                                           f'origin-{ServiceType.HAULAGE_FREIGHT.value}-l1',
+                                                           f'origin-{ServiceType.HAULAGE_FREIGHT.value}-l2',
+                                                           f'destination-{ServiceType.HAULAGE_FREIGHT.value}-l1',
+                                                           f'destination-{ServiceType.HAULAGE_FREIGHT.value}-l2'
+                                                           ]
 
+        for service_name, data in services.items():
+            if service_name != ServiceType.SEA_FCL_FREIGHT.value and service_name.split('-')[
+                1] == ServiceType.HAULAGE_FREIGHT.value:
+                charge_code_service_type = "-".join(service_name.split('-')[:2])
+            else:
+                charge_code_service_type = service_name
+
+            if service_name != ServiceType.SEA_FCL_FREIGHT.value and service_name.split('-')[
+                1] == ServiceType.HAULAGE_FREIGHT.value:
+                self._validate_haulage_service(row, service_name)
+
+            mandatory_code_data = self.mandatory_service_charge_codes.get(charge_code_service_type, [])
+
+            mandatory_codes = []
             if mandatory_code_data:
                 mandatory_codes = [code_item.get('mandatory_codes') for code_item in mandatory_code_data]
 
@@ -725,23 +812,18 @@ class ValidateRmsCsv2:
             for code, item in (data.get("line_items") or {}).items():
                 rate_source_type = (data.get('source', {}).get('rate_source_type') or {}).get('user_input')
 
-                is_currency = item.get('currency', {}).get('id') or self.clean_user_input(
-                    item.get('currency', {}).get('user_input'))
                 is_value = item.get('value', {}).get('user_input')
-
-                if not is_currency and not is_value and code not in mandatory_codes:
+                if not is_value and code not in mandatory_codes:
+                    self.clean_included_line_items(item)
                     continue
 
                 if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
-                    return
-
-                if service_name != ServiceType.SEA_FCL_FREIGHT.value and rate_source_type == SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value:
                     data['payment_term'] = {'user_input': None}
-                    self.validate_included_line_items(item)
+                    self.clean_included_line_items(item)
                 else:
                     await self.validate_mandatory_line_items(item)
 
-            if rate_source_type != SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
+            if rate_source_type and rate_source_type != SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value:
                 payment_term_data = data.get("payment_term")
 
                 if not payment_term_data:
@@ -766,14 +848,19 @@ class ValidateRmsCsv2:
                     data['payment_term'] = terms
                 else:
                     data['payment_term'] = {'user_input': payment_term_input}
-
         row['services'] = services
 
     @staticmethod
     def _search_location(filters) -> dict[str, Any]:
         search_dto = SearchTypeSenseLocationsRequest.model_validate({"filters": filters})
 
+        context_headers = get_context_headers()
+
+        tenant_entity_ids = int(context_headers.get("tenant_entity_id"))
+        search_dto.filters.tenant_entity_ids = [tenant_entity_ids]
+
         result = SearchTypesenseLocations(request_dto=search_dto).run()
+
         for loc in result.data:
             loc.pop("highlights", None)
 
@@ -801,7 +888,7 @@ class ValidateRmsCsv2:
                "state": state}
 
         request_dto = RmsDataMatchingResultCreate.model_validate(dto)
-        #CreateRmsDataMatchingResult.delay(request_dto.to_dict())
+        # CreateRmsDataMatchingResult.delay(request_dto.to_dict())
 
     def _validate_transportation_mode(self, row: dict[str, Any], key: str):
         mode_data = row.get(key)
@@ -906,32 +993,6 @@ class ValidateRmsCsv2:
 
             return main
 
-    async def set_mandatory_service_charge_codes(self):
-        charge_code_repo = TenantChargeCodeRepository(db_session=self.db_session)
-        response = await charge_code_repo.fetch_mandatory_service_charge_codes()
-        service_charge_code_mappings = {}
-
-        for charge_code_data in response:
-            service = charge_code_data.get('service_type')
-
-            if service == ServiceType.SEA_FCL_LOCAL.value:
-                service = f"{charge_code_data.get('applied_at')}_{ServiceType.SEA_FCL_LOCAL.value}"
-
-            code = charge_code_data.get('code')
-            code_id = charge_code_data.get('id')
-            key = f"{code}_{code_id}"
-
-            if service not in service_charge_code_mappings:
-                codes_data = {"mandatory_codes": key, "default_unit": charge_code_data.get('default_unit')}
-                service_charge_code_mappings[service] = [codes_data]
-            else:
-                service_data = service_charge_code_mappings[service]
-                codes_data = {"mandatory_codes": key, "default_unit": charge_code_data.get('default_unit')}
-                service_data.append(codes_data)
-                service_charge_code_mappings[service] = service_data
-
-        self.mandatory_service_charge_codes = service_charge_code_mappings
-
     def _set_rate_source_type(self, data, mandatory_codes):
         rate_source_data = data.get("source")
 
@@ -956,65 +1017,27 @@ class ValidateRmsCsv2:
         else:
             line_items = data.get("line_items") or {}
             is_manual_source = False
-            for charge, val in line_items.items():
 
-                is_currency = val.get('currency', {}).get('id') or self.clean_user_input(
-                    val.get('currency', {}).get('user_input'))
+            for charge, val in line_items.items():
                 is_value = val.get('value', {}).get('user_input')
 
-                if (charge in mandatory_codes and is_currency) or is_value:
+                if charge in mandatory_codes and is_value:
                     is_manual_source = True
                     break
 
             data["source"]['rate_source_type'][
                 'user_input'] = SeaFclFreightRateServiceRateSourceType.MANUAL_INPUT.value if is_manual_source else SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value
 
-    def validate_included_line_items(self, item) -> None:
-        value_data = item.get('value')
+    def clean_included_line_items(self, item) -> None:
+        currency_data = {'user_input': None}
 
-        if not value_data:
-            value_data = {'user_input': None}
-            item['value'] = value_data
+        value_data = {'user_input': None}
 
-        value_input = value_data.get('user_input')
+        unit_data = {'user_input': None}
+        item['unit'] = unit_data
+        item['currency'] = currency_data
+        item['value'] = value_data
 
-        value_input = self.clean_user_input(value_input)
-
-        if value_input:
-            value_input = self._add_nested_data_error(data=item.get('value'), value=value_input, message=
-            "Already included in freight, value must be empty.",
-                                                      suggestions=None)
-            item['value'] = value_input
-
-        currency_data = item.get('currency')
-
-        if not currency_data:
-            currency_data = {'user_input': None}
-            item['currency'] = currency_data
-
-        currency_input = currency_data.get('user_input')
-
-        currency_input = self.clean_user_input(currency_input)
-
-        if currency_input:
-            currency = self._add_nested_data_error(data=item.get('currency'), value=currency_input,
-                                                   message="Already included in freight, currency must be empty.",
-                                                   suggestions=None)
-            item['currency'] = currency
-
-        unit_data = item.get('unit')
-
-        if not unit_data:
-            unit_data = {'user_input': None}
-            item['unit'] = unit_data
-
-        unit_user_input = unit_data.get('user_input')
-        unit_user_input = self.clean_user_input(unit_user_input)
-
-        if not unit_user_input:
-            unit = self._add_nested_data_error(data=unit_data, value="", message="unit is required.",
-                                               suggestions=None)
-            item['unit'] = unit
 
     async def validate_mandatory_line_items(self, item) -> None:
         unit_data = item.get('unit')
@@ -1154,3 +1177,147 @@ class ValidateRmsCsv2:
                     services[added_service]["line_items"] = line_items
 
         return services
+
+    def set_haulage_services_leg(self, row: dict):
+        for applicability in [ChargeCodeApplicability.ORIGIN.value, ChargeCodeApplicability.DESTINATION.value]:
+            for leg in ['1', '2']:
+                location_key = f"{applicability}_location{leg}"
+                location = row.get(location_key) or {}
+
+                if location.get("user_input") or location.get("id"):
+                    self.added_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l{leg}")
+                    self.disabled_services.append(f"{applicability}-{ServiceType.HAULAGE_FREIGHT.value}-l{leg}")
+
+    def _validate_haulage_service(self, row: dict, service_name):
+        if service_name not in self.added_services:
+            return
+        keys = service_name.split('-')
+        leg = keys[2]
+        location_number = leg[-1]
+        location_key = f"{keys[0]}_location{location_number}"
+        location = row.get(location_key)
+
+        if location and (location.get('id') or location.get('user_input')):
+            return
+
+        self._add_row_error(row=row, key=location_key, value=None,
+                            message="Location is required for Haulage Freight service.",
+                            suggestions=None)
+
+    def _validate_trip_type(self, row):
+        for applicability in [ChargeCodeApplicability.ORIGIN.value, ChargeCodeApplicability.DESTINATION.value]:
+            location_leg_mappings = {
+                'city/zone': 1,
+                'ICD/ramp': 2
+            }
+
+            for leg_type, leg in location_leg_mappings.items():
+                trip_type_key = f"{applicability}_trip_type_mode{leg}"
+                trip_type_input = (row.get(trip_type_key) or {}).get("user_input") or ""
+                transportation_mode = (row.get(f"{applicability}_transportation_mode{leg}") or {}).get("user_input")
+
+                if transportation_mode == SeaFclFreightRateTransportationMode.TRAILER.value:
+
+                    if not trip_type_input:
+                        self._add_row_error(row=row, key=trip_type_key, value=None,
+                                            message=f"Trip type is required for {applicability} {leg_type} Trailer transportation mode.",
+                                            suggestions=None)
+                        continue
+
+                    trip_type = self.clean_user_input(trip_type_input)
+                    values = list(TripType._value2member_map_)
+
+                    if trip_type not in values:
+                        trip_type = FuzzyMatcher(values).get_best_match(trip_type)
+
+                    if trip_type in values:
+                        row[trip_type_key] = {"user_input": trip_type}
+                    else:
+                        self._add_row_error(row=row, key=trip_type_key, value=trip_type_input,
+                                            message=f"Trip type is invalid for {applicability} {leg_type} Trailer transportation mode.",
+                                            suggestions=None)
+                else:
+                    if trip_type_input:
+                        row[trip_type_key] = {"user_input": None}
+                        continue
+
+    async def _validate_storage_free_days(self, row, applicability: str) -> None:
+        free_days_data = row.get(f"{applicability}_storage_free_days") or {}
+
+        total_free_days_input = free_days_data.get("total_free_days", {}).get("user_input")
+
+        are_free_days_required = ((row.get(f"{applicability}_location1") or {}).get("user_input") or
+                                  (row.get(f"{applicability}_location1") or {}).get("id") or
+                                  (row.get(f"{applicability}_location2") or {}).get("id") or
+                                  (row.get(f"{applicability}_location2") or {}).get("id")
+                                  )
+
+        validated_free_days_data = {
+            "type": {"user_input": None},
+            "total_free_days": {"user_input": None}
+        }
+
+        if are_free_days_required:
+            validated_free_days_data['type'] = { "user_input": SeaFclFreightRateFreeDaysType.COMBINED.value }
+
+            if total_free_days_input and not isinstance(total_free_days_input, int):
+                self._add_nested_data_error(data = validated_free_days_data.get('total_free_days'), value = total_free_days_input, message="Total free days must be a number.", suggestions=None)
+
+            elif not total_free_days_input:
+                self._add_nested_data_error(data = validated_free_days_data.get('total_free_days'), value = total_free_days_input, message="Total free days is required.", suggestions=None)
+
+            else:
+                validated_free_days_data['total_free_days'] = { "user_input": total_free_days_input }
+        else:
+            validated_free_days_data = {
+                "type": {"user_input": None},
+                "total_free_days": {"user_input": None}
+            }
+        row[f"{applicability}_storage_free_days"] = validated_free_days_data
+
+    def validate_included_line_items(self, item) -> None:
+        value_data = item.get('value')
+
+        if not value_data:
+            value_data = {'user_input': None}
+            item['value'] = value_data
+
+        value_input = value_data.get('user_input')
+
+        value_input = self.clean_user_input(value_input)
+
+        if value_input:
+            value_input = self._add_nested_data_error(data=item.get('value'), value=value_input, message=
+            "Already included in freight, value must be empty.",
+                                                      suggestions=None)
+            item['value'] = value_input
+
+        currency_data = item.get('currency')
+
+        if not currency_data:
+            currency_data = {'user_input': None}
+            item['currency'] = currency_data
+
+        currency_input = currency_data.get('user_input')
+
+        currency_input = self.clean_user_input(currency_input)
+
+        if currency_input:
+            currency = self._add_nested_data_error(data=item.get('currency'), value=currency_input,
+                                                   message="Already included in freight, currency must be empty.",
+                                                   suggestions=None)
+            item['currency'] = currency
+
+        unit_data = item.get('unit')
+
+        if not unit_data:
+            unit_data = {'user_input': None}
+            item['unit'] = unit_data
+
+        unit_user_input = unit_data.get('user_input')
+        unit_user_input = self.clean_user_input(unit_user_input)
+
+        if not unit_user_input:
+            unit = self._add_nested_data_error(data=unit_data, value="", message="unit is required.",
+                                               suggestions=None)
+            item['unit'] = unit

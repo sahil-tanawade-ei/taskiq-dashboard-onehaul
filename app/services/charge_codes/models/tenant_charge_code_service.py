@@ -13,23 +13,29 @@ class TenantChargeCodeService(PrimaryDbBaseModel):
     id: Mapped[int] = mapped_column(primary_key=True)
     tenant_charge_code_id: Mapped[int] = mapped_column(ForeignKey("tenant_charge_codes.id"), nullable=False, index=True)
     service_type: Mapped[str] = mapped_column(String, nullable=False)
-    service_charge_type: Mapped[str] = mapped_column(String, nullable=False)
-    service_charge_tag: Mapped[str] = mapped_column(String, nullable=True)
-    is_default_service_charge: Mapped[bool] = mapped_column(Boolean, default=False)
-    is_mandatory: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    service_charge_type: Mapped[str] = mapped_column(String, nullable=True)
+    is_mandatory: Mapped[bool] = mapped_column(Boolean, default=False)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
     utility_charge_code_service_id: Mapped[int] = mapped_column(Integer, nullable=True, index=True)
-    default_currency: Mapped[str] = mapped_column(String, nullable=True)
-    transportation_mode: Mapped[str] = mapped_column(String, nullable=True)
-    applicable_at: Mapped[str] = mapped_column(String, nullable=True)
+    is_default: Mapped[bool] = mapped_column(Boolean, default=False)
+    applicability: Mapped[str] = mapped_column(String, nullable=True)
+
+    #####relationship
+
     tenant_charge_code: Mapped["TenantChargeCode"] = relationship("TenantChargeCode", back_populates="services")
 
     def __repr__(self) -> str:
         return (
-            f"<ChargeCodeService(id={self.id}, tenant_charge_code_id={self.tenant_charge_code_id}, "
-            f"service_type='{self.service_type}', service_charge_type='{self.service_charge_type}', "
-            f"service_charge_tag='{self.service_charge_tag}', "
-            f"is_default_service_charge={self.is_default_service_charge})>"
+            f"<TenantChargeCodeService("
+            f"id={self.id}, "
+            f"tenant_charge_code_id={self.tenant_charge_code_id}, "
+            f"service_type='{self.service_type}', "
+            f"service_charge_type='{self.service_charge_type}', "
+            f"is_mandatory={self.is_mandatory}, "
+            f"state='{self.state}', "
+            f"applicability='{self.applicability}', "
+            f"utility_charge_code_service_id={self.utility_charge_code_service_id}"
+            f")>"
         )
 
     @validates("state")

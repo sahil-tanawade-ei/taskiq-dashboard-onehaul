@@ -18,6 +18,8 @@ class NovuWorkflows(enum.Enum):
 class MaxPageLimit(enum.IntEnum):
     DEFAULT = 20
     SMALL = 100
+    MAX_TYPESENSE_LIMIT = 250
     MEDIUM = 500
     LARGE = 1000
     MAX = 10000
+

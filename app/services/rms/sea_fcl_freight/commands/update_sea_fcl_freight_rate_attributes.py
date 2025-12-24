@@ -78,15 +78,15 @@ class UpdateSeaFclFreightRateAttributes(AsyncBaseCommand):
         return
 
     async def _create_sea_fcl_freight_rate_services(self, freight_rate, rate_version):
-        services = ['origin_sea_fcl_local', 'destination_sea_fcl_local', 'sea_fcl_freight']
+        services = ['origin_document_and_admin',  'origin_port_and_terminal', 'destination_document_and_admin', 'destination_port_and_terminal', 'sea_fcl_freight']
 
         for service in services:
             if service == 'sea_fcl_freight':
                 service_type = service
-                applicable_at = SeaFclFreightRateServiceApplicableAt.NOT_SPECIFIED.value
+                applicability = SeaFclFreightRateServiceApplicableAt.BOTH.value
             else:
                 try:
-                    applicable_at, service_type = str(service).split('_', maxsplit=1)
+                    applicability, service_type = str(service).split('_', maxsplit=1)
                 except ValueError:
                     raise AppValidationError(f"Invalid service format: {service}")
 
@@ -94,7 +94,7 @@ class UpdateSeaFclFreightRateAttributes(AsyncBaseCommand):
                 'sea_fcl_freight_rate_id': freight_rate.id,
                 'sea_fcl_freight_rate_version_id': rate_version.id,
                 'service_type': service_type,
-                'applicable_at': applicable_at
+                'applicability': applicability
             })
 
             await CreateSeaFclFreightRateService(request_dto=service_dto, db_session=self.db_session).run()

@@ -15,6 +15,7 @@ class ClusterLocationTypes(enum.Enum):
     ICD = "icd"
     SEAPORT = "seaport"
     POSTAL_CODE = "postal_code"
+    LOCALITY = "locality"
     
 class ClusterMapping(enum.Enum):
     ACTIVE = "active"
@@ -25,13 +26,13 @@ class ClusterMapping(enum.Enum):
 class ClusterMappingSessionType(enum.Enum):
     INITIAL = "initial"
     VALIDATION = "in_validation"
-    REVIEW = "in_review"
-    IMPORT = "in_import"
+    CREATION = "creation"
     COMPLETED = "completed"
     
 class ClusterMappingSessionDataFormat(enum.Enum):
     JSON = "json"
     CSV = "csv"
+    MANUAL = "manual"
     
 class ClusterMappingSessionState(enum.Enum):
     INACTIVE = "inactive"
@@ -42,5 +43,31 @@ class ClusterMappingSessionState(enum.Enum):
 class ClusterViewMode(enum.Enum):
     VIEW = "view"
     EDIT = "edit"
+    
+class CreateClusterMethod(enum.Enum):
+    BULK = "bulk"
+    MANUAL = "manual"
+    
+class PostalCodeHeaders(enum.Enum):
+    PLACE_NAME = "place name"
+    POSTAL_CODE = "postal code"
+    CITY_NAME = "city name"
+    SUB_REGION_NAME = "district / county"
+    REGION_NAME = "state / province"
+    COUNTRY_NAME = "country"
 
+    
+class SeaportHeaders(enum.Enum):
+    PLACE_NAME = "place name"
+    UNLO_CODE = "unlo code"
+    
+class ICDHeaders(enum.Enum):
+    PLACE_NAME = "place name"
+    UNLO_CODE = "unlo code"
+
+class LocalityHeaders(enum.Enum):
+    LOCALITY_NAME = "city name"
+    SUB_REGION_NAME = "district / county"
+    REGION_NAME = "state / province"
+    COUNTRY_NAME = "country"
 

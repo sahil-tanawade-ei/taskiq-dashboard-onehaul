@@ -36,28 +36,28 @@ class UpdateLocationClusterDetails(AsyncBaseCommand):
         location_cluster = await self.location_cluster_repo.update_location_cluster(
             location_cluster_id=location_cluster_id,dto=request
         )
+        await self.location_cluster_mapping_repo.update_mapping_status(location_cluster_id, location_cluster.tenant_location_id)
+        
         location_cluster_request_dto = await self.location_repo.find_by_id(location_cluster.tenant_location_id)
         
-        location_cluster_request_dto.name = location_cluster.name if self.request_dto.name else location_cluster_request_dto.name
-        location_cluster_request_dto.display_name = location_cluster.name if self.request_dto.name else location_cluster_request_dto.display_name
-        location_cluster_request_dto.cluster_type = location_cluster.cluster_type if self.request_dto.cluster_type else location_cluster_request_dto.cluster_type
-        location_cluster_request_dto.tags = location_cluster.tags if self.request_dto.tags else location_cluster_request_dto.tags
-
-        await self.location_cluster_mapping_repo.update_mapping_status(location_cluster_id, location_cluster.tenant_location_id)
-
-        location = await self.location_repo.update_and_flush(location_cluster_request_dto)
-        
-        utility_location = await UpdateLocation(request_dto=UpdateLocationRequest(
-            id = location.utility_location_id,
-            name=location_cluster.name,
-            display_name=location_cluster.name,
-            ascii_name= location_cluster.name,
-            cluster_type= location_cluster.cluster_type,
-            tags=location_cluster.tags
-            )
-        ).run()
-        
-        location_typesense = await IndexTypeSenseLocation(utility_location.id).run()
+        if location_cluster_request_dto:
+            location_cluster_request_dto.name = location_cluster.name if self.request_dto.name else location_cluster_request_dto.name
+            location_cluster_request_dto.display_name = location_cluster.name if self.request_dto.name else location_cluster_request_dto.display_name
+            location_cluster_request_dto.cluster_type = location_cluster.cluster_type if self.request_dto.cluster_type else location_cluster_request_dto.cluster_type
+            location_cluster_request_dto.tags = location_cluster.tags if self.request_dto.tags else location_cluster_request_dto.tags
+            location = await self.location_repo.update_and_flush(location_cluster_request_dto)
+            
+            utility_location = await UpdateLocation(request_dto=UpdateLocationRequest(
+                id = location.utility_location_id,
+                name=location_cluster.name,
+                display_name=location_cluster.name,
+                ascii_name= location_cluster.name,
+                cluster_type= location_cluster.cluster_type,
+                tags=location_cluster.tags
+                )
+            ).run()
+            
+            location_typesense = await IndexTypeSenseLocation(utility_location.id).run()
         
         return UpdateLocationClusterDetailResponseDto.model_validate(location_cluster)
     

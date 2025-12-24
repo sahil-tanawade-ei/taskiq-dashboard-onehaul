@@ -102,7 +102,6 @@ class SeaFclFreightRateUpdate(BaseSchema):
     origin_main_port_id: int | None = None
     origin_trip_type_mode1: TripType | None = None
     origin_trip_type_mode2: TripType | None = None
-    # destination locations
     destination_main_port_id: int | None = None
     destination_trip_type_mode1: TripType | None = None
     destination_trip_type_mode2: TripType | None = None
@@ -120,3 +119,4 @@ class SeaFclFreightRateUpdate(BaseSchema):
 class SeaFclFreightRateUpdateState(BaseSchema):
     state: SeaFclFreightRateState
     id: int | None = None
+

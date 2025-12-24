@@ -29,6 +29,32 @@ class LocationClusterMappingRepository(BaseRepository):
         await self.db_session.flush()
         return mappings
 
+    async def bulk_update_edit_state(self, object_id: int, child_ids: list[int], edit_state: str):
+        if not child_ids:
+            return 0
+        await self.db_session.execute(
+            update(TenantLocationMapping)
+            .where(
+                TenantLocationMapping.object_id == object_id,
+                TenantLocationMapping.child_location_id.in_(child_ids)
+            )
+            .values(edit_state=edit_state)
+        )
+        await self.db_session.flush()
+        return len(child_ids)
+
+    async def get_existing_child_ids(self, object_id: int, child_ids: list[int]) -> set[int]:
+        if not child_ids:
+            return set()
+
+        q = select(TenantLocationMapping.child_location_id).where(
+            TenantLocationMapping.object_id == object_id,
+            TenantLocationMapping.child_location_id.in_(child_ids),
+        )
+
+        res = await self.execute_query(q)
+        return {int(r) for r in res if r is not None}
+
     async def update_mapping_status(self, cluster_id, location_id):
         await self.db_session.execute(
             update(TenantLocationMapping)
@@ -108,6 +134,14 @@ class LocationClusterMappingRepository(BaseRepository):
     @staticmethod
     def apply_region_id_filter(query: Select, region_id: str) -> Select:
         return query.where(or_(TenantLocation.region_id == region_id))
+
+    @staticmethod
+    def apply_sub_region_id_filter(query: Select, sub_region_id: str) -> Select:
+        return query.where(or_(TenantLocation.sub_region_id == sub_region_id))
+
+    @staticmethod
+    def apply_locality_id_filter(query: Select, locality_id: str) -> Select:
+        return query.where(or_(TenantLocation.locality_id == locality_id))
 
     @staticmethod
     def apply_cluster_id_filter(query: Select, cluster_id: int) -> Select:

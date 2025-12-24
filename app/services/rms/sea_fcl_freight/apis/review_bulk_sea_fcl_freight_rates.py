@@ -33,7 +33,7 @@ async def review_bulk_sea_fcl_freight_rates(request: Request, request_dto: Revie
 
         command = ReviewBulkSeaFclFreightRates.delay(request_dto.to_dict())
 
-        # command = await ReviewBulkSeaFclFreightRates(request_dto=request_dto, db_session=db_session).run()
+        #command = await ReviewBulkSeaFclFreightRates(request_dto=request_dto, db_session=db_session).run()
 
         return ReviewBulkSeaFclFreightRatesResponse(rate_detail_id=request_dto.rate_detail_id)
 

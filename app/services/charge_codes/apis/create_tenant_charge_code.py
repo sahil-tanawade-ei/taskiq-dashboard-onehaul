@@ -14,6 +14,7 @@ router = ChargeCodeAPIRouter()
 @router.post("/create_tenant_charge_code", response_model=CreateTenantChargeCodeResponse)
 async def create_tenant_charge_code(request: Request, request_dto: CreateTenantChargeCodeRequest):
     db_session = request.state.db_session
+    request_dto.created_by_id = request.state.user_id
 
     async with transaction(db_session):
         command = CreateTenantChargeCode(request_dto=request_dto, db_session=db_session)

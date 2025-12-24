@@ -62,6 +62,83 @@
     "method": "POST",
     "description": "Search Charge Codes using Typesense",
     "access_type": "public"
+  },
+  "charge_code_exists": {
+    "method": "GET",
+    "description": "Check if a tenant charge code exists by code",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      },
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "get_charge_code_labels": {
+    "method": "GET",
+    "description": "Fetch the labels to display on FE",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      },
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "get_tenant_charge_code": {
+    "method": "GET",
+    "description": "Fetch the Tenant Charge Code",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      },
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "update_tenant_charge_code": {
+    "method": "POST",
+    "description": "Update an existing tenant charge code",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      },
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "list_tenant_charge_code_tags": {
+    "method": "POST",
+    "description": "List Tenant Charge Code Tags",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      },
+      "admin_center": {
+        "allowed": true
+      }
+    }
+  },
+  "deactivate_tenant_charge_code": {
+    "method": "PUT",
+    "description": "Deactivate a tenant charge code",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
-

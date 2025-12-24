@@ -12,7 +12,9 @@ class DirectFilterFields(BaseSchema):
 class IndirectFilterFields(BaseSchema):
     except_ids: int | list[int] | None = None
     search_query: str | None = None
+    locality_id: int | None = None
     region_id: int | None = None
+    sub_region_id: int | None = None
     country_id: int | None = None
     type: LocationType | list[LocationType] | None = None
     facility_type: LocationFacilityType | list[LocationFacilityType] | None = None

@@ -36,6 +36,122 @@
     "method": "POST",
     "description": "Search commodities using Typesense",
     "access_type": "public"
+  },
+  "create_tenant_commodity_groups_details": {
+    "method": "POST",
+    "description": "Create Commodity Group Details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "update_tenant_commodity_groups_details": {
+    "method": "POST",
+    "description": "Update Commodity Group Details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "get_commodity_group_details": {
+    "method": "GET",
+    "description": "Retrieve Commodity Group details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "deactivate_commodity_group": {
+    "method": "PATCH",
+    "description": "Delete a commodity Group",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_commodity_groups": {
+    "method": "POST",
+    "description": "List all Commodity Groups",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_commodity_group_tags": {
+    "method": "POST",
+    "description": "List All Commodity Group Tags",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "create_tenant_commodity_group_mapping": {
+    "method": "POST",
+    "description": "Create Tenant Commodity Mapping",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_tenant_commodity_group_mapping": {
+    "method": "POST",
+    "description": "List all tenant commodity group mappings",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_tenant_commodity_group_mapping_edit": {
+    "method": "POST",
+    "description": "List all tenant commodity group mappings for edit",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "update_tenant_commodity_group_mapping": {
+    "method": "POST",
+    "description": "Update Tenant Commodity Mappings",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "get_current_commodity_group_session": {
+    "method": "GET",
+    "description": "Get current commodity group mapping session",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 

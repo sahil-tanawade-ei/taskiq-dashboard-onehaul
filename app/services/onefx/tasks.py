@@ -8,7 +8,7 @@ UpdateOnefxExchangeRates.as_task()
 SCHEDULE_TASKS = [
     {
         "command": UpdateOnefxExchangeRates,
-        "schedule": crontab(hour=3, minute=0),
+        "schedule": crontab(hour=5, minute=10),
         "args": {},
     }
 ]

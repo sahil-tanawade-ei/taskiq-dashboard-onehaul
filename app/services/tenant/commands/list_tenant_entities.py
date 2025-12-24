@@ -57,7 +57,8 @@ class ListTenantEntities(BaseCommand):
             {
                 "id": tu.id,
                 "short_name": tu.short_name,
-                "legal_name": tu.legal_name
+                "legal_name": tu.legal_name,
+                "state": tu.state
             }
             for tu in tenant_entities
         ]
