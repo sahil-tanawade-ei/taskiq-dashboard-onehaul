@@ -1,3 +1,4 @@
+from app.services.organization.models import organization_user
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
@@ -12,6 +13,7 @@ from app.services.organization.repositories.organization_persona_repository impo
 from app.services.organization.schemas.get_organization_stakeholders import (
     GetOrganizationStakeholdersResponseDto,
 )
+from app.services.organization.models.organization_user import OrganizationUser
 from app.services.organization.schemas.organization_stakeholder import OrganizationStakeholderReadSummary
 
 
@@ -27,7 +29,12 @@ class GetOrganizationStakeholders(AsyncBaseCommand):
         ).options(
             selectinload(OrganizationPersona.organization_stakeholders).selectinload(
                 OrganizationStakeholder.stakeholder
-            )
+            ),
+            selectinload(OrganizationPersona.organization_stakeholders).selectinload(
+                OrganizationStakeholder.organization_user
+            ).selectinload(
+                OrganizationUser.user
+            ),
         )
 
         result = await self.db_session.execute(query)
@@ -41,6 +48,7 @@ class GetOrganizationStakeholders(AsyncBaseCommand):
             for os in op.organization_stakeholders:
                 stakeholder_data = {
                     "id": os.id,
+                    "stakeholder_id": os.stakeholder_id,
                     "organization_persona_id": os.organization_persona_id,
                     "organization_user_id": os.organization_user_id,
                     "mapped_to": os.mapped_to,
@@ -53,6 +61,15 @@ class GetOrganizationStakeholders(AsyncBaseCommand):
                         "alternate_mobile_number": os.stakeholder.alternate_mobile_number,
                         "alternate_mobile_country_code": os.stakeholder.alternate_mobile_country_code,
                     },
+                    "organization_user": {
+                        "id": os.organization_user.user.id,
+                        "name": os.organization_user.user.name,
+                        "email": os.organization_user.user.email,
+                        "primary_mobile_number": os.organization_user.user.primary_mobile_number,
+                        "primary_mobile_country_code": os.organization_user.user.primary_mobile_country_code,
+                        "alternate_mobile_number": os.organization_user.user.alternate_mobile_number,
+                        "alternate_mobile_country_code": os.organization_user.user.alternate_mobile_country_code,
+                    } if os.organization_user else None,
                     "state": os.state,
                     "stakeholder_type": os.stakeholder_type,
                     "stakeholder_rm_ids": os.stakeholder_rm_ids,
