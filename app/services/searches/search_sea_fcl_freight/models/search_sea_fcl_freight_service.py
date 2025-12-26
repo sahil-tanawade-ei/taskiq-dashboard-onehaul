@@ -5,8 +5,8 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
-from app.services.searches.documentation_and_admin.models.search_documentation_and_admin_service import (
-    SearchDocumentationAndAdminChargesService,
+from app.services.searches.document_and_admin.models.search_document_and_admin_service import (
+    SearchDocumentAndAdminService,
 )
 from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import (
     SearchHaulageFclFreightService,
@@ -89,10 +89,10 @@ class SearchSeaFclFreightService(PrimaryDbBaseModel):
     )
 
     documentation_and_admin_services = relationship(
-        "SearchDocumentationAndAdminChargesService",
+        "SearchDocumentAndAdminService",
         primaryjoin=lambda: and_(
-            foreign(SearchDocumentationAndAdminChargesService.primary_service_id)
-            == SearchSeaFclFreightService.id, SearchDocumentationAndAdminChargesService.primary_service_type ==
+            foreign(SearchDocumentAndAdminService.primary_service_id)
+            == SearchSeaFclFreightService.id, SearchDocumentAndAdminService.primary_service_type ==
             ServiceType.SEA_FCL_FREIGHT.value,
         ),
         viewonly=True,

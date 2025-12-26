@@ -16,8 +16,8 @@ from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightServic
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
-from app.services.searches.documentation_and_admin.models.search_documentation_and_admin_service import (
-    SearchDocumentationAndAdminChargesService,
+from app.services.searches.document_and_admin.models.search_document_and_admin_service import (
+    SearchDocumentAndAdminService,
 )
 from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import (
     SearchHaulageFclFreightService,
@@ -60,7 +60,7 @@ class GetRateCard(AsyncBaseCommand):
                 .selectinload(SearchPortAndTerminalService.charges),
 
                 selectinload(SearchSeaFclFreightService.documentation_and_admin_services)
-                .selectinload(SearchDocumentationAndAdminChargesService.charges),
+                .selectinload(SearchDocumentAndAdminService.charges),
 
                 selectinload(SearchSeaFclFreightService.haulage_freight_services)
                 .selectinload(SearchHaulageFclFreightService.charges),

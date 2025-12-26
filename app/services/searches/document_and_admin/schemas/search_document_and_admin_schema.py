@@ -7,8 +7,8 @@ from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicabilit
 from app.extensions.base_schema import BaseSchema
 
 
-class SearchDocumentationAndAdminChargesServiceBase(BaseSchema):
-    """Base schema for SearchDocumentationAndAdminChargesService shared fields."""
+class SearchDocumentAndAdminServiceBase(BaseSchema):
+    """Base schema for SearchDocumentAndAdminService shared fields."""
     location_id: int | None = None
     primary_service_id: int | None = None
 
@@ -25,12 +25,12 @@ class SearchDocumentationAndAdminChargesServiceBase(BaseSchema):
     state: str | None = None
 
 
-class SearchDocumentationAndAdminChargesServiceCreate(SearchDocumentationAndAdminChargesServiceBase):
+class SearchDocumentAndAdminServiceCreate(SearchDocumentAndAdminServiceBase):
     """Schema used when creating a documentation/admin charges service."""
     pass
 
 
-class SearchDocumentationAndAdminChargesServiceUpdate(BaseSchema):
+class SearchDocumentAndAdminServiceUpdate(BaseSchema):
     """Schema used when updating a documentation/admin charges service — all fields optional."""
     location_id: int | None = None
     primary_service_id: int | None = None
@@ -47,7 +47,7 @@ class SearchDocumentationAndAdminChargesServiceUpdate(BaseSchema):
     state: str | None = None
 
 
-class SearchDocumentationAndAdminChargesServiceRead(SearchDocumentationAndAdminChargesServiceBase):
+class SearchDocumentAndAdminServiceRead(SearchDocumentAndAdminServiceBase):
     id: int
 
     created_at: datetime | None = None
