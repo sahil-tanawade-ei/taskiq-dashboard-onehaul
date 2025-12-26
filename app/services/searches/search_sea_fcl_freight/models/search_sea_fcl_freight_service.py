@@ -5,15 +5,15 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
-from app.services.searches.documentation_and_admin.models.search_documentation_and_admin_service import (
-    SearchDocumentationAndAdminChargesService,
+from app.services.searches.document_and_admin.models.search_document_and_admin_service import (
+    SearchDocumentAndAdminService,
 )
 from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import (
     SearchHaulageFclFreightService,
 )
 from app.services.searches.models.search_service_charge import SearchServicesCharge
 from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import (
-    SearchPortAndTerminalChargesService,
+    SearchPortAndTerminalService,
 )
 
 # Import the rate card model module at runtime so the mapped class is registered
@@ -77,22 +77,22 @@ class SearchSeaFclFreightService(PrimaryDbBaseModel):
     operator: Mapped['TenantOperator'] = relationship('TenantOperator', foreign_keys=[operator_id])
 
     port_and_terminal_services = relationship(
-        "SearchPortAndTerminalChargesService",
+        "SearchPortAndTerminalService",
         primaryjoin=lambda: and_(
-            foreign(SearchPortAndTerminalChargesService.primary_service_id)
+            foreign(SearchPortAndTerminalService.primary_service_id)
             == SearchSeaFclFreightService.id,
-            SearchPortAndTerminalChargesService.primary_service_type
+            SearchPortAndTerminalService.primary_service_type
             == ServiceType.SEA_FCL_FREIGHT.value,
         ),
         viewonly=True,
         uselist=True,
     )
 
-    documentation_and_admin_services = relationship(
-        "SearchDocumentationAndAdminChargesService",
+    document_and_admin_services = relationship(
+        "SearchDocumentAndAdminService",
         primaryjoin=lambda: and_(
-            foreign(SearchDocumentationAndAdminChargesService.primary_service_id)
-            == SearchSeaFclFreightService.id, SearchDocumentationAndAdminChargesService.primary_service_type ==
+            foreign(SearchDocumentAndAdminService.primary_service_id)
+            == SearchSeaFclFreightService.id, SearchDocumentAndAdminService.primary_service_type ==
             ServiceType.SEA_FCL_FREIGHT.value,
         ),
         viewonly=True,

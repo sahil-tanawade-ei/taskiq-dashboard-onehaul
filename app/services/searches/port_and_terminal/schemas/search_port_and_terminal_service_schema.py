@@ -4,12 +4,12 @@ from datetime import datetime
 
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
-from app.constants.enums.search_port_and_terminal_charges import SearchPortAndTerminalChargesState
+from app.constants.enums.search_port_and_terminal import SearchPortAndTerminalState
 from app.extensions.base_schema import BaseSchema
 
 
-class SearchPortAndTerminalChargesServiceBase(BaseSchema):
-    """Base schema for SearchPortAndTerminalChargesService shared fields."""
+class SearchPortAndTerminalServiceBase(BaseSchema):
+    """Base schema for SearchPortAndTerminalService shared fields."""
     location_id: int | None = None
     primary_service_id: int | None = None
     primary_service_type: str | None = None
@@ -26,12 +26,12 @@ class SearchPortAndTerminalChargesServiceBase(BaseSchema):
     state: str | None = None
 
 
-class SearchPortAndTerminalChargesServiceCreate(SearchPortAndTerminalChargesServiceBase):
-    state: SearchPortAndTerminalChargesState | None = SearchPortAndTerminalChargesState.ACTIVE
+class SearchPortAndTerminalServiceCreate(SearchPortAndTerminalServiceBase):
+    state: SearchPortAndTerminalState | None = SearchPortAndTerminalState.ACTIVE
 
 
-class SearchPortAndTerminalChargesServiceUpdate(BaseSchema):
-    """Schema used when updating a SearchPortAndTerminalChargesService (all fields optional)."""
+class SearchPortAndTerminalServiceUpdate(BaseSchema):
+    """Schema used when updating a SearchPortAndTerminalService (all fields optional)."""
     location_id: int | None = None
     primary_service_id: int | None = None
     primary_service_type: str | None = None
@@ -47,7 +47,7 @@ class SearchPortAndTerminalChargesServiceUpdate(BaseSchema):
     state: str | None = None
 
 
-class SearchPortAndTerminalChargesServiceRead(SearchPortAndTerminalChargesServiceBase):
+class SearchPortAndTerminalServiceRead(SearchPortAndTerminalServiceBase):
     id: int
 
     created_at: datetime | None = None
