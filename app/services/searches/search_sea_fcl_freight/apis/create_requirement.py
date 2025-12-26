@@ -35,7 +35,6 @@ async def create_search_sea_fcl_freight_requirement(request: Request,
     db_session = request.state.db_session
 
     async with transaction(db_session):
-        breakpoint()
         if not request_dto.search_id and request_dto.search_details:
             search = await _create_search(request_dto, db_session, request)
             request_dto.search_id = search.id
