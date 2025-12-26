@@ -13,6 +13,10 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
         """
         1. from request dto , get rate card id
         2. using rate card id , fetch rate card details with requirement data, search data,
+        and sea_fcl_freight_services
+        3. in sea_fcl_freight_services , load related services : port_and_terminal_services ,
+         document_and_admin_services ,haulage_freight_services
+        4. and also from all the services load charges
 
 
         """
