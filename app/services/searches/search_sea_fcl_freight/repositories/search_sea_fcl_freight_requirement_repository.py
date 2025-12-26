@@ -19,7 +19,7 @@ class SearchSeaFclFreightRequirementRepository(BaseRepository):
 
     async def create_requirement(self, payload: SearchSeaFclFreightRequirementCreate) -> SearchSeaFclFreightRequirement:
         try:
-            requirement = SearchSeaFclFreightRequirement(**payload.to_dict())
+            requirement = SearchSeaFclFreightRequirement(**payload.to_dict(mode="python"))
             await self.add_and_flush(requirement)
             return requirement
         except SQLAlchemyError as e:
