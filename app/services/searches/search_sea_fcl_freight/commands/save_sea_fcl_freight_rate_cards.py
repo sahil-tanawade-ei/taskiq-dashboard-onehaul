@@ -12,11 +12,11 @@ from app.services.rms.sea_fcl_freight.schemas.search_sea_fcl_freight_rates_schem
     SearchSeaFclFreightRatesResponse,
 )
 from app.services.searches.commands.create_search_service_charge import CreateSearchServicesCharge
-from app.services.searches.documentation_and_admin.commands.create_service import (
-    CreateSearchDocumentationAndAdminChargesService,
+from app.services.searches.document_and_admin.commands.create_service import (
+    CreateSearchDocumentAndAdminService,
 )
-from app.services.searches.documentation_and_admin.schemas.create_search_documentation_and_admin_schema import (
-    CreateSearchDocumentationAndAdminChargesServiceRequest,
+from app.services.searches.document_and_admin.schemas.create_search_document_and_admin_schema import (
+    CreateSearchDocumentAndAdminServiceRequest,
 )
 from app.services.searches.haulage_fcl_freight.commands.create_service import (
     CreateSearchHaulageFreightService,
@@ -180,8 +180,8 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
 
         }
 
-        dto = CreateSearchDocumentationAndAdminChargesServiceRequest(**dto)
-        response = await  CreateSearchDocumentationAndAdminChargesService(request_dto=dto,
+        dto = CreateSearchDocumentAndAdminServiceRequest(**dto)
+        response = await  CreateSearchDocumentAndAdminService(request_dto=dto,
                                                                           db_session=self.db_session).run()
 
         service_sort_key = f"{service.applicability}-{ServiceType.DOCUMENTS_AND_ADMIN.value}"

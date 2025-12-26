@@ -10,4 +10,12 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
         super().__init__(db_session=db_session, request_dto=request_dto)
 
     async def execute(self) -> CreateSeaFclFreightCheckoutResponse:
+        """
+        1. from request dto , get rate card id
+        2. using rate card id , fetch rate card details with requirement data, search data,
+
+
+        """
+
+
         pass

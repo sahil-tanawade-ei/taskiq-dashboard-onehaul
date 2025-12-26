@@ -13,8 +13,8 @@ if TYPE_CHECKING:
     from app.services.locations.models.tenant_location import TenantLocation
 
 
-class SearchDocumentationAndAdminChargesService(PrimaryDbBaseModel):
-    __tablename__ = 'search_documentation_and_admin_charges_services'
+class SearchDocumentAndAdminService(PrimaryDbBaseModel):
+    __tablename__ = 'search_document_and_admin_services'
 
     ##indexes
 
@@ -56,7 +56,7 @@ class SearchDocumentationAndAdminChargesService(PrimaryDbBaseModel):
         "SearchServicesCharge",
         primaryjoin=lambda: and_(
             foreign(SearchServicesCharge.service_id)
-            == SearchDocumentationAndAdminChargesService.id,
+            == SearchDocumentAndAdminService.id,
             SearchServicesCharge.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value,
         ),
         viewonly=True,
@@ -66,7 +66,7 @@ class SearchDocumentationAndAdminChargesService(PrimaryDbBaseModel):
 
     def __repr__(self) -> str:
         return (
-            f"<SearchDocumentationAndAdminChargesService(id={self.id}, location_id={self.location_id}, "
+            f"<SearchDocumentAndAdminService(id={self.id}, location_id={self.location_id}, "
             f"primary_service_id={self.primary_service_id}, total_amount={self.total_amount})>, "
         )
 
