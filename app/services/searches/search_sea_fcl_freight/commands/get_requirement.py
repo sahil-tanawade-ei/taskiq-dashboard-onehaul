@@ -24,6 +24,8 @@ class GetRequirement(AsyncBaseCommand):
             .options(
                 selectinload(SearchSeaFclFreightRequirement.origin_location),
                 selectinload(SearchSeaFclFreightRequirement.destination_location),
+                selectinload(SearchSeaFclFreightRequirement.destination_leg1_location),
+                selectinload(SearchSeaFclFreightRequirement.origin_leg1_location),
                 selectinload(SearchSeaFclFreightRequirement.origin_main_port),
                 selectinload(SearchSeaFclFreightRequirement.destination_main_port),
                 selectinload(SearchSeaFclFreightRequirement.search).options(
@@ -38,9 +40,7 @@ class GetRequirement(AsyncBaseCommand):
             .where(SearchSeaFclFreightRequirement.id == self.request_dto.requirement_id)
         )
 
-        result = await self.fcl_freight_requirement_repo.execute_query(query)
-
-        result = result[0] if result else None
+        result = await self.fcl_freight_requirement_repo.execute_query(query, single_result=True)
 
         if not result:
             return {}

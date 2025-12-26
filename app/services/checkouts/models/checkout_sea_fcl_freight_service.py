@@ -1,11 +1,13 @@
-from sqlalchemy import ForeignKey, String, Float, Integer, Boolean, Sequence
+from sqlalchemy import ForeignKey, String, Float, Integer, Boolean, Sequence, and_
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
+from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import CheckoutSeaFclFreightState
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
+from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
 
 
 class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
@@ -46,6 +48,14 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     operator = relationship("TenantOperator", lazy="selectin")
     commodity = relationship("TenantCommodity", lazy="selectin")
     service_provider = relationship("Organization", lazy="selectin")
+
+    charges = relationship(
+        "CheckoutServiceCharge",
+        primaryjoin=lambda: and_(
+            foreign(CheckoutServiceCharge.service_id) == CheckoutSeaFclFreightService.id,
+            CheckoutServiceCharge.service_type == ServiceType.SEA_FCL_FREIGHT.value,
+        ), lazy="selectin", uselist=True
+    )
 
     # =============================== Validations =============================== #
 

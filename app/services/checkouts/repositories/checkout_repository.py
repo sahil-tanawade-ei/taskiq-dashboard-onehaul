@@ -1,9 +1,20 @@
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.checkouts.models.checkout import Checkout
+from app.services.checkouts.schemas.checkout import CheckoutCreate, CheckoutRead
 
 
 class CheckoutRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
         super().__init__(db_session, model=Checkout)
+
+    async def create(self, create_dto: CheckoutCreate) -> CheckoutRead:
+        try:
+            checkout = Checkout(**create_dto.to_dict(mode='python'))
+            checkout = await self.add_and_flush(checkout)
+            return CheckoutRead.model_validate(checkout)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(details={"error": str(e)}) from e
