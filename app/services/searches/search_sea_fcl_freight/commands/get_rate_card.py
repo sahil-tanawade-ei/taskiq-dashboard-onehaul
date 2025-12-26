@@ -26,7 +26,7 @@ from app.services.searches.models.search_service_charge import SearchServicesCha
 from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import (
     SearchPortAndTerminalService,
 )
-from app.services.searches.search_sea_fcl_freight.helpers.sort_keys import _service_rates_name_key
+from app.services.searches.search_sea_fcl_freight.helpers.routes_builder import _service_rates_name_key
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import (
     SearchSeaFclFreightService,
 )

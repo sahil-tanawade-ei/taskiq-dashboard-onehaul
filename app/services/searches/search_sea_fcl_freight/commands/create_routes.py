@@ -23,7 +23,7 @@ class CreateSearchSeaFclFreightRoutes(AsyncBaseCommand):
         self.repo = SearchSeaFclFreightRouteRepository(db_session=db_session)
 
     async def execute(self) -> CreateSeaFclFreightRoutesResponse:
-        create_dto = SearchSeaFclFreightRoutesCreate(**self.request_dto.to_dict())
+        create_dto = SearchSeaFclFreightRoutesCreate.model_validate(self.request_dto)
 
         route = await self.repo.create(create_dto)
 
