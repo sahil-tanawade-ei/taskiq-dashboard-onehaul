@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, String, Float, Integer, Boolean
+from sqlalchemy import ForeignKey, String, Float, Integer, Boolean, Sequence
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
@@ -12,7 +12,6 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     __tablename__ = "checkout_sea_fcl_freight_services"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-
     checkout_id: Mapped[int] = mapped_column(ForeignKey("checkouts.id"), nullable=False, index=True)
     container_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
     container_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -26,6 +25,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     origin_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     destination_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    cargo_weight: Mapped[float | None] = mapped_column(Float, nullable=False, default=0.0)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     # ============================= Representation ============================= #
