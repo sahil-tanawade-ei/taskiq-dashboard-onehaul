@@ -11,16 +11,13 @@ from app.services.searches.search_sea_fcl_freight.schemas.create_search_sea_fcl_
 )
 
 
-class CreateSearchSeaFclFreightOneAssistCommand(AsyncBaseCommand):
+class CreateSearchSeaFclFreightOneAssist(AsyncBaseCommand):
     def __init__(
-        self,
-        request: Request,
-        request_dto: CreateSearchSeaFclFreightOneAssistRequest,
-        db_session: AsyncSession,
+            self, request_dto: CreateSearchSeaFclFreightOneAssistRequest,
+            db_session: AsyncSession,
     ):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
-        self.current_tenant = request.state.current_tenant
         self.one_assist_repo = SearchSeaFclFreightOneAssistRepository(db_session=db_session)
 
     async def execute(self) -> CreateSearchSeaFclFreightOneAssistResponse:
