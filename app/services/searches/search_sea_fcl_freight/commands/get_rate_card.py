@@ -9,7 +9,7 @@ from utility_app.services.locations.schemas.list_locations import (
 from app.constants.enums.search_documention_and_admin_charges import (
     SearchDocumentationAndAdminChargesState,
 )
-from app.constants.enums.search_enums import SearchServicesChargesState
+from app.constants.enums.searches_enums import SearchServicesChargesState
 from app.constants.enums.search_haulage_fcl_freight import SearchHaulageFclFreightState
 from app.constants.enums.search_port_and_terminal import SearchPortAndTerminalState
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightServiceState
