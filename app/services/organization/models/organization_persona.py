@@ -19,6 +19,7 @@ class OrganizationPersona(PrimaryDbBaseModel):
     display_id: Mapped[str] = mapped_column(String, nullable=False, index=True, unique=True)
     kyc_state: Mapped[str] = mapped_column(String, default=OrganizationKycState.PENDING.value, nullable=False, index=True)
     activation_state: Mapped[str] = mapped_column(String, default=OrganizationActivationState.PENDING.value, nullable=False, index=True)
+    added_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
 
     organization: Mapped["Organization"] = relationship("Organization", back_populates="organization_personas")
     tenant_entity: Mapped["TenantEntity | None"] = relationship("TenantEntity", foreign_keys=[tenant_entity_id])

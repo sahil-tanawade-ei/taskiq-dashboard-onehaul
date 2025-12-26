@@ -1,19 +1,30 @@
+from datetime import datetime
+from typing import Any
+
 from app.services.organization.schemas.update_organization_persona import UpdateOrganizationPersonaRequestDto
 from sqlalchemy.future import select
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import or_, and_, cast, Date
 
 import random
 
-from app.constants.enums.organization_enums import OrganizationPersonaType
+from app.constants.enums.organization_enums import (
+    OrganizationPersonaType,
+    OrganizationKycState,
+    OrganizationActivationState,
+)
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.organization.models.organization_persona import OrganizationPersona
+from app.services.organization.models.organization import Organization
+from app.services.organization.models.organization_stakeholder import OrganizationStakeholder
 from app.services.organization.schemas.organization_persona import (
     OrganizationPersonaRead,
 )
 from app.services.organization.schemas.create_organization_persona import OrganizationPersonaCreate
 from sqlalchemy.sql.selectable import Select
-from sqlalchemy import or_
+from app.constants.enums.organization_enums import OrganizationStakeholderType
+
 
 class OrganizationPersonaRepository(BaseRepository):
     def __init__(self, db_session):
@@ -57,6 +68,73 @@ class OrganizationPersonaRepository(BaseRepository):
         query = query.where(
             or_(
                 OrganizationPersona.business_name.ilike(search_term),
+                OrganizationPersona.display_id.ilike(search_term),
+                Organization.legal_name.ilike(search_term),
             )
         )
         return query
+
+    @staticmethod # For now we consider sales agent as account owner
+    def apply_account_owner_filter(query: Select, account_owner: int | list[int]) -> Select:
+        """Filter by stakeholder (sales agent) user_id"""
+        if not account_owner:
+            return query
+        
+        owner_ids = [account_owner] if isinstance(account_owner, int) else account_owner
+        query = query.join(OrganizationPersona.organization_stakeholders)
+        return query.where(
+            and_(
+                OrganizationStakeholder.stakeholder_id.in_(owner_ids),
+                OrganizationStakeholder.stakeholder_type == OrganizationStakeholderType.SALES_AGENT.value,
+            )
+        ).distinct()
+
+    @staticmethod
+    def apply_registered_country_id_filter(query: Select, registered_country_id: int) -> Select:
+        """Filter by registered country id"""
+        if not registered_country_id:
+            return query
+        
+        query = query.join(OrganizationPersona.organization)
+        return query.where(Organization.country_id == registered_country_id)
+
+    @staticmethod
+    def apply_addition_overlap_filter(query: Select, addition_overlap: Any) -> Select:
+        if hasattr(addition_overlap, 'addition_start_date'):
+            start_date = addition_overlap.addition_start_date
+            end_date = addition_overlap.addition_end_date
+        else:
+            start_date = addition_overlap["addition_start_date"]
+            end_date = addition_overlap["addition_end_date"]
+
+        if isinstance(start_date, str):
+            start_date = datetime.fromisoformat(start_date)
+        if isinstance(end_date, str):
+            end_date = datetime.fromisoformat(end_date)
+
+        overlap_condition = and_(
+            cast(OrganizationPersona.created_at, Date) <= end_date.date(),
+            cast(OrganizationPersona.created_at, Date) >= start_date.date()
+        )
+        return query.where(overlap_condition)
+
+    @staticmethod
+    def apply_updating_overlap_filter(query: Select, updating_overlap: Any) -> Select:
+        if hasattr(updating_overlap, 'updating_start_date'):
+            start_date = updating_overlap.updating_start_date
+            end_date = updating_overlap.updating_end_date
+        else:
+            start_date = updating_overlap["updating_start_date"]
+            end_date = updating_overlap["updating_end_date"]
+
+        if isinstance(start_date, str):
+            start_date = datetime.fromisoformat(start_date)
+        if isinstance(end_date, str):
+            end_date = datetime.fromisoformat(end_date)
+
+        overlap_condition = and_(
+            cast(OrganizationPersona.updated_at, Date) <= end_date.date(),
+            cast(OrganizationPersona.updated_at, Date) >= start_date.date()
+        )
+        return query.where(overlap_condition)
+
