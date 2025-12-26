@@ -1,0 +1,52 @@
+import enum
+
+
+class CheckoutType(enum.Enum):
+    SINGLE = "single"
+    MULTI = "multi"
+
+
+class CheckoutSourceType(enum.Enum):
+    SEARCH = "search"
+    CONTRACT = "contract"
+
+
+class CheckoutState(enum.Enum):
+    ACTIVE = "active"
+    EXPIRED = "expired"
+    INACTIVE = "inactive"
+
+
+class CheckoutSeaFclFreightState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class CheckoutHaulageFclFreightServiceState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class CheckoutDocumentAndAdminServiceState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class CheckoutPortAndTerminalServiceState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class CheckoutServiceChargeState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class CheckoutRouteState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+
+class CheckoutRouteServiceScope(enum.Enum):
+    ROUTE = "route"
+    POINT = "point"
