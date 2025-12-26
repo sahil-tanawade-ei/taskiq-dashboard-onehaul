@@ -79,3 +79,9 @@ class TenantEntityRepository(BaseRepository):
             return TenantEntityRead.model_validate(entity)
         except SQLAlchemyError as e:
             raise AppDatabaseError("Failed to update tenant entity") from e
+
+    async def find_all_entities(self):
+        result = await self.db_session.execute(
+            select(TenantEntity)
+        )
+        return result.scalars().all()
