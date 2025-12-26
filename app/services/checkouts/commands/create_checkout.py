@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
 from utility_app.constants.enums.global_enums import ServiceType
 from app.core.error_handler import AppValidationError
@@ -13,8 +14,9 @@ from app.services.checkouts.commands.create_sea_fcl_freight_checkout import (
 
 
 class CreateCheckout(AsyncBaseCommand):
-    def __init__(self, db_session: AsyncSession, request_dto: CreateCheckoutRequest):
+    def __init__(self, request: Request, db_session: AsyncSession, request_dto: CreateCheckoutRequest):
         super().__init__(db_session=db_session, request_dto=request_dto)
+        self.request = request
 
     async def execute(self) -> CreateCheckoutResponse:
         command = self._resolve_checkout_command()
@@ -35,4 +37,4 @@ class CreateCheckout(AsyncBaseCommand):
                 }
             )
 
-        return command_cls(self.db_session, self.request_dto)
+        return command_cls(db_session=self.db_session, request_dto=self.request_dto, request=self.request)
