@@ -35,9 +35,9 @@ async def create_search_sea_fcl_freight_requirement(request: Request,
     db_session = request.state.db_session
 
     async with transaction(db_session):
+        breakpoint()
         if not request_dto.search_id and request_dto.search_details:
-            request_dto.created_by_user_id = request.state.user_id
-            search = await _create_search(request_dto, db_session)
+            search = await _create_search(request_dto, db_session, request)
             request_dto.search_id = search.id
 
         requirement_dto = CreateSearchSeaFclFreightRequirementRequest.model_validate(request_dto)
@@ -72,8 +72,10 @@ async def _create_rate_cards(requirement_read, db_session):
         await save_rate_cards(requirement_read, rates.rates, search_routes_plans, db_session)
 
 
-async def _create_search(request_dto, db_session):
+async def _create_search(request_dto, db_session, request):
+
     dto = CreateSearchRequest.model_validate(request_dto.search_details)
+    dto.created_by_user_id = request.state.user_id
     return await CreateSearch(request_dto=dto, db_session=db_session).run()
 
 
