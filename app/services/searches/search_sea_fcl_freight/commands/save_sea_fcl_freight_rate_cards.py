@@ -43,10 +43,8 @@ from app.services.searches.search_sea_fcl_freight.commands.create_service import
 from app.services.searches.search_sea_fcl_freight.helpers.fetch_exchange_rates import (
     fetch_exchange_rates,
 )
-from app.services.searches.search_sea_fcl_freight.helpers.sort_keys import (
-    _sort_services,
-    build_services_for_route,
-)
+from app.services.searches.search_sea_fcl_freight.helpers.routes_builder import build_routes_and_point_services
+
 from app.services.searches.search_sea_fcl_freight.schemas.create_sea_fcl_freight_routes_schema import (
     CreateSeaFclFreightRoutesRequest,
 )
@@ -152,7 +150,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         dto = CreateSearchPortAndTerminalServiceRequest(**dto)
 
         response = await CreateSearchPortAndTerminalService(request_dto=dto,
-                                                                   db_session=self.db_session).run()
+                                                            db_session=self.db_session).run()
         service_sort_key = f"{service.applicability}-{ServiceType.PORT_AND_TERMINAL.value}"
 
         self.routes_service_mappings.append({"id": response.id, "service_sort_key": service_sort_key})
@@ -180,7 +178,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
 
         dto = CreateSearchDocumentAndAdminServiceRequest(**dto)
         response = await  CreateSearchDocumentAndAdminService(request_dto=dto,
-                                                                          db_session=self.db_session).run()
+                                                              db_session=self.db_session).run()
 
         service_sort_key = f"{service.applicability}-{ServiceType.DOCUMENTS_AND_ADMIN.value}"
 
@@ -292,32 +290,64 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             await CreateSearchServicesCharge(request_dto=dto, db_session=self.db_session).run()
 
     async def create_route(self, services):
-        data = _sort_services(services)
-
         priority_1_plan = next(
             (plan for plan in self.request_dto.search_routes_plans.routes_plans if plan["priority"] == 1),
             None
         )
-        services_mappings = build_services_for_route(priority_1_plan["route"])
-        for route_service in services_mappings:
+        services_mappings = build_routes_and_point_services(priority_1_plan)
+        routes_services = services_mappings['routes']
+
+        point_sequence_mappings = {
+
+        }
+        for route_service in routes_services:
             selected_service = next(
                 (s for s in self.routes_service_mappings if
                  s.get('service_sort_key') == route_service.get('service_sort_key')),
                 None
             )
-            point_service = [e.value for e in PointServices]
+
             dto = {
                 "rate_card_id": self.rate_card_id,
-                "origin_location_id": route_service.get("from_point"),
-                "destination_location_id": route_service.get("to_point"),
+                "origin_location_id": route_service.get("from_location_id"),
+                "destination_location_id": route_service.get("to_location_id"),
                 "service_type": route_service.get("service_type"),
-                "is_point_service": True if route_service.get("service_type") in point_service else False,
+                "is_point_service": True if route_service.get("service_type") in route_service else False,
                 "sequence": route_service.get("sequence"),
+                "applicability": route_service.get('applicability')
+            }
+            if selected_service:
+                dto["service_id"] = selected_service.get("id")
+                dto["destination_location_id"] = None if dto["is_point_service"] else dto.get("destination_location_id")
+
+            try:
+                dto = CreateSeaFclFreightRoutesRequest(**dto)
+            except Exception:
+                pass
+            point_sequence_mappings[route_service["from_point"]] = route_service["sequence"]
+            await CreateSearchSeaFclFreightRoutes(request_dto=dto, db_session=self.db_session).run()
+
+        point_services = services_mappings['point_services']
+
+        for point_service in point_services:
+            selected_service = next(
+                (s for s in self.routes_service_mappings if
+                 s.get('service_sort_key') == point_service.get('service_sort_key')),
+                None
+            )
+
+            dto = {
+                "rate_card_id": self.rate_card_id,
+                "origin_location_id": point_service.get("location_id"),
+                "service_type": point_service.get("service_type"),
+                "is_point_service": True,
+                "applicability": point_service.get('applicability'),
+                "sequence": point_sequence_mappings.get(point_service["point"])
             }
 
             if selected_service:
                 dto["service_id"] = selected_service.get("id")
-                dto["destination_location_id"] = None if dto["is_point_service"] else dto.get("destination_location_id")
+
             try:
                 dto = CreateSeaFclFreightRoutesRequest(**dto)
             except Exception:
