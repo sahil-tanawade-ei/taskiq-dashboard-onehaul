@@ -88,7 +88,7 @@ class SearchSeaFclFreightService(PrimaryDbBaseModel):
         uselist=True,
     )
 
-    documentation_and_admin_services = relationship(
+    document_and_admin_services = relationship(
         "SearchDocumentAndAdminService",
         primaryjoin=lambda: and_(
             foreign(SearchDocumentAndAdminService.primary_service_id)
