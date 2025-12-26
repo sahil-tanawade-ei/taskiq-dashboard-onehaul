@@ -70,6 +70,7 @@ class TenantLocationReadSummary(TenantLocationIdSchema):
     type: LocationType
     country_code: str | None = None
     facility_type: LocationFacilityType | None = None
+    unlo_code: str | None = None
 
     # country_flag: str = "https://cdn.onehaul.io/statics/countries/ind.svg"
 
