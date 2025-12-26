@@ -9,6 +9,7 @@ from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
 from app.services.operators.schemas.tenant_operator import TenantOperatorRead
+from app.services.searches.search_sea_fcl_freight.helpers.routes_builder import set_routes_response
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_rate_cards import (
     SearchSeaFclFreightRateCard,
 )
@@ -25,7 +26,7 @@ from app.services.searches.search_sea_fcl_freight.schemas.list_rate_cards_schema
     ListRateCardsResponseObject,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
-    SearchSeaFclFreightRoutesSummary,
+    SearchSeaFclFreightRoutesSummary, SearchSeaFclFreightRoutesRead,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import (
     SearchSeaFclFreightServiceSummary,
@@ -135,16 +136,9 @@ class ListRateCards(AsyncBaseCommand):
         return services
 
     def _fetch_all_routes_details(self, card, location_id_mappings):
-        route_details_list = []
-        for route in card.routes:
-            origin_location = location_id_mappings.get(route.origin_location_id)
-            destination_location = location_id_mappings.get(route.destination_location_id)
 
-            dto = route.to_dict()
-            dto['origin_location'] = origin_location
-            dto['destination_location'] = destination_location
-            dto['rate_card_id'] = card.id
+        routes = [SearchSeaFclFreightRoutesRead(**route.to_dict()) for route in card.routes]
 
-            route_response_dto = SearchSeaFclFreightRoutesSummary(**dto)
-            route_details_list.append(route_response_dto)
-        return route_details_list
+        response = set_routes_response(routes, location_id_mappings)
+        return response
+
