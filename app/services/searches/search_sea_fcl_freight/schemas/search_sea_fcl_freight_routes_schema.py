@@ -1,3 +1,4 @@
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightRouteState
@@ -13,6 +14,7 @@ class SearchSeaFclFreightRoutesBaseSchema(BaseSchema):
     service_type: ServiceType
     sequence: int
     is_point_service: bool | None = False
+    applicability: ChargeCodeApplicability | None = None
 
 
 class SearchSeaFclFreightRoutesCreate(SearchSeaFclFreightRoutesBaseSchema):
@@ -32,5 +34,8 @@ class SearchSeaFclFreightRoutesRead(SearchSeaFclFreightRoutesBaseSchema):
 class SearchSeaFclFreightRoutesSummary(SearchSeaFclFreightRoutesBaseSchema):
     origin_location: TenantLocationRead
     destination_location: TenantLocationRead | None = None
-    display_services: list[ServiceType] | None = None
+    service_type: ServiceType
     is_rate_added: bool | None = False
+    applicability: ChargeCodeApplicability | None = None
+    destination_services: list[ServiceType] | None = []
+    origin_services: list[ServiceType] | None = []
