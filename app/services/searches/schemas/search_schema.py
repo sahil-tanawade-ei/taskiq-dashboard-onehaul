@@ -17,7 +17,7 @@ class BaseSearch(BaseSchema):
     services: list[ServiceType] | None = None
     search_type: str | None = None
     expired_at: datetime | None = None
-    created_by_user_id: int
+    created_by_user_id: int | None = None
 
 
 class SearchCreate(BaseSearch):
