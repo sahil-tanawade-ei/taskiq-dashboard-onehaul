@@ -1,3 +1,4 @@
+from app.services.organization.schemas.update_organization_persona import UpdateOrganizationPersonaRequestDto
 from sqlalchemy.future import select
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -25,6 +26,18 @@ class OrganizationPersonaRepository(BaseRepository):
             return OrganizationPersonaRead.model_validate(organization_persona)
         except SQLAlchemyError as e:
             raise AppDatabaseError(message="Failed to create organization persona", details={"error": str(e)})
+
+    async def update_organization_persona(self, update_dto: UpdateOrganizationPersonaRequestDto) -> OrganizationPersonaRead:
+        try:
+            persona = await self.find_by_id(update_dto.id)
+            if not persona:
+                raise AppDatabaseError(message=f"Organization persona with id {update_dto.id} not found", details={})
+            for key, value in update_dto.to_dict(exclude_unset=True, exclude={"id"}).items():
+                setattr(persona, key, value)
+            await self.db_session.flush()
+            return OrganizationPersonaRead.model_validate(persona)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(message="Failed to update organization persona", details={"error": str(e)})
 
     async def generate_display_id(self, persona_type: OrganizationPersonaType) -> str:
         persona_prefix = "B" if persona_type == OrganizationPersonaType.BUYER else "S"

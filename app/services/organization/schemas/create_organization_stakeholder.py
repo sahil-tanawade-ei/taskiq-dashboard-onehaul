@@ -9,8 +9,8 @@ class BaseOrganizationStakeholderCreate(BaseSchema):
     stakeholder_id: int
     stakeholder_type: str
     stakeholder_rm_ids: list[int] | None = None
-    functional_mapping_id: int | None = None
-    service_type: str | None = None
+    functional_mapping_id: int
+    service_type: str
     state: str = OrganizationStakeholderState.ACTIVE.value
 
 
