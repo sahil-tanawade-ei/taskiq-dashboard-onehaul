@@ -21,14 +21,6 @@ from app.services.organization.schemas.organization_user import OrganizationUser
 
 
 class ValidateOrganizationUniqueness(AsyncBaseCommand):
-    """
-    Validations (in order):
-    1) Organization uniqueness (tax_number + country_id) -> HTTP 200 response (organisation will be linked to the Entity)
-    2) Persona already exists for org + persona_type -> HTTP 200 response (will be linked to the Entity)
-    3) Customer entity existence (OrganizationPersona with tenant_entity_id) -> HTTP 200 response (will be linked to the Entity)
-    4) Organization user association (added_by_user already tagged on same customer entity) -> HTTP 200 response (user will be tagged)
-    """
-
     def __init__(
         self,
         request_dto: ValidateOrganizationUniquenessRequestDto,
@@ -50,15 +42,23 @@ class ValidateOrganizationUniqueness(AsyncBaseCommand):
         org_result = await self.db_session.execute(org_query)
         organization = org_result.scalar_one_or_none()
         if organization is None:
-            message = "Country of Registration and Tax Number is unique"
+            message = "Country of Registration and Tax Number is unique."
+            description = "Country of Registration and Tax Number is unique."
             return ValidateOrganizationUniquenessResponseDto(
                     is_valid=True, 
                     message=message, 
                     existing_organization=None,
-                    existing_organization_persona=None,
+                    # existing_organization_persona=None,
                     existing_organization_user=None,
                     action=OrganizationAction.CREATE_ORGANIZATION.value,
                 )
+
+        # Get tenant entity summary
+        tenant_entity_query = select(TenantEntity).where(TenantEntity.id == self.tenant_entity_id)
+        tenant_entity_result = await self.db_session.execute(tenant_entity_query)
+        tenant_entity = tenant_entity_result.scalar_one_or_none()
+        tenant_entity_summary = TenantEntityReadSummary.model_validate(tenant_entity).to_dict()
+
         # Get organization summary
         organization_country_query = select(TenantLocation).where(TenantLocation.id == organization.country_id)
         organization_country_result = await self.db_session.execute(organization_country_query)
@@ -68,6 +68,7 @@ class ValidateOrganizationUniqueness(AsyncBaseCommand):
             "legal_name": organization.legal_name,
             "trade_name": organization.trade_name,
             "tax_number": organization.tax_number,
+            "tenant_entity": tenant_entity_summary,
             "country_details": {
                 "id": organization_country.id,
                 "name": organization_country.name,
@@ -85,31 +86,29 @@ class ValidateOrganizationUniqueness(AsyncBaseCommand):
         persona_result = await self.db_session.execute(persona_query)
         persona = persona_result.scalar_one_or_none()
         if persona is None:
-            message = "Organisation exists in another Entity, will be linked to the new Entity"
+            message = "Organisation exists in another Entity, will be linked to the new Entity."
+            description = "An organisation with the same details already exists as a customer in {tenant_entity_summary.short_name}. Details from the same have been fetched and will be linked to this entity. To enter different details make edits to Country and tax no. "
             return ValidateOrganizationUniquenessResponseDto(
-                    is_valid=False, message=message, 
+                    is_valid=True, 
+                    message=message, 
+                    description=description,
                     existing_organization=organization_summary,
-                    existing_organization_persona=None,
+                    # existing_organization_persona=None,
                     existing_organization_user=None,
                     action=OrganizationAction.CREATE_ORGANIZATION_PERSONA.value,
                 )
 
-        tenant_entity_query = select(TenantEntity).where(TenantEntity.id == self.tenant_entity_id)
-        tenant_entity_result = await self.db_session.execute(tenant_entity_query)
-        tenant_entity = tenant_entity_result.scalar_one_or_none()
-        tenant_entity_summary = TenantEntityReadSummary.model_validate(tenant_entity).to_dict()
-        persona_summary = {
-            "id": persona.id,
-            "organization_id": persona.organization_id,
-            "persona_type": persona.persona_type,
-            "tenant_entity": tenant_entity_summary,
-            "organization": organization_summary,
-            "business_name": persona.business_name,
-            "business_type": persona.business_type,
-            "state": persona.state
-        }
-        organization_persona_summary = OrganizationPersonaReadSummary.model_validate(persona_summary).to_dict()
-        message = "Customer Already Added"
+        # persona_summary = {
+        #     "id": persona.id,
+        #     "organization_id": persona.organization_id,
+        #     "persona_type": persona.persona_type,
+        #     "tenant_entity": tenant_entity_summary,
+        #     "organization": organization_summary,
+        #     "business_name": persona.business_name,
+        #     "business_type": persona.business_type,
+        #     "state": persona.state
+        # }
+        # organization_persona_summary = OrganizationPersonaReadSummary.model_validate(persona_summary).to_dict()
 
         # 4) Organization user association check
         user_assoc_query = select(OrganizationUser).where(
@@ -121,12 +120,14 @@ class ValidateOrganizationUniqueness(AsyncBaseCommand):
         user_association = user_assoc_result.scalar_one_or_none()
 
         if user_association is None:
-            message = "Organisation exists in another Entity, will be linked"
+            message = "Customer already added."
+            description = "A customer with the same Country of Registration and Tax Number already exists in CRM and cannot be added again. To proceed, please contact Sales Admin to be added as a stakeholder, or edit details to add a different Customer"
             return ValidateOrganizationUniquenessResponseDto(
                 is_valid=False, 
                 message=message,
+                description=description,
                 existing_organization=organization_summary,
-                existing_organization_persona=organization_persona_summary,
+                # existing_organization_persona=organization_persona_summary,
                 existing_organization_user=None,
                 action=OrganizationAction.CREATE_ORGANIZATION_USER.value,
             )
@@ -137,13 +138,15 @@ class ValidateOrganizationUniqueness(AsyncBaseCommand):
         organization_user_read_summary = OrganizationUserReadSummary.model_validate(organization_user).to_dict()
 
         if user_association is not None:
-            message = "User is already tagged as an organization user, will be tagged"
-            organization_persona_summary = OrganizationPersonaReadSummary.model_validate(persona_summary).to_dict()
+            message = "You are already tagged as Sales Agent to Customer Account."
+            description = "A customer with the same Country of Registration and Tax Number already exists in CRM, and you are already assigned as a Sales Agent. To continue, please access the customer account from the CRM listing"
+            # organization_persona_summary = OrganizationPersonaReadSummary.model_validate(persona_summary).to_dict()
             return ValidateOrganizationUniquenessResponseDto(
                 is_valid=False, 
                 message=message, 
+                description=description,
                 existing_organization=organization_summary, 
-                existing_organization_persona=organization_persona_summary,
+                # existing_organization_persona=organization_persona_summary,
                 existing_organization_user=organization_user_read_summary,
                 action=None,
             )
@@ -151,8 +154,9 @@ class ValidateOrganizationUniqueness(AsyncBaseCommand):
         return ValidateOrganizationUniquenessResponseDto(
             is_valid=True, 
             message="", 
+            description="",
             existing_organization=organization_summary, 
-            existing_organization_persona=organization_persona_summary,
+            # existing_organization_persona=organization_persona_summary,
             existing_organization_user=organization_user_read_summary,
             action=None,
         )

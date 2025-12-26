@@ -33,18 +33,21 @@ class OrganizationVerificationState(Enum):
 
 class OrganizationKycState(Enum):
     PENDING = 'pending'
-    APPROVED = 'approved'
+    VERIFIED = 'verified'
+    UNVERIFIED = 'unverified'
     REJECTED = 'rejected'
 
 
 class OrganizationActivationState(Enum):
     ACTIVE = 'active'
-    INACTIVE = 'inactive'
+    PENDING = 'pending'
+    REJECTED = 'rejected'
 
 
 class OrganizationDocumentVerificationState(Enum):
     PENDING = 'pending'
     VERIFIED = 'verified'
+    UNVERIFIED = 'unverified'
     REJECTED = 'rejected'
 
 
@@ -95,3 +98,11 @@ class OrganizationStakeholderType(Enum):
 class OrganizationDocumentSourceType(Enum):
     ORGANIZATION_PERSONA = 'organization_persona'
     ORGANIZATION_ADDRESS = 'organization_address'
+
+
+class OrganizationBusinessType(Enum):
+    PRIVATE_LIMITED = 'private_limited'
+    PUBLIC_COMPANY = 'public_company'
+    LLP = 'llp'
+    PROPRIETORSHIP = 'proprietorship'
+

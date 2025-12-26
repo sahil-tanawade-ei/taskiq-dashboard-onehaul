@@ -1,7 +1,7 @@
 from sqlalchemy import ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
-from app.constants.enums.organization_enums import OrganizationPersonaState, OrganizationPersonaType
+from app.constants.enums.organization_enums import OrganizationPersonaState, OrganizationPersonaType, OrganizationKycState, OrganizationActivationState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
@@ -17,6 +17,9 @@ class OrganizationPersona(PrimaryDbBaseModel):
     business_type: Mapped[str | None] = mapped_column(String, nullable=True)
     state: Mapped[str] = mapped_column(String, default=OrganizationPersonaState.ACTIVE.value, nullable=False, index=True)
     display_id: Mapped[str] = mapped_column(String, nullable=False, index=True, unique=True)
+    kyc_state: Mapped[str] = mapped_column(String, default=OrganizationKycState.PENDING.value, nullable=False, index=True)
+    activation_state: Mapped[str] = mapped_column(String, default=OrganizationActivationState.PENDING.value, nullable=False, index=True)
+    added_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
 
     organization: Mapped["Organization"] = relationship("Organization", back_populates="organization_personas")
     tenant_entity: Mapped["TenantEntity | None"] = relationship("TenantEntity", foreign_keys=[tenant_entity_id])

@@ -9,9 +9,6 @@ from app.services.organization.commands.create_organization_stakeholder import C
 from app.services.organization.commands.create_organization_user import CreateOrganizationUser
 from app.services.organization.commands.create_organization_document import CreateOrganizationDocument
 from app.services.organization.commands.validate_organization_uniqueness import ValidateOrganizationUniqueness
-from app.services.organization.commands.validate_organization_user_uniqueness import (
-    ValidateOrganizationUserUniqueness,
-)
 from app.services.organization.commands.create_organization_persona import CreateOrganizationPersona
 from app.constants.enums.organization_enums import OrganizationAction, OrganizationPersonaType
 from app.services.organization.schemas.create_organization import (
@@ -27,9 +24,6 @@ from app.services.organization.schemas.create_organization_persona import Create
 from app.services.organization.schemas.organization_persona import OrganizationPersonaReadSummary
 from app.services.organization.schemas.validate_organization_uniqueness import (
     ValidateOrganizationUniquenessRequestDto,
-)
-from app.services.organization.schemas.validate_organization_user_uniqueness import (
-    ValidateOrganizationUserUniquenessRequestDto,
 )
 from app.services.users.schemas.user_schema import UserReadSummary
 from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
@@ -85,26 +79,10 @@ class CreateOrganization(AsyncBaseCommand):
 
         legal_proof_document = await self._create_legal_proof_document(organization_persona)
 
-        organization_user_validation = await ValidateOrganizationUserUniqueness(
-            request_dto=ValidateOrganizationUserUniquenessRequestDto(
-                organization_id=organization.id,
-                organization_persona_id=organization_persona.id,
-                email=self.request_dto.contact.email,
-            ),
-            db_session=self.db_session,
-        ).execute()
-        if organization_user_validation.is_valid is False:
-            raise AppValidationError(organization_user_validation.message)
+        organization_user_result = await self._create_organization_user(organization, organization_persona)
 
-        if organization_user_validation.action == OrganizationAction.CREATE_USER.value:
-            user = await self._create_user()
-        else:
-            user = organization_user_validation.existing_user
-
-        if organization_user_validation.action in (OrganizationAction.CREATE_USER.value, OrganizationAction.CREATE_ORGANIZATION_USER.value):
-            organization_user = await self._create_organization_user(organization, organization_persona, user)
-        else:
-            organization_user = organization_user_validation.existing_organization_user
+        user = organization_user_result.user
+        organization_user = organization_user_result
 
         organization_address = await self._create_organization_address(organization_persona, user, organization_user)
 
@@ -142,29 +120,22 @@ class CreateOrganization(AsyncBaseCommand):
         persona = await self.organization_persona_repo.create_organization_persona(dto=organization_persona_create_dto)
         return persona
 
-    async def _create_user(self):
-        create_user_dto = CreateUserRequest(
-            email=self.request_dto.contact.email,
-            name=self.request_dto.contact.name,
-            primary_mobile_number=self.request_dto.contact.primary_mobile_number or "",
-            primary_mobile_country_code=self.request_dto.contact.primary_mobile_country_code or "",
-            alternate_mobile_number=self.request_dto.contact.alternate_mobile_number,
-            alternate_mobile_country_code=self.request_dto.contact.alternate_mobile_country_code,
-            password="",  # Password will be generated or set separately if needed
-        )
-        command = CreateUser(db_session=self.db_session, request=create_user_dto)
-        user = await command.execute()
-        return user
-
-    async def _create_organization_user(self, organization: OrganizationReadSummary, organization_persona: OrganizationPersonaReadSummary, user: UserReadSummary):
-        create_organization_user_dto = CreateOrganizationUserRequest(   
+    async def _create_organization_user(self, organization: OrganizationReadSummary, organization_persona: OrganizationPersonaReadSummary):
+        create_organization_user_dto = CreateOrganizationUserRequest(
             organization_id=organization.id,
             organization_persona_id=organization_persona.id,
-            user_id=user.id,
+            email=self.request_dto.contact.email,
+            name=self.request_dto.contact.name,
+            primary_mobile_number=self.request_dto.contact.primary_mobile_number,
+            primary_mobile_country_code=self.request_dto.contact.primary_mobile_country_code,
+            alternate_mobile_number=self.request_dto.contact.alternate_mobile_number,
+            alternate_mobile_country_code=self.request_dto.contact.alternate_mobile_country_code,
         )
-        command = CreateOrganizationUser(request_dto=create_organization_user_dto, db_session=self.db_session)
-        organization_user = await command.execute()
-        return organization_user
+        organization_user_result = await CreateOrganizationUser(
+            request_dto=create_organization_user_dto,
+            db_session=self.db_session
+        ).execute()
+        return organization_user_result
 
     async def _create_organization_address(self, organization_persona: OrganizationPersonaReadSummary, user: UserReadSummary, organization_user: CreateOrganizationUserResponse):
         create_poc_dto = OrganizationPocCreate(

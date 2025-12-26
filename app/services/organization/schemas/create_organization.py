@@ -49,7 +49,6 @@ class CreateOrganizationRequestDto(BaseSchema):
     legal_name: str
     trade_name: str
     persona_type: OrganizationPersonaType
-    tenant_entity_id: int
     business_name: str | None = None
     business_type: str | None = None
     added_by_user_id: int | None = None

@@ -6,6 +6,9 @@
         "platform_modes": {
             "admin_center": {
                 "allowed": true
+            },
+            "logistics": {
+                "allowed": true
             }
         }
     },
@@ -15,6 +18,9 @@
         "access_type": "private",
         "platform_modes": {
             "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
                 "allowed": true
             }
         }
@@ -52,6 +58,9 @@
         "platform_modes": {
             "admin_center": {
                 "allowed": true
+            },
+            "logistics": {
+                "allowed": true
             }
         }
     },
@@ -61,6 +70,9 @@
         "access_type": "private",
         "platform_modes": {
             "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
                 "allowed": true
             }
         }
@@ -72,6 +84,9 @@
         "platform_modes": {
             "admin_center": {
                 "allowed": true
+            },
+            "logistics": {
+                "allowed": true
             }
         }
     },
@@ -81,6 +96,9 @@
         "access_type": "private",
         "platform_modes": {
             "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
                 "allowed": true
             }
         }
@@ -92,6 +110,9 @@
         "platform_modes": {
             "admin_center": {
                 "allowed": true
+            },
+            "logistics": {
+                "allowed": true
             }
         }
     },
@@ -101,6 +122,9 @@
         "access_type": "private",
         "platform_modes": {
             "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
                 "allowed": true
             }
         }
@@ -112,6 +136,9 @@
         "platform_modes": {
             "admin_center": {
                 "allowed": true
+            },
+            "logistics": {
+                "allowed": true
             }
         }
     },
@@ -121,6 +148,9 @@
         "access_type": "private",
         "platform_modes": {
             "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
                 "allowed": true
             }
         }
@@ -132,6 +162,9 @@
         "platform_modes": {
             "admin_center": {
                 "allowed": true
+            },
+            "logistics": {
+                "allowed": true
             }
         }
     },
@@ -142,6 +175,9 @@
         "platform_modes": {
             "admin_center": {
                 "allowed": true
+            },
+            "logistics": {
+                "allowed": true
             }
         }
     },
@@ -151,6 +187,22 @@
         "access_type": "private",
         "platform_modes": {
             "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "update_organization_persona": {
+        "method": "POST",
+        "description": "Update Organization Persona",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
                 "allowed": true
             }
         }
