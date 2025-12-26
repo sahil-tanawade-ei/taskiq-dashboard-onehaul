@@ -1,5 +1,3 @@
-from re import search
-
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import PointServices, ServiceType
@@ -25,10 +23,10 @@ from app.services.searches.haulage_fcl_freight.schemas.create_search_haulage_fcl
     CreateSearchHaulageFreightServiceRequest,
 )
 from app.services.searches.port_and_terminal.commands.create_service import (
-    CreateSearchPortAndTerminalChargesService,
+    CreateSearchPortAndTerminalService,
 )
 from app.services.searches.port_and_terminal.schemas.create_search_port_and_terminal_service_schema import (
-    CreateSearchPortAndTerminalChargesServiceRequest,
+    CreateSearchPortAndTerminalServiceRequest,
 )
 from app.services.searches.schemas.create_search_service_charge_schema import (
     CreateSearchServicesChargeRequest,
@@ -151,9 +149,9 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
 
         }
 
-        dto = CreateSearchPortAndTerminalChargesServiceRequest(**dto)
+        dto = CreateSearchPortAndTerminalServiceRequest(**dto)
 
-        response = await CreateSearchPortAndTerminalChargesService(request_dto=dto,
+        response = await CreateSearchPortAndTerminalService(request_dto=dto,
                                                                    db_session=self.db_session).run()
         service_sort_key = f"{service.applicability}-{ServiceType.PORT_AND_TERMINAL.value}"
 

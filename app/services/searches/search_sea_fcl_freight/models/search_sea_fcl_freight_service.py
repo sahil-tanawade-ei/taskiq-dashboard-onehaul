@@ -13,7 +13,7 @@ from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight
 )
 from app.services.searches.models.search_service_charge import SearchServicesCharge
 from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import (
-    SearchPortAndTerminalChargesService,
+    SearchPortAndTerminalService,
 )
 
 # Import the rate card model module at runtime so the mapped class is registered
@@ -77,11 +77,11 @@ class SearchSeaFclFreightService(PrimaryDbBaseModel):
     operator: Mapped['TenantOperator'] = relationship('TenantOperator', foreign_keys=[operator_id])
 
     port_and_terminal_services = relationship(
-        "SearchPortAndTerminalChargesService",
+        "SearchPortAndTerminalService",
         primaryjoin=lambda: and_(
-            foreign(SearchPortAndTerminalChargesService.primary_service_id)
+            foreign(SearchPortAndTerminalService.primary_service_id)
             == SearchSeaFclFreightService.id,
-            SearchPortAndTerminalChargesService.primary_service_type
+            SearchPortAndTerminalService.primary_service_type
             == ServiceType.SEA_FCL_FREIGHT.value,
         ),
         viewonly=True,
