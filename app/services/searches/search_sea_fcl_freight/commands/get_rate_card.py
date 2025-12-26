@@ -59,7 +59,7 @@ class GetRateCard(AsyncBaseCommand):
                 selectinload(SearchSeaFclFreightService.port_and_terminal_services)
                 .selectinload(SearchPortAndTerminalService.charges),
 
-                selectinload(SearchSeaFclFreightService.documentation_and_admin_services)
+                selectinload(SearchSeaFclFreightService.document_and_admin_services)
                 .selectinload(SearchDocumentAndAdminService.charges),
 
                 selectinload(SearchSeaFclFreightService.haulage_freight_services)
@@ -211,7 +211,7 @@ class GetRateCard(AsyncBaseCommand):
 
     def fetch_documentation_and_admin_charges(self, services_data, services):
         for service in services:
-            for doc_admin_service in service.documentation_and_admin_services:
+            for doc_admin_service in service.document_and_admin_services:
                 if doc_admin_service.state != SearchDocumentationAndAdminChargesState.ACTIVE.value:
                     continue
 
