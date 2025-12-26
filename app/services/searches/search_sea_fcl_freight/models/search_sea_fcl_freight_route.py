@@ -18,6 +18,7 @@ class SearchSeaFclFreightRoute(PrimaryDbBaseModel):
     service_type: Mapped[str] = mapped_column(nullable=False)
     sequence: Mapped[int] = mapped_column(nullable=False)
     is_point_service: Mapped[bool] = mapped_column(nullable=False, default=False)
+    applicability: Mapped[str | None] = mapped_column(nullable=True)
     state: Mapped[str] = mapped_column(nullable=False)
 
 
