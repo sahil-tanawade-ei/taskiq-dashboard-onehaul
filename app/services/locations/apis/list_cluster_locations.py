@@ -1,7 +1,12 @@
 from starlette.requests import Request
+
 from app.services.locations.commands.list_cluster_locations import ListClusterLocations
 from app.services.locations.location_api_router import LocationAPIRouter
-from app.services.locations.schemas.list_cluster_locations import ListClusterLocationsRequestDto, ListClusterLocationsResponseDto
+from app.services.locations.schemas.list_cluster_locations import (
+    ListClusterLocationsRequestDto,
+    ListClusterLocationsResponseDto,
+)
+
 router = LocationAPIRouter()
 
 

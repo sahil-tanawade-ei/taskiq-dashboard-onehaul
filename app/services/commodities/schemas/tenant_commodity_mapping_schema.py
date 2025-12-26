@@ -1,4 +1,3 @@
-from app.constants.enums.commodity_enums import TenantCommodityMappingSelectionState
 from app.extensions.base_schema import BaseSchema
 
 

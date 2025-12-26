@@ -1,7 +1,8 @@
-from sqlalchemy import select, and_, or_
-from sqlalchemy.orm import selectinload
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.constants.enums.location_enums import CreateCluster, ClusterViewMode
+from sqlalchemy.orm import selectinload
+
+from app.constants.enums.location_enums import ClusterViewMode, CreateCluster
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
@@ -9,13 +10,11 @@ from app.services.locations.repositories.location_cluster_mapping_repository imp
     LocationClusterMappingRepository,
 )
 from app.services.locations.schemas.list_cluster_locations import (
-    ListClusterLocationsRequestDto,
-    ListClusterLocationsResponseDto,
-    DownloadListLocationRead,
-    DownloadListClusterLocationsResponseDto,
     DirectFilterFields,
+    DownloadListClusterLocationsResponseDto,
+    DownloadListLocationRead,
     IndirectFilterFields,
-    ListLocationWithMappingRead,
+    ListClusterLocationsRequestDto,
 )
 
 

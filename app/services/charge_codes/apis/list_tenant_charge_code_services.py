@@ -8,7 +8,6 @@ from utility_app.services.charge_codes.schemas.search_typesense_chargecodes impo
     SearchTypeSenseChargeCodesRequest,
 )
 
-from app.constants.enums.global_enums import PlatformModes
 from app.core.request_context import get_context_headers
 from app.services.charge_codes.charge_code_api_router import ChargeCodeAPIRouter
 from app.services.charge_codes.commands.list_tenant_charge_code_services import (
@@ -42,8 +41,8 @@ async def list_tenant_charge_codes(request: Request, request_dto: ListTenantChar
     typesense_filter_keys = list(SearchTypeSenseChargeCodesFilters.model_fields.keys())
 
     if (
-            (request_dto_rename.filters
-             and all(key in typesense_filter_keys for key in request_filter_keys))
+            request_dto_rename.filters
+             and all(key in typesense_filter_keys for key in request_filter_keys)
     ):
         try:
             payload = request_dto_rename.model_dump(

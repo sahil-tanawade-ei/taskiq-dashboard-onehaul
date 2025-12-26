@@ -164,4 +164,6 @@ class CreateSeaFclFreightRate(AsyncBaseCommand):
             {"sea_fcl_freight_rate_id": sea_fcl_freight_rate.id, "remarks": self.request_dto.remarks}
         )
 
-        return await CreateSeaFclFreightRateVersion(request_dto=create_dto, db_session=self.db_session).run()
+        response = await CreateSeaFclFreightRateVersion(request_dto=create_dto, db_session=self.db_session).run()
+
+        return response

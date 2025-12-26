@@ -98,6 +98,8 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
                 sea_fcl_freight_rate_version_id=version_id,
                 service_type=service.service_type,
                 applicability=service.applicability,
+                transportation_leg=service.transportation_leg,
+                transportation_mode=service.transportation_mode,
             )
 
             created_service = await CreateSeaFclFreightRateService(
@@ -127,6 +129,8 @@ class BulkCreateSeaFclFreightRate(AsyncBaseCommand):
             services=list(services),
             origin_free_days=bulk_rate_dto.origin_free_days,
             destination_free_days=bulk_rate_dto.destination_free_days,
+            origin_storage_free_days=bulk_rate_dto.origin_storage_free_days,
+            destination_storage_free_days=bulk_rate_dto.destination_storage_free_days,
             current_tenant_id=bulk_rate_dto.current_tenant.id
         )
 

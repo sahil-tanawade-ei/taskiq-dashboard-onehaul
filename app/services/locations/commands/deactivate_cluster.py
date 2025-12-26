@@ -1,20 +1,21 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
-
-from utility_app.services.locations.commands.delete_typesense_location import DeleteTypesenseLocationCommand
 from utility_app.constants.enums.location_enums import LocationState
-from app.extensions.base_command import AsyncBaseCommand
+from utility_app.services.locations.commands.delete_typesense_location import (
+    DeleteTypesenseLocationCommand,
+)
 from utility_app.services.locations.commands.update_location import UpdateLocation
 from utility_app.services.locations.schemas.update_location import UpdateLocationRequest
+
+from app.core.error_handler import AppValidationError
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.locations.repositories.location_cluster_repository import (
+    LocationClusterRepository,
+)
 from app.services.locations.repositories.tenant_location_repository import TenantLocationRepository
-from app.services.locations.models.tenant_location import TenantLocation
-from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
-from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
 from app.services.locations.schemas.deactivate_cluster import (
     DeactivateClusterRequest,
     DeactivateClusterResponse,
 )
-from app.core.error_handler import AppValidationError
 
 
 class DeactivateCluster(AsyncBaseCommand):

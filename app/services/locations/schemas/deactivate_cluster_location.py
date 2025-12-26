@@ -1,5 +1,5 @@
-from app.extensions.base_schema import BaseSchema
 from app.constants.enums.location_enums import ClusterMapping
+from app.extensions.base_schema import BaseSchema
 
 
 class DeactivateClusterLocationRequest(BaseSchema):

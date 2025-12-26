@@ -2,8 +2,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.schemas.get_charge_code_labels_schema import (
-    GetChargeCodeConfigsResponse,
     GetChargeCodeConfigsRequest,
+    GetChargeCodeConfigsResponse,
 )
 
 
@@ -30,7 +30,7 @@ class GetChargeCodeLabels(AsyncBaseCommand):
 
         if self.request_dto.charge_unit_calculations:
             labels = self.fetch_charge_unit_calculations()
-            setattr(response, 'charge_unit_calculations', {"labels": labels})
+            response.charge_unit_calculations = {"labels": labels}
 
         return response
 

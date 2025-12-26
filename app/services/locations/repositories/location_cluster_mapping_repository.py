@@ -1,19 +1,19 @@
+from sqlalchemy import case, exists, update
 from sqlalchemy.future import select
-from sqlalchemy import exists, update, case
-from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy.sql import Select, or_, and_, cast
+from sqlalchemy.sql import Select, and_, or_
+
+from app.constants.enums.location_enums import ClusterMapping, CreateCluster
 from app.core.error_handler import AppValidationError
-from app.constants.enums.location_enums import CreateCluster, ClusterMapping
 from app.extensions.base_repository import BaseRepository
-from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.locations.models.tenant_location import TenantLocation
-from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
+from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
 from app.services.locations.schemas.create_location_clusters_mappings import (
-    CreateLocationClusterMappingRequestDto
+    CreateLocationClusterMappingRequestDto,
 )
 from app.services.locations.schemas.update_location_cluster import (
     UpdateLocationClusterDetailRequestDto,
 )
+
 
 class LocationClusterMappingRepository(BaseRepository):
     def __init__(self, db_session):
@@ -46,12 +46,14 @@ class LocationClusterMappingRepository(BaseRepository):
     async def get_existing_child_ids(self, object_id: int, child_ids: list[int]) -> set[int]:
         if not child_ids:
             return set()
+
         q = select(TenantLocationMapping.child_location_id).where(
             TenantLocationMapping.object_id == object_id,
-            TenantLocationMapping.child_location_id.in_(child_ids)
+            TenantLocationMapping.child_location_id.in_(child_ids),
         )
+
         res = await self.execute_query(q)
-        return {r for r, in res}
+        return {int(r) for r in res if r is not None}
 
     async def update_mapping_status(self, cluster_id, location_id):
         await self.db_session.execute(

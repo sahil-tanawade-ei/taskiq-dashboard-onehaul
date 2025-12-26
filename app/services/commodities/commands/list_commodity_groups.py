@@ -1,27 +1,29 @@
+from sqlalchemy import and_, func, inspect
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import func, and_, or_, inspect
-from starlette.requests import Request
 from sqlalchemy.orm import selectinload
+from starlette.requests import Request
 from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
+
 from app.constants.enums.commodity_enums import TenantCommodityGroupsState
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.commodities.models.tenant_commodity import TenantCommodity
 from app.services.commodities.models.tenant_commodity_groups import TenantCommodityGroups
 from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
-from app.services.commodities.models.tenant_commodity import TenantCommodity
-from app.extensions.base_command import AsyncBaseCommand
-from app.services.commodities.schemas.list_commodity_groups import (
-    ListCommodityGroupsRequestDto,
-    ListCommodityGroupsResponseDto,
-    ListCommodityGroupsRead,
-    DirectFilterFields,
-    IndirectFilterFields,
-)
 from app.services.commodities.repositories.commodity_group_repository import (
     CommodityGroupRepository,
 )
 from app.services.commodities.repositories.tenant_commodity_mapping_repository import (
     TenantCommodityMappingRepository,
 )
+from app.services.commodities.schemas.list_commodity_groups import (
+    DirectFilterFields,
+    IndirectFilterFields,
+    ListCommodityGroupsRead,
+    ListCommodityGroupsRequestDto,
+    ListCommodityGroupsResponseDto,
+)
+from app.services.users.schemas.user_schema import UserReadSummary
 
 
 class ListCommodityGroups(AsyncBaseCommand):
@@ -49,7 +51,6 @@ class ListCommodityGroups(AsyncBaseCommand):
 
         base_conditions = [
             TenantCommodityGroups.is_deleted == False,
-            TenantCommodityGroups.tenant_id == int(self.current_tenant),
             TenantCommodityGroups.tenant_entity_id == int(self.current_tenant_entity_id)
         ]
 
@@ -74,6 +75,7 @@ class ListCommodityGroups(AsyncBaseCommand):
         commodity_groups = await self.repo.execute_query(query)
         group_ids = [g.id for g in commodity_groups if g.id is not None]
         mapping_counts = {}
+
         if group_ids:
             count_q = (
                 select(
@@ -96,26 +98,28 @@ class ListCommodityGroups(AsyncBaseCommand):
             for group_id, cnt in res:
                 mapping_counts[int(group_id)] = int(cnt)
         data = []
+
         for commodity in commodity_groups:
             cols = {c.key: getattr(commodity, c.key) for c in inspect(commodity).mapper.columns}
+
             if getattr(commodity, "tenant_commodity", None) is not None:
                 tc = inspect(commodity.tenant_commodity).mapper
                 cols["tenant_commodity"] = {c.key: getattr(commodity.tenant_commodity, c.key) for c in tc.columns}
+
             added_by = getattr(commodity, "added_by_user", None)
-            if added_by is not None:
+
+            if added_by:
                 try:
                     au_mapper = inspect(added_by).mapper
-                    cols["added_by_user"] = {c.key: getattr(added_by, c.key) for c in au_mapper.columns}
+                    cols["added_by_user"] = UserReadSummary.model_validate({c.key: getattr(added_by, c.key) for c in au_mapper.columns})
                 except Exception:
-                    cols["added_by_user"] = {
-                        "id": getattr(added_by, "id", None),
-                        "name": getattr(added_by, "name", None),
-                        "email": getattr(added_by, "email", None),
-                    }
+                    cols["added_by_user"] = UserReadSummary.model_validate({})
             else:
-                cols["added_by_user"] = None
+                cols["added_by_user"] = UserReadSummary.model_validate({})
+
             cols["total_hs_codes"] = mapping_counts.get(getattr(commodity, "id", None), 0)
             data.append(ListCommodityGroupsRead.model_validate(cols))
+
         return ListCommodityGroupsResponseDto(
             data=data,
             total_count=total_count,

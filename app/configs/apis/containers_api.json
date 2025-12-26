@@ -39,6 +39,16 @@
     "method": "POST",
     "description": "Search Containers using Typesense",
     "access_type": "public"
+  },
+  "get_tenant_container_types": {
+    "method": "GET",
+    "description": "Get Tenant Container Types",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
 

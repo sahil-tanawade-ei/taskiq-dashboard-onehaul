@@ -1,10 +1,11 @@
 from datetime import datetime
 from typing import cast
 
-from sqlalchemy import Select, or_, literal
+from sqlalchemy import Select, literal, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
 
+from app.constants.enums.charge_code_enums import TenantChargeCodeState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
@@ -14,7 +15,6 @@ from app.services.charge_codes.schemas.tenant_charge_code import (
     TenantChargeCodeRead,
     TenantChargeCodeUpdate,
 )
-from app.constants.enums.charge_code_enums import TenantChargeCodeState
 
 
 class TenantChargeCodeRepository(BaseRepository):

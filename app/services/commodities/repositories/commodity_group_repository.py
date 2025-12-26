@@ -1,15 +1,24 @@
-from typing import Any
 from datetime import datetime
+from typing import Any
+
+from sqlalchemy import Date, String, func
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
-from sqlalchemy.sql import Select, or_, and_, cast
-from sqlalchemy import func, String, Date
-from app.core.error_handler import AppValidationError
-from app.extensions.base_repository import BaseRepository
+from sqlalchemy.sql import Select, and_, cast, or_
+
 from app.constants.enums.location_enums import CreateCluster
-from app.services.users.models.user import User
+from app.core.error_handler import AppDatabaseError, AppValidationError
+from app.extensions.base_repository import BaseRepository
 from app.services.commodities.models.tenant_commodity_groups import TenantCommodityGroups
-from app.services.commodities.schemas.create_tenant_commodity_groups_details import CreateCommodityGroupDetailRequestDto, CreateCommodityGroupDetailRead
-from app.services.commodities.schemas.update_tenant_commodity_groups_details import UpdateCommodityGroupDetailRequestDto
+from app.services.commodities.schemas.create_tenant_commodity_groups_details import (
+    CreateCommodityGroupDetailRead,
+    CreateCommodityGroupDetailRequestDto,
+)
+from app.services.commodities.schemas.update_tenant_commodity_groups_details import (
+    UpdateCommodityGroupDetailRequestDto,
+)
+from app.services.users.models.user import User
+
 
 class CommodityGroupRepository(BaseRepository):
     def __init__(self, db_session):
@@ -21,8 +30,11 @@ class CommodityGroupRepository(BaseRepository):
             await self.add_and_flush(commodity_group)
 
             return commodity_group
-        except Exception as e:
-            raise e
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                message="Commodity creation failed",
+                details={"error": str(e)},
+            ) from e
     
     async def update_commodity_group(self, commodity_group_id: int, dto: UpdateCommodityGroupDetailRequestDto) -> TenantCommodityGroups:
         try:
@@ -34,30 +46,43 @@ class CommodityGroupRepository(BaseRepository):
             for key, value in dto.to_dict(exclude_unset=True).items():
                 setattr(commodity_group, key, value)
                 
-            location = await self.update_and_flush(commodity_group)
+            updated_commodity_group = await self.update_and_flush(commodity_group)
             
-            return location
-        except Exception as e:
-            raise e
+            return updated_commodity_group
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                message="Commodity update failed",
+                details={"error": str(e)},
+            ) from e
     
     async def duplicate_name_check(self, dto: CreateCommodityGroupDetailRequestDto) -> bool:
-        query = select(TenantCommodityGroups).where(
-            func.lower(TenantCommodityGroups.name) == func.lower(dto.name),
-            TenantCommodityGroups.tenant_entity_id == dto.tenant_entity_id
-        )
-        result = await self.execute_query(query)
-        return bool(result)
+        try:
+            query = select(TenantCommodityGroups).where(
+                func.lower(TenantCommodityGroups.name) == func.lower(dto.name),
+                TenantCommodityGroups.tenant_entity_id == dto.tenant_entity_id
+            )
+            result = await self.execute_query(query)
+            return bool(result)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                message="Duplicate name check failed",
+                details={"error": str(e)},
+            ) from e
         
         
     async def mark_as_inactive(self, group: TenantCommodityGroups) -> CreateCommodityGroupDetailRead:
-        
-        if group.state == CreateCluster.DRAFT.value:
-            group.is_deleted = True
-        group.state = CreateCluster.INACTIVE.value
-        updated_group = await self.update_columns(group)
-        
-        return CreateCommodityGroupDetailRead.model_validate(updated_group)
-    
+        try:
+            if group.state == CreateCluster.DRAFT.value:
+                group.is_deleted = True
+            group.state = CreateCluster.INACTIVE.value
+            updated_group = await self.update_columns(group)
+            
+            return CreateCommodityGroupDetailRead.model_validate(updated_group)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                message="Commodity deactivation failed",
+                details={"error": str(e)},
+            ) from e
         
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:

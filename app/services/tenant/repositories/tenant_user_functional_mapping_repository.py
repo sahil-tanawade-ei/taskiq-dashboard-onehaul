@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
@@ -33,7 +33,8 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
             await self.add_and_flush(tenant_user_functional_mapping)
             return TenantUserFunctionalMappingRead.model_validate(tenant_user_functional_mapping)
         except SQLAlchemyError as e:
-            raise AppDatabaseError(f"Database error occurred while creating tenant user functional mapping: {e!s}") from e
+            raise AppDatabaseError(
+                f"Database error occurred while creating tenant user functional mapping: {e!s}") from e
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during tenant user functional mapping creation: {e!s}") from e
 
@@ -55,7 +56,8 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during tenant update: {e!s}") from e
 
-    async def fetch_by_tenant_user_id(self, dto: GetTenantUserFunctionalMappingRequest) -> list[TenantUserFunctionalMappingWithEntityRead]:
+    async def fetch_by_tenant_user_id(self, dto: GetTenantUserFunctionalMappingRequest) -> list[
+        TenantUserFunctionalMappingWithEntityRead]:
         try:
             stmt = select(TenantUserFunctionalMapping)
 
@@ -123,4 +125,41 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
         except SQLAlchemyError as e:
             raise AppDatabaseError(
                 f"Database error occurred while checking for active tenant user functional mappings: {e!s}"
+            ) from e
+
+    async def duplicate_mapping_exists(
+            self,
+            tenant_user_id: int,
+            tenant_entity_id: int,
+            tenant_entity_branch_id: int | None,
+            tenant_product_unit_id: int | None,
+    ) -> bool:
+        try:
+            stmt = (
+                select(TenantUserFunctionalMapping.id)
+                .where(
+                    TenantUserFunctionalMapping.tenant_user_id == tenant_user_id,
+                    TenantUserFunctionalMapping.tenant_entity_id == tenant_entity_id,
+                    TenantUserFunctionalMapping.state == TenantUserFunctionalMappingState.ACTIVE.value,
+
+                    or_(
+                        TenantUserFunctionalMapping.tenant_entity_branch_id.is_(None),
+                        tenant_entity_branch_id is None,
+                        TenantUserFunctionalMapping.tenant_entity_branch_id == tenant_entity_branch_id
+                    ),
+                    or_(
+                        TenantUserFunctionalMapping.tenant_product_unit_id.is_(None),
+                        tenant_product_unit_id is None,
+                        TenantUserFunctionalMapping.tenant_product_unit_id == tenant_product_unit_id,
+                    ),
+                )
+                .limit(1)
+            )
+
+            result = await self.execute_query(stmt)
+            return bool(result)
+
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                "Database error occurred while checking duplicate tenant user functional mapping"
             ) from e

@@ -1,17 +1,22 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.extensions.base_command import AsyncBaseCommand
-from utility_app.services.locations.commands.create_location import CreateLocation
 from utility_app.constants.enums.location_enums import LocationType
+from utility_app.services.locations.commands.create_location import CreateLocation
 from utility_app.services.locations.commands.index_typesense_location import IndexTypeSenseLocation
+
 from app.constants.enums.location_enums import CreateCluster
-from app.services.locations.models.tenant_location import TenantLocation
-from app.services.locations.schemas.create_tenant_location import CreateLocationRequestDto
-from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.locations.repositories.location_cluster_mapping_repository import (
+    LocationClusterMappingRepository,
+)
+from app.services.locations.repositories.location_cluster_repository import (
+    LocationClusterRepository,
+)
 from app.services.locations.repositories.tenant_location_repository import TenantLocationRepository
-from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
-from app.services.locations.schemas.create_location_clusters import CreateClusterTenantLocationRequestDto, \
-    CreateClusterTenantLocationResponseDto
-from app.core.error_handler import AppValidationError
+from app.services.locations.schemas.create_location_clusters import (
+    CreateClusterTenantLocationRequestDto,
+    CreateClusterTenantLocationResponseDto,
+)
+from app.services.locations.schemas.create_tenant_location import CreateLocationRequestDto
 from app.services.locations.schemas.tenant_location import TenantLocationCreate
 
 DEFAULT_LOCATION_TYPE = LocationType.CLUSTER

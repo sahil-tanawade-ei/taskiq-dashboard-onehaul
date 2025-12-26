@@ -1,14 +1,14 @@
 from loguru import logger
+from utility_app.services.locations.commands.search_typesense_locations import (
+    SearchTypesenseLocations,
+)
 from utility_app.services.locations.schemas.list_locations import (
     AllowedFilterFields,
-    TypesensePagination
-)
-from utility_app.services.locations.commands.search_typesense_locations import (
-    SearchTypesenseLocations
+    TypesensePagination,
 )
 from utility_app.services.locations.schemas.search_typesense_locations import (
+    SearchTypeSenseLocationsFilters,
     SearchTypeSenseLocationsRequest,
-    SearchTypeSenseLocationsFilters
 )
 
 

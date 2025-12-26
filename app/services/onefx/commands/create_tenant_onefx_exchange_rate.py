@@ -1,9 +1,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.onefx.repositories.tenant_onefx_exchange_rate_repository import TenantOnefxExchangeRateRepository
-from app.services.onefx.schemas.create_tenant_onefx_exchange_rate import CreateTenantOnefxExchangeRateRequest, \
-    CreateTenantOnefxExchangeRateResponse
+from app.services.onefx.repositories.tenant_onefx_exchange_rate_repository import (
+    TenantOnefxExchangeRateRepository,
+)
+from app.services.onefx.schemas.create_tenant_onefx_exchange_rate import (
+    CreateTenantOnefxExchangeRateRequest,
+    CreateTenantOnefxExchangeRateResponse,
+)
 from app.services.onefx.schemas.tenant_onefx_exchange_rate import TenantOnefxExchangeRateCreate
 
 

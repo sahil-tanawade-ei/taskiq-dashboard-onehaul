@@ -1,8 +1,9 @@
 from pydantic import computed_field
-from utility_app.constants.enums.global_enums import TradeType
+from utility_app.constants.enums.global_enums import ServiceType, TradeType
 
 from app.constants.enums.rms_enums import (
     SeaFclFreightRateMovementType,
+    SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateState,
     SeaFclFreightRateTransportationMode,
     TripType,
@@ -31,23 +32,17 @@ class GetSeaFclFreightRateResponse(BaseSchema):
 
     # Origin locations
     origin_location: ListTenantLocationRead
-    origin_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     origin_trip_type_mode1: TripType | None = None
     origin_leg1_location: ListTenantLocationRead | None = None
-    origin_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     origin_main_port: ListTenantLocationRead | None = None
     origin_trip_type_mode2: TripType | None = None
 
-
     # Destination locations
     destination_main_port: ListTenantLocationRead | None = None
-    destination_transportation_mode1: SeaFclFreightRateTransportationMode | None = None
     destination_leg1_location: ListTenantLocationRead | None = None
     destination_trip_type_mode1: TripType | None = None
-    destination_transportation_mode2: SeaFclFreightRateTransportationMode | None = None
     destination_location: ListTenantLocationRead
     destination_trip_type_mode2: TripType | None = None
-    
 
     operator: TenantOperatorReadSummary
     commodity: TenantCommodityReadSummary
@@ -94,4 +89,32 @@ class GetSeaFclFreightRateResponse(BaseSchema):
     def destination_location3(self) -> ListTenantLocationRead | None:
         if self.destination_leg1_location is not None:
             return self.destination_main_port
+        return None
+
+    @computed_field
+    def origin_transportation_mode1(self) -> SeaFclFreightRateTransportationMode | None:
+        for service in self.services:
+            if service.service_type == ServiceType.HAULAGE_FREIGHT and service.applicability == SeaFclFreightRateServiceApplicableAt.ORIGIN.value and service.transportation_leg == 1:
+                return service.transportation_mode
+        return None
+
+    @computed_field
+    def origin_transportation_mode2(self) -> SeaFclFreightRateTransportationMode | None:
+        for service in self.services:
+            if service.service_type == ServiceType.HAULAGE_FREIGHT and service.applicability == SeaFclFreightRateServiceApplicableAt.ORIGIN.value and service.transportation_leg == 2:
+                return service.transportation_mode
+        return None
+
+    @computed_field
+    def destination_transportation_mode1(self) -> SeaFclFreightRateTransportationMode | None:
+        for service in self.services:
+            if service.service_type == ServiceType.HAULAGE_FREIGHT and service.applicability == SeaFclFreightRateServiceApplicableAt.DESTINATION.value and service.transportation_leg == 1:
+                return service.transportation_mode
+        return None
+
+    @computed_field
+    def destination_transportation_mode2(self) -> SeaFclFreightRateTransportationMode | None:
+        for service in self.services:
+            if service.service_type == ServiceType.HAULAGE_FREIGHT and service.applicability == SeaFclFreightRateServiceApplicableAt.DESTINATION.value and service.transportation_leg == 2:
+                return service.transportation_mode
         return None

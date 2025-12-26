@@ -1,13 +1,15 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 from utility_app.services.commodities.helper.bulk_index_commodities import bulk_index_commodities
-from app.services.commodities.repositories.tenant_commodity_repository import TenantCommodityRepository
-from app.core.request_context import get_context_headers
+
 from app.constants.enums.commodity_enums import TenantCommodityState
 from app.core.error_handler import AppValidationError
+from app.core.request_context import get_context_headers
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.commodities.models.tenant_commodity import TenantCommodity
+from app.services.commodities.repositories.tenant_commodity_repository import (
+    TenantCommodityRepository,
+)
 
 
 class IndexTypesenseCommodities(AsyncBaseCommand):

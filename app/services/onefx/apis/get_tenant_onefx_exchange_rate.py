@@ -3,8 +3,10 @@ from starlette.requests import Request
 
 from app.services.onefx.commands.get_tenant_onefx_exchange_rate import GetTenantOnefxExchangeRate
 from app.services.onefx.onefx_api_router import OnefxApiRouter
-from app.services.onefx.schemas.get_tenant_onefx_exchange_rate import GetTenantOnefxExchangeRateRequest, \
-    GetTenantOnefxExchangeRateResponse
+from app.services.onefx.schemas.get_tenant_onefx_exchange_rate import (
+    GetTenantOnefxExchangeRateRequest,
+    GetTenantOnefxExchangeRateResponse,
+)
 
 router = OnefxApiRouter()
 

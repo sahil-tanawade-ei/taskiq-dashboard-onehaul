@@ -2,8 +2,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_repository import BaseRepository
 from app.services.onefx.models.tenant_onefx_exchange_rate import TenantOnefxExchangeRate
-from app.services.onefx.schemas.tenant_onefx_exchange_rate import TenantOnefxExchangeRateCreate, \
-    TenantOnefxExchangeRateRead
+from app.services.onefx.schemas.tenant_onefx_exchange_rate import (
+    TenantOnefxExchangeRateCreate,
+    TenantOnefxExchangeRateRead,
+)
 
 
 class TenantOnefxExchangeRateRepository(BaseRepository):

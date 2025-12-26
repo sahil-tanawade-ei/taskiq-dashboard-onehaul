@@ -17,13 +17,33 @@ Usage: run from repo root:
 
 """
 
-import os
-import sys
-import subprocess
-import shutil
 import datetime
+import os
+import shutil
+import subprocess
+import sys
 
-DB_YML_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'database.yml')
+
+def find_database_yml(max_levels=6):
+    """Search upward from this script's directory for a `database.yml` file.
+    Returns the first matching absolute path or the original relative fallback (two-levels up) for compatibility.
+    """
+    start = os.path.abspath(os.path.dirname(__file__))
+    cur = start
+    for _ in range(max_levels):
+        candidate = os.path.join(cur, 'database.yml')
+        if os.path.exists(candidate):
+            return candidate
+        # move one level up
+        parent = os.path.dirname(cur)
+        if parent == cur:
+            break
+        cur = parent
+    # fallback: previous behavior (app/database.yml)
+    return os.path.join(os.path.dirname(os.path.dirname(__file__)), 'database.yml')
+
+# Resolve database.yml path by searching upward from the script location
+DB_YML_PATH = find_database_yml()
 
 # Define target databases and their credentials inside this script.
 # Edit these entries to control which targets are offered for restore.
@@ -66,7 +86,7 @@ def parse_database_yml(path):
 
     data = {}
     current = None
-    with open(path, 'r', encoding='utf-8') as f:
+    with open(path, encoding='utf-8') as f:
         for raw in f:
             line = raw.rstrip('\n')
             stripped = line.strip()

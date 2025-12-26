@@ -1,9 +1,13 @@
+from sqlalchemy import and_, func, or_
 from sqlalchemy.future import select
-from sqlalchemy import func, or_, and_
-from app.constants.enums.location_enums import CreateCluster, ClusterViewMode
+
+from app.constants.enums.location_enums import ClusterViewMode, CreateCluster
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
-from app.services.locations.schemas.list_available_locations_for_clusters import ListAvailableClusterLocationRequestDto, ListAvailableClusterLocationResponseDto
+from app.services.locations.schemas.list_available_locations_for_clusters import (
+    ListAvailableClusterLocationResponseDto,
+)
+
 
 async def location_count_mapping_helper(cluster_id, locations, mode, db_session, cluster_filter, filters=None) -> ListAvailableClusterLocationResponseDto:
     valid_states = [CreateCluster.ACTIVE.value, CreateCluster.DRAFT.value, CreateCluster.DRAFT_DELETE.value]  

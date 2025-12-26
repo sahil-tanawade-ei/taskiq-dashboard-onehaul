@@ -1,16 +1,22 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
-from utility_app.services.locations.commands.update_location import UpdateLocation
-from utility_app.services.locations.schemas.update_location import UpdateLocationRequest
 from utility_app.constants.enums.location_enums import LocationType
 from utility_app.services.locations.commands.index_typesense_location import IndexTypeSenseLocation
+from utility_app.services.locations.commands.update_location import UpdateLocation
+from utility_app.services.locations.schemas.update_location import UpdateLocationRequest
+
 from app.extensions.base_command import AsyncBaseCommand
-from app.constants.enums.location_enums import ClusterMapping
-from app.services.locations.models.tenant_location import TenantLocation
+from app.services.locations.repositories.location_cluster_mapping_repository import (
+    LocationClusterMappingRepository,
+)
+from app.services.locations.repositories.location_cluster_repository import (
+    LocationClusterRepository,
+)
 from app.services.locations.repositories.tenant_location_repository import TenantLocationRepository
-from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
-from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
-from app.services.locations.schemas.update_location_cluster import UpdateLocationClusterDetailRequestDto, UpdateLocationClusterDetailResponseDto
+from app.services.locations.schemas.update_location_cluster import (
+    UpdateLocationClusterDetailRequestDto,
+    UpdateLocationClusterDetailResponseDto,
+)
 
 DEFAULT_LOCATION_TYPE = LocationType.CLUSTER.value
 class UpdateLocationClusterDetails(AsyncBaseCommand):

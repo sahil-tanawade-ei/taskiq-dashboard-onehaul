@@ -1,17 +1,26 @@
-from typing import Any
 from datetime import datetime
+from typing import Any
+
+from sqlalchemy import Date, String, func
 from sqlalchemy.future import select
-from sqlalchemy import String, func, Date
-from sqlalchemy.sql import Select, or_, and_, cast
+from sqlalchemy.sql import Select, and_, cast, or_
+
+from app.constants.enums.location_enums import CreateCluster
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
-from app.constants.enums.location_enums import CreateCluster
 from app.services.locations.models.tenant_location import TenantLocation
 from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
+from app.services.locations.schemas.create_location_cluster_details import (
+    CreateLocationClusterDetailRead,
+    CreateLocationClusterDetailRequestDto,
+)
+from app.services.locations.schemas.update_location_cluster import (
+    UpdateLocationClusterDetailRequestDto,
+)
 from app.services.users.models.user import User
-from app.services.locations.schemas.create_location_cluster_details import CreateLocationClusterDetailRequestDto, CreateLocationClusterDetailRead
-from app.services.locations.schemas.update_location_cluster import UpdateLocationClusterDetailRequestDto
+
+
 class LocationClusterRepository(BaseRepository):
     def __init__(self, db_session):
         super().__init__(db_session, model=TenantLocationClusters)

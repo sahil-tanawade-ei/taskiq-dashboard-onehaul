@@ -1,4 +1,4 @@
-from sqlalchemy import select, or_, literal
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
@@ -27,8 +27,10 @@ class GetServiceMandatoryCharges(AsyncBaseCommand):
 
     async def execute(self) -> GetServiceMandatoryChargesResponse:
         response_dtos = []
+
         for dto in self.request_dto:
             response_dto = await self._get_mandatory_charges(dto)
+            response_dto.transportation_leg = dto.transportation_leg
             response_dtos.append(response_dto)
 
         return GetServiceMandatoryChargesResponse.model_validate(

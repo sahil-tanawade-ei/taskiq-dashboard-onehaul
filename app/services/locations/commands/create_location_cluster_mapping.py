@@ -1,28 +1,41 @@
-from sqlalchemy import select, and_, update
+from sqlalchemy import and_, select
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 from sqlalchemy.sql import Select
-from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.constants.enums.location_enums import LocationType
 
+from app.constants.enums.location_enums import (
+    ClusterMappingSessionState,
+    CreateCluster,
+)
+from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
-from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
+from app.services.locations.commands.find_or_create_tenant_location import (
+    FindOrCreateTenantLocation,
+)
+from app.services.locations.commands.update_location_cluster_session import (
+    UpdateLocationClusterSession,
+)
 from app.services.locations.models.tenant_location import TenantLocation
+from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
+from app.services.locations.repositories.location_cluster_mapping_repository import (
+    LocationClusterMappingRepository,
+)
+from app.services.locations.repositories.location_cluster_repository import (
+    LocationClusterRepository,
+)
+from app.services.locations.repositories.tenant_location_repository import TenantLocationRepository
 from app.services.locations.schemas.create_location_clusters_mappings import (
+    AllowedFilterFields,
     CreateLocationClusterMappingRequestDto,
     CreateLocationClusterMappingResponseDto,
     DirectFilterFields,
     IndirectFilterFields,
-    AllowedFilterFields,
 )
-from app.constants.enums.location_enums import CreateCluster, CreateClusterMethod, ClusterMappingSessionState
-from utility_app.constants.enums.location_enums import LocationType
-from app.core.error_handler import AppValidationError
-from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
-from app.services.locations.repositories.tenant_location_repository import TenantLocationRepository
-from app.services.locations.schemas.update_location_cluster_session import UpdateClusterLocationSessionRequest
-from app.services.locations.commands.update_location_cluster_session import UpdateLocationClusterSession
-from app.services.locations.commands.find_or_create_tenant_location import FindOrCreateTenantLocation
 from app.services.locations.schemas.find_or_create_location import FindOrCreateLocationRequestDto
+from app.services.locations.schemas.update_location_cluster_session import (
+    UpdateClusterLocationSessionRequest,
+)
 
 
 class CreateLocationClusterMappings(AsyncBaseCommand):
@@ -151,7 +164,7 @@ class CreateLocationClusterMappings(AsyncBaseCommand):
                 exist_in_tenant = []
                 for chunk in self._chunks(list(missing_child_ids), self.BATCH_SIZE):
                     exist_in_tenant.extend(await self.repo_tenant_location.where_in("id", list(chunk)))
-                exist_in_tenant_ids = {getattr(r, "id") for r in exist_in_tenant} if exist_in_tenant else set()
+                exist_in_tenant_ids = {r.id for r in exist_in_tenant} if exist_in_tenant else set()
 
                 utility_ids_to_create = list(missing_child_ids - exist_in_tenant_ids)
 

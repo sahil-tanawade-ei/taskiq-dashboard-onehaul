@@ -1,11 +1,12 @@
 from datetime import datetime
 
+from pydantic import field_validator
+
 from app.constants.enums.charge_code_enums import (
     ApplicableUnitTypes,
     TenantChargeCodeState,
 )
 from app.extensions.base_schema import BaseSchema
-from pydantic import field_validator
 
 
 class BaseTenantChargeCode(BaseSchema):

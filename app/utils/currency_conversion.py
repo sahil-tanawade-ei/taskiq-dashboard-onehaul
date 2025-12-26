@@ -1,7 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.services.onefx.commands.get_tenant_onefx_exchange_rate import GetTenantOnefxExchangeRate
-from app.services.onefx.schemas.get_tenant_onefx_exchange_rate import GetTenantOnefxExchangeRateRequest
+from app.services.onefx.schemas.get_tenant_onefx_exchange_rate import (
+    GetTenantOnefxExchangeRateRequest,
+)
 
 
 async def get_converted_amount(

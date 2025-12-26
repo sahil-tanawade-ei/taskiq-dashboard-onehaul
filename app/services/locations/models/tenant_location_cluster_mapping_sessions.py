@@ -3,8 +3,8 @@ from sqlalchemy.orm import Mapped, mapped_column, validates
 
 from app.constants.enums.location_enums import (
     ClusterMappingSessionDataFormat,
-    ClusterMappingSessionType,
     ClusterMappingSessionState,
+    ClusterMappingSessionType,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel

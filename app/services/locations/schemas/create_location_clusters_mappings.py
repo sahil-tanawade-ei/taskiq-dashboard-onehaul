@@ -1,7 +1,8 @@
+from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
+
 from app.constants.enums.location_enums import CreateCluster
 from app.extensions.base_schema import BaseSchema
-from utility_app.constants.enums.location_enums import LocationFacilityType, LocationType
-from app.constants.enums.location_enums import CreateClusterMethod
+
 
 class DirectFilterFields(BaseSchema):
     pass

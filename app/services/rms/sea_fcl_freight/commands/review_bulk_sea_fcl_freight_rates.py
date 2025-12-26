@@ -2,6 +2,7 @@ from typing import Any
 
 import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType, TradeType
 from utility_app.extensions.utils.read_file import ReadFile
 
@@ -13,6 +14,7 @@ from app.constants.enums.rms_enums import (
     SeaFclFreightRateServiceApplicableAt,
     SeaFclFreightRateServicePaymentTerm,
     SeaFclFreightRateServiceRateSourceType,
+    SeaFclFreightRateTransportationMode,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -56,22 +58,47 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "service_type": ServiceType.SEA_FCL_FREIGHT,
             "applicability": SeaFclFreightRateServiceApplicableAt.BOTH.value,
         },
-        "origin_port_and_terminal": {
+        "origin-port_and_terminal": {
             "service_type": ServiceType.PORT_AND_TERMINAL,
             "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
         },
-        "destination_port_and_terminal": {
+        "destination-port_and_terminal": {
             "service_type": ServiceType.PORT_AND_TERMINAL,
             "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
         },
-        "origin_document_and_admin": {
+        "origin-document_and_admin": {
             "service_type": ServiceType.DOCUMENTS_AND_ADMIN,
             "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
         },
-        "destination_document_and_admin": {
+        "destination-document_and_admin": {
             "service_type": ServiceType.DOCUMENTS_AND_ADMIN,
             "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
         },
+        "origin-haulage_fcl_freight-l1": {
+            "service_type": ServiceType.HAULAGE_FREIGHT,
+            "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
+            "transportation_leg": 1,
+            "transportation_mode": "origin_transportation_mode1",
+        },
+        "destination-haulage_fcl_freight-l1": {
+            "service_type": ServiceType.HAULAGE_FREIGHT,
+            "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
+            "transportation_leg": 1,
+            "transportation_mode": "destination_transportation_mode1",
+        },
+        "origin-haulage_fcl_freight-l2": {
+            "service_type": ServiceType.HAULAGE_FREIGHT,
+            "applicability": SeaFclFreightRateServiceApplicableAt.ORIGIN.value,
+            "transportation_leg": 2,
+            "transportation_mode": "origin_transportation_mode2",
+        },
+        "destination-haulage_fcl_freight-l2": {
+            "service_type": ServiceType.HAULAGE_FREIGHT,
+            "applicability": SeaFclFreightRateServiceApplicableAt.DESTINATION.value,
+            "transportation_leg": 2,
+            "transportation_mode": "destination_transportation_mode2",
+        },
+
     }
 
     def __init__(self, request_dto: ReviewBulkSeaFclFreightRatesRequest, db_session: AsyncSession):
@@ -174,6 +201,10 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         return response
 
     def _build_rate_data(self, row: dict[str, Any]) -> dict[str, Any]:
+
+        self.set_haulage_services(row, row['services'] or {})
+
+
         response = {
             "rate_detail_id": self.request_dto.rate_detail_id,
             "rate_source_id": row.get("rate_source_id"),
@@ -186,9 +217,17 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
             "validity_basis": row.get("validity_basis").get("user_input"),
             "origin_free_days": self._get_freedays_dto(row, key="origin_free_days"),
             "destination_free_days": self._get_freedays_dto(row, key="destination_free_days"),
+            "origin_storage_free_days": self._get_storage_free_days(row,
+                                                                    applicability=ChargeCodeApplicability.ORIGIN.value),
+            "destination_storage_free_days": self._get_storage_free_days(row,
+                                                                         applicability=ChargeCodeApplicability.DESTINATION.value),
             "remarks": (row.get("remarks") or {}).get("user_input"),
             "services": self._build_services(row)
         }
+
+        trip_types_details = self.set_trip_types(row)
+
+        response.update(trip_types_details)
         origin_location_ids = self._get_origin_location_ids(row)
         response.update(origin_location_ids)
         origin_transportation_modes = self._get_origin_transportation_modes(row, origin_location_ids)
@@ -203,7 +242,6 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
         movement_via_locations = self._get_movement_via_locations_data(row)
 
         response.update(movement_via_locations)
-
         return response
 
     def _build_services(self, row: dict[str, Any]) -> list[BulkSeaFclFreightRateService]:
@@ -213,7 +251,8 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         for service_name, service_data in services_data.items():
             definition = self.SERVICE_DEFINITIONS.get(service_name.lower())
-            if not service_name in added_services:
+
+            if service_name not in added_services:
                 continue
 
             if not definition:
@@ -249,14 +288,24 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                     )
                 )
 
+            transportation_mode_key = definition.get("transportation_mode")
+            transportation_mode = None
+
+            if transportation_mode_key:
+                transportation_mode = (row.get(transportation_mode_key) or {}).get("user_input")
+
+            service_dto = BulkSeaFclFreightRateService(
+                service_type=definition["service_type"],
+                applicability=SeaFclFreightRateServiceApplicableAt(definition["applicability"]),
+                payment_term=self._validate_payment_term(service_data),
+                rate_source_type=self._validate_rate_source_type(service_name, service_data),
+                transportation_leg=definition.get("transportation_leg"),
+                transportation_mode=transportation_mode,
+                charges=charges,
+            )
+
             services.append(
-                BulkSeaFclFreightRateService(
-                    service_type=definition["service_type"],
-                    applicability=SeaFclFreightRateServiceApplicableAt(definition["applicability"]),
-                    payment_term=self._validate_payment_term(service_data),
-                    rate_source_type=self._validate_rate_source_type(service_name, service_data),
-                    charges=charges,
-                )
+                service_dto
             )
 
         return services
@@ -410,6 +459,23 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
 
         }
 
+    @staticmethod
+    def _get_storage_free_days(row, applicability: str) -> dict[str, Any]:
+        data = row.get(f"{applicability}_storage_free_days") or {}
+
+        type = (data.get("type") or {}).get("user_input")
+        count = int((data.get("total_free_days") or {}).get("user_input") or 0)
+
+        if not type:
+            return None
+        else:
+            response = {
+                "type": type,
+                "total_free_days": count,
+            }
+
+        return response
+
     async def set_redis_counts(self, total_records, processed_records, added_rates_count):
         errors_count = processed_records - added_rates_count
         dto = RateCsvProcessingCount(total_records=total_records,
@@ -418,3 +484,44 @@ class ReviewBulkSeaFclFreightRates(AsyncBaseCommand):
                                      added_rates_count=added_rates_count)
 
         await self.rms_redis_helper.set_redis_counts(dto)
+
+    def set_trip_types(self, row):
+        trip_types = {
+            "origin_trip_type_mode1": None,
+            "origin_trip_type_mode2": None,
+            "destination_trip_type_mode1": None,
+            "destination_trip_type_mode2": None,
+
+        }
+        for applicability in [ChargeCodeApplicability.ORIGIN.value, ChargeCodeApplicability.DESTINATION.value]:
+            for leg in ['1', '2']:
+                trip_type_key = f"{applicability}_trip_type_mode{leg}"
+                transportation_mode = (row.get(f"{applicability}_transportation_mode{leg}") or {}).get("user_input")
+
+                if transportation_mode == SeaFclFreightRateTransportationMode.TRAILER.value:
+                    trip_types[trip_type_key] = (row.get(trip_type_key) or {}).get("user_input")
+
+        return trip_types
+
+    def set_haulage_services(self, row, services_data: dict[str, Any]) -> None:
+        service_types = list(services_data.keys())
+
+        if "origin-haulage_fcl_freight-l1" not in service_types and "origin-haulage_fcl_freight-l2" in service_types:
+            services_data["origin-haulage_fcl_freight-l1"] = services_data.pop("origin-haulage_fcl_freight-l2")
+            row['origin_transportation_mode1'] = row.pop('origin_transportation_mode2')
+            row['origin_trip_type_mode1'] = row.pop('destination_trip_type_mode2')
+            added_services = row.get("added_services") or []
+            added_services = [x for x in added_services if x != "origin-haulage_fcl_freight-l2"]
+            added_services.append("origin-haulage_fcl_freight-l1")
+            row["added_services"] = added_services
+
+        if "destination-haulage_fcl_freight-l1" not in service_types and "destination-haulage_fcl_freight-l2" in service_types:
+            services_data["destination-haulage_fcl_freight-l1"] = services_data.pop(
+                "destination-haulage_fcl_freight-l2")
+            row['destination_transportation_mode1'] = row.pop('destination_transportation_mode2')
+            row['destination_trip_type_mode1'] = row.pop('destination_trip_type_mode2')
+            added_services = row.get("added_services") or []
+            added_services = [x for x in added_services if x != "destination-haulage_fcl_freight-l2"]
+            added_services.append("destination-haulage_fcl_freight-l1")
+            row["added_services"] = added_services
+

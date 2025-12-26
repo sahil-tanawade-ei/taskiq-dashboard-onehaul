@@ -3,11 +3,20 @@ from utility_app.services.locations.commands.list_locations import ListLocations
 from utility_app.services.locations.schemas.list_locations import (
     ListLocationsRequestDto,
 )
-from app.services.locations.commands.list_available_locations_for_clusters import ListAvailableLocationsForClusters
-from app.services.locations.location_api_router import LocationAPIRouter
-from app.services.locations.schemas.list_available_locations_for_clusters import ListAvailableClusterLocationRequestDto, ListAvailableClusterLocationResponseDto
+
+from app.services.locations.commands.list_available_locations_for_clusters import (
+    ListAvailableLocationsForClusters,
+)
 from app.services.locations.helper.list_location_helper import list_location_helper
-from app.services.locations.helper.location_count_mapping_helper import location_count_mapping_helper
+from app.services.locations.helper.location_count_mapping_helper import (
+    location_count_mapping_helper,
+)
+from app.services.locations.location_api_router import LocationAPIRouter
+from app.services.locations.schemas.list_available_locations_for_clusters import (
+    ListAvailableClusterLocationRequestDto,
+    ListAvailableClusterLocationResponseDto,
+)
+
 router = LocationAPIRouter()
 
 

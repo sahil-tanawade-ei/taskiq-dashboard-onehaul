@@ -1,7 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.locations.repositories.location_cluster_session_repository import ClusterLocationSessionRepository
+from app.services.locations.repositories.location_cluster_session_repository import (
+    ClusterLocationSessionRepository,
+)
 from app.services.locations.schemas.create_location_cluster_session import (
     CreateClusterLocationSessionRequest,
     CreateClusterLocationSessionResponse,

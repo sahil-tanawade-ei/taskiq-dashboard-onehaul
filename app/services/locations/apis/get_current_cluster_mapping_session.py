@@ -1,12 +1,14 @@
 from fastapi import Query
 from starlette.requests import Request
 
-from app.services.locations.commands.get_current_cluster_mapping_session import GetCurrentClusterLocationSession
+from app.services.locations.commands.get_current_cluster_mapping_session import (
+    GetCurrentClusterLocationSession,
+)
+from app.services.locations.location_api_router import LocationAPIRouter
 from app.services.locations.schemas.get_current_location_cluster_mapping_session import (
     GetCurrentClusterLocationSessionRequest,
     GetCurrentClusterLocationSessionResponse,
 )
-from app.services.locations.location_api_router import LocationAPIRouter
 
 router = LocationAPIRouter()
 

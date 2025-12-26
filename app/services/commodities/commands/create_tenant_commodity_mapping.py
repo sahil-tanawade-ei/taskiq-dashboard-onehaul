@@ -1,33 +1,49 @@
-from sqlalchemy import select, func, and_, or_
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from utility_app.constants.enums.commodity_enums import CommodityLevelMappings, CommodityGroupServicesMapped
-from utility_app.services.commodities.schemas.create_commodity import CreateCommodityRequest, CreateCommodityResponse
-from utility_app.services.commodities.commands.create_commodity import CreateCommodity
-from utility_app.services.commodities.helper.bulk_index_commodities import bulk_index_commodities
+from utility_app.constants.enums.commodity_enums import (
+    CommodityLevelMappings,
+)
 from utility_app.constants.enums.typesense_enums import COMMODITIES
+
+from app.constants.enums.commodity_enums import (
+    TenantCommodityGroupMappingSessionState,
+    TenantCommodityGroupsState,
+    TenantCommodityMappingSelectionState,
+    TenantCommodityType,
+)
+from app.core.request_context import get_context_headers
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.commodities.repositories.tenant_commodity_mapping_repository import TenantCommodityMappingRepository
-from app.services.commodities.repositories.tenant_commodity_repository import TenantCommodityRepository
-from app.services.commodities.repositories.commodity_group_repository import CommodityGroupRepository
-from app.services.commodities.schemas.update_tenant_commodity_group_mapping import (
-    UpdateTenantCommodityMappingRequest,
-    UpdateTenantCommodityMappingResponse,
-    UpdateTenantCommodityMappingRead,
-    UnselectTenantCommodityMappingRead
-)
-from app.services.commodities.schemas.create_tenant_commodity import (
-    CreateTenantCommodityRequest,
-    CreateTenantCommodityResponse,
-)
 from app.services.commodities.commands.create_tenant_commodity import CreateTenantCommodity
-from app.services.commodities.commands.update_commodity_group_mapping_session import UpdateCommodityGroupSession
+from app.services.commodities.commands.index_typesense_commodities import IndexTypesenseCommodities
+from app.services.commodities.commands.update_commodity_group_mapping_session import (
+    UpdateCommodityGroupSession,
+)
 from app.services.commodities.models.tenant_commodity import TenantCommodity
 from app.services.commodities.models.tenant_commodity_groups import TenantCommodityGroups
 from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
-from app.services.commodities.schemas.update_commodity_group_session import UpdateCommodityGroupSessionRequest
-from app.constants.enums.commodity_enums import TenantCommodityMappingSelectionState, TenantCommodityType, TenantCommodityGroupsState, TenantCommodityGroupMappingSessionState
-from app.core.request_context import get_context_headers
-from app.services.commodities.commands.index_typesense_commodities import IndexTypesenseCommodities
+from app.services.commodities.repositories.commodity_group_repository import (
+    CommodityGroupRepository,
+)
+from app.services.commodities.repositories.tenant_commodity_mapping_repository import (
+    TenantCommodityMappingRepository,
+)
+from app.services.commodities.repositories.tenant_commodity_repository import (
+    TenantCommodityRepository,
+)
+from app.services.commodities.schemas.create_tenant_commodity import (
+    CreateTenantCommodityRequest,
+)
+from app.services.commodities.schemas.update_commodity_group_session import (
+    UpdateCommodityGroupSessionRequest,
+)
+from app.services.commodities.schemas.update_tenant_commodity_group_mapping import (
+    UnselectTenantCommodityMappingRead,
+    UpdateTenantCommodityMappingRead,
+    UpdateTenantCommodityMappingRequest,
+    UpdateTenantCommodityMappingResponse,
+)
+
+
 class CreateTenantCommodityMapping(AsyncBaseCommand):
     def __init__(self, request_dto: UpdateTenantCommodityMappingRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session)
@@ -37,7 +53,7 @@ class CreateTenantCommodityMapping(AsyncBaseCommand):
         self.commodity_repo = TenantCommodityRepository(db_session=db_session)
         self.commodity_group_repo = CommodityGroupRepository(db_session=db_session)
         self.commodity_group_id = int(request_dto.commodity_group_id)
-        self.parent_commodity_id = int()
+        self.parent_commodity_id = 0
         self.x_tenant = context_headers.get('x-tenant')
         self.tenant_id = context_headers.get('tenant_id')
         self.tenant_entity_id = context_headers.get('tenant_entity_id')

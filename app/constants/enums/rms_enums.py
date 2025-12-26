@@ -1,6 +1,7 @@
 from enum import Enum
-from utility_app.constants.enums.global_enums import ServiceType
+
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
+from utility_app.constants.enums.global_enums import ServiceType
 
 
 class RateAdditionMode(Enum):

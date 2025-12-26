@@ -1,14 +1,20 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
-from sqlalchemy import select, func
-from app.extensions.base_command import AsyncBaseCommand
+
 from app.constants.enums.commodity_enums import TenantCommodityGroupsState
-from app.services.commodities.models.tenant_commodity_groups import TenantCommodityGroups
-from app.services.commodities.repositories.commodity_group_repository import CommodityGroupRepository
-from app.services.commodities.schemas.create_tenant_commodity_groups_details import CreateCommodityGroupDetailRequestDto, CreateCommodityGroupDetailResponseDto, CreateCommodityGroupDetailRead
 from app.core.error_handler import (
     AppValidationError,
 )
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.commodities.repositories.commodity_group_repository import (
+    CommodityGroupRepository,
+)
+from app.services.commodities.schemas.create_tenant_commodity_groups_details import (
+    CreateCommodityGroupDetailRead,
+    CreateCommodityGroupDetailRequestDto,
+    CreateCommodityGroupDetailResponseDto,
+)
+
 
 class CreateCommodityGroupDetails(AsyncBaseCommand):
     def __init__(self,request: Request, request_dto: CreateCommodityGroupDetailRequestDto, db_session: AsyncSession):
@@ -16,10 +22,6 @@ class CreateCommodityGroupDetails(AsyncBaseCommand):
         self.request_dto = request_dto
         self.db_session = db_session
         self.commodity_group_repo = CommodityGroupRepository(db_session)
-        self.current_user = request.state.current_user
-        self.current_tenant = request.state.current_tenant.id
-        self.current_tenant_entity_id = request.state.current_tenant_entity_id
-        
 
     async def execute(self):
         
@@ -28,9 +30,6 @@ class CreateCommodityGroupDetails(AsyncBaseCommand):
         commodity_group_request_dto = CreateCommodityGroupDetailRead.model_validate(
             {
                 **request.to_dict(),
-                "added_by_user_id": self.current_user['id'],
-                "tenant_id": self.current_tenant,
-                "tenant_entity_id": self.current_tenant_entity_id,
                 "state": TenantCommodityGroupsState.DRAFT
             }
         )

@@ -1,26 +1,30 @@
+from sqlalchemy import func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import and_, or_, func
-from starlette.requests import Request
+from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
+
+from app.constants.enums.commodity_enums import TenantCommodityGroupsState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.constants.enums.commodity_enums import TenantCommodityGroupsState
-from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
 from app.services.commodities.models.tenant_commodity import TenantCommodity
+from app.services.commodities.models.tenant_commodity_mapping import TenantCommodityMapping
 from app.services.commodities.repositories.commodity_group_repository import (
     CommodityGroupRepository,
 )
-from app.services.commodities.repositories.tenant_commodity_repository import TenantCommodityRepository
-from app.services.commodities.repositories.tenant_commodity_mapping_repository import TenantCommodityMappingRepository
+from app.services.commodities.repositories.tenant_commodity_mapping_repository import (
+    TenantCommodityMappingRepository,
+)
+from app.services.commodities.repositories.tenant_commodity_repository import (
+    TenantCommodityRepository,
+)
 from app.services.commodities.schemas.get_commodity_group_details import (
     GetCommodityGroupDetailsRequest,
     GetCommodityGroupDetailsResponse,
 )
-from utility_app.constants.enums.commodity_enums import CommodityLevelMappings
 
 
 class GetCommodityGroupDetails(AsyncBaseCommand):
-    def __init__(self, request: Request, request_dto: GetCommodityGroupDetailsRequest, db_session: AsyncSession):
+    def __init__(self, request_dto: GetCommodityGroupDetailsRequest, db_session: AsyncSession):
         super().__init__(db_session=db_session, with_transaction=False)
         self.request_dto = request_dto
         self.commodity_repo = TenantCommodityRepository(db_session=db_session)

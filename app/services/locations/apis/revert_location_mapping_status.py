@@ -4,11 +4,11 @@ from app.db.transaction import transaction
 from app.services.locations.commands.revert_location_mapping_status import (
     RevertLocationMappingCommand,
 )
+from app.services.locations.location_api_router import LocationAPIRouter
 from app.services.locations.schemas.revert_location_mapping_status import (
     RevertLocationMappingRequest,
     RevertLocationMappingResponse,
 )
-from app.services.locations.location_api_router import LocationAPIRouter
 
 router = LocationAPIRouter()
 

@@ -1,15 +1,16 @@
-from sqlalchemy import select, func, distinct, literal_column, text
+from sqlalchemy import distinct, func, literal_column, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.sql import Select
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.locations.repositories.location_cluster_repository import LocationClusterRepository
-from app.services.locations.models.tenant_location_clusters import TenantLocationClusters
+from app.services.locations.repositories.location_cluster_repository import (
+    LocationClusterRepository,
+)
 from app.services.locations.schemas.list_location_cluster_tags import (
     ListClusterLocationsTagsRequestDto,
     ListClusterLocationsTagsResponseDto,
-    ListLocationWithMappingRead
+    ListLocationWithMappingRead,
 )
+
 
 class ListClusterLocationTags(AsyncBaseCommand):
     def __init__(self, request_dto: ListClusterLocationsTagsRequestDto, db_session: AsyncSession):

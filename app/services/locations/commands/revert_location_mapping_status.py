@@ -3,7 +3,9 @@ from sqlalchemy.future import select
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.models.tenant_location_mappings import TenantLocationMapping
-from app.services.locations.repositories.location_cluster_mapping_repository import LocationClusterMappingRepository
+from app.services.locations.repositories.location_cluster_mapping_repository import (
+    LocationClusterMappingRepository,
+)
 from app.services.locations.schemas.revert_location_mapping_status import (
     RevertLocationMappingRequest,
     RevertLocationMappingResponse,

@@ -1,5 +1,4 @@
 from app.extensions.base_schema import BaseSchema
-from app.constants.enums.location_enums import ClusterMapping
 
 
 class RevertLocationMappingRequest(BaseSchema):

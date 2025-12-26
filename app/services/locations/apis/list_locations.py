@@ -1,14 +1,14 @@
+from starlette.requests import Request
 from utility_app.services.locations.commands.list_locations import ListLocations
 from utility_app.services.locations.schemas.list_locations import (
+    AllowedFilterFields,
     ListLocationsRequestDto,
     ListLocationsResponseDto,
-    AllowedFilterFields
 )
-from starlette.requests import Request
 
 from app.constants.enums.global_enums import PlatformModes
-from app.services.locations.location_api_router import LocationAPIRouter
 from app.services.locations.helper.list_location_helper import list_location_helper
+from app.services.locations.location_api_router import LocationAPIRouter
 
 router = LocationAPIRouter()
 from loguru import logger

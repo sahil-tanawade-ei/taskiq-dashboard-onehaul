@@ -60,7 +60,7 @@ async def bulk_validate_sea_fcl_freight_rates(request: Request, request_dto: Bul
         request_dto.rate_detail_session_id = rate_detail_session.id
 
         BulkValidateSeaFclFreightRates.delay(request_dto.to_dict())
-        await BulkValidateSeaFclFreightRates(request_dto=request_dto, db_session=db_session).run()
+        #await BulkValidateSeaFclFreightRates(request_dto=request_dto, db_session=db_session).run()
 
         return BulkValidateSeaFclFreightRatesResponse.model_validate(request_dto)
 

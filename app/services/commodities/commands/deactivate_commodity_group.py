@@ -1,13 +1,18 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from utility_app.services.commodities.commands.delete_typesense_commodity import DeleteTypesenseCommodityCommand
-from app.extensions.base_command import AsyncBaseCommand
+from utility_app.services.commodities.commands.delete_typesense_commodity import (
+    DeleteTypesenseCommodityCommand,
+)
+
+from app.core.error_handler import AppValidationError
 from app.core.request_context import get_context_headers
-from app.services.commodities.repositories.commodity_group_repository import CommodityGroupRepository   
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.commodities.repositories.commodity_group_repository import (
+    CommodityGroupRepository,
+)
 from app.services.commodities.schemas.deactivate_commodity_group import (
     DeactivateCommodityGroupRequest,
     DeactivateCommodityGroupResponse,
 )
-from app.core.error_handler import AppValidationError
 
 
 class DeactivateCommoodityGroup(AsyncBaseCommand):
