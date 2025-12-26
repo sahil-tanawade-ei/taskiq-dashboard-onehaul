@@ -1,6 +1,6 @@
 import datetime
 
-from sqlalchemy import Integer, String, ForeignKey, DateTime
+from sqlalchemy import Integer, String, ForeignKey, DateTime, Sequence
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
@@ -14,9 +14,16 @@ class Checkout(PrimaryDbBaseModel):
     __tablename__ = "checkouts"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    serial_id_seq = Sequence("checkout_serial_id_seq", start=10000)
+    serial_id: Mapped[int] = mapped_column(
+        serial_id_seq, server_default=serial_id_seq.next_value(), nullable=False, index=True, unique=True
+    )
 
     organization_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("organizations.id"), nullable=False, index=True
+    )
+    organization_persona_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("organization_personas.id"), nullable=False, index=True
     )
     organization_user_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("organization_users.id"), nullable=False, index=True
