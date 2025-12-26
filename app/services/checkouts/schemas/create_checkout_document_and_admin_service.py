@@ -1,0 +1,9 @@
+from app.extensions.base_schema import BaseSchema
+from app.services.checkouts.schemas.checkout_document_and_admin_service import CheckoutDocumentAndAdminServiceCreate
+
+
+class CreateCheckoutDocumentAndAdminServiceRequest(CheckoutDocumentAndAdminServiceCreate):
+    pass
+
+class CreateCheckoutDocumentAndAdminServiceResponse(BaseSchema):
+    checkout_document_and_admin_service_id: int

@@ -13,13 +13,13 @@ if TYPE_CHECKING:
     from app.services.locations.models.tenant_location import TenantLocation
 
 
-class SearchPortAndTerminalChargesService(PrimaryDbBaseModel):
-    __tablename__ = 'search_port_and_terminal_charges_services'
+class SearchPortAndTerminalService(PrimaryDbBaseModel):
+    __tablename__ = 'search_port_and_terminal_services'
 
     ##indexes
 
     __table_args__ = (
-        Index('ix_search_port_and_terminal_charges_primary_service_type_state', 'primary_service_id',
+        Index('ix_search_port_and_terminal__primary_service_type_state', 'primary_service_id',
               'primary_service_type', 'state'),
     )
 
@@ -28,7 +28,6 @@ class SearchPortAndTerminalChargesService(PrimaryDbBaseModel):
     location_id: Mapped[int | None] = mapped_column(ForeignKey('tenant_locations.id'), nullable=True, index=True)
     primary_service_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=False)
     primary_service_type: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
-
 
     total_amount: Mapped[float | None] = mapped_column(Float, nullable=True)
     total_amount_currency: Mapped[str | None] = mapped_column(String, nullable=True)
@@ -50,7 +49,6 @@ class SearchPortAndTerminalChargesService(PrimaryDbBaseModel):
 
     included_in_primary_service: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
 
-
     # Relationship
     location: Mapped['TenantLocation'] = relationship('TenantLocation', foreign_keys=[location_id])
 
@@ -58,7 +56,7 @@ class SearchPortAndTerminalChargesService(PrimaryDbBaseModel):
         "SearchServicesCharge",
         primaryjoin=lambda: and_(
             foreign(SearchServicesCharge.service_id)
-            == SearchPortAndTerminalChargesService.id,
+            == SearchPortAndTerminalService.id,
             SearchServicesCharge.service_type == ServiceType.PORT_AND_TERMINAL.value,
         ),
         viewonly=True,
@@ -67,7 +65,7 @@ class SearchPortAndTerminalChargesService(PrimaryDbBaseModel):
 
     def __repr__(self) -> str:
         return (
-            f"<SearchPortAndTerminalChargesService(id={self.id}, location_id={self.location_id}, "
+            f"<SearchPortAndTerminalService(id={self.id}, location_id={self.location_id}, "
             f"primary_service_id={self.primary_service_id}, total_amount={self.total_amount})>"
         )
 

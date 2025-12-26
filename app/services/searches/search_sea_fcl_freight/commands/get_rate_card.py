@@ -11,20 +11,20 @@ from app.constants.enums.search_documention_and_admin_charges import (
 )
 from app.constants.enums.search_enums import SearchServicesChargesState
 from app.constants.enums.search_haulage_fcl_freight import SearchHaulageFclFreightState
-from app.constants.enums.search_port_and_terminal_charges import SearchPortAndTerminalChargesState
+from app.constants.enums.search_port_and_terminal import SearchPortAndTerminalState
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightServiceState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
-from app.services.searches.documentation_and_admin.models.search_documentation_and_admin_service import (
-    SearchDocumentationAndAdminChargesService,
+from app.services.searches.document_and_admin.models.search_document_and_admin_service import (
+    SearchDocumentAndAdminService,
 )
 from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import (
     SearchHaulageFclFreightService,
 )
 from app.services.searches.models.search_service_charge import SearchServicesCharge
 from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import (
-    SearchPortAndTerminalChargesService,
+    SearchPortAndTerminalService,
 )
 from app.services.searches.search_sea_fcl_freight.helpers.sort_keys import _service_rates_name_key
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import (
@@ -57,10 +57,10 @@ class GetRateCard(AsyncBaseCommand):
                 selectinload(SearchSeaFclFreightService.charges),
 
                 selectinload(SearchSeaFclFreightService.port_and_terminal_services)
-                .selectinload(SearchPortAndTerminalChargesService.charges),
+                .selectinload(SearchPortAndTerminalService.charges),
 
-                selectinload(SearchSeaFclFreightService.documentation_and_admin_services)
-                .selectinload(SearchDocumentationAndAdminChargesService.charges),
+                selectinload(SearchSeaFclFreightService.document_and_admin_services)
+                .selectinload(SearchDocumentAndAdminService.charges),
 
                 selectinload(SearchSeaFclFreightService.haulage_freight_services)
                 .selectinload(SearchHaulageFclFreightService.charges),
@@ -211,7 +211,7 @@ class GetRateCard(AsyncBaseCommand):
 
     def fetch_documentation_and_admin_charges(self, services_data, services):
         for service in services:
-            for doc_admin_service in service.documentation_and_admin_services:
+            for doc_admin_service in service.document_and_admin_services:
                 if doc_admin_service.state != SearchDocumentationAndAdminChargesState.ACTIVE.value:
                     continue
 
@@ -250,7 +250,7 @@ class GetRateCard(AsyncBaseCommand):
     def fetch_port_and_terminal_charges(self, services_data, services):
         for service in services:
             for port_terminal_service in service.port_and_terminal_services:
-                if port_terminal_service.state != SearchPortAndTerminalChargesState.ACTIVE.value:
+                if port_terminal_service.state != SearchPortAndTerminalState.ACTIVE.value:
                     continue
 
                 key = _service_rates_name_key(ServiceType.PORT_AND_TERMINAL.value, port_terminal_service)

@@ -1,0 +1,23 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_repository import \
+    CheckoutSeaFclFreightServiceRepository
+from app.services.checkouts.schemas.checkout_sea_fcl_freight_service import CheckoutSeaFclFreightServiceCreate
+from app.services.checkouts.schemas.create_checkout_sea_fcl_freight_service import \
+    CreateCheckoutSeaFclFreightServiceRequest, CreateCheckoutSeaFclFreightServiceResponse
+
+
+class CreateCheckoutSeaFclFreightService(AsyncBaseCommand):
+    def __init__(self, db_session: AsyncSession, request_dto: CreateCheckoutSeaFclFreightServiceRequest):
+        super().__init__(db_session=db_session, request_dto=request_dto)
+        self.checkout_fcl_repo = CheckoutSeaFclFreightServiceRepository(db_session=db_session)
+
+    async def execute(self) -> CreateCheckoutSeaFclFreightServiceResponse:
+        create_dto = CheckoutSeaFclFreightServiceCreate.model_validate(self.request_dto)
+
+        created_service = await self.checkout_fcl_repo.create(create_dto=create_dto)
+
+        return CreateCheckoutSeaFclFreightServiceResponse(
+            checkout_sea_fcl_freight_service_id=created_service.id
+        )
