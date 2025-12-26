@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 
 class SearchPortAndTerminalService(PrimaryDbBaseModel):
-    __tablename__ = 'search_port_and_terminal__services'
+    __tablename__ = 'search_port_and_terminal_services'
 
     ##indexes
 
