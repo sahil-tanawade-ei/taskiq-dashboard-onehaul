@@ -32,6 +32,9 @@ class Search(PrimaryDbBaseModel):
     organization_user: Mapped["OrganizationUser"] = relationship('OrganizationUser', foreign_keys=[organization_user_id])
     organization_persona: Mapped["OrganizationPersona"] = relationship('OrganizationPersona', foreign_keys=[organization_persona_id])
     created_by_user: Mapped["User"] = relationship('User', foreign_keys=[created_by_user_id])
+    documents: Mapped[list["SearchDocument"]] = relationship(
+        "SearchDocument", back_populates="search", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return (

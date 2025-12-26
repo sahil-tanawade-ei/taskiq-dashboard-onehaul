@@ -60,5 +60,15 @@
         "allowed": true
       }
     }
+  },
+  "create_one_assist": {
+    "method": "POST",
+    "description": "Create One Assist",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from app.constants.enums.search_enums import SearchState
+from app.constants.enums.searches_enums import SearchState
 from app.extensions.base_schema import BaseSchema
 
 
