@@ -1,10 +1,12 @@
-from sqlalchemy import ForeignKey, String, Integer, Float
+from sqlalchemy import ForeignKey, String, Integer, Float, and_
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
+from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import CheckoutServiceChargeState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
+from app.services.checkouts.models.checkout_sea_fcl_freight_service import CheckoutSeaFclFreightService
 
 
 class CheckoutServiceCharge(PrimaryDbBaseModel):
@@ -34,6 +36,14 @@ class CheckoutServiceCharge(PrimaryDbBaseModel):
     # ============================= Relationships ============================= #
 
     checkout = relationship("Checkout", lazy="selectin")
+    sea_fcl_freight_service = relationship(
+        "CheckoutSeaFclFreightService",
+        primaryjoin=lambda: and_(
+            foreign(CheckoutServiceCharge.service_id) == CheckoutSeaFclFreightService.id,
+            CheckoutServiceCharge.service_type == ServiceType.SEA_FCL_FREIGHT.value,
+        ),
+        viewonly=True
+    )
 
     # ================================ Validations =============================== #
 

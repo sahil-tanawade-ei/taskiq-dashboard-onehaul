@@ -23,10 +23,12 @@ class BaseRepository:
     # Includes query execution, filtering, sorting, and record lookups.
     # =================================================================================
 
-    async def execute_query(self, query: Select) -> Sequence[Row[Any] | RowMapping | Any]:
+    async def execute_query(self, query: Select, single_result=False) -> Sequence[Row[Any] | RowMapping | Any]:
         result = await self.db_session.execute(query)
+        if single_result:
+            return result.scalar_one_or_none()
         return result.scalars().all()
-    
+
     async def execute_query_all(self, query: Select) -> Sequence[Row[Any] | RowMapping | Any]:
         result = await self.db_session.execute(query)
         return result.all()
@@ -61,7 +63,7 @@ class BaseRepository:
                         query = query.where(column.in_(value))
                     else:
                         query = query.where(column == value)
-                        
+
         return query
 
     def apply_indirect_filter(self, query: Select, filters, allowed_fields: list[str]) -> Select:
@@ -135,7 +137,6 @@ class BaseRepository:
             query = query.where(getattr(model, key) == value)
         result = await self.db_session.execute(query)
         return result.scalars().all()
-
 
     async def where_in(self, column_name: str, values: list[Any]):
         if not values:
@@ -238,7 +239,7 @@ class BaseRepository:
         return result.scalars().first()
 
     async def get_associations_by_selectin(
-        self,
+            self,
             model: Any,
             filters: dict[str, Any],
             includes: list[str] | None = None
