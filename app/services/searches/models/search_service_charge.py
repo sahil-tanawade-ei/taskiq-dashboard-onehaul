@@ -1,7 +1,7 @@
 from sqlalchemy import ARRAY, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
-from app.constants.enums.search_enums import SearchState
+from app.constants.enums.searches_enums import SearchState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 

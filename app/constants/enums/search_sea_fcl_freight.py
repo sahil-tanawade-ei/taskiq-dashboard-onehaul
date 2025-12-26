@@ -17,7 +17,9 @@ class RateSourceType(Enum):
     RMS = 'rms'
 
 
-
+class SearchSeaFclFreightOneAssistState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
 
 class SearchSeaFclFreightRoutesOrder(Enum):
     ORIGIN_HAULAGE_FREIGHT_L1 = (

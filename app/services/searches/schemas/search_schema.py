@@ -2,7 +2,7 @@ from datetime import datetime
 
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.search_enums import SearchState
+from app.constants.enums.searches_enums import SearchState
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization import OrganizationReadSummary
 from app.services.organization.schemas.organization_persona import OrganizationPersonaReadSummary
