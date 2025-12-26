@@ -23,7 +23,7 @@ class OrganizationUserRepository(BaseRepository):
         try:
             organization_user = OrganizationUser(**dto.to_dict())
             organization_user = await self.add_and_flush(instance=organization_user)
-            return OrganizationUserRead.model_validate(organization_user)
+            return OrganizationUserRead.model_validate(organization_user.to_dict())
         except SQLAlchemyError as e:
             raise AppDatabaseError("Failed to create organization user", details={"error": str(e)})
 

@@ -1,11 +1,19 @@
+from pydantic import EmailStr
+
 from app.extensions.base_schema import BaseSchema
 from app.constants.enums.organization_enums import OrganizationUserState
+from app.services.users.schemas.user_schema import UserReadSummary
 
 
 class CreateOrganizationUserRequest(BaseSchema):
     organization_id: int
     organization_persona_id: int
-    user_id: int
+    email: EmailStr
+    name: str
+    primary_mobile_number: str | None = None
+    primary_mobile_country_code: str | None = None
+    alternate_mobile_number: str | None = None
+    alternate_mobile_country_code: str | None = None
     state: str = OrganizationUserState.ACTIVE.value
 
 
@@ -14,4 +22,5 @@ class CreateOrganizationUserResponse(BaseSchema):
     organization_id: int
     organization_persona_id: int
     user_id: int
-    state: str
+    state: OrganizationUserState
+    user: UserReadSummary
