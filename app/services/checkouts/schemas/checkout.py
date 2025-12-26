@@ -1,0 +1,30 @@
+from utility_app.constants.enums.global_enums import ServiceType
+
+from app.constants.enums.checkout_enums import CheckoutSourceType, CheckoutType, CheckoutState
+from app.extensions.base_schema import BaseSchema
+
+
+class BaseCheckout(BaseSchema):
+    organization_id: int
+    organization_user_id: int
+    tenant_entity_id: int
+    source_id: int
+    source_type: CheckoutSourceType
+    checkout_type: CheckoutType
+    origin_location_id: int
+    destination_location_id: int
+    commodity_id: int
+    primary_service: ServiceType
+    additional_services: list[ServiceType] | None = None
+    transit_time_days: int = 0
+    expire_at: str
+    remarks: str | None = None
+
+
+class CheckoutCreate(BaseCheckout):
+    state: CheckoutState = CheckoutState.ACTIVE
+
+
+class CheckoutRead(BaseCheckout):
+    id: int
+    state: CheckoutState

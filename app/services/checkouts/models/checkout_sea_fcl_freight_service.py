@@ -1,0 +1,71 @@
+from sqlalchemy import ForeignKey, String, Float, Integer, Boolean
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
+
+from app.constants.enums.checkout_enums import CheckoutSeaFclFreightState
+from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
+from app.core.error_handler import AppValidationError
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
+
+
+class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
+    __tablename__ = "checkout_sea_fcl_freight_services"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    checkout_id: Mapped[int] = mapped_column(ForeignKey("checkouts.id"), nullable=False, index=True)
+    container_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    container_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    commodity_id: Mapped[int] = mapped_column(ForeignKey("tenant_commodities.id"), nullable=False, index=True)
+    origin_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
+    destination_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
+    movement_type: Mapped[str] = mapped_column(String, nullable=True)
+    movement_via_location_ids: Mapped[list[int] | None] = mapped_column(String, nullable=True)
+    operator_id: Mapped[int] = mapped_column(ForeignKey("tenant_operators.id"), nullable=False, index=True)
+    service_provider_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    origin_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    destination_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    state: Mapped[str] = mapped_column(String, nullable=False, index=True)
+
+    # ============================= Representation ============================= #
+
+    def __repr__(self) -> str:
+        return (
+            f"<CheckoutSeaFclFreightService(id={self.id}, checkout_id={self.checkout_id}, "
+            f"origin_location_id={self.origin_location_id}, destination_location_id={self.destination_location_id}, "
+            f"operator_id={self.operator_id}, container_count={self.container_count}, is_primary={self.is_primary}, "
+            f"state='{self.state}')>"
+        )
+
+    # ============================= Relationships ============================= #
+
+    checkout = relationship("Checkout", lazy="selectin")
+    origin_location = relationship("TenantLocation", foreign_keys=[origin_location_id], lazy="selectin")
+    destination_location = relationship("TenantLocation", foreign_keys=[destination_location_id], lazy="selectin")
+    operator = relationship("TenantOperator", lazy="selectin")
+    commodity = relationship("TenantCommodity", lazy="selectin")
+    service_provider = relationship("Organization", lazy="selectin")
+
+    # =============================== Validations =============================== #
+
+    @validates("state")
+    def validate_state(self, key: str, value: str) -> str:
+        allowed_states = CheckoutSeaFclFreightState._value2member_map_
+        if value not in allowed_states:
+            raise AppValidationError(details={"state": "Invalid state"})
+        return value
+
+    @validates("container_count")
+    def validate_container_count(self, key: str, value: int) -> int:
+        if value < 0:
+            raise AppValidationError(details={"container_count": "Container count cannot be negative"})
+        return value
+
+    @validates("movement_type")
+    def validate_movement_type(self, key: str, value: str) -> str:
+        allowed_types = SeaFclFreightRateMovementType._value2member_map_
+
+        if value not in allowed_types:
+            raise AppValidationError(details={"movement_type": "Invalid movement type"})
+        return value
