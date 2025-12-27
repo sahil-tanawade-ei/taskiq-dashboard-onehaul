@@ -15,19 +15,13 @@ from app.constants.enums.checkout_enums import (
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.checkouts.commands.create_checkout_route import CreateCheckoutRoute
 
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
-from app.services.checkouts.repositories.checkout_route_repository import (
-    CheckoutRouteRepository,
-)
 
 from app.services.checkouts.schemas.checkout import CheckoutCreate, CheckoutRead
-from app.services.checkouts.schemas.create_checkout_route import (
-    CreateCheckoutRouteRequest,
-)
-from app.services.checkouts.schemas.create_checkout_service_charge import (
-    CreateCheckoutServiceChargeRequest,
-)
+from app.services.checkouts.schemas.create_checkout_route import CreateCheckoutRouteRequest
+from app.services.checkouts.schemas.create_checkout_service_charge import CreateCheckoutServiceChargeRequest
 from app.services.checkouts.schemas.create_checkout_sea_fcl_freight_service import (
     CreateCheckoutSeaFclFreightServiceRequest,
 )
@@ -89,7 +83,6 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
         self.request = request
         self.fcl_rate_card_repo = SearchSeaFclFreightRateCardRepository(db_session=db_session)
         self.checkout_repo = CheckoutRepository(db_session=db_session)
-        self.checkout_route_repo = CheckoutRouteRepository(db_session=db_session)
         self.current_entity_id = 1
 
     async def execute(self) -> CreateSeaFclFreightCheckoutResponse:
@@ -99,7 +92,6 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
             raise AppValidationError(details={"rate_card_id": "Rate card not found"})
 
         checkout = await self._create_checkout(rate_card)
-
         return CreateSeaFclFreightCheckoutResponse(checkout_id=checkout.id)
 
     async def _fetch_rate_card(self, rate_card_id: int):
@@ -148,26 +140,20 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
             )
         )
 
+        await self._create_services(checkout, rate_card)
+        await self._create_checkout_routes(checkout, rate_card)
+        return checkout
+
+    async def _create_services(self, checkout: CheckoutRead, rate_card):
         await self._create_sea_fcl_freight_services(checkout, rate_card)
         await self._create_haulage_fcl_freight_services(checkout, rate_card)
         await self._create_port_and_terminal_services(checkout, rate_card)
         await self._create_document_and_admin_services(checkout, rate_card)
 
-        await self._create_checkout_routes(checkout, rate_card)
-
-        return checkout
-
     async def _create_sea_fcl_freight_services(self, checkout: CheckoutRead, rate_card):
         requirement = rate_card.requirement
 
         for service in rate_card.sea_fcl_freight_services:
-            charges = [
-                CreateCheckoutServiceChargeRequest.model_validate(
-                    {**charge.to_dict(), "checkout_id": checkout.id}
-                )
-                for charge in service.charges
-            ]
-
             container_count = next(
                 c["containers_count"]
                 for c in requirement.containers_attributes
@@ -189,7 +175,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                     "origin_free_days": service.origin_free_days,
                     "destination_free_days": service.destination_free_days,
                     "is_primary": True,
-                    "charges": charges,
+                    "charges": self._build_charges(service.charges, checkout.id),
                 }
             )
 
@@ -198,13 +184,6 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
     async def _create_haulage_fcl_freight_services(self, checkout: CheckoutRead, rate_card):
         for sea_service in rate_card.sea_fcl_freight_services:
             for service in sea_service.haulage_freight_services:
-                charges = [
-                    CreateCheckoutServiceChargeRequest.model_validate(
-                        {**charge.to_dict(), "checkout_id": checkout.id}
-                    )
-                    for charge in service.charges
-                ]
-
                 dto = CreateCheckoutHaulageFclFreightServiceRequest.model_validate(
                     {
                         "checkout_id": checkout.id,
@@ -213,7 +192,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                         "operator_id": service.operator_id,
                         "service_provider_id": service.service_provider_id,
                         "is_primary": False,
-                        "charges": charges,
+                        "charges": self._build_charges(service.charges, checkout.id),
                     }
                 )
 
@@ -222,20 +201,13 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
     async def _create_port_and_terminal_services(self, checkout: CheckoutRead, rate_card):
         for sea_service in rate_card.sea_fcl_freight_services:
             for service in sea_service.port_and_terminal_services:
-                charges = [
-                    CreateCheckoutServiceChargeRequest.model_validate(
-                        {**charge.to_dict(), "checkout_id": checkout.id}
-                    )
-                    for charge in service.charges
-                ]
-
                 dto = CreateCheckoutPortAndTerminalServiceRequest.model_validate(
                     {
                         "checkout_id": checkout.id,
                         "location_id": service.location_id,
                         "operator_id": service.operator_id,
                         "service_provider_id": service.service_provider_id,
-                        "charges": charges,
+                        "charges": self._build_charges(service.charges, checkout.id),
                     }
                 )
 
@@ -244,20 +216,13 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
     async def _create_document_and_admin_services(self, checkout: CheckoutRead, rate_card):
         for sea_service in rate_card.sea_fcl_freight_services:
             for service in sea_service.document_and_admin_services:
-                charges = [
-                    CreateCheckoutServiceChargeRequest.model_validate(
-                        {**charge.to_dict(), "checkout_id": checkout.id}
-                    )
-                    for charge in service.charges
-                ]
-
                 dto = CreateCheckoutDocumentAndAdminServiceRequest.model_validate(
                     {
                         "checkout_id": checkout.id,
                         "location_id": service.location_id,
                         "operator_id": service.operator_id,
                         "service_provider_id": service.service_provider_id,
-                        "charges": charges,
+                        "charges": self._build_charges(service.charges, checkout.id),
                     }
                 )
 
@@ -265,61 +230,62 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
 
     async def _create_checkout_routes(self, checkout: CheckoutRead, rate_card):
         for sea_service in rate_card.sea_fcl_freight_services:
-            await self.checkout_route_repo.create(
-                CreateCheckoutRouteRequest.model_validate(
-                    {
-                        "checkout_id": checkout.id,
-                        "origin_location_id": sea_service.origin_location_id,
-                        "destination_location_id": sea_service.destination_location_id,
-                        "service_scope": CheckoutRouteServiceScope.ROUTE,
-                        "service_id": sea_service.id,
-                        "service_type": ServiceType.SEA_FCL_FREIGHT,
-                    }
-                )
+            await self._create_route(
+                checkout, sea_service.origin_location_id, sea_service.destination_location_id,
+                CheckoutRouteServiceScope.ROUTE, sea_service.id, ServiceType.SEA_FCL_FREIGHT, rate_card
             )
 
             for haulage in sea_service.haulage_freight_services:
-                await self.checkout_route_repo.create(
-                    CreateCheckoutRouteRequest.model_validate(
-                        {
-                            "checkout_id": checkout.id,
-                            "origin_location_id": haulage.origin_location_id,
-                            "destination_location_id": haulage.destination_location_id,
-                            "service_scope": CheckoutRouteServiceScope.ROUTE,
-                            "service_id": haulage.id,
-                            "service_type": ServiceType.HAULAGE_FREIGHT,
-                            "primary_service_id": sea_service.id,
-                            "primary_service_type": ServiceType.SEA_FCL_FREIGHT,
-                        }
-                    )
+                await self._create_route(
+                    checkout, haulage.origin_location_id, haulage.destination_location_id,
+                    CheckoutRouteServiceScope.ROUTE, haulage.id, ServiceType.HAULAGE_FREIGHT,
+                    rate_card, sea_service.id, ServiceType.SEA_FCL_FREIGHT
                 )
 
-            for port in sea_service.port_and_terminal_services:
-                await self.checkout_route_repo.create(
-                    CreateCheckoutRouteRequest.model_validate(
-                        {
-                            "checkout_id": checkout.id,
-                            "origin_location_id": port.location_id,
-                            "service_scope": CheckoutRouteServiceScope.POINT,
-                            "service_id": port.id,
-                            "service_type": ServiceType.PORT_AND_TERMINAL,
-                            "primary_service_id": sea_service.id,
-                            "primary_service_type": ServiceType.SEA_FCL_FREIGHT,
-                        }
+            for service, service_type in (
+                    (sea_service.port_and_terminal_services, ServiceType.PORT_AND_TERMINAL),
+                    (sea_service.document_and_admin_services, ServiceType.DOCUMENTS_AND_ADMIN),
+            ):
+                for item in service:
+                    await self._create_route(
+                        checkout, item.location_id, None, CheckoutRouteServiceScope.POINT, item.id,
+                        service_type, rate_card, sea_service.id, ServiceType.SEA_FCL_FREIGHT,
                     )
-                )
 
-            for doc in sea_service.document_and_admin_services:
-                await self.checkout_route_repo.create(
-                    CreateCheckoutRouteRequest.model_validate(
-                        {
-                            "checkout_id": checkout.id,
-                            "origin_location_id": doc.location_id,
-                            "service_scope": CheckoutRouteServiceScope.POINT,
-                            "service_id": doc.id,
-                            "service_type": ServiceType.DOCUMENTS_AND_ADMIN,
-                            "primary_service_id": sea_service.id,
-                            "primary_service_type": ServiceType.SEA_FCL_FREIGHT,
-                        }
-                    )
-                )
+    @staticmethod
+    def _build_charges(charges, checkout_id: int):
+        return [
+            CreateCheckoutServiceChargeRequest.model_validate(
+                {**charge.to_dict(), "checkout_id": checkout_id}
+            )
+            for charge in charges
+        ]
+
+    async def _create_route(
+            self, checkout, origin_location_id, destination_location_id,
+            scope, service_id, service_type, rate_card, primary_service_id=None,
+            primary_service_type=None
+    ):
+
+        route_dto = CreateCheckoutRouteRequest.model_validate(
+            {
+                "checkout_id": checkout.id,
+                "origin_location_id": origin_location_id,
+                "destination_location_id": destination_location_id,
+                "service_scope": scope,
+                "service_id": service_id,
+                "service_type": service_type,
+                "primary_service_id": primary_service_id,
+                "primary_service_type": primary_service_type,
+                "sequence": self._get_service_sequence(rate_card, service_id, service_type),
+            }
+        )
+
+        await CreateCheckoutRoute(db_session=self.db_session, request_dto=route_dto).run()
+
+    @staticmethod
+    def _get_service_sequence(rate_card, service_id: int, service_type: ServiceType) -> int:
+        for route in rate_card.routes:
+            if route.service_id == service_id and route.service_type == service_type:
+                return route.sequence
+        return 0
