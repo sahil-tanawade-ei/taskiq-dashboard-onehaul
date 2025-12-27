@@ -1,4 +1,5 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone, timedelta, date
+from uuid import UUID
 
 from utility_app.constants.enums.global_enums import ServiceType
 
@@ -21,6 +22,7 @@ class BaseCheckout(BaseSchema):
     additional_services: list[ServiceType] | None = None
     transit_time_days: int = 0
     expire_at: datetime = datetime.now(timezone.utc) + timedelta(days=CheckoutExpireAt.expire_at_in_days.value)
+    preferred_sailing_date: date | None = None
     remarks: str | None = None
 
 
@@ -30,4 +32,5 @@ class CheckoutCreate(BaseCheckout):
 
 class CheckoutRead(BaseCheckout):
     id: int
+    reference_id: UUID
     state: CheckoutState
