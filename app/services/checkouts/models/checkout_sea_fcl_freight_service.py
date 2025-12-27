@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, String, Float, Integer, Boolean, Sequence, and_
+from sqlalchemy import ForeignKey, String, Float, Integer, Boolean, Sequence, and_, ARRAY
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
 from utility_app.constants.enums.global_enums import ServiceType
@@ -21,7 +21,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     origin_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
     destination_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
     movement_type: Mapped[str] = mapped_column(String, nullable=True)
-    movement_via_location_ids: Mapped[list[int] | None] = mapped_column(String, nullable=True)
+    movement_via_location_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer),nullable=True)
     operator_id: Mapped[int] = mapped_column(ForeignKey("tenant_operators.id"), nullable=False, index=True)
     service_provider_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
     origin_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
