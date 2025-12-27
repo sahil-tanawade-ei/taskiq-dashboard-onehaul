@@ -6,11 +6,13 @@ from sqlalchemy.orm import selectinload
 from starlette.requests import Request
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutType
+from app.constants.enums.checkout_enums import CheckoutType, CheckoutSourceType, CheckoutExpireAt
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
 from app.services.checkouts.schemas.checkout import CheckoutCreate, CheckoutRead
+from app.services.checkouts.schemas.create_checkout_sea_fcl_freight_service import \
+    CreateCheckoutSeaFclFreightServiceRequest
 from app.services.checkouts.schemas.create_sea_fcl_freight_checkout import (
     CreateSeaFCLFreightCheckoutRequest,
     CreateSeaFclFreightCheckoutResponse,
@@ -40,9 +42,11 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
         self.request = request
         self.fcl_rate_card_repo = SearchSeaFclFreightRateCardRepository(db_session=db_session)
         self.checkout_repo = CheckoutRepository(db_session=db_session)
+        self.current_entity_id = 1
 
     async def execute(self) -> CreateSeaFclFreightCheckoutResponse:
-        rate_card = await self._fetch_rate_card(self.request_dto.rate_card_id)
+        rate_card = await self._fetch_rate_card(self.request_dto.rate_card_id
+                                                )
 
         if rate_card is None:
             raise AppValidationError(details={"rate_card_id": "Rate card not found."})
@@ -82,22 +86,20 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
         return rate_card
 
     async def _create_checkout(self, rate_card):
-        entity_id = self.request.state.tenant_entity_id
-
         checkout_data = {
             "organization_id": rate_card.search.organization_id,
             "organization_persona_id": rate_card.search.organization_persona_id,
             "organization_user_id": rate_card.search.organization_user_id,
-            "tenant_entity_id": entity_id,
+            "tenant_entity_id": self.current_entity_id,
             "source_id": rate_card.id,
-            "source_type": "SearchSeaFclFreightRateCard",
+            "source_type": CheckoutSourceType.SEARCH,
             "checkout_type": CheckoutType.SINGLE.value,
             "origin_location_id": rate_card.requirement.origin_location_id,
             "destination_location_id": rate_card.requirement.destination_location_id,
             "commodity_id": rate_card.requirement.commodity_id,
             "primary_service": ServiceType.SEA_FCL_FREIGHT.value,
-            "transit_time_days": rate_card.transit_time,
-            "expire_at": datetime.now(timezone.utc) + timedelta(days=7)
+            "transit_time_days": rate_card.transit_time or 0,
+            "expire_at": datetime.now(timezone.utc) + timedelta(days=CheckoutExpireAt.expire_at_in_days.value),
         }
 
         create_dto = CheckoutCreate.model_validate(checkout_data)
@@ -119,10 +121,17 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
         requirement = rate_card.requirement
 
         for service in sea_fcl_freight_services:
+            charges = service.charges
+
+            container_count = next(
+                item['containers_count'] for item in requirement.containers_attributes
+                if item['container_size'] == service.container_size
+            )
+
             service_data = {
                 "checkout_id": checkout.id,
                 "container_type": requirement.container_type,
-                "container_count": service.container_count,
+                "container_count": container_count,
                 "commodity_id": checkout.commodity_id,
                 "origin_location_id": service.origin_location_id,
                 "destination_location_id": service.destination_location_id,
@@ -134,6 +143,9 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                 "destination_free_days": service.destination_free_days,
                 "is_primary": True,
             }
+
+            dto = CreateCheckoutSeaFclFreightServiceRequest.model_validate(service_data)
+
             return
 
     async def _create_haulage_fcl_freight_services(self, checkout: CheckoutRead, rate_card):

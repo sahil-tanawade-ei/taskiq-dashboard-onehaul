@@ -1,6 +1,8 @@
+from datetime import datetime, timezone, timedelta
+
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutSourceType, CheckoutType, CheckoutState
+from app.constants.enums.checkout_enums import CheckoutSourceType, CheckoutType, CheckoutState, CheckoutExpireAt
 from app.extensions.base_schema import BaseSchema
 
 
@@ -18,7 +20,7 @@ class BaseCheckout(BaseSchema):
     primary_service: ServiceType
     additional_services: list[ServiceType] | None = None
     transit_time_days: int = 0
-    expire_at: str
+    expire_at: datetime = datetime.now(timezone.utc) + timedelta(days=CheckoutExpireAt.expire_at_in_days.value)
     remarks: str | None = None
 
 

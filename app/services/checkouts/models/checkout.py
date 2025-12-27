@@ -5,7 +5,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from utility_app.constants.enums.global_enums import ServiceType
-from app.constants.enums.checkout_enums import CheckoutType, CheckoutSourceType
+from app.constants.enums.checkout_enums import CheckoutType, CheckoutSourceType, CheckoutState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
@@ -94,7 +94,7 @@ class Checkout(PrimaryDbBaseModel):
 
     @validates("state")
     def validate_state(self, _, value):
-        valid_states = [state.value for state in CheckoutType]
+        valid_states = [state.value for state in CheckoutState]
         if value not in valid_states:
             raise AppValidationError(details={"state": "Invalid checkout state"})
         return value

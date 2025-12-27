@@ -50,3 +50,6 @@ class CheckoutRouteState(enum.Enum):
 class CheckoutRouteServiceScope(enum.Enum):
     ROUTE = "route"
     POINT = "point"
+
+class CheckoutExpireAt(enum.Enum):
+    expire_at_in_days = 7
