@@ -1,6 +1,7 @@
 import datetime
+import uuid
 
-from sqlalchemy import Integer, String, ForeignKey, DateTime, Sequence
+from sqlalchemy import Integer, String, ForeignKey, DateTime, Sequence, UUID, Date
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
@@ -58,6 +59,8 @@ class Checkout(PrimaryDbBaseModel):
     )
 
     remarks: Mapped[str | None] = mapped_column(String, nullable=True)
+    reference_id: Mapped[UUID] = mapped_column(UUID, nullable=False, index=True, unique=True, default=uuid.uuid4)
+    preferred_sailing_date: Mapped[datetime.date] = mapped_column(Date, nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     # ============================= Relationships ============================= #
