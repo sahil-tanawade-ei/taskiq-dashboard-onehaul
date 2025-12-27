@@ -16,7 +16,7 @@ class BaseCheckoutRoute(BaseSchema):
 
 
 class CheckoutRouteCreate(BaseCheckoutRoute):
-    state = CheckoutRouteState = CheckoutRouteState.ACTIVE
+    state: CheckoutRouteState = CheckoutRouteState.ACTIVE
 
 
 class CheckoutRouteRead(BaseCheckoutRoute):

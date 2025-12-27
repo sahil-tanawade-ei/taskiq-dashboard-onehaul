@@ -14,7 +14,7 @@ class CheckoutDocumentAndAdminServiceRepository(BaseRepository):
 
     async def create(self, create_dto: CheckoutDocumentAndAdminServiceCreate) -> CheckoutDocumentAndAdminServiceRead:
         try:
-            document_and_admin_service = CheckoutDocumentAndAdminService(**create_dto.to_dict())
+            document_and_admin_service = CheckoutDocumentAndAdminService(**create_dto.to_dict(exclude=['charges']))
 
             document_and_admin_service = await self.add_and_flush(document_and_admin_service)
             return CheckoutDocumentAndAdminServiceRead.model_validate(document_and_admin_service)

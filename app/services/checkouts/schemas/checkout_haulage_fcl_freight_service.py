@@ -3,7 +3,6 @@ from app.extensions.base_schema import BaseSchema
 
 
 class BaseCheckoutHaulageFclFreightService(BaseSchema):
-    id: int
     checkout_id: int
     origin_location_id: int
     destination_location_id: int

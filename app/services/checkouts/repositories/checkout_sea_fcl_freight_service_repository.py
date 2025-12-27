@@ -15,9 +15,9 @@ class CheckoutSeaFclFreightServiceRepository(BaseRepository):
 
     async def create(self, create_dto: CheckoutSeaFclFreightServiceCreate) -> CheckoutSeaFclFreightServiceRead:
         try:
-            fcl_freight_service = CheckoutSeaFclFreightService(**create_dto.to_dict())
+            fcl_freight_service = CheckoutSeaFclFreightService(**create_dto.to_dict(exclude=['charges']))
 
-            await self.add_and_flush(fcl_freight_service)
+            fcl_freight_service = await self.add_and_flush(fcl_freight_service)
             return CheckoutSeaFclFreightServiceRead.model_validate(fcl_freight_service)
         except SQLAlchemyError as e:
             raise AppDatabaseError(details={"error": str(e)}) from e

@@ -15,7 +15,7 @@ class CheckoutPortAndTerminalServiceRepository(BaseRepository):
     async def create(self, create_dto: CheckoutPortAndTerminalServiceCreate) -> CheckoutPortAndTerminalServiceRead:
 
         try:
-            port_and_terminal_service = CheckoutPortAndTerminalService(**create_dto.to_dict())
+            port_and_terminal_service = CheckoutPortAndTerminalService(**create_dto.to_dict(exclude=['charges']))
 
             port_and_terminal_service = await self.add_and_flush(port_and_terminal_service)
 

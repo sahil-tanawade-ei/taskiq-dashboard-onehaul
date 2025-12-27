@@ -1,9 +1,10 @@
 from app.extensions.base_schema import BaseSchema
 from app.services.checkouts.schemas.checkout_port_and_terminal_service import CheckoutPortAndTerminalServiceCreate
+from app.services.checkouts.schemas.create_checkout_service_charge import CreateCheckoutServiceChargeRequest
 
 
 class CreateCheckoutPortAndTerminalServiceRequest(CheckoutPortAndTerminalServiceCreate):
-    pass
+    charges: list[CreateCheckoutServiceChargeRequest] = []
 
 
 class CreateCheckoutPortAndTerminalServiceResponse(BaseSchema):
