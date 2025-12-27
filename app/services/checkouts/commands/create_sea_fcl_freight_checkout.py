@@ -165,6 +165,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                     "checkout_id": checkout.id,
                     "container_type": requirement.container_type,
                     "container_count": container_count,
+                    "container_size": service.container_size,
                     "commodity_id": checkout.commodity_id,
                     "origin_location_id": service.origin_location_id,
                     "destination_location_id": service.destination_location_id,

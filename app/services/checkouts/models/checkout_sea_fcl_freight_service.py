@@ -17,6 +17,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     checkout_id: Mapped[int] = mapped_column(ForeignKey("checkouts.id"), nullable=False, index=True)
     container_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
     container_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    container_size: Mapped[str] = mapped_column(String, nullable=False)
     commodity_id: Mapped[int] = mapped_column(ForeignKey("tenant_commodities.id"), nullable=False, index=True)
     origin_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
     destination_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
