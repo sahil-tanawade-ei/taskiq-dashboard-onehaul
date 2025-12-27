@@ -16,6 +16,7 @@ from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
     SeaFclFreightRateVersion,
 )
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
     SeaFclFreightRateServiceReadSummaryWithChargesSummary,
 )
@@ -34,6 +35,7 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
         super().__init__(db_session=db_session)
         self.plan = dto.plan
         self.filters = dto.filters
+        self.repo = SeaFclFreightRateRepository(db_session=db_session)
 
     async def execute(self) -> SearchSeaFclFreightRateResponseDto:
         await self.enrich_plan()
@@ -41,20 +43,17 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
         query = (
             select(SeaFclFreightRate)
             .options(
-                # Load versions
+                selectinload(SeaFclFreightRate.rate_detail),
                 selectinload(SeaFclFreightRate.current_rate_version)
                 .selectinload(SeaFclFreightRateVersion.services)
                 .selectinload(SeaFclFreightRateService.sea_fcl_freight_rate_charges)
                 .selectinload(SeaFclFreightRateCharge.tenant_charge_code),
 
-                # 🔥 Filter services conditionally
                 with_loader_criteria(
                     SeaFclFreightRateService,
                     or_(
-                        # case 1: has charges
-                        SeaFclFreightRateService.sea_fcl_freight_rate_charges.any(),
 
-                        # case 2: included_in_sea_fcl_freight
+                        SeaFclFreightRateService.sea_fcl_freight_rate_charges.any(),
                         SeaFclFreightRateService.rate_source_type
                         == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value,
                     ),
@@ -65,9 +64,7 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
 
         query = self.apply_route_filters(query)
 
-        result = await self.db_session.execute(query)
-
-        results = result.scalars().all()
+        results = await self.repo.execute_query(query)
 
         for r in results:
             # access current rate version
@@ -98,7 +95,12 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
             )
             services = result.current_rate_version.services
 
-            rates_read_dto.services = [SeaFclFreightRateServiceReadSummaryWithChargesSummary.model_validate(service) for service in services ]
+            rates_read_dto.services = [
+                SeaFclFreightRateServiceReadSummaryWithChargesSummary.model_validate(service) for
+                service in services
+            ]
+
+            rates_read_dto.service_provider_id = result.rate_detail.organization_id
 
             response.append(rates_read_dto)
         return response
