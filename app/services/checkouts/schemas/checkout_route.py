@@ -13,6 +13,7 @@ class BaseCheckoutRoute(BaseSchema):
     service_type: ServiceType
     primary_service_id: int | None = None
     primary_service_type: ServiceType | None = None
+    sequence: int = 0
 
 
 class CheckoutRouteCreate(BaseCheckoutRoute):

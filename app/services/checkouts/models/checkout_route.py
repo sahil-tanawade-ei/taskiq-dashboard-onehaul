@@ -19,6 +19,7 @@ class CheckoutRoute(PrimaryDbBaseModel):
     service_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
     primary_service_id: Mapped[int] = mapped_column(Integer, nullable=True, index=True)
     primary_service_type: Mapped[str] = mapped_column(String, nullable=True, index=True)
+    sequence: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     # ============================= Representation ============================= #
