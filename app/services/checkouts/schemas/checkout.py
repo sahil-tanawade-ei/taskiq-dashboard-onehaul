@@ -1,4 +1,5 @@
 from datetime import datetime, timezone, timedelta, date
+from uuid import UUID
 
 from utility_app.constants.enums.global_enums import ServiceType
 
@@ -31,5 +32,5 @@ class CheckoutCreate(BaseCheckout):
 
 class CheckoutRead(BaseCheckout):
     id: int
-    reference_id: str
+    reference_id: UUID
     state: CheckoutState
