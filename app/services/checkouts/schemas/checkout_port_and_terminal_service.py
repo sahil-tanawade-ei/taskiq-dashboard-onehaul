@@ -3,7 +3,6 @@ from app.extensions.base_schema import BaseSchema
 
 
 class BaseCheckoutPortAndTerminalService(BaseSchema):
-    id: int
     checkout_id: int
     location_id: int
     operator_id: int

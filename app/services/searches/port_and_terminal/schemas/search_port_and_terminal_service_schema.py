@@ -22,6 +22,8 @@ class SearchPortAndTerminalServiceBase(BaseSchema):
     all_services_total_amount: float | None = None
     all_services_total_amount_currency: str | None = None
     included_in_primary_service: bool | None = False
+    operator_id: int | None = None
+    service_provider_id: int | None = None
 
     state: str | None = None
 

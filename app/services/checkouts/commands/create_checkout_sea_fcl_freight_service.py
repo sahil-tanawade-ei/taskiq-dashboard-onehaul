@@ -20,6 +20,7 @@ class CreateCheckoutSeaFclFreightService(AsyncBaseCommand):
         created_service = await self.checkout_fcl_repo.create(create_dto=create_dto)
 
         for charge_dto in self.request_dto.charges:
+            charge_dto.service_id = created_service.id
             await CreateCheckoutServiceCharge(db_session=self.db_session, request_dto=charge_dto).run()
 
         return CreateCheckoutSeaFclFreightServiceResponse(
