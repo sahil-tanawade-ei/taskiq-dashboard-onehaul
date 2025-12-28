@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.checkouts.commands.create_checkout_service_charge import CreateCheckoutServiceCharge
 from app.services.checkouts.repositories.checkout_haulage_fcl_freight_service_repository import \
     CheckoutHaulageFclFreightServiceRepository
 from app.services.checkouts.schemas.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightServiceCreate
@@ -21,6 +22,10 @@ class CreateCheckoutHaulageFclFreightService(AsyncBaseCommand):
         create_dto = CheckoutHaulageFclFreightServiceCreate.model_validate(self.request_dto)
 
         created_service = await self.checkout_haulage_fcl_repo.create(create_dto=create_dto)
+
+        for charge_dto in self.request_dto.charges:
+            charge_dto.service_id = created_service.id
+            await CreateCheckoutServiceCharge(db_session=self.db_session, request_dto=charge_dto).run()
 
         return CreateCheckoutHaulageFclFreightServiceResponse(
             checkout_haulage_fcl_freight_service_id=created_service.id

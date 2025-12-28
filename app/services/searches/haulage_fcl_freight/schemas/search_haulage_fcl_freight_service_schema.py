@@ -24,6 +24,8 @@ class SearchHaulageFclFreightServiceBase(BaseSchema):
 
     all_services_total_amount: float | None = None
     all_services_total_amount_currency: str | None = None
+    operator_id: int | None = None
+    service_provider_id: int | None = None
 
 
 class SearchHaulageFclFreightServiceCreate(SearchHaulageFclFreightServiceBase):

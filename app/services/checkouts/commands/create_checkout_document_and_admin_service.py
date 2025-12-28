@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.extensions.base_repository import BaseRepository
+from app.services.checkouts.commands.create_checkout_service_charge import CreateCheckoutServiceCharge
 from app.services.checkouts.repositories.checkout_document_and_admin_service_repository import \
     CheckoutDocumentAndAdminServiceRepository
 from app.services.checkouts.schemas.checkout_document_and_admin_service import CheckoutDocumentAndAdminServiceCreate
@@ -23,6 +24,10 @@ class CreateCheckoutDocumentAndAdminService(AsyncBaseCommand):
         create_dto = CheckoutDocumentAndAdminServiceCreate.model_validate(self.request_dto)
 
         created_service = await self.checkout_document_and_admin_service_repo.create(create_dto=create_dto)
+
+        for charge_dto in self.request_dto.charges:
+            charge_dto.service_id = created_service.id
+            await CreateCheckoutServiceCharge(db_session=self.db_session, request_dto=charge_dto).run()
 
         return CreateCheckoutDocumentAndAdminServiceResponse(
             checkout_document_and_admin_service_id=created_service.id

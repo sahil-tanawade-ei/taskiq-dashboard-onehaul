@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.checkouts.commands.create_checkout_service_charge import CreateCheckoutServiceCharge
 from app.services.checkouts.repositories.checkout_port_and_terminal_service_repository import \
     CheckoutPortAndTerminalServiceRepository
 from app.services.checkouts.schemas.checkout_port_and_terminal_service import CheckoutPortAndTerminalServiceCreate
@@ -17,6 +18,10 @@ class CreateCheckoutPortAndTerminalService(AsyncBaseCommand):
         create_dto = CheckoutPortAndTerminalServiceCreate.model_validate(self.request_dto)
 
         created_service = await self.checkout_port_and_terminal_repo.create(create_dto=create_dto)
+
+        for charge_dto in self.request_dto.charges:
+            charge_dto.service_id = created_service.id
+            await CreateCheckoutServiceCharge(db_session=self.db_session, request_dto=charge_dto).run()
 
         return CreateCheckoutPortAndTerminalServiceResponse(
             checkout_port_and_terminal_service_id=created_service.id

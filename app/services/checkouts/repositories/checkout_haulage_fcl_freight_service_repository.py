@@ -1,3 +1,4 @@
+from attr.filters import exclude
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,7 +17,7 @@ class CheckoutHaulageFclFreightServiceRepository(BaseRepository):
             self, create_dto: CheckoutHaulageFclFreightServiceCreate
     ) -> CheckoutHaulageFclFreightServiceRead:
         try:
-            haulage_fcl_freight_service = CheckoutHaulageFclFreightService(**create_dto.to_dict())
+            haulage_fcl_freight_service = CheckoutHaulageFclFreightService(**create_dto.to_dict(exclude=['charges']))
 
             await self.add_and_flush(haulage_fcl_freight_service)
             return CheckoutHaulageFclFreightServiceRead.model_validate(haulage_fcl_freight_service)
