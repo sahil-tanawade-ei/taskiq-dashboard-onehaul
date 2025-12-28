@@ -14,7 +14,8 @@ class CreateOrganizationUserRequest(BaseSchema):
     primary_mobile_country_code: str | None = None
     alternate_mobile_number: str | None = None
     alternate_mobile_country_code: str | None = None
-    state: str = OrganizationUserState.ACTIVE.value
+    work_scope: str | None = None
+    tags: list[str] | None = None
 
 
 class CreateOrganizationUserResponse(BaseSchema):
@@ -24,3 +25,4 @@ class CreateOrganizationUserResponse(BaseSchema):
     user_id: int
     state: OrganizationUserState
     user: UserReadSummary
+

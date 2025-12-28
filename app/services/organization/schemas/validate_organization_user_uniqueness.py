@@ -15,5 +15,4 @@ class ValidateOrganizationUserUniquenessResponseDto(BaseSchema):
     message: str
     existing_user: UserReadSummary | None = None
     action: str | None = None
-    existing_organization_user: OrganizationUserReadSummary | None = None
-
+    # existing_organization_user: OrganizationUserReadSummary | None = None

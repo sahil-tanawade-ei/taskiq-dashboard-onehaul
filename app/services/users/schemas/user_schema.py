@@ -63,3 +63,4 @@ class UserReadSummary(BaseSchema):
     alternate_mobile_number: str | None = None
     alternate_mobile_country_code: str | None = None
     work_scope: str | None = None
+    tags: list[str] | None = None
