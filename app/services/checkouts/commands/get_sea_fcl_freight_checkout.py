@@ -16,6 +16,7 @@ from app.services.checkouts.models.checkout_port_and_terminal_service import (
 from app.services.checkouts.models.checkout_sea_fcl_freight_service import (
     CheckoutSeaFclFreightService,
 )
+from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
 from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_repository import (
     CheckoutSeaFclFreightServiceRepository,
 )
@@ -52,13 +53,19 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 selectinload(CheckoutSeaFclFreightService.destination_location),
                 selectinload(CheckoutSeaFclFreightService.operator),
                 selectinload(CheckoutSeaFclFreightService.commodity),
-                selectinload(CheckoutSeaFclFreightService.charges),
+                selectinload(CheckoutSeaFclFreightService.charges)
+                .selectinload(CheckoutServiceCharge.charge_detail),
                 selectinload(CheckoutSeaFclFreightService.haulage_freight_services)
-                .selectinload(CheckoutHaulageFclFreightService.charges),
+                .selectinload(CheckoutHaulageFclFreightService.charges)
+                .selectinload(CheckoutServiceCharge.charge_detail),
+
                 selectinload(CheckoutSeaFclFreightService.document_and_admin_services)
-                .selectinload(CheckoutDocumentAndAdminService.charges),
+                .selectinload(CheckoutDocumentAndAdminService.charges)
+                .selectinload(CheckoutServiceCharge.charge_detail),
+
                 selectinload(CheckoutSeaFclFreightService.port_and_terminal_services)
-                .selectinload(CheckoutPortAndTerminalService.charges),
+                .selectinload(CheckoutPortAndTerminalService.charges)
+                .selectinload(CheckoutServiceCharge.charge_detail),
             )
         )
 
