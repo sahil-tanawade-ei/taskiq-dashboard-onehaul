@@ -6,8 +6,8 @@ from app.services.searches.search_sea_fcl_freight.search_sea_fcl_freight_api_rou
 router = SearchSeaFclFreightApiRouter()
 
 
-@router.get("/sea_fcl_freight_filters_config")
-async def sea_fcl_freight_filters_config():
+@router.get("/get_filters_config")
+async def get_filters_config():
     week_ranges = _fetch_week_ranges()
 
 
