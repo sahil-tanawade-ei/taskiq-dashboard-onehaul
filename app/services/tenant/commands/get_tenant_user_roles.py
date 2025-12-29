@@ -89,6 +89,7 @@ class GetTenantUserRoles(AsyncBaseCommand):
                 group["role_detail"] = ResponseRole(
                     id=role_detail["id"],
                     display_name=role_detail["display_name"],
+                    data_scope=tur.data_scope,
                     functions=functions,
                 )
 
