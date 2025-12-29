@@ -116,6 +116,7 @@ class CreateOrganization(AsyncBaseCommand):
             business_name=self.request_dto.business_name,
             business_type=self.request_dto.business_type,
             display_id=display_id,
+            added_by_user_id=self.current_user_id,
         )
         persona = await self.organization_persona_repo.create_organization_persona(dto=organization_persona_create_dto)
         return persona

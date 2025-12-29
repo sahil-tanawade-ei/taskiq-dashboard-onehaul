@@ -2,9 +2,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.organization.commands.create_organization_user_persona_tags import CreateOrganizationUserPersonaTags
 from app.services.organization.commands.validate_organization_user_uniqueness import (
     ValidateOrganizationUserUniqueness,
 )
+from app.services.organization.repositories.organization_persona_repository import OrganizationPersonaRepository
 from app.services.organization.repositories.organization_user_repository import (
     OrganizationUserRepository,
 )
@@ -20,6 +22,7 @@ from app.constants.enums.organization_enums import OrganizationAction
 from app.services.users.commands.create_user import CreateUser
 from app.services.users.schemas.create_user import CreateUserRequest
 from app.services.users.schemas.user_schema import UserReadSummary
+from app.constants.enums.organization_enums import OrganizationPersonaType
 
 
 class CreateOrganizationUser(AsyncBaseCommand):
@@ -27,6 +30,7 @@ class CreateOrganizationUser(AsyncBaseCommand):
         super().__init__(db_session=db_session, with_transaction=True)
         self.request_dto = request_dto
         self.organization_user_repo = OrganizationUserRepository(db_session=db_session)
+        self.organization_persona_repo = OrganizationPersonaRepository(db_session=db_session)
 
     async def execute(self) -> CreateOrganizationUserResponse:
         # Validate organization user uniqueness
@@ -65,6 +69,10 @@ class CreateOrganizationUser(AsyncBaseCommand):
         else:
             organization_user = organization_user_validation.existing_organization_user
 
+        # Create organization contact tags if tags are provided
+        if self.request_dto.tags:
+            await self._create_organization_contact_tags()
+
         response_data = {
             "id": organization_user.id,
             "organization_id": organization_user.organization_id,
@@ -76,6 +84,16 @@ class CreateOrganizationUser(AsyncBaseCommand):
             "user": user,
         }
         return CreateOrganizationUserResponse.model_validate(response_data)
+
+    async def _create_organization_contact_tags(self):        
+        create_tags_command = CreateOrganizationUserPersonaTags(
+            organization_persona_id=self.request_dto.organization_persona_id,
+            tags=self.request_dto.tags,
+            db_session=self.db_session,
+        )
+
+        created_tag_ids = await create_tags_command.execute()
+        return created_tag_ids
 
     async def _create_user(self) -> UserReadSummary:
         create_user_dto = CreateUserRequest(

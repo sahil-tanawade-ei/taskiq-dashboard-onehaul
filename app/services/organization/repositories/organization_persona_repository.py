@@ -68,6 +68,14 @@ class OrganizationPersonaRepository(BaseRepository):
             return await self.generate_display_id(persona_type)
         return display_id
 
+    async def get_organization_persona(self, organization_persona_id: int) -> OrganizationPersonaRead:
+        query = select(OrganizationPersona).where(OrganizationPersona.id == organization_persona_id)
+        result = await self.db_session.execute(query)
+        organization_persona = result.scalar_one_or_none()
+        if not organization_persona:
+            raise AppDatabaseError(message=f"Organization persona with id {organization_persona_id} not found", details={})
+        return OrganizationPersonaRead.model_validate(organization_persona)
+
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:
         search_term = f"%{search_query}%"
