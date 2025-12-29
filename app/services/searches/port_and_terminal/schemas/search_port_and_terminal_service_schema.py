@@ -6,6 +6,9 @@ from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicabilit
 
 from app.constants.enums.search_port_and_terminal import SearchPortAndTerminalState
 from app.extensions.base_schema import BaseSchema
+from app.services.searches.haulage_fcl_freight.schemas.search_haulage_fcl_freight_service_schema import \
+    SearchHaulageFclFreightServiceRead
+from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeRead
 
 
 class SearchPortAndTerminalServiceBase(BaseSchema):
@@ -51,6 +54,8 @@ class SearchPortAndTerminalServiceUpdate(BaseSchema):
 
 class SearchPortAndTerminalServiceRead(SearchPortAndTerminalServiceBase):
     id: int
-
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+class SearchPortAndTerminalServiceWithCharges(SearchPortAndTerminalServiceRead):
+    charges: list[SearchServicesChargeRead] = []

@@ -26,6 +26,10 @@ class SearchServicesCharge(PrimaryDbBaseModel):
     included_charge_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
 
     state: Mapped[str] = mapped_column(String, nullable=False, index=True, default=SearchState.ACTIVE.value)
+    # base_margin: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    # general_margin: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    #
+
 
     # NOTE:
     # The explicit SQLAlchemy `relationship()` declarations to other service models
