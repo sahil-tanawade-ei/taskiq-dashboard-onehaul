@@ -28,5 +28,15 @@
         "allowed": true
       }
     }
+  },
+  "remove_charges_from_checkout": {
+    "method": "POST",
+    "description": "Remove charges from an existing Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
