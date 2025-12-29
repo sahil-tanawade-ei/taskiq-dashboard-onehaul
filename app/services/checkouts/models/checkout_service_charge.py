@@ -6,6 +6,7 @@ from utility_app.constants.enums.global_enums import ServiceType
 from app.constants.enums.checkout_enums import CheckoutServiceChargeState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
+from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
 
 
 class CheckoutServiceCharge(PrimaryDbBaseModel):
@@ -35,14 +36,14 @@ class CheckoutServiceCharge(PrimaryDbBaseModel):
     # ============================= Relationships ============================= #
 
     checkout = relationship("Checkout", lazy="selectin")
-    # sea_fcl_freight_service = relationship(
-    #     "CheckoutSeaFclFreightService",
-    #     primaryjoin=lambda: and_(
-    #         foreign(CheckoutServiceCharge.service_id) == CheckoutSeaFclFreightService.id,
-    #         CheckoutServiceCharge.service_type == ServiceType.SEA_FCL_FREIGHT.value,
-    #     ),
-    #     viewonly=True
-    # )
+    charge_detail: Mapped["TenantChargeCode"] = relationship(
+        "TenantChargeCode",
+        primaryjoin=and_(
+            foreign(charge_code) == TenantChargeCode.code
+        ),
+        lazy="selectin",
+        uselist=False,
+    )
 
     # ================================ Validations =============================== #
 
