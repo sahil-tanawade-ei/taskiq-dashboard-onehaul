@@ -282,6 +282,8 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                 "currency": charge.currency,
                 "unit": charge.unit,
                 "value": charge.value,
+                "buy_price": charge.value,
+                "buy_price_currency": charge.currency,
                 "included_charge_ids": charge.included_charge_ids,
                 "state": TenantChargeCodeState.ACTIVE.value
             }

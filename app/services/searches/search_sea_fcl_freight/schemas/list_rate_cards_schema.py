@@ -36,7 +36,6 @@ class ListRateCardsResponseObject(SearchSeaFclFreightRateCardRead):
     operator_data: TenantOperatorRead | None = None
     movement_type: SeaFclFreightRateMovementType | None = SeaFclFreightRateMovementType.DIRECT
     primary_service: ServiceType = ServiceType.SEA_FCL_FREIGHT
-  
 
 
 class ListRateCardsResponse(BaseListResponseDto):
