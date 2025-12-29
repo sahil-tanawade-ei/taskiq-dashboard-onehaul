@@ -12,9 +12,9 @@
       }
     }
   },
-  "sea_fcl_freight_filters_config": {
+  "get_filters_config": {
     "method": "GET",
-    "description": "Sea Fcl Freight Filters Config",
+    "description": "Get Filters Config",
     "access_type": "private",
     "platform_modes": {
       "admin_center": {
