@@ -198,6 +198,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                         "service_provider_id": service.service_provider_id,
                         "is_primary": False,
                         "transportation_mode": service.transportation_mode,
+                        "transportation_leg": service.transportation_leg,
                         "trip_type": service.trip_type,
                         "primary_service_id": primary_service.id,
                         "primary_service_type": ServiceType.SEA_FCL_FREIGHT,
