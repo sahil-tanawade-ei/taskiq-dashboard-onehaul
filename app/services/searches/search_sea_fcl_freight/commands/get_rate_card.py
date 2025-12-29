@@ -37,7 +37,7 @@ from app.services.searches.search_sea_fcl_freight.schemas.get_rate_card_schema i
     GetRateCardRequest,
     GetRateCardResponse,
     RateCardChargesObject,
-    RateCardServiceObject,
+    RateCardServiceObject, ServicesObject,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
     SearchSeaFclFreightRoutesSummary,
@@ -84,9 +84,11 @@ class GetRateCard(AsyncBaseCommand):
 
         self.fetch_other_services_data(services_data, services)
 
+        service_data_response = self.format_service_data(services_data)
+
         return GetRateCardResponse(
             rate_card_id=self.request_dto.rate_card_id,
-            services_data=services_data,
+            services_data=service_data_response,
         )
 
     async def fetch_route_details(self):
@@ -137,7 +139,8 @@ class GetRateCard(AsyncBaseCommand):
         service_rates_data = []
 
         for service in services:
-            service_rates_object = RateCardServiceObject(charges=[], container_size = service.container_size, is_primary_service=True)
+            service_rates_object = RateCardServiceObject(charges=[], service_name=ServiceType.SEA_FCL_FREIGHT,
+                                                         container_size=service.container_size, is_primary_service=True)
 
             if service.state != SearchSeaFclFreightServiceState.ACTIVE.value:
                 continue
@@ -161,10 +164,6 @@ class GetRateCard(AsyncBaseCommand):
             ServiceType.PORT_AND_TERMINAL.value: self.fetch_port_and_terminal_charges,
         }
 
-        service_functions_mapping = {
-            ServiceType.DOCUMENTS_AND_ADMIN.value: self.fetch_documentation_and_admin_charges
-        }
-
         for service_type, fetch_function in service_functions_mapping.items():
             fetch_function(services_data, services)
 
@@ -182,7 +181,8 @@ class GetRateCard(AsyncBaseCommand):
                     service_rates_data = []
                     services_data[key] = service_rates_data
 
-                service_rates_object = RateCardServiceObject(charges=[], container_size=service.container_size)
+                service_rates_object = RateCardServiceObject(charges=[], service_name=key,
+                                                             container_size=service.container_size)
 
                 if haulage_service.included_in_primary_service:
                     service_rates_object.included_in_primary_service = True
@@ -220,7 +220,8 @@ class GetRateCard(AsyncBaseCommand):
                     service_rates_data = []
                     services_data[key] = service_rates_data
 
-                service_rates_object = RateCardServiceObject(charges=[], container_size=service.container_size)
+                service_rates_object = RateCardServiceObject(charges=[], service_name=key,
+                                                             container_size=service.container_size)
 
                 if doc_admin_service.included_in_primary_service:
                     service_rates_object.included_in_primary_service = True
@@ -258,7 +259,8 @@ class GetRateCard(AsyncBaseCommand):
                     service_rates_data = []
                     services_data[key] = service_rates_data
 
-                service_rates_object = RateCardServiceObject(charges=[], container_size=service.container_size)
+                service_rates_object = RateCardServiceObject(charges=[], service_name=key,
+                                                             container_size=service.container_size)
 
                 if port_terminal_service.included_in_primary_service:
                     service_rates_object.included_in_primary_service = True
@@ -282,7 +284,6 @@ class GetRateCard(AsyncBaseCommand):
 
                 services_data[key] = service_rates_data
 
-
     def _fetch_service_charges(self, primary_service, charges, additional_service=None):
         charges_results = []
 
@@ -297,3 +298,106 @@ class GetRateCard(AsyncBaseCommand):
             charges_results.append(charge_response_object)
 
         return charges_results
+
+    def format_service_data(self, services_data):
+        response = {
+
+        }
+
+        for service_name, data_object in services_data.items():
+            if service_name == ServiceType.SEA_FCL_FREIGHT.value:
+                key = 'primary_service'
+                service_response = response.get(key)
+
+                if not service_response:
+                    charges_dto = []
+
+                    for data in data_object:
+                        for charge in data.charges:
+                            charges_dto.append(charge)
+
+                    service_response = {f"{ServiceType.SEA_FCL_FREIGHT.value}": {
+                        "charges": charges_dto,
+                        "total_amount": 0,
+                        "total_amount_currency": "USD"
+                    },
+                        "total_amount": 0,
+                        "total_amount_currency": "USD"
+                    }
+
+                    response['primary_service'] = service_response
+
+            elif 'origin' in service_name:
+                key = 'import_services'
+                import_services_response = response.get(key)
+
+                if not import_services_response:
+                    charges_dto = []
+
+                    for data in data_object:
+                        for charge in data.charges:
+                            charges_dto.append(charge)
+
+                    import_services_response = {
+                        f"{service_name}": {
+                            "charges": charges_dto,
+                            "total_amount": 0,
+                            "total_amount_currency": "USD"
+                        },
+                        "total_amount": 4,
+                        "total_amount_currency": "USD"
+                    }
+
+                    response['import_services'] = import_services_response
+
+                else:
+                    charges_dto = []
+
+                    for data in data_object:
+                        for charge in data.charges:
+                            charges_dto.append(charge)
+
+                    import_services_response[f"{service_name}"] = {
+                        "charges": charges_dto,
+                        "total_amount": 0,
+                        "total_amount_currency": "USD"
+                    }
+
+
+            elif 'destination' in service_name:
+                key = 'export_services'
+                import_services_response = response.get(key)
+
+                if not import_services_response:
+                    charges_dto = []
+
+                    for data in data_object:
+                        for charge in data.charges:
+                            charges_dto.append(charge)
+
+                    import_services_response = {
+                        f"{service_name}": {
+                            "charges": charges_dto,
+                            "total_amount": 0,
+                            "total_amount_currency": "USD"
+                        },
+                        "total_amount": 4,
+                        "total_amount_currency": "USD"
+                    }
+
+                    response['export_services'] = import_services_response
+
+                else:
+                    charges_dto = []
+
+                    for data in data_object:
+                        for charge in data.charges:
+                            charges_dto.append(charge)
+
+                    import_services_response[f"{service_name}"] = {
+                        "charges": charges_dto,
+                        "total_amount": 0,
+                        "total_amount_currency": "USD"
+                    }
+
+        return response
