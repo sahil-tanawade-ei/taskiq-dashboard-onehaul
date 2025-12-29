@@ -24,16 +24,8 @@ class OrganizationUserPersonaTagRepository(BaseRepository):
             # Normalize tag for matching (strip and lowercase)
             normalized_tag = create_dto.tag.strip().lower()
 
-            # Check if tag already exists
-            # Handle enum conversion (Pydantic converts enums to values with use_enum_values=True)
-            persona_type_value = create_dto.persona_type
-            if isinstance(persona_type_value, str):
-                persona_type_enum = OrganizationPersonaType(persona_type_value)
-            else:
-                persona_type_enum = persona_type_value
-            
             existing_tag = await self.find_by_normalized_tag(
-                persona_type=persona_type_enum,
+                persona_type=create_dto.persona_type,
                 tenant_entity_id=create_dto.tenant_entity_id,
                 normalized_tag=normalized_tag
             )
@@ -64,11 +56,9 @@ class OrganizationUserPersonaTagRepository(BaseRepository):
         normalized_tag: str,
     ) -> OrganizationUserPersonaTag | None:
         try:
-            # Convert enum to value for database comparison
-            persona_type_value = persona_type.value if isinstance(persona_type, OrganizationPersonaType) else persona_type
             stmt = (
                 select(OrganizationUserPersonaTag)
-                .where(OrganizationUserPersonaTag.persona_type == persona_type_value)
+                .where(OrganizationUserPersonaTag.persona_type == persona_type)
                 .where(OrganizationUserPersonaTag.tenant_entity_id == tenant_entity_id)
                 .where(OrganizationUserPersonaTag.normalized_tag == normalized_tag)
             )
@@ -78,5 +68,4 @@ class OrganizationUserPersonaTagRepository(BaseRepository):
             raise AppDatabaseError(
                 f"Database error occurred while finding organization user persona tag: {e!s}"
             ) from e
-
 
