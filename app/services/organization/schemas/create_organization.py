@@ -1,6 +1,6 @@
 from pydantic import EmailStr
 
-from app.constants.enums.organization_enums import OrganizationPersonaType
+from app.constants.enums.organization_enums import OrganizationPersonaType, WorkScope, OrganizationAddressType
 from app.extensions.base_schema import BaseSchema
 
 class CreateOrganizationContactDto(BaseSchema):
@@ -11,7 +11,7 @@ class CreateOrganizationContactDto(BaseSchema):
     primary_mobile_number: str | None = None
     alternate_mobile_country_code: str | None = None
     alternate_mobile_number: str | None = None
-    work_scope: str | None = None
+    work_scope: WorkScope | None = None
     tags: list[str] | None = None
 
 
@@ -23,7 +23,7 @@ class CreateDocumentRequestDto(BaseSchema):
 
 class CreateOrganizationAddressDto(BaseSchema):
     name: str
-    address_type: str | None = None
+    address_type: OrganizationAddressType | None = None
     is_sez: bool = False
     tax_number: str
     address_line_1: str

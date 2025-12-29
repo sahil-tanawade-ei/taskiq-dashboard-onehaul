@@ -1,8 +1,9 @@
 from app.extensions.base_schema import BaseSchema
+from app.constants.enums.organization_enums import OrganizationAddressType
 
 class BaseOrganizationAddress(BaseSchema):
     name: str
-    address_type: str
+    address_type: OrganizationAddressType
     is_sez: bool = False
     tax_number: str
     address_line_1: str
