@@ -52,9 +52,9 @@ class OrganizationPersonaRepository(BaseRepository):
             raise AppDatabaseError(message="Failed to update organization persona", details={"error": str(e)})
 
     async def generate_display_id(self, persona_type: OrganizationPersonaType) -> str:
-        if persona_type == OrganizationPersonaType.BUYER:
+        if persona_type == OrganizationPersonaType.BUYER.value:
             persona_prefix = "B"
-        elif persona_type == OrganizationPersonaType.SELLER:
+        elif persona_type == OrganizationPersonaType.SELLER.value:
             persona_prefix = "S"
         else:
             raise AppValidationError(message="Invalid persona type", details={"persona_type": persona_type})
