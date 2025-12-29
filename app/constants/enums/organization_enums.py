@@ -52,9 +52,12 @@ class OrganizationDocumentVerificationState(Enum):
 
 
 class WorkScope(Enum):
-    OWNER = 'owner'
-    MANAGER = 'manager'
-    EMPLOYEE = 'employee'
+    OWNER_DIRECTOR = 'owner_director'
+    FINANCE_MANAGER = 'finance_manager'
+    MARKETING_SALES = 'marketing_sales'
+    PROCUREMENT_PURCHASING_MANAGER = 'procurement_purchasing_manager'
+    OPERATIONS_MANAGER = 'operations_manager'
+    OTHER = 'other'
 
 
 class OrganizationPocState(Enum):
@@ -105,4 +108,13 @@ class OrganizationBusinessType(Enum):
     PUBLIC_COMPANY = 'public_company'
     LLP = 'llp'
     PROPRIETORSHIP = 'proprietorship'
+
+
+class OrganizationAddressType(Enum):
+    REGISTERED_OFFICE = 'registered_office'
+    BILLING = 'billing'
+    SHIPPING = 'shipping'
+    WAREHOUSE_STORAGE_LOCATION = 'warehouse_storage_location'
+    FACTORY_PLANT_LOCATION = 'factory_plant_location'
+    BRANCH_OFFICE = 'branch_office'
 

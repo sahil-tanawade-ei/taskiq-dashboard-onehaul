@@ -67,6 +67,8 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
 
             stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_product_unit))
 
+            stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_user))
+
             stmt = stmt.where(TenantUserFunctionalMapping.tenant_user_id == dto.tenant_user_id)
 
             result = await self.db_session.execute(stmt)
