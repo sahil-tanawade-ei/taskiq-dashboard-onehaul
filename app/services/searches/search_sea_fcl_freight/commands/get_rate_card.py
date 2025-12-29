@@ -135,7 +135,7 @@ class GetRateCard(AsyncBaseCommand):
 
         key = ServiceType.SEA_FCL_FREIGHT.value
         service_rates_data = []
-        breakpoint()
+
         for service in services:
             service_rates_object = RateCardServiceObject(charges=[], container_size = service.container_size, is_primary_service=True)
 
