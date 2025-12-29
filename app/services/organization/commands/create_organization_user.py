@@ -55,7 +55,9 @@ class CreateOrganizationUser(AsyncBaseCommand):
             organization_user_create_dto = OrganizationUserCreate(
                 organization_id=self.request_dto.organization_id,
                 organization_persona_id=self.request_dto.organization_persona_id,
-                user_id=user.id
+                user_id=user.id,
+                work_scope=self.request_dto.work_scope,
+                tags=self.request_dto.tags,
             )
             organization_user = await self.organization_user_repo.create_organization_user(
                 dto=organization_user_create_dto
@@ -69,6 +71,8 @@ class CreateOrganizationUser(AsyncBaseCommand):
             "organization_persona_id": organization_user.organization_persona_id,
             "user_id": organization_user.user_id,
             "state": organization_user.state,
+            "work_scope": organization_user.work_scope,
+            "tags": organization_user.tags,
             "user": user,
         }
         return CreateOrganizationUserResponse.model_validate(response_data)
@@ -76,9 +80,10 @@ class CreateOrganizationUser(AsyncBaseCommand):
     async def _create_user(self) -> UserReadSummary:
         create_user_dto = CreateUserRequest(
             email=self.request_dto.email,
+            alternate_email=self.request_dto.alternate_email,
             name=self.request_dto.name,
-            primary_mobile_number=self.request_dto.primary_mobile_number or "",
-            primary_mobile_country_code=self.request_dto.primary_mobile_country_code or "",
+            primary_mobile_number=self.request_dto.primary_mobile_number,
+            primary_mobile_country_code=self.request_dto.primary_mobile_country_code,
             alternate_mobile_number=self.request_dto.alternate_mobile_number,
             alternate_mobile_country_code=self.request_dto.alternate_mobile_country_code,
             password="",

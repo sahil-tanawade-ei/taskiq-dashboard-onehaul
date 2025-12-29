@@ -6,11 +6,13 @@ from app.extensions.base_schema import BaseSchema
 class CreateOrganizationContactDto(BaseSchema):
     name: str
     email: EmailStr
+    alternate_email: EmailStr | None = None
     primary_mobile_country_code: str | None = None
     primary_mobile_number: str | None = None
     alternate_mobile_country_code: str | None = None
     alternate_mobile_number: str | None = None
     work_scope: str | None = None
+    tags: list[str] | None = None
 
 
 class CreateDocumentRequestDto(BaseSchema):
@@ -52,7 +54,7 @@ class CreateOrganizationRequestDto(BaseSchema):
     business_name: str | None = None
     business_type: str | None = None
     added_by_user_id: int | None = None
-    legal_proof: CreateDocumentRequestDto | None = None
+    legal_proof: CreateDocumentRequestDto
     contact: CreateOrganizationContactDto
     address: CreateOrganizationAddressDto
     stakeholder: CreateOrganizationStakeholderDto

@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, String, UniqueConstraint
+from sqlalchemy import ARRAY, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.organization_enums import OrganizationUserState
@@ -16,6 +16,8 @@ class OrganizationUser(PrimaryDbBaseModel):
     )
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
     state: Mapped[str] = mapped_column(String, default=OrganizationUserState.ACTIVE.value, nullable=False, index=True)
+    work_scope: Mapped[str | None] = mapped_column(String, nullable=True)
+    tags: Mapped[list[str] | None] = mapped_column(ARRAY(String), nullable=True)
 
     organization: Mapped["Organization"] = relationship("Organization", back_populates="organization_users")
     organization_persona: Mapped["OrganizationPersona"] = relationship(
