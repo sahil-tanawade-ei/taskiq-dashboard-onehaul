@@ -39,7 +39,6 @@ class OrganizationAddressReadFull(BaseSchema):
     address_state_id: int
     country_id: int
     postal_code_id: int
-    tags: list[str] | None = None
     state: str
     created_at: datetime
     updated_at: datetime
