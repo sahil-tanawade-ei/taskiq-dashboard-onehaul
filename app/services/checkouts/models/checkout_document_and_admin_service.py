@@ -1,5 +1,6 @@
-from sqlalchemy import ForeignKey, Integer, String
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
+from sqlalchemy import ForeignKey, Integer, String, and_
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
+from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import CheckoutDocumentAndAdminServiceState
 from app.core.error_handler import AppValidationError
@@ -40,9 +41,13 @@ class CheckoutDocumentAndAdminService(PrimaryDbBaseModel):
 
     charges = relationship(
         "CheckoutServiceCharge",
-        primaryjoin=lambda: CheckoutServiceCharge.service_id
-        == CheckoutDocumentAndAdminService.id,
-        viewonly=True, uselist=True
+        primaryjoin=lambda: and_(
+            foreign(CheckoutServiceCharge.service_id)
+            == CheckoutDocumentAndAdminService.id,
+            CheckoutServiceCharge.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value,
+        ),
+        viewonly=True,
+        uselist=True,
     )
 
     # =============================== Validations =============================== #

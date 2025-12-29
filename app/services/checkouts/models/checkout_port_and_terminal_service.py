@@ -1,5 +1,6 @@
-from sqlalchemy import ForeignKey, Boolean, String, Integer
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
+from sqlalchemy import ForeignKey, Boolean, String, Integer, and_
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
+from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import CheckoutPortAndTerminalServiceState
 from app.core.error_handler import AppValidationError
@@ -36,13 +37,16 @@ class CheckoutPortAndTerminalService(PrimaryDbBaseModel):
     location = relationship("TenantLocation", lazy="selectin")
     operator = relationship("TenantOperator", lazy="selectin")
     service_provider = relationship("Organization", lazy="selectin")
-    charges: Mapped[list["CheckoutServiceCharge"]] = relationship(
+    charges = relationship(
         "CheckoutServiceCharge",
-        primaryjoin=lambda: CheckoutServiceCharge.service_id
-        == CheckoutPortAndTerminalService.id,
-        viewonly=True, uselist=True
+        primaryjoin=lambda: and_(
+            foreign(CheckoutServiceCharge.service_id)
+            == CheckoutPortAndTerminalService.id,
+            CheckoutServiceCharge.service_type == ServiceType.PORT_AND_TERMINAL.value,
+        ),
+        viewonly=True,
+        uselist=True,
     )
-
     # =============================== Validations =============================== #
 
     @validates("state")
