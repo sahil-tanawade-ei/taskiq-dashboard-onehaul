@@ -7,6 +7,7 @@ from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
+from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.schemas.get_tenant_user_functional_mapping import (
     GetTenantUserFunctionalMappingRequest,
 )
@@ -67,7 +68,7 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
 
             stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_product_unit))
 
-            stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_user))
+            stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_user).joinedload(TenantUser.user))
 
             stmt = stmt.where(TenantUserFunctionalMapping.tenant_user_id == dto.tenant_user_id)
 
