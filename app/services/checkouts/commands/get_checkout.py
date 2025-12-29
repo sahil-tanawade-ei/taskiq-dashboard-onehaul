@@ -11,14 +11,15 @@ from app.services.checkouts.repositories.checkout_repository import CheckoutRepo
 from app.services.checkouts.commands.get_sea_fcl_freight_checkout import (
     GetSeaFclFreightCheckout,
 )
-from app.services.checkouts.schemas.checkout import CheckoutRead, CheckoutReadWithOrganizationAndUser
+from app.services.checkouts.schemas.checkout import CheckoutReadWithOrganization
 from app.services.checkouts.schemas.get_checkout import (
     GetCheckoutResponse, GetCheckoutRequest,
 )
 from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
-    GetSeaFclFreightCheckoutRequest,
-    GetSeaFclFreightCheckoutResponse,
+    GetSeaFclFreightCheckoutRequest
 )
+from app.services.organization.models.organization_user import OrganizationUser
+from app.services.organization.schemas.organization_user import OrganizationUserWithUserRead
 
 
 class GetCheckout(AsyncBaseCommand):
@@ -31,7 +32,9 @@ class GetCheckout(AsyncBaseCommand):
             Checkout.reference_id == self.request_dto.reference_id
         ).options(
             selectinload(Checkout.organization),
-            selectinload(Checkout.organization_user),
+
+            selectinload(Checkout.organization_user)
+            .selectinload(OrganizationUser.user),
         )
 
         checkout = await self.checkout_repo.execute_query(query)
@@ -49,8 +52,10 @@ class GetCheckout(AsyncBaseCommand):
 
         return GetCheckoutResponse.model_validate(
             {
-                **CheckoutReadWithOrganizationAndUser.model_validate(checkout).to_dict(),
+                **CheckoutReadWithOrganization.model_validate(checkout).to_dict(),
                 "service_details": service_details,
+                "organization_user": OrganizationUserWithUserRead.model_validate(
+                    checkout.organization_user).to_dict()
             }
         )
 
