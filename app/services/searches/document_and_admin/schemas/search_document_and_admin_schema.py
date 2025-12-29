@@ -5,6 +5,7 @@ from datetime import datetime
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
 from app.extensions.base_schema import BaseSchema
+from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeRead
 
 
 class SearchDocumentAndAdminServiceBase(BaseSchema):
@@ -55,3 +56,6 @@ class SearchDocumentAndAdminServiceRead(SearchDocumentAndAdminServiceBase):
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
+
+class SearchDocumentAndAdminServiceWithCharges(SearchDocumentAndAdminServiceRead):
+    charges: list[SearchServicesChargeRead] = []

@@ -1,3 +1,6 @@
+from pydantic_core.core_schema import computed_field
+from utility_app.constants.enums.global_enums import ServiceType
+
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.operators.schemas.tenant_operator import TenantOperatorRead
@@ -32,6 +35,7 @@ class ListRateCardsResponseObject(SearchSeaFclFreightRateCardRead):
     services_data: list[SearchSeaFclFreightServiceSummary] = []
     operator_data: TenantOperatorRead | None = None
     movement_type: SeaFclFreightRateMovementType | None = SeaFclFreightRateMovementType.DIRECT
+    primary_service: ServiceType = ServiceType.SEA_FCL_FREIGHT
 
 
 class ListRateCardsResponse(BaseListResponseDto):

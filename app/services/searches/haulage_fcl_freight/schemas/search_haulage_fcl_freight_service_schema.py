@@ -4,6 +4,7 @@ from datetime import datetime
 
 from app.constants.enums.search_haulage_fcl_freight import SearchHaulageFclFreightState
 from app.extensions.base_schema import BaseSchema
+from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeRead
 
 
 class SearchHaulageFclFreightServiceBase(BaseSchema):
@@ -41,3 +42,6 @@ class SearchHaulageFclFreightServiceRead(SearchHaulageFclFreightServiceBase):
 
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+class SearchHaulageFclFreightServiceWithCharges(SearchHaulageFclFreightServiceRead):
+    charges: list[SearchServicesChargeRead] = []

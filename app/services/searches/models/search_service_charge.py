@@ -23,17 +23,23 @@ class SearchServicesCharge(PrimaryDbBaseModel):
     unit: Mapped[str | None] = mapped_column(String, nullable=True)
     value: Mapped[float | None] = mapped_column(Float, nullable=True)
 
+    buy_price_currency: Mapped[str | None] = mapped_column(String, nullable=False)
+    buy_price: Mapped[float | None] = mapped_column(Float, nullable=False)
+
     included_charge_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
 
     state: Mapped[str] = mapped_column(String, nullable=False, index=True, default=SearchState.ACTIVE.value)
 
-    # NOTE:
-    # The explicit SQLAlchemy `relationship()` declarations to other service models
-    # were removed to avoid circular-import and mapper-initialization errors.
-    # If you need convenience accessors, prefer one of the following:
-    # - define relationships using string targets in other modules, or
-    # - perform queries via repository/Session when required (recommended), or
-    # - add lazy properties that perform a lookup at runtime.
+    base_margin: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    base_margin_currency: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    general_margin: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    general_margin_currency: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    demand_margin: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    demand_margin_currency: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    exchange_rate_delta: Mapped[float] = mapped_column(Float, nullable=True, default=0.0)
 
     def __repr__(self) -> str:
         return (
