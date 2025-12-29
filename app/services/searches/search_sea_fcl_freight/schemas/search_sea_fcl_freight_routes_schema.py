@@ -12,7 +12,7 @@ class SearchSeaFclFreightRoutesBaseSchema(BaseSchema):
     destination_location_id: int | None = None
     service_id: int | None = None
     service_type: ServiceType
-    sequence: int
+    sequence: int | None = None
     is_point_service: bool | None = False
     applicability: ChargeCodeApplicability | None = None
 

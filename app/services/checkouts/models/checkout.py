@@ -74,6 +74,7 @@ class Checkout(PrimaryDbBaseModel):
         "TenantLocation", foreign_keys=[destination_location_id], lazy="selectin"
     )
     commodity = relationship("TenantCommodity", lazy="selectin")
+    charges = relationship("CheckoutServiceCharge", back_populates="checkout", lazy="selectin")
 
     # =============================== Validations =============================== #
 

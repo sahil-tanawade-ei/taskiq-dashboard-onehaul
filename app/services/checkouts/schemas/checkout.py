@@ -1,6 +1,7 @@
 from datetime import datetime, timezone, timedelta, date
 from uuid import UUID
 
+from pydantic import Field
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import CheckoutSourceType, CheckoutType, CheckoutState, CheckoutExpireAt
@@ -34,3 +35,8 @@ class CheckoutRead(BaseCheckout):
     id: int
     reference_id: UUID
     state: CheckoutState
+
+
+class CheckoutReadWithChargesAndRoutes(CheckoutRead):
+    charges: list = Field(alias="service_charges")
+    routes: list = []

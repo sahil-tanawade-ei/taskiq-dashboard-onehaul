@@ -22,3 +22,10 @@ class CheckoutServiceChargeCreate(BaseCheckoutServiceCharge):
 class CheckoutServiceChargeRead(BaseCheckoutServiceCharge):
     id: int
     state: CheckoutServiceChargeState
+
+class CheckoutServiceChargeReadSummary(BaseSchema):
+    service_type: ServiceType | None = None
+    charge_code: str
+    currency: str
+    unit: str
+    value: float = 0.0

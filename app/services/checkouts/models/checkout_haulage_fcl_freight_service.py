@@ -1,9 +1,11 @@
-from sqlalchemy import ForeignKey
-from sqlalchemy.orm import mapped_column, Mapped, relationship, validates
+from sqlalchemy import ForeignKey, Integer, String, and_
+from sqlalchemy.orm import mapped_column, Mapped, relationship, validates, foreign
+from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import CheckoutHaulageFclFreightServiceState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
+from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
 
 
 class CheckoutHaulageFclFreightService(PrimaryDbBaseModel):
@@ -16,6 +18,11 @@ class CheckoutHaulageFclFreightService(PrimaryDbBaseModel):
     operator_id: Mapped[int] = mapped_column(ForeignKey("tenant_operators.id"), nullable=False, index=True)
     service_provider_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
     is_primary: Mapped[bool] = mapped_column(nullable=False, default=False)
+    transportation_mode: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
+    trip_type: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
+    primary_service_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    primary_service_type: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
+    applicability: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
     state: Mapped[str] = mapped_column(nullable=False, index=True)
 
     # ============================= Representation ============================= #
@@ -34,6 +41,16 @@ class CheckoutHaulageFclFreightService(PrimaryDbBaseModel):
     destination_location = relationship("TenantLocation", foreign_keys=[destination_location_id], lazy="selectin")
     operator = relationship("TenantOperator", lazy="selectin")
     service_provider = relationship("Organization", lazy="selectin")
+    charges = relationship(
+        "CheckoutServiceCharge",
+        primaryjoin=lambda: and_(
+            foreign(CheckoutServiceCharge.service_id)
+            == CheckoutHaulageFclFreightService.id,
+            CheckoutServiceCharge.service_type == ServiceType.HAULAGE_FREIGHT.value,
+        ),
+        viewonly=True,
+        uselist=True,
+    )
 
     # =============================== Validations =============================== #
 

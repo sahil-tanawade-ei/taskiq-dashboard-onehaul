@@ -2,6 +2,7 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import CheckoutRouteServiceScope, CheckoutRouteState
 from app.extensions.base_schema import BaseSchema
+from app.services.locations.schemas.tenant_location import TenantLocationReadSummary
 
 
 class BaseCheckoutRoute(BaseSchema):
