@@ -1,7 +1,7 @@
 """add_alt_email_in_user_and_tags_work_scope_in_org_user
 
 Revision ID: 46230d581a9a
-Revises: 52254f370025
+Revises: c1d23709b7da
 Create Date: 2025-12-28 18:26:38.642908
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = '46230d581a9a'
-down_revision: Union[str, None] = '52254f370025'
+down_revision: Union[str, None] = 'c1d23709b7da'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
