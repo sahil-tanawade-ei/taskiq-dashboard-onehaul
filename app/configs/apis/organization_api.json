@@ -206,5 +206,18 @@
                 "allowed": true
             }
         }
+    },
+    "list_organization_user_persona_tags": {
+        "method": "POST",
+        "description": "List Organization User Persona Tags",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
     }
 }
