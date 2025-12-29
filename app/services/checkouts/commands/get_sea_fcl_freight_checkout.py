@@ -55,7 +55,7 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 selectinload(CheckoutSeaFclFreightService.commodity),
                 selectinload(CheckoutSeaFclFreightService.charges)
                 .selectinload(CheckoutServiceCharge.charge_detail),
-                selectinload(CheckoutSeaFclFreightService.haulage_freight_services)
+                selectinload(CheckoutSeaFclFreightService.haulage_fcl_freight_services)
                 .selectinload(CheckoutHaulageFclFreightService.charges)
                 .selectinload(CheckoutServiceCharge.charge_detail),
 

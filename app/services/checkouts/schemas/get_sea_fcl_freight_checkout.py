@@ -23,9 +23,9 @@ class ResponseContainer(BaseSchema):
 
 
 class RequestGetCheckoutAdditionalServices(BaseSchema):
-    haulage_freight_services: list[CheckoutHaulageFclFreightServiceWithChargesRead] = []
-    port_and_terminal_services: list[CheckoutPortAndTerminalServiceWithChargesRead] = []
-    document_and_admin_services: list[CheckoutDocumentAndAdminServiceWithChargesRead] = []
+    haulage_fcl_freight: list[CheckoutHaulageFclFreightServiceWithChargesRead] = []
+    port_and_terminal: list[CheckoutPortAndTerminalServiceWithChargesRead] = []
+    document_and_admin: list[CheckoutDocumentAndAdminServiceWithChargesRead] = []
 
 
 class GetSeaFclFreightCheckoutResponse(BaseSchema):
