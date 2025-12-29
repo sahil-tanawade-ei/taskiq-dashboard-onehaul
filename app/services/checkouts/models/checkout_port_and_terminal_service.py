@@ -1,9 +1,11 @@
-from sqlalchemy import ForeignKey, Boolean, String
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
+from sqlalchemy import ForeignKey, Boolean, String, Integer, and_
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
+from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import CheckoutPortAndTerminalServiceState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
+from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
 
 
 class CheckoutPortAndTerminalService(PrimaryDbBaseModel):
@@ -15,6 +17,9 @@ class CheckoutPortAndTerminalService(PrimaryDbBaseModel):
     operator_id: Mapped[int] = mapped_column(ForeignKey("tenant_operators.id"), nullable=False, index=True)
     service_provider_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
     is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    primary_service_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    primary_service_type: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
+    applicability: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     # ============================= Representation ============================= #
@@ -32,7 +37,16 @@ class CheckoutPortAndTerminalService(PrimaryDbBaseModel):
     location = relationship("TenantLocation", lazy="selectin")
     operator = relationship("TenantOperator", lazy="selectin")
     service_provider = relationship("Organization", lazy="selectin")
-
+    charges = relationship(
+        "CheckoutServiceCharge",
+        primaryjoin=lambda: and_(
+            foreign(CheckoutServiceCharge.service_id)
+            == CheckoutPortAndTerminalService.id,
+            CheckoutServiceCharge.service_type == ServiceType.PORT_AND_TERMINAL.value,
+        ),
+        viewonly=True,
+        uselist=True,
+    )
     # =============================== Validations =============================== #
 
     @validates("state")

@@ -84,11 +84,8 @@ class GetRateCard(AsyncBaseCommand):
 
         self.fetch_other_services_data(services_data, services)
 
-        routes_data = await self.fetch_route_details()
-
         return GetRateCardResponse(
             rate_card_id=self.request_dto.rate_card_id,
-            routes_data=routes_data,
             services_data=services_data,
         )
 
@@ -138,7 +135,7 @@ class GetRateCard(AsyncBaseCommand):
 
         key = ServiceType.SEA_FCL_FREIGHT.value
         service_rates_data = []
-
+        breakpoint()
         for service in services:
             service_rates_object = RateCardServiceObject(charges=[], container_size = service.container_size, is_primary_service=True)
 
