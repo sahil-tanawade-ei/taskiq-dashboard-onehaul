@@ -24,6 +24,7 @@ from app.services.organization.schemas.organization_persona import (
 from app.services.organization.schemas.create_organization_persona import OrganizationPersonaCreate
 from sqlalchemy.sql.selectable import Select
 from app.constants.enums.organization_enums import OrganizationStakeholderType
+from app.core.error_handler import AppValidationError
 
 
 class OrganizationPersonaRepository(BaseRepository):
@@ -51,7 +52,13 @@ class OrganizationPersonaRepository(BaseRepository):
             raise AppDatabaseError(message="Failed to update organization persona", details={"error": str(e)})
 
     async def generate_display_id(self, persona_type: OrganizationPersonaType) -> str:
-        persona_prefix = "B" if persona_type == OrganizationPersonaType.BUYER else "S"
+        if persona_type == OrganizationPersonaType.BUYER:
+            persona_prefix = "B"
+        elif persona_type == OrganizationPersonaType.SELLER:
+            persona_prefix = "S"
+        else:
+            raise AppValidationError(message="Invalid persona type", details={"persona_type": persona_type})
+
         random_number = random.randint(1000, 9999)
         display_id = f"ORG_{persona_prefix}_{random_number}"
         query = select(OrganizationPersona).where(OrganizationPersona.display_id == display_id)
