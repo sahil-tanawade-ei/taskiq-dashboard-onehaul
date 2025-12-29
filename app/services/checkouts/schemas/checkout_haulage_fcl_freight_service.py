@@ -1,5 +1,9 @@
+from utility_app.constants.enums.global_enums import ServiceType
+
 from app.constants.enums.checkout_enums import CheckoutHaulageFclFreightServiceState
+from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, SeaFclFreightRateTransportationMode
 from app.extensions.base_schema import BaseSchema
+from app.services.checkouts.models.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightService
 
 
 class BaseCheckoutHaulageFclFreightService(BaseSchema):
@@ -9,6 +13,11 @@ class BaseCheckoutHaulageFclFreightService(BaseSchema):
     operator_id: int
     service_provider_id: int
     is_primary: bool = False
+    primary_service_type: ServiceType | None = None
+    primary_service_id: int | None = None
+    applicability: SeaFclFreightRateServiceApplicableAt | None = None
+    trip_type: str | None = None
+    transportation_mode: SeaFclFreightRateTransportationMode | None = None
 
 
 class CheckoutHaulageFclFreightServiceCreate(BaseCheckoutHaulageFclFreightService):

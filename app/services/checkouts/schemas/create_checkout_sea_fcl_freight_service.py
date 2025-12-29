@@ -8,4 +8,4 @@ class CreateCheckoutSeaFclFreightServiceRequest(CheckoutSeaFclFreightServiceCrea
 
 
 class CreateCheckoutSeaFclFreightServiceResponse(BaseSchema):
-    checkout_sea_fcl_freight_service_id: int
+    id: int
