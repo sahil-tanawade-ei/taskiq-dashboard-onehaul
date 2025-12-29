@@ -197,6 +197,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                         "trip_type": service.trip_type,
                         "primary_service_id": primary_service.id,
                         "primary_service_type": ServiceType.SEA_FCL_FREIGHT,
+                        "applicability": service.applicability,
                         "charges": self._build_charges(service.charges, checkout.id),
                     }
                 )
@@ -215,6 +216,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                         "is_primary": False,
                         "primary_service_id": primary_service.id,
                         "primary_service_type": ServiceType.SEA_FCL_FREIGHT,
+                        "applicability": service.applicability,
                         "charges": self._build_charges(service.charges, checkout.id),
                     }
                 )
@@ -233,6 +235,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                         "is_primary": False,
                         "primary_service_id": primary_service.id,
                         "primary_service_type": ServiceType.SEA_FCL_FREIGHT,
+                        "applicability": service.applicability,
                         "charges": self._build_charges(service.charges, checkout.id),
                     }
                 )
