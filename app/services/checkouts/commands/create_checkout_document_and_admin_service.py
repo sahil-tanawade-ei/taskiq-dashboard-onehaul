@@ -30,5 +30,5 @@ class CreateCheckoutDocumentAndAdminService(AsyncBaseCommand):
             await CreateCheckoutServiceCharge(db_session=self.db_session, request_dto=charge_dto).run()
 
         return CreateCheckoutDocumentAndAdminServiceResponse(
-            checkout_document_and_admin_service_id=created_service.id
+            id=created_service.id
         )

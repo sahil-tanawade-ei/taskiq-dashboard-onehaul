@@ -7,4 +7,4 @@ class CreateCheckoutDocumentAndAdminServiceRequest(CheckoutDocumentAndAdminServi
     charges: list[CreateCheckoutServiceChargeRequest] = []
 
 class CreateCheckoutDocumentAndAdminServiceResponse(BaseSchema):
-    checkout_document_and_admin_service_id: int
+    id: int

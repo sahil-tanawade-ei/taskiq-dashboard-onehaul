@@ -141,7 +141,6 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
         )
 
         await self._create_services(checkout, rate_card)
-        await self._create_checkout_routes(checkout, rate_card)
         return checkout
 
     async def _create_services(self, checkout: CheckoutRead, rate_card):
@@ -182,6 +181,11 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
             await self._create_port_and_terminal_services(checkout, rate_card, primary_service)
             await self._create_document_and_admin_services(checkout, rate_card, primary_service)
 
+            await self._create_route(
+                checkout, service, CheckoutRouteServiceScope.ROUTE, primary_service.id,
+                ServiceType.SEA_FCL_FREIGHT, rate_card
+            )
+
     async def _create_haulage_fcl_freight_services(self, checkout: CheckoutRead, rate_card, primary_service):
         for sea_service in rate_card.sea_fcl_freight_services:
             for service in sea_service.haulage_fcl_freight_services:
@@ -202,7 +206,12 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                     }
                 )
 
-                await CreateCheckoutHaulageFclFreightService(self.db_session, dto).run()
+                haulage_service = await CreateCheckoutHaulageFclFreightService(self.db_session, dto).run()
+
+                await self._create_route(
+                    checkout, service, CheckoutRouteServiceScope.ROUTE, haulage_service.id,
+                    ServiceType.HAULAGE_FREIGHT, rate_card, primary_service.id, ServiceType.SEA_FCL_FREIGHT
+                )
 
     async def _create_port_and_terminal_services(self, checkout: CheckoutRead, rate_card, primary_service):
         for sea_service in rate_card.sea_fcl_freight_services:
@@ -221,7 +230,12 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                     }
                 )
 
-                await CreateCheckoutPortAndTerminalService(self.db_session, dto).run()
+                port_and_terminal_service = await CreateCheckoutPortAndTerminalService(self.db_session, dto).run()
+
+                await self._create_route(
+                    checkout, service, CheckoutRouteServiceScope.POINT, port_and_terminal_service.id,
+                    ServiceType.PORT_AND_TERMINAL, rate_card, primary_service.id, ServiceType.SEA_FCL_FREIGHT
+                )
 
     async def _create_document_and_admin_services(self, checkout: CheckoutRead, rate_card, primary_service):
         for sea_service in rate_card.sea_fcl_freight_services:
@@ -240,31 +254,12 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                     }
                 )
 
-                await CreateCheckoutDocumentAndAdminService(self.db_session, dto).run()
+                document_and_admin = await CreateCheckoutDocumentAndAdminService(self.db_session, dto).run()
 
-    async def _create_checkout_routes(self, checkout: CheckoutRead, rate_card):
-        for sea_service in rate_card.sea_fcl_freight_services:
-            await self._create_route(
-                checkout, sea_service.origin_location_id, sea_service.destination_location_id,
-                CheckoutRouteServiceScope.ROUTE, sea_service.id, ServiceType.SEA_FCL_FREIGHT, rate_card
-            )
-
-            for haulage in sea_service.haulage_fcl_freight_services:
                 await self._create_route(
-                    checkout, haulage.origin_location_id, haulage.destination_location_id,
-                    CheckoutRouteServiceScope.ROUTE, haulage.id, ServiceType.HAULAGE_FREIGHT,
-                    rate_card, sea_service.id, ServiceType.SEA_FCL_FREIGHT
+                    checkout, service, CheckoutRouteServiceScope.POINT, document_and_admin.id,
+                    ServiceType.DOCUMENTS_AND_ADMIN, rate_card, primary_service.id, ServiceType.SEA_FCL_FREIGHT
                 )
-
-            for service, service_type in (
-                    (sea_service.port_and_terminal_services, ServiceType.PORT_AND_TERMINAL),
-                    (sea_service.document_and_admin_services, ServiceType.DOCUMENTS_AND_ADMIN),
-            ):
-                for item in service:
-                    await self._create_route(
-                        checkout, item.location_id, None, CheckoutRouteServiceScope.POINT, item.id,
-                        service_type, rate_card, sea_service.id, ServiceType.SEA_FCL_FREIGHT,
-                    )
 
     @staticmethod
     def _build_charges(charges, checkout_id: int):
@@ -276,10 +271,14 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
         ]
 
     async def _create_route(
-            self, checkout, origin_location_id, destination_location_id,
-            scope, service_id, service_type, rate_card, primary_service_id=None,
-            primary_service_type=None
+            self, checkout, rate_service, scope, service_id, service_type,
+            rate_card, primary_service_id=None, primary_service_type=None
     ):
+
+        origin_location_id = getattr(rate_service, "origin_location_id", None)
+        destination_location_id = getattr(rate_service, "destination_location_id", None)
+
+        origin_location_id = origin_location_id or getattr(rate_service, "location_id", None)
 
         route_dto = CreateCheckoutRouteRequest.model_validate(
             {
@@ -291,15 +290,15 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                 "service_type": service_type,
                 "primary_service_id": primary_service_id,
                 "primary_service_type": primary_service_type,
-                "sequence": self._get_service_sequence(rate_card, service_id, service_type),
+                "sequence": self._get_service_sequence(rate_card, rate_service.id, service_type),
             }
         )
 
         await CreateCheckoutRoute(db_session=self.db_session, request_dto=route_dto).run()
 
     @staticmethod
-    def _get_service_sequence(rate_card, service_id: int, service_type: ServiceType) -> int:
+    def _get_service_sequence(rate_card, rate_service_id, service_type) -> int:
         for route in rate_card.routes:
-            if route.service_id == service_id and route.service_type == service_type:
+            if route.service_id == rate_service_id and route.service_type == service_type:
                 return route.sequence
         return 0

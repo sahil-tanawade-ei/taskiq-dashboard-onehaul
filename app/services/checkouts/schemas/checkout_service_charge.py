@@ -24,7 +24,10 @@ class CheckoutServiceChargeCreate(BaseCheckoutServiceCharge):
 class CheckoutServiceChargeRead(BaseCheckoutServiceCharge):
     id: int
     state: CheckoutServiceChargeState
-    charge_detail: TenantChargeCodeSummaryRead = Field(..., exclude=True)
+
+
+class CheckoutServiceChargeReadWithChargeDetail(CheckoutServiceChargeRead):
+    charge_detail: TenantChargeCodeSummaryRead = Field(default=None, exclude=True)
 
     @computed_field
     def charge_name(self) -> str:
