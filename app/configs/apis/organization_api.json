@@ -219,5 +219,44 @@
                 "allowed": true
             }
         }
+    },
+    "update_organization_user": {
+        "method": "PUT",
+        "description": "Update Organization User",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "deactivate_organization_user": {
+        "method": "POST",
+        "description": "Deactivate Organization User",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "update_organization_stakeholder": {
+        "method": "PUT",
+        "description": "Update Organization Stakeholder",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
     }
 }
