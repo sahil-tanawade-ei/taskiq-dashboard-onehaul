@@ -4,18 +4,34 @@ from sqlalchemy.orm import selectinload
 
 from app.constants.enums.checkout_enums import CheckoutSeaFclFreightState
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.checkouts.models.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightService
+from app.services.checkouts.models.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminService,
+)
+from app.services.checkouts.models.checkout_haulage_fcl_freight_service import (
+    CheckoutHaulageFclFreightService,
+)
+from app.services.checkouts.models.checkout_port_and_terminal_service import (
+    CheckoutPortAndTerminalService,
+)
 from app.services.checkouts.models.checkout_sea_fcl_freight_service import (
     CheckoutSeaFclFreightService,
 )
 from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_repository import (
     CheckoutSeaFclFreightServiceRepository,
 )
-from app.services.checkouts.schemas.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightServiceCreate
 from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
     GetSeaFclFreightCheckoutRequest,
     GetSeaFclFreightCheckoutResponse,
     ResponseContainer,
+)
+from app.services.checkouts.schemas.checkout_haulage_fcl_freight_service import (
+    CheckoutHaulageFclFreightServiceWithChargesRead,
+)
+from app.services.checkouts.schemas.checkout_port_and_terminal_service import (
+    CheckoutPortAndTerminalServiceWithChargesRead,
+)
+from app.services.checkouts.schemas.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminServiceWithChargesRead,
 )
 
 
@@ -38,29 +54,48 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 selectinload(CheckoutSeaFclFreightService.commodity),
                 selectinload(CheckoutSeaFclFreightService.charges),
                 selectinload(CheckoutSeaFclFreightService.haulage_freight_services)
-                .selectinload(CheckoutSeaFclFreightService.haulage_freight_services.charges),
+                .selectinload(CheckoutHaulageFclFreightService.charges),
                 selectinload(CheckoutSeaFclFreightService.document_and_admin_services)
-                .selectinload(CheckoutSeaFclFreightService.document_and_admin_services.charges),
+                .selectinload(CheckoutDocumentAndAdminService.charges),
                 selectinload(CheckoutSeaFclFreightService.port_and_terminal_services)
-                .selectinload(CheckoutSeaFclFreightService.port_and_terminal_services.charges)
+                .selectinload(CheckoutPortAndTerminalService.charges),
             )
         )
 
         result = await self.checkout_fcl_repo.execute_query(query)
+
         if not result:
             return None
 
-        checkout_fcl = result[0]
+        primary_service = result[0]
 
         return GetSeaFclFreightCheckoutResponse.model_validate(
             {
-                "origin_port": checkout_fcl.origin_location,
-                "destination_port": checkout_fcl.destination_location,
+                "origin_port": primary_service.origin_location,
+                "destination_port": primary_service.destination_location,
                 "containers": self._build_containers(result),
-                "commodity": checkout_fcl.commodity,
-                "operator": checkout_fcl.operator,
-                "cargo_weight": checkout_fcl.cargo_weight,
-                "movement_type": checkout_fcl.movement_type,
+                "commodity": primary_service.commodity,
+                "operator": primary_service.operator,
+                "cargo_weight": primary_service.cargo_weight,
+                "movement_type": primary_service.movement_type,
+                "primary_services": result,
+                "additional_services": {
+                    "haulage_freight_services": [
+                        CheckoutHaulageFclFreightServiceWithChargesRead.model_validate(service)
+                        for item in result
+                        for service in item.haulage_freight_services
+                    ],
+                    "port_and_terminal_services": [
+                        CheckoutPortAndTerminalServiceWithChargesRead.model_validate(service)
+                        for item in result
+                        for service in item.port_and_terminal_services
+                    ],
+                    "document_and_admin_services": [
+                        CheckoutDocumentAndAdminServiceWithChargesRead.model_validate(service)
+                        for item in result
+                        for service in item.document_and_admin_services
+                    ],
+                },
             }
         )
 
