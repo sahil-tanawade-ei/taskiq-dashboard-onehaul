@@ -3,7 +3,8 @@ from utility_app.constants.enums.global_enums import ServiceType
 from app.constants.enums.checkout_enums import CheckoutPortAndTerminalServiceState
 from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt
 from app.extensions.base_schema import BaseSchema
-from app.services.checkouts.schemas.checkout_service_charge import CheckoutServiceChargeRead
+from app.services.checkouts.schemas.checkout_service_charge import CheckoutServiceChargeRead, \
+    CheckoutServiceChargeReadWithChargeDetail
 
 
 class BaseCheckoutPortAndTerminalService(BaseSchema):
@@ -28,4 +29,4 @@ class CheckoutPortAndTerminalServiceRead(BaseCheckoutPortAndTerminalService):
 
 class CheckoutPortAndTerminalServiceWithChargesRead(CheckoutPortAndTerminalServiceRead):
     applicability: SeaFclFreightRateServiceApplicableAt | None = None
-    charges: list[CheckoutServiceChargeRead] = []
+    charges: list[CheckoutServiceChargeReadWithChargeDetail] = []
