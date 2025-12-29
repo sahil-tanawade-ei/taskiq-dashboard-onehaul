@@ -84,7 +84,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
         uselist=True,
     )
 
-    haulage_freight_services = relationship(
+    haulage_fcl_freight_services = relationship(
         "CheckoutHaulageFclFreightService",
         primaryjoin=lambda: and_(
             foreign(CheckoutHaulageFclFreightService.primary_service_id)

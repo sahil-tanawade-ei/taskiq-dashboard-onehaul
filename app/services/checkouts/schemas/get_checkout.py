@@ -5,7 +5,7 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
-from app.services.checkouts.schemas.checkout import CheckoutReadWithOrganizationAndUser
+from app.services.checkouts.schemas.checkout import CheckoutReadWithOrganization
 from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import GetSeaFclFreightCheckoutResponse
 
 
@@ -13,7 +13,8 @@ class GetCheckoutRequest(BaseSchema):
     reference_id: str
 
 
-class GetCheckoutResponse(CheckoutReadWithOrganizationAndUser):
+class GetCheckoutResponse(CheckoutReadWithOrganization):
+    organization_user: dict[str, Any]
     routes: list[dict[str, Any]] = []
     service_type: ServiceType = []
     service_details: Any | None = None

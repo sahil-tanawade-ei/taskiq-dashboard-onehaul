@@ -43,9 +43,9 @@ class ServicesObject(BaseSchema):
 
 
 class RequestGetCheckoutAdditionalServices(BaseSchema):
-    haulage_freight_services: list[SearchHaulageFclFreightServiceWithCharges] = []
-    port_and_terminal_services: list[SearchPortAndTerminalServiceWithCharges] = []
-    document_and_admin_services: list[SearchDocumentAndAdminServiceWithCharges] = []
+    haulage_fcl_freight: list[SearchHaulageFclFreightServiceWithCharges] = []
+    port_and_terminal: list[SearchPortAndTerminalServiceWithCharges] = []
+    document_and_admin: list[SearchDocumentAndAdminServiceWithCharges] = []
 
 
 class GetRateCardResponse(BaseSchema):

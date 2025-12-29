@@ -13,6 +13,18 @@ class SearchServicesChargeBase(BaseSchema):
     charge_code: str | None = None
     charge_code_id: int | None = None
 
+    buy_price_currency: str | None = None
+    buy_price: float | None = None
+
+    base_margin: float | None = None
+    base_margin_currency: str | None = None
+
+    general_margin: float | None = None
+    general_margin_currency: str | None = None
+
+    demand_margin: float | None = None
+    demand_margin_currency: str | None = None
+
     currency: str | None = None
     unit: str | None = None
     value: float | None = None

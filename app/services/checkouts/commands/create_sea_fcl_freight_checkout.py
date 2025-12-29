@@ -111,7 +111,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                 .selectinload(SearchSeaFclFreightService.document_and_admin_services)
                 .selectinload(SearchDocumentAndAdminService.charges),
                 selectinload(SearchSeaFclFreightRateCard.sea_fcl_freight_services)
-                .selectinload(SearchSeaFclFreightService.haulage_freight_services)
+                .selectinload(SearchSeaFclFreightService.haulage_fcl_freight_services)
                 .selectinload(SearchHaulageFclFreightService.charges),
             )
         )
@@ -184,7 +184,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
 
     async def _create_haulage_fcl_freight_services(self, checkout: CheckoutRead, rate_card, primary_service):
         for sea_service in rate_card.sea_fcl_freight_services:
-            for service in sea_service.haulage_freight_services:
+            for service in sea_service.haulage_fcl_freight_services:
                 dto = CreateCheckoutHaulageFclFreightServiceRequest.model_validate(
                     {
                         "checkout_id": checkout.id,
@@ -249,7 +249,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                 CheckoutRouteServiceScope.ROUTE, sea_service.id, ServiceType.SEA_FCL_FREIGHT, rate_card
             )
 
-            for haulage in sea_service.haulage_freight_services:
+            for haulage in sea_service.haulage_fcl_freight_services:
                 await self._create_route(
                     checkout, haulage.origin_location_id, haulage.destination_location_id,
                     CheckoutRouteServiceScope.ROUTE, haulage.id, ServiceType.HAULAGE_FREIGHT,
