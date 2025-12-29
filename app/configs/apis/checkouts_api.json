@@ -1,0 +1,22 @@
+{
+  "create_checkout": {
+    "method": "POST",
+    "description": "Create a new Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "get_checkout": {
+    "method": "GET",
+    "description": "Retrieve Checkout details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  }
+}
