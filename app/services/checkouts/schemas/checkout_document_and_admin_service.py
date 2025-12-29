@@ -3,6 +3,7 @@ from utility_app.constants.enums.global_enums import ServiceType
 from app.constants.enums.checkout_enums import CheckoutDocumentAndAdminServiceState
 from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt
 from app.extensions.base_schema import BaseSchema
+from app.services.checkouts.schemas.checkout_service_charge import CheckoutServiceChargeRead
 
 
 class BaseCheckoutDocumentAndAdminService(BaseSchema):
@@ -23,3 +24,8 @@ class CheckoutDocumentAndAdminServiceCreate(BaseCheckoutDocumentAndAdminService)
 class CheckoutDocumentAndAdminServiceRead(BaseCheckoutDocumentAndAdminService):
     id: int
     state: CheckoutDocumentAndAdminServiceState
+
+
+class CheckoutDocumentAndAdminServiceWithChargesRead(CheckoutDocumentAndAdminServiceRead):
+    applicability: SeaFclFreightRateServiceApplicableAt | None = None
+    charges: list[CheckoutServiceChargeRead] = []
