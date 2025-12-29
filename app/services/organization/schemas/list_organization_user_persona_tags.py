@@ -4,7 +4,6 @@ from app.services.organization.schemas.organization_user_persona_tag import Orga
 
 
 class ListOrganizationUserPersonaTagsRequestDto(BaseListRequestDto):
-    tenant_entity_id: int
     persona_type: OrganizationPersonaType
 
 

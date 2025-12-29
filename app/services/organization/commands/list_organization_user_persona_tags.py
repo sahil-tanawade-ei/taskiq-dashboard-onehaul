@@ -16,16 +16,17 @@ from app.services.organization.schemas.organization_user_persona_tag import Orga
 
 
 class ListOrganizationUserPersonaTags(AsyncBaseCommand):
-    def __init__(self, request_dto: ListOrganizationUserPersonaTagsRequestDto, db_session: AsyncSession):
+    def __init__(self, request_dto: ListOrganizationUserPersonaTagsRequestDto, tenant_entity_id: int, db_session: AsyncSession):
         super().__init__(db_session=db_session, with_transaction=False)
         self.request_dto = request_dto
         self.tag_repo = OrganizationUserPersonaTagRepository(db_session=db_session)
+        self.tenant_entity_id = tenant_entity_id
         self.db_session = db_session
 
     async def execute(self) -> ListOrganizationUserPersonaTagsResponseDto:
         stmt = (
             select(OrganizationUserPersonaTag)
-            .where(OrganizationUserPersonaTag.tenant_entity_id == self.request_dto.tenant_entity_id)
+            .where(OrganizationUserPersonaTag.tenant_entity_id == self.tenant_entity_id)
             .where(OrganizationUserPersonaTag.persona_type == self.request_dto.persona_type)
             .order_by(OrganizationUserPersonaTag.is_default.desc())
         )
