@@ -300,6 +300,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         point_sequence_mappings = {
 
         }
+
         for route_service in routes_services:
             selected_service = next(
                 (s for s in self.routes_service_mappings if
