@@ -20,18 +20,22 @@ from app.services.searches.document_and_admin.models.search_document_and_admin_s
     SearchDocumentAndAdminService,
 )
 from app.services.searches.document_and_admin.schemas.search_document_and_admin_schema import \
-    SearchDocumentAndAdminServiceRead
+    SearchDocumentAndAdminServiceWithCharges
+
 from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import (
     SearchHaulageFclFreightService,
 )
 from app.services.searches.haulage_fcl_freight.schemas.search_haulage_fcl_freight_service_schema import \
-    SearchHaulageFclFreightServiceRead
+    SearchHaulageFclFreightServiceWithCharges
+
 from app.services.searches.models.search_service_charge import SearchServicesCharge
 from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import (
     SearchPortAndTerminalService,
 )
 from app.services.searches.port_and_terminal.schemas.search_port_and_terminal_service_schema import \
-    SearchPortAndTerminalServiceRead
+    SearchPortAndTerminalServiceWithCharges
+from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeRead
+
 from app.services.searches.search_sea_fcl_freight.helpers.routes_builder import _service_rates_name_key
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import (
     SearchSeaFclFreightService,
@@ -45,11 +49,9 @@ from app.services.searches.search_sea_fcl_freight.schemas.get_rate_card_schema i
     RateCardChargesObject,
     RateCardServiceObject, ServicesObject, RequestGetCheckoutAdditionalServices,
 )
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
-    SearchSeaFclFreightRoutesSummary,
-)
+
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import \
-    SearchSeaFclFreightServiceRead
+    SearchSeaFclFreightServiceRead, SearchSeaFclFreightServiceWithCharges
 
 
 class GetRateCard(AsyncBaseCommand):
@@ -96,7 +98,6 @@ class GetRateCard(AsyncBaseCommand):
         # self.fetch_other_services_data(services_data, services)
 
         # service_data_response = self.format_service_data(services_data)
-
         return GetRateCardResponse(
             rate_card_id=self.request_dto.rate_card_id,
             primary_services=primary_services,
@@ -108,7 +109,9 @@ class GetRateCard(AsyncBaseCommand):
         for service in services:
             if service.state != SearchSeaFclFreightServiceState.ACTIVE.value:
                 continue
-            dto = SearchSeaFclFreightServiceRead.model_validate(service)
+            dto = SearchSeaFclFreightServiceWithCharges.model_validate(service)
+
+            dto.charges = [SearchServicesChargeRead.model_validate(charge) for charge in service.charges]
             response.append(dto)
         return response
 
@@ -409,6 +412,13 @@ class GetRateCard(AsyncBaseCommand):
             "document_and_admin_services": []
         }
 
+        additional_services_obj_mappings = {
+
+            "haulage_freight_services": SearchHaulageFclFreightServiceWithCharges,
+            "port_and_terminal_services": SearchPortAndTerminalServiceWithCharges,
+            "document_and_admin_services": SearchDocumentAndAdminServiceWithCharges
+        }
+
         for key in additional_services:
             for sea_fcl_freight_services in services:
                 values = getattr(sea_fcl_freight_services, key, None)
@@ -416,7 +426,9 @@ class GetRateCard(AsyncBaseCommand):
                 if values:
                     for value in values:
                         existing_values = additional_services[key]
-                        existing_values.append(value)
+                        dto = additional_services_obj_mappings[key].model_validate(value)
+                        dto.charges = [SearchServicesChargeRead.model_validate(charge) for charge in value.charges]
+                        existing_values.append(dto)
                         additional_services[key] = existing_values
         dto = RequestGetCheckoutAdditionalServices(**additional_services)
 
