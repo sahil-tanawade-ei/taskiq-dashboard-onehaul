@@ -32,9 +32,9 @@ class SearchSeaFclFreightRateCard(PrimaryDbBaseModel):
     validity_end_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     validity_basis: Mapped[str] = mapped_column(String, nullable=True)
 
-    base_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
-    general_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
-    exchange_rates: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    base_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())
+    general_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())
+    exchange_rates: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())
 
     # relationships: reference actual class objects for robust resolution
     search: Mapped["Search"] = relationship(

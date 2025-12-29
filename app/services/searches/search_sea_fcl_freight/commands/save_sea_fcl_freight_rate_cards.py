@@ -208,10 +208,6 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             "rate_source_type": RateSourceType.RMS.value,
 
         }
-        currency = 'USD'
-        exchange_rates = fetch_exchange_rates()
-
-        # total_amount = calculate_total_amount(currency=currency, charges=service.sea_fcl_freight_rate_charges,exchange_rates=exchange_rates)
 
         dto = SearchSeaFclFreightServiceCreate.model_validate(dto)
 
