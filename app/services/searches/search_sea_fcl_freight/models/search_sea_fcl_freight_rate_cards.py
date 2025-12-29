@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.core.error_handler import AppValidationError
@@ -31,6 +32,10 @@ class SearchSeaFclFreightRateCard(PrimaryDbBaseModel):
     validity_end_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     validity_basis: Mapped[str] = mapped_column(String, nullable=True)
 
+    base_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    general_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    exchange_rates: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+
     # relationships: reference actual class objects for robust resolution
     search: Mapped["Search"] = relationship(
         Search,
@@ -55,7 +60,6 @@ class SearchSeaFclFreightRateCard(PrimaryDbBaseModel):
         back_populates="rate_card",
         uselist=True,
     )
-
 
     def __repr__(self) -> str:
         return (
