@@ -17,6 +17,7 @@ class BaseCheckoutServiceCharge(BaseSchema):
     currency: str
     unit: str
     value: float = 0.0
+    is_deletable: bool = False
 
 
 class CheckoutServiceChargeCreate(BaseCheckoutServiceCharge):

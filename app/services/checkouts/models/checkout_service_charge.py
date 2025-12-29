@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, String, Integer, Float, and_
+from sqlalchemy import ForeignKey, String, Integer, Float, and_, Boolean
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
 from utility_app.constants.enums.global_enums import ServiceType
@@ -21,6 +21,7 @@ class CheckoutServiceCharge(PrimaryDbBaseModel):
     currency: Mapped[str] = mapped_column(String, nullable=False, index=True)
     unit: Mapped[str] = mapped_column(String, nullable=False)
     value: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    is_deletable: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     # ============================= Representation ============================= #
@@ -52,4 +53,30 @@ class CheckoutServiceCharge(PrimaryDbBaseModel):
         allowed_states = CheckoutServiceChargeState._value2member_map_
         if value not in allowed_states:
             raise AppValidationError(details={"state": "Invalid state"})
+
+        if self.is_deletable is False and value == CheckoutServiceChargeState.INACTIVE.value:
+            raise AppValidationError(
+                details={"state": "This charge is mandatory and cannot be deactivated or deleted."}
+            )
+
         return value
+
+    @validates("service_type")
+    def validate_service_type(self, key: str, value: str) -> str:
+        if value is not None:
+            allowed_service_types = {service_type.value for service_type in ServiceType}
+            if value not in allowed_service_types:
+                raise AppValidationError(details={"service_type": "Invalid service type"})
+        return value
+
+    @validates("value")
+    def validate_value(self, key: str, value: float) -> float:
+        if value < 0:
+            raise AppValidationError(details={"value": "Value cannot be negative"})
+        return value
+
+    @validates("currency")
+    def validate_currency(self, key: str, value: str) -> str:
+        if not value or len(value) != 3:
+            raise AppValidationError(details={"currency": "Currency must be a valid 3-letter code"})
+        return value.upper()
