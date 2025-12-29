@@ -96,17 +96,17 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 "primary_services": result,
                 "routes": await self._get_routes_details(primary_service.checkout.routes, primary_service),
                 "additional_services": {
-                    "haulage_freight_services": [
+                    "haulage_fcl_freight": [
                         CheckoutHaulageFclFreightServiceWithChargesRead.model_validate(service)
                         for item in result
-                        for service in item.haulage_freight_services
+                        for service in item.haulage_fcl_freight_services
                     ],
-                    "port_and_terminal_services": [
+                    "port_and_terminal": [
                         CheckoutPortAndTerminalServiceWithChargesRead.model_validate(service)
                         for item in result
                         for service in item.port_and_terminal_services
                     ],
-                    "document_and_admin_services": [
+                    "document_and_admin": [
                         CheckoutDocumentAndAdminServiceWithChargesRead.model_validate(service)
                         for item in result
                         for service in item.document_and_admin_services
@@ -170,7 +170,7 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 services_list = []
 
                 if service_type_val == ServiceType.HAULAGE_FREIGHT.value:
-                    services_list = primary_service.haulage_freight_services
+                    services_list = primary_service.haulage_fcl_freight_services
                 elif service_type_val == ServiceType.PORT_AND_TERMINAL.value:
                     services_list = primary_service.port_and_terminal_services
                 elif service_type_val == ServiceType.DOCUMENTS_AND_ADMIN.value:
