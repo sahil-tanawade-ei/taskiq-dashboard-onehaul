@@ -29,9 +29,11 @@ class GetCheckout(AsyncBaseCommand):
     async def execute(self) -> GetCheckoutResponse:
         query = select(Checkout).where(
             Checkout.reference_id == self.request_dto.reference_id
-        ).options(
-            selectinload(Checkout.charges)
         )
+
+        checkout = await self.checkout_repo.execute_query(query)
+
+        checkout = checkout[0] if checkout else None
 
         if not checkout:
             raise AppValidationError(details={"reference_id": "Checkout not found"})
