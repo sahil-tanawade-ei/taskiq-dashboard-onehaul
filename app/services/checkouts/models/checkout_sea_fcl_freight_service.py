@@ -62,7 +62,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     )
 
     port_and_terminal_services = relationship(
-        "SearchPortAndTerminalService",
+        "CheckoutPortAndTerminalService",
         primaryjoin=lambda: and_(
             foreign(CheckoutPortAndTerminalService.primary_service_id)
             == CheckoutSeaFclFreightService.id,
@@ -74,7 +74,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     )
 
     document_and_admin_services = relationship(
-        "SearchDocumentAndAdminService",
+        "CheckoutDocumentAndAdminService",
         primaryjoin=lambda: and_(
             foreign(CheckoutDocumentAndAdminService.primary_service_id)
             == CheckoutSeaFclFreightService.id, CheckoutDocumentAndAdminService.primary_service_type ==
@@ -85,7 +85,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     )
 
     haulage_freight_services = relationship(
-        "SearchHaulageFclFreightService",
+        "CheckoutHaulageFclFreightService",
         primaryjoin=lambda: and_(
             foreign(CheckoutHaulageFclFreightService.primary_service_id)
             == CheckoutSeaFclFreightService.id,
