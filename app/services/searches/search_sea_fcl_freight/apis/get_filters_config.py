@@ -11,7 +11,7 @@ router = SearchSeaFclFreightApiRouter()
 
 
 @router.get("/get_filters_config")
-async def get_rate_card(request: Request, requirement_id: int | None = Query(default=None)):
+async def get_filters_config(request: Request, requirement_id: int | None = Query(default=None)):
     db_session = request.state.db_session
     dto = FiltersConfigRequest(requirement_id=requirement_id)
     response = await FiltersConfig(request_dto=dto, db_session=db_session).run()
