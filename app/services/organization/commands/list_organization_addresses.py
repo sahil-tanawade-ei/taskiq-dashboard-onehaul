@@ -77,7 +77,6 @@ class ListOrganizationAddresses(AsyncBaseCommand):
                 "address_state_id": addr.address_state_id,
                 "country_id": addr.country_id,
                 "postal_code_id": addr.postal_code_id,
-                "tags": addr.tags,
                 "state": addr.state,
                 "created_at": addr.created_at,
                 "updated_at": addr.updated_at,

@@ -29,6 +29,8 @@ class OrganizationUserWithUserRead(BaseSchema):
     organization_id: int
     organization_persona_id: int
     user: UserRead
+    tags: list[str] | None = None
+    work_scope: WorkScope | None = None
 
     @model_serializer
     def flatten_user(self) -> dict[str, Any]:
