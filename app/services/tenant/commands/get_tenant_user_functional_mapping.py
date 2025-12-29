@@ -117,15 +117,18 @@ class GetTenantUserFunctionalMapping(AsyncBaseCommand):
                     "data_scope": data_scope,
                 }
 
+            # Handle case where functions might be None or missing
+            functions = role_info.get("functions") or []
+            
             grouped[group_key]["role_details"].append(
                 {
                     "id": role_info["id"],
                     "display_name": role_info["display_name"],
-                    "functions": role_info["functions"],
+                    "functions": functions,
                 }
             )
 
-            grouped[group_key]["role_functions"].update(role_info["functions"])
+            grouped[group_key]["role_functions"].update(functions)
 
         for value in grouped.values():
             value["role_functions"] = list(value["role_functions"])
