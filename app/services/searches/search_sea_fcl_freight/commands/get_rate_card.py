@@ -72,7 +72,7 @@ class GetRateCard(AsyncBaseCommand):
                 selectinload(SearchSeaFclFreightService.document_and_admin_services)
                 .selectinload(SearchDocumentAndAdminService.charges),
 
-                selectinload(SearchSeaFclFreightService.haulage_freight_services)
+                selectinload(SearchSeaFclFreightService.haulage_fcl_freight_services)
                 .selectinload(SearchHaulageFclFreightService.charges),
 
                 with_loader_criteria(
@@ -172,7 +172,7 @@ class GetRateCard(AsyncBaseCommand):
 
     def fetch_haulage_fcl_freight_charges(self, services_data, services):
         for service in services:
-            for haulage_service in service.haulage_freight_services:
+            for haulage_service in service.haulage_fcl_freight_services:
                 if haulage_service.state != SearchHaulageFclFreightState.ACTIVE.value:
                     continue
 
@@ -407,22 +407,21 @@ class GetRateCard(AsyncBaseCommand):
 
     def fetch_other_services(self, services):
         additional_services = {
-            "haulage_freight_services": [],
-            "port_and_terminal_services": [],
-            "document_and_admin_services": []
+            f"{ServiceType.HAULAGE_FREIGHT.value}": [],
+            f"{ServiceType.PORT_AND_TERMINAL.value}": [],
+            f"{ServiceType.DOCUMENTS_AND_ADMIN.value}": []
         }
 
         additional_services_obj_mappings = {
-
-            "haulage_freight_services": SearchHaulageFclFreightServiceWithCharges,
-            "port_and_terminal_services": SearchPortAndTerminalServiceWithCharges,
-            "document_and_admin_services": SearchDocumentAndAdminServiceWithCharges
+            f"{ServiceType.HAULAGE_FREIGHT.value}": SearchHaulageFclFreightServiceWithCharges,
+            f"{ServiceType.PORT_AND_TERMINAL.value}": SearchPortAndTerminalServiceWithCharges,
+            f"{ServiceType.DOCUMENTS_AND_ADMIN.value}": SearchDocumentAndAdminServiceWithCharges
         }
 
         for key in additional_services:
+            service_key = f"{key}_services"
             for sea_fcl_freight_services in services:
-                values = getattr(sea_fcl_freight_services, key, None)
-
+                values = getattr(sea_fcl_freight_services, service_key, None)
                 if values:
                     for value in values:
                         existing_values = additional_services[key]
@@ -433,3 +432,5 @@ class GetRateCard(AsyncBaseCommand):
         dto = RequestGetCheckoutAdditionalServices(**additional_services)
 
         return dto
+
+

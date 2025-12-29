@@ -40,6 +40,7 @@ from app.services.searches.search_sea_fcl_freight.commands.create_sea_fcl_freigh
 from app.services.searches.search_sea_fcl_freight.commands.create_service import (
     CreateSearchSeaFclFreightService,
 )
+from app.services.searches.search_sea_fcl_freight.helpers.apply_margin import apply_margin
 from app.services.searches.search_sea_fcl_freight.helpers.fetch_exchange_rates import (
     fetch_exchange_rates,
 )
@@ -72,7 +73,9 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         for rate in rates:
             rate_card = await self._create_rate_card(rate)
             self.rate_card_id = rate_card.id
-            await self.create_service_and_charges(rate, rate_card)
+            service_charges_mappings = await self.create_service_and_charges(rate, rate_card)
+
+            apply_margin(service_charges_mappings)
 
     async def _create_rate_card(self, rate: SearchSeaFclFreightRatesResponse):
         requirement = self.request_dto.requirement
@@ -107,6 +110,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         }
 
         primary_service = None
+        service_charges_mappings = []
 
         for service in services:
             service_type = service.service_type
@@ -114,7 +118,14 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             if service_type == ServiceType.SEA_FCL_FREIGHT.value:
                 primary_service = await service_functions_mapping[service_type](service, rate,
                                                                                 rate_card)
-                await self.create_search_services_charge(primary_service, service)
+                charges = await self.create_search_services_charge(primary_service, service)
+
+                service_charges_mappings.append({
+                    "service_id": service.id,
+                    "service_type": service_type,
+                    "is_primary_service": True,
+                    "charges": charges
+                })
 
         if not primary_service:
             return
@@ -124,9 +135,18 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             if service_type != ServiceType.SEA_FCL_FREIGHT.value:
                 response = await service_functions_mapping[service_type](primary_service,
                                                                          service, rate, rate_card)
-                await self.create_search_services_charge(response, service)
+                charges = await self.create_search_services_charge(response, service)
+
+                service_charges_mappings.append({
+                    "service_id": service.id,
+                    "service_type": service_type,
+                    "is_primary_service": True,
+                    "charges": charges
+                })
 
         await self.create_route(services)
+
+        return service_charges_mappings
 
     async def create_port_and_terminal_services(self, primary_service, service, rate,
                                                 rate_card):
@@ -208,10 +228,6 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             "rate_source_type": RateSourceType.RMS.value,
 
         }
-        currency = 'USD'
-        exchange_rates = fetch_exchange_rates()
-
-        # total_amount = calculate_total_amount(currency=currency, charges=service.sea_fcl_freight_rate_charges,exchange_rates=exchange_rates)
 
         dto = SearchSeaFclFreightServiceCreate.model_validate(dto)
 
@@ -273,6 +289,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
 
     async def create_search_services_charge(self, response, service):
         charges = service.sea_fcl_freight_rate_charges
+        charges_dto = []
         for charge in charges:
             dto = {
                 "service_id": response.id,
@@ -289,7 +306,10 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             }
 
             dto = CreateSearchServicesChargeRequest(**dto)
-            await CreateSearchServicesCharge(request_dto=dto, db_session=self.db_session).run()
+
+            charges_dto.append(dto)
+        return charges_dto
+        # await CreateSearchServicesCharge(request_dto=dto, db_session=self.db_session).run()
 
     async def create_route(self, services):
         priority_1_plan = next(
