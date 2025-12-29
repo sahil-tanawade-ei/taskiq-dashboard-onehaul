@@ -1,3 +1,7 @@
+from pydantic import Field
+from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
+from utility_app.constants.enums.global_enums import ServiceType
+
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.extensions.base_schema import BaseSchema
 from app.services.checkouts.schemas.checkout_document_and_admin_service import CheckoutDocumentAndAdminServiceRead, \
@@ -28,12 +32,22 @@ class RequestGetCheckoutAdditionalServices(BaseSchema):
     document_and_admin_services: list[CheckoutDocumentAndAdminServiceWithChargesRead] = []
 
 
+class ResponseCheckoutRouteDetails(BaseSchema):
+    origin_location: TenantLocationReadSummary
+    destination_location: TenantLocationReadSummary | None = None
+    service_type: ServiceType
+    origin_services: list[ServiceType] = []
+    destination_services: list[ServiceType] = []
+    applicability: ChargeCodeApplicability | None = None
+
+
 class GetSeaFclFreightCheckoutResponse(BaseSchema):
     origin_port: TenantLocationReadSummary
     destination_port: TenantLocationReadSummary
     commodity: TenantCommodityReadSummary
     operator: TenantOperatorReadSummary
     containers: list[ResponseContainer]
+    routes: list[ResponseCheckoutRouteDetails] = Field(default_factory=list)
     primary_services: list[CheckoutSeaFclFreightServiceWithChargesRead]
     additional_services: RequestGetCheckoutAdditionalServices
     cargo_weight: float = 0.0

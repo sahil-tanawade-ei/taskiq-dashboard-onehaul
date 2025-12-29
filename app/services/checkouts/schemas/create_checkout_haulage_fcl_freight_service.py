@@ -8,4 +8,4 @@ class CreateCheckoutHaulageFclFreightServiceRequest(CheckoutHaulageFclFreightSer
 
 
 class CreateCheckoutHaulageFclFreightServiceResponse(BaseSchema):
-    checkout_haulage_fcl_freight_service_id: int
+    id: int

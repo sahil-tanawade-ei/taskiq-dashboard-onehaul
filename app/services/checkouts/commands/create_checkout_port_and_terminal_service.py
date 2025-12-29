@@ -24,5 +24,5 @@ class CreateCheckoutPortAndTerminalService(AsyncBaseCommand):
             await CreateCheckoutServiceCharge(db_session=self.db_session, request_dto=charge_dto).run()
 
         return CreateCheckoutPortAndTerminalServiceResponse(
-            checkout_port_and_terminal_service_id=created_service.id
+            id=created_service.id
         )
