@@ -7,6 +7,9 @@ from app.constants.enums.checkout_enums import CheckoutSeaFclFreightState
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
+from app.services.checkouts.models.checkout_document_and_admin_service import CheckoutDocumentAndAdminService
+from app.services.checkouts.models.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightService
+from app.services.checkouts.models.checkout_port_and_terminal_service import CheckoutPortAndTerminalService
 from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
 
 
@@ -22,7 +25,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     origin_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
     destination_location_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
     movement_type: Mapped[str] = mapped_column(String, nullable=True)
-    movement_via_location_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer),nullable=True)
+    movement_via_location_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
     operator_id: Mapped[int] = mapped_column(ForeignKey("tenant_operators.id"), nullable=False, index=True)
     service_provider_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
     origin_free_days: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
@@ -56,6 +59,40 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
             foreign(CheckoutServiceCharge.service_id) == CheckoutSeaFclFreightService.id,
             CheckoutServiceCharge.service_type == ServiceType.SEA_FCL_FREIGHT.value,
         ), lazy="selectin", uselist=True
+    )
+
+    port_and_terminal_services = relationship(
+        "SearchPortAndTerminalService",
+        primaryjoin=lambda: and_(
+            foreign(CheckoutPortAndTerminalService.primary_service_id)
+            == CheckoutSeaFclFreightService.id,
+            CheckoutPortAndTerminalService.primary_service_type
+            == ServiceType.SEA_FCL_FREIGHT.value,
+        ),
+        viewonly=True,
+        uselist=True,
+    )
+
+    document_and_admin_services = relationship(
+        "SearchDocumentAndAdminService",
+        primaryjoin=lambda: and_(
+            foreign(CheckoutDocumentAndAdminService.primary_service_id)
+            == CheckoutSeaFclFreightService.id, CheckoutDocumentAndAdminService.primary_service_type ==
+            ServiceType.SEA_FCL_FREIGHT.value,
+        ),
+        viewonly=True,
+        uselist=True,
+    )
+
+    haulage_freight_services = relationship(
+        "SearchHaulageFclFreightService",
+        primaryjoin=lambda: and_(
+            foreign(CheckoutHaulageFclFreightService.primary_service_id)
+            == CheckoutSeaFclFreightService.id,
+            CheckoutHaulageFclFreightService.primary_service_type == ServiceType.SEA_FCL_FREIGHT.value,
+        ),
+        viewonly=True,
+        uselist=True,
     )
 
     # =============================== Validations =============================== #
