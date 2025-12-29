@@ -30,7 +30,7 @@ class CheckoutHaulageFclFreightServiceCreate(BaseCheckoutHaulageFclFreightServic
 class CheckoutHaulageFclFreightServiceRead(BaseCheckoutHaulageFclFreightService):
     id: int
     state: CheckoutHaulageFclFreightServiceState
-    transportation_mode: SeaFclFreightRateTransportationMode = 1
+    transportation_leg: int = 1
 
 
 class CheckoutHaulageFclFreightServiceWithChargesRead(CheckoutHaulageFclFreightServiceRead):
