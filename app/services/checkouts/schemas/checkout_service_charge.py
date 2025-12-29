@@ -9,7 +9,6 @@ from app.utils.currency_conversion import get_converted_amount
 
 
 class BaseCheckoutServiceCharge(BaseSchema):
-    checkout_id: int
     service_type: ServiceType | None = None
     service_id: int | None = None
     charge_code: str
@@ -21,11 +20,17 @@ class BaseCheckoutServiceCharge(BaseSchema):
 
 
 class CheckoutServiceChargeCreate(BaseCheckoutServiceCharge):
+    checkout_id: int
+    state: CheckoutServiceChargeState = CheckoutServiceChargeState.ACTIVE
+
+
+class CheckoutServiceChargeCreateWithoutCheckoutId(BaseCheckoutServiceCharge):
     state: CheckoutServiceChargeState = CheckoutServiceChargeState.ACTIVE
 
 
 class CheckoutServiceChargeRead(BaseCheckoutServiceCharge):
     id: int
+    checkout_id: int
     state: CheckoutServiceChargeState
 
 
