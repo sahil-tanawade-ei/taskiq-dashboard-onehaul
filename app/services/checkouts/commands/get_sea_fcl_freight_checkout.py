@@ -86,6 +86,7 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 "cargo_weight": primary_service.cargo_weight,
                 "movement_type": primary_service.movement_type,
                 "primary_services": result,
+                "routes": await self._get_routes_details(),
                 "additional_services": {
                     "haulage_freight_services": [
                         CheckoutHaulageFclFreightServiceWithChargesRead.model_validate(service)
@@ -102,7 +103,7 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                         for item in result
                         for service in item.document_and_admin_services
                     ],
-                },
+                }
             }
         )
 
@@ -116,3 +117,7 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
             )
             for item in items
         ]
+
+    async def _get_routes_details(self) -> list[dict]:
+        # Placeholder for future implementation
+        return []
