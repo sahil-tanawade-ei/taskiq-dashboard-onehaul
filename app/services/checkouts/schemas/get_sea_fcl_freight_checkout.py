@@ -18,6 +18,7 @@ from app.services.operators.schemas.tenant_operator import TenantOperatorReadSum
 
 class GetSeaFclFreightCheckoutRequest(BaseSchema):
     checkout_id: int
+    currency: str = "USD"
 
 
 class ResponseContainer(BaseSchema):

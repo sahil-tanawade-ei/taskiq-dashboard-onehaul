@@ -18,5 +18,15 @@
         "allowed": true
       }
     }
+  },
+  "add_charges_to_checkout": {
+    "method": "POST",
+    "description": "Add charges to an existing Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
