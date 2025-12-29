@@ -19,6 +19,7 @@ class CheckoutHaulageFclFreightService(PrimaryDbBaseModel):
     service_provider_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
     is_primary: Mapped[bool] = mapped_column(nullable=False, default=False)
     transportation_mode: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
+    transportation_leg: Mapped[int | None] = mapped_column(Integer, nullable=True, index=False)
     trip_type: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
     primary_service_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     primary_service_type: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
