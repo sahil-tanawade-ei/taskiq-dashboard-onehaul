@@ -19,9 +19,9 @@ class SearchDocumentAndAdminService(PrimaryDbBaseModel):
     ##indexes
 
     __table_args__ = (
-        Index('ix_search_docs_&_admin_services_primary_service_type_state', 'primary_service_id', 'primary_service_type', 'state'),
+        Index('ix_search_docs_&_admin_services_primary_service_type_state', 'primary_service_id',
+              'primary_service_type', 'state'),
     )
-
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
