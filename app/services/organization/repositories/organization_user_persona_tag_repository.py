@@ -69,4 +69,3 @@ class OrganizationUserPersonaTagRepository(BaseRepository):
                 f"Database error occurred while finding organization user persona tag: {e!s}"
             ) from e
 
-

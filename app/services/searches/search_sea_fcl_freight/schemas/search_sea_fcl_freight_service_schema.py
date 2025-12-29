@@ -8,6 +8,7 @@ from app.extensions.base_schema import BaseSchema
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
     SeaFclFreightRateFreeDays,
 )
+from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeRead
 
 
 class SearchSeaFclFreightServiceBase(BaseSchema):
@@ -38,7 +39,6 @@ class SearchSeaFclFreightServiceBase(BaseSchema):
 
 class SearchSeaFclFreightServiceCreate(SearchSeaFclFreightServiceBase):
     state: SearchSeaFclFreightServiceState | None = SearchSeaFclFreightServiceState.ACTIVE
-
 
 
 class SearchSeaFclFreightServiceUpdate(BaseSchema):
@@ -76,3 +76,7 @@ class SearchSeaFclFreightServiceRead(SearchSeaFclFreightServiceBase):
 
 class SearchSeaFclFreightServiceSummary(SearchSeaFclFreightServiceBase):
     pass
+
+
+class SearchSeaFclFreightServiceWithCharges(SearchSeaFclFreightServiceRead):
+    charges: list[SearchServicesChargeRead] = []

@@ -4,11 +4,11 @@ from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightRoutes
 from app.extensions.base_schema import BaseSchema
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
 from app.services.searches.document_and_admin.schemas.search_document_and_admin_schema import \
-    SearchDocumentAndAdminServiceRead
+    SearchDocumentAndAdminServiceRead, SearchDocumentAndAdminServiceWithCharges
 from app.services.searches.haulage_fcl_freight.schemas.search_haulage_fcl_freight_service_schema import \
-    SearchHaulageFclFreightServiceRead
+    SearchHaulageFclFreightServiceRead, SearchHaulageFclFreightServiceWithCharges
 from app.services.searches.port_and_terminal.schemas.search_port_and_terminal_service_schema import \
-    SearchPortAndTerminalServiceRead
+    SearchPortAndTerminalServiceRead, SearchPortAndTerminalServiceWithCharges
 from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeRead
 from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_service_repository import \
     SearchSeaFclFreightServiceRepository
@@ -16,7 +16,7 @@ from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight
     SearchSeaFclFreightRoutesSummary,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import \
-    SearchSeaFclFreightServiceRead
+    SearchSeaFclFreightServiceRead, SearchSeaFclFreightServiceWithCharges
 
 
 class GetRateCardRequest(BaseSchema):
@@ -43,13 +43,13 @@ class ServicesObject(BaseSchema):
 
 
 class RequestGetCheckoutAdditionalServices(BaseSchema):
-    haulage_freight_services: list[SearchHaulageFclFreightServiceRead] = []
-    port_and_terminal_services: list[SearchPortAndTerminalServiceRead] = []
-    document_and_admin_services: list[SearchDocumentAndAdminServiceRead] = []
+    haulage_freight_services: list[SearchHaulageFclFreightServiceWithCharges] = []
+    port_and_terminal_services: list[SearchPortAndTerminalServiceWithCharges] = []
+    document_and_admin_services: list[SearchDocumentAndAdminServiceWithCharges] = []
 
 
 class GetRateCardResponse(BaseSchema):
     rate_card_id: int
     routes_data: list[SearchSeaFclFreightRoutesSummary] = []
-    primary_services: list[SearchSeaFclFreightServiceRead]
+    primary_services: list[SearchSeaFclFreightServiceWithCharges]
     additional_services: RequestGetCheckoutAdditionalServices
