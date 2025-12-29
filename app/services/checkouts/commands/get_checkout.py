@@ -11,7 +11,7 @@ from app.services.checkouts.repositories.checkout_repository import CheckoutRepo
 from app.services.checkouts.commands.get_sea_fcl_freight_checkout import (
     GetSeaFclFreightCheckout,
 )
-from app.services.checkouts.schemas.checkout import CheckoutRead
+from app.services.checkouts.schemas.checkout import CheckoutRead, CheckoutReadWithOrganizationAndUser
 from app.services.checkouts.schemas.get_checkout import (
     GetCheckoutResponse, GetCheckoutRequest,
 )
@@ -29,6 +29,9 @@ class GetCheckout(AsyncBaseCommand):
     async def execute(self) -> GetCheckoutResponse:
         query = select(Checkout).where(
             Checkout.reference_id == self.request_dto.reference_id
+        ).options(
+            selectinload(Checkout.organization),
+            selectinload(Checkout.organization_user),
         )
 
         checkout = await self.checkout_repo.execute_query(query)
@@ -46,7 +49,7 @@ class GetCheckout(AsyncBaseCommand):
 
         return GetCheckoutResponse.model_validate(
             {
-                **checkout.to_dict(),
+                **CheckoutReadWithOrganizationAndUser.model_validate(checkout).to_dict(),
                 "service_details": service_details,
             }
         )
