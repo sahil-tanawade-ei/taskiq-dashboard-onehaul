@@ -125,11 +125,14 @@ class CreateOrganization(AsyncBaseCommand):
             organization_id=organization.id,
             organization_persona_id=organization_persona.id,
             email=self.request_dto.contact.email,
+            alternate_email=self.request_dto.contact.alternate_email,
             name=self.request_dto.contact.name,
             primary_mobile_number=self.request_dto.contact.primary_mobile_number,
             primary_mobile_country_code=self.request_dto.contact.primary_mobile_country_code,
             alternate_mobile_number=self.request_dto.contact.alternate_mobile_number,
             alternate_mobile_country_code=self.request_dto.contact.alternate_mobile_country_code,
+            work_scope=self.request_dto.contact.work_scope,
+            tags=self.request_dto.contact.tags,
         )
         organization_user_result = await CreateOrganizationUser(
             request_dto=create_organization_user_dto,
@@ -145,10 +148,10 @@ class CreateOrganization(AsyncBaseCommand):
             primary_email=user.email,
             primary_mobile_number=user.primary_mobile_number,
             primary_mobile_country_code=user.primary_mobile_country_code,
-            alternate_email=None, # TODO: Add alternate email in User first
+            alternate_email=user.alternate_email,
             alternate_mobile_number=user.alternate_mobile_number,
             alternate_mobile_country_code=user.alternate_mobile_country_code,
-            work_scope=user.work_scope,
+            work_scope=self.request_dto.contact.work_scope,
         )
 
         create_address_dto = CreateOrganizationAddressRequestDto(

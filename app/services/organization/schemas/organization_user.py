@@ -2,7 +2,7 @@ from typing import Any
 
 from pydantic import model_serializer
 
-from app.constants.enums.organization_enums import OrganizationState
+from app.constants.enums.organization_enums import OrganizationState, WorkScope
 from app.extensions.base_schema import BaseSchema
 from app.services.users.schemas.user_schema import UserRead, UserReadSummary
 
@@ -11,6 +11,8 @@ class BaseOrganizationUser(BaseSchema):
     organization_id: int
     organization_persona_id: int
     user_id: int
+    work_scope: WorkScope | None = None
+    tags: list[str] | None = None
 
 
 class OrganizationUserCreate(BaseOrganizationUser):
