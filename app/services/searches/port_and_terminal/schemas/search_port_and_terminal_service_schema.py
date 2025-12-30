@@ -27,6 +27,7 @@ class SearchPortAndTerminalServiceBase(BaseSchema):
     included_in_primary_service: bool | None = False
     operator_id: int | None = None
     service_provider_id: int | None = None
+    container_size: str | None = None
 
     state: str | None = None
 
@@ -36,6 +37,7 @@ class SearchPortAndTerminalServiceCreate(SearchPortAndTerminalServiceBase):
 
 
 class SearchPortAndTerminalServiceUpdate(BaseSchema):
+    id: int
     """Schema used when updating a SearchPortAndTerminalService (all fields optional)."""
     location_id: int | None = None
     primary_service_id: int | None = None

@@ -13,7 +13,6 @@ from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import GetSeaFc
 
 class GetCheckoutRequest(BaseSchema):
     reference_id: str
-    currency: str = "USD"
 
 
 class GetCheckoutResponse(CheckoutReadWithOrganization):

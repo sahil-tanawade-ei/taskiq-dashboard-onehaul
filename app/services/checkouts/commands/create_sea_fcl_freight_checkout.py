@@ -15,6 +15,8 @@ from app.constants.enums.checkout_enums import (
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.charge_codes.commands.list_tenant_charge_codes import ListTenantChargeCodes
+from app.services.charge_codes.schemas.list_tenant_charge_codes import ListTenantChargeCodesRequestDto
 from app.services.checkouts.commands.create_checkout_route import CreateCheckoutRoute
 
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
@@ -172,7 +174,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                     "origin_free_days": service.origin_free_days,
                     "destination_free_days": service.destination_free_days,
                     "is_primary": True,
-                    "charges": self._build_charges(service.charges, checkout.id),
+                    "charges": await self._build_charges(service.charges, checkout.id),
                 }
             )
 
@@ -203,7 +205,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                         "primary_service_id": primary_service.id,
                         "primary_service_type": ServiceType.SEA_FCL_FREIGHT,
                         "applicability": service.applicability,
-                        "charges": self._build_charges(service.charges, checkout.id),
+                        "charges": await self._build_charges(service.charges, checkout.id),
                     }
                 )
 
@@ -227,7 +229,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                         "primary_service_id": primary_service.id,
                         "primary_service_type": ServiceType.SEA_FCL_FREIGHT,
                         "applicability": service.applicability,
-                        "charges": self._build_charges(service.charges, checkout.id),
+                        "charges": await self._build_charges(service.charges, checkout.id),
                     }
                 )
 
@@ -251,7 +253,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                         "primary_service_id": primary_service.id,
                         "primary_service_type": ServiceType.SEA_FCL_FREIGHT,
                         "applicability": service.applicability,
-                        "charges": self._build_charges(service.charges, checkout.id),
+                        "charges": await self._build_charges(service.charges, checkout.id),
                     }
                 )
 
@@ -262,12 +264,44 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                     ServiceType.DOCUMENTS_AND_ADMIN, rate_card, primary_service.id, ServiceType.SEA_FCL_FREIGHT
                 )
 
-    @staticmethod
-    def _build_charges(charges, checkout_id: int):
+    async def _build_charges(self, charges, checkout_id: int):
+        charge_ids = {
+            cid
+            for charge in charges
+            for cid in (charge.included_charge_ids or [])
+        }
+
+        charge_id_code_mappings = {}
+        if charge_ids:
+            request_dto = ListTenantChargeCodesRequestDto.model_validate({
+                "filters": {"id": list(charge_ids)},
+                "page": 1,
+                "page_limit": len(charge_ids)
+            })
+
+            tenant_charges = await ListTenantChargeCodes(db_session=self.db_session, request_dto=request_dto).run()
+
+            charge_id_code_mappings = {tc.id: tc.code for tc in tenant_charges.data}
+
         return [
-            CreateCheckoutServiceChargeRequest.model_validate(
-                {**charge.to_dict(), "checkout_id": checkout_id}
-            )
+            CreateCheckoutServiceChargeRequest.model_validate({
+                "checkout_id": checkout_id,
+                "charge_code": charge.charge_code,
+                "includes_charge_codes": [
+                    charge_id_code_mappings[cid]
+                    for cid in (charge.included_charge_ids or [])
+                    if cid in charge_id_code_mappings
+                ],
+                "currency": charge.buy_price_currency,
+                "unit": charge.unit,
+                "buy_price": charge.buy_price,
+                "quantity": charge.quantity,
+                "base_margin": charge.base_margin,
+                "base_margin_currency": charge.base_margin_currency,
+                "general_margin": charge.general_margin,
+                "general_margin_currency": charge.general_margin_currency,
+                "unit_price_pre_demand": charge.unit_price
+            })
             for charge in charges
         ]
 

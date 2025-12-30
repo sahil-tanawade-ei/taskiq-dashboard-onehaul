@@ -27,6 +27,7 @@ class SearchDocumentAndAdminService(PrimaryDbBaseModel):
 
     location_id: Mapped[int | None] = mapped_column(ForeignKey('tenant_locations.id'), nullable=True, index=True)
     primary_service_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    container_size: Mapped[str] = mapped_column(String, nullable=False)
 
     total_amount: Mapped[float | None] = mapped_column(Float, nullable=True)
     total_amount_currency: Mapped[str | None] = mapped_column(String, nullable=True)

@@ -9,6 +9,7 @@ from app.services.searches.document_and_admin.models.search_document_and_admin_s
 from app.services.searches.document_and_admin.schemas.search_document_and_admin_schema import (
     SearchDocumentAndAdminServiceCreate,
     SearchDocumentAndAdminServiceRead,
+    SearchDocumentAndAdminServiceUpdate,
 )
 
 
@@ -32,3 +33,25 @@ class SearchDocumentAndAdminServiceRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during documentation/admin service creation: {e!s}") from e
 
+    async def update_service(self, payload: SearchDocumentAndAdminServiceUpdate) -> SearchDocumentAndAdminServiceRead:
+        try:
+            service = await self.find_by_id(payload.id)
+            if service is None:
+                raise AppDatabaseError(f"SearchDocumentAndAdminService with id {payload.id} not found")
+
+            update_data = payload.model_dump() if hasattr(payload, 'model_dump') else payload.dict()
+            update_data.pop('id', None)
+
+            for key, value in update_data.items():
+                if value is not None and hasattr(service, key):
+                    setattr(service, key, value)
+
+            await self.update_and_flush(service)
+            return SearchDocumentAndAdminServiceRead.model_validate(service)
+
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Database error occurred while updating documentation/admin service: {e!s}") from e
+        except AppDatabaseError:
+            raise
+        except Exception as e:
+            raise AppDatabaseError(f"Unexpected error during documentation/admin service update: {e!s}") from e

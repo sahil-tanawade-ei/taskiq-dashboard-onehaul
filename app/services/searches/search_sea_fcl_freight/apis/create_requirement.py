@@ -84,8 +84,7 @@ async def _fetch_rates(requirement: SearchSeaFclFreightRequirementRead, db_sessi
 
 
 def merge_rates(rates):
-    pass
-
+    breakpoint()
 
 async def save_rate_cards(requirement_read, rates, search_routes_plans, db_session):
     request_dto = SaveSeaFclFreightRateCardsRequest(rates=rates, requirement=requirement_read,

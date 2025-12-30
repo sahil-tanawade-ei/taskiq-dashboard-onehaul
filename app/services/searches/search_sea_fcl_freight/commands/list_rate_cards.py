@@ -6,6 +6,9 @@ from utility_app.services.locations.schemas.list_locations import (
 )
 
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.currencies.commands.list_tenant_currencies import ListTenantCurrencies
+from app.services.currencies.schemas.list_tenant_currencies import ListTenantCurrenciesRequestDto, \
+    AllowedFilterFields as CurrencyAllowedFilterFields
 from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
 from app.services.operators.schemas.tenant_operator import TenantOperatorRead
@@ -13,6 +16,7 @@ from app.services.searches.search_sea_fcl_freight.helpers.routes_builder import 
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_rate_cards import (
     SearchSeaFclFreightRateCard,
 )
+
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import \
     SearchSeaFclFreightService
 from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import (
@@ -96,11 +100,14 @@ class ListRateCards(AsyncBaseCommand):
         page_limit = self.request_dto.page_limit
         total_pages = (total_count + page_limit - 1) // page_limit
 
+        base_currency = await  self.fetch_base_currency()
+
         return ListRateCardsResponse(data=response,
                                      total_count=total_count,
                                      page=page,
                                      page_limit=page_limit,
-                                     total_pages=total_pages)
+                                     total_pages=total_pages,
+                                     base_currency=base_currency)
 
     async def fetch_tenant_locations(self, rate_cards):
         location_ids = set()
@@ -142,3 +149,8 @@ class ListRateCards(AsyncBaseCommand):
         response = set_routes_response(routes, location_id_mappings)
         return response
 
+    async def fetch_base_currency(self):
+        filters = CurrencyAllowedFilterFields(id=2331)
+        dto = ListTenantCurrenciesRequestDto(filters=filters)
+        response = await ListTenantCurrencies(request_dto=dto, db_session=self.db_session).run()
+        return response.data[0]

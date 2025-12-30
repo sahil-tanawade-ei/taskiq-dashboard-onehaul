@@ -16,6 +16,7 @@ class SearchHaulageFclFreightServiceBase(BaseSchema):
     primary_service_type: str | None = None
 
     transportation_leg: int | None = None
+
     transportation_mode: SeaFclFreightRateTransportationMode | None = None
     applicability: str | None = None
 
@@ -24,6 +25,7 @@ class SearchHaulageFclFreightServiceBase(BaseSchema):
 
     is_primary_service: bool | None = None
     included_in_primary_service: bool | None = False
+    container_size: str | None = None
 
     all_services_total_amount: float | None = None
     all_services_total_amount_currency: str | None = None

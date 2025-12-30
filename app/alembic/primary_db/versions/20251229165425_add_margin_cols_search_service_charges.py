@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = '31b4549f289b'
-down_revision: Union[str, None] = '278cf5789019'
+down_revision: Union[str, None] = '8c2669b41550'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -32,13 +32,13 @@ def upgrade() -> None:
     op.add_column('search_service_charges', sa.Column('general_margin_currency', sa.String(), nullable=True))
     op.add_column('search_service_charges', sa.Column('demand_margin', sa.Float(), nullable=False))
     op.add_column('search_service_charges', sa.Column('demand_margin_currency', sa.String(), nullable=True))
-    op.add_column('search_service_charges', sa.Column('exchange_rate_delta', sa.Float(), nullable=True))
+    op.add_column('search_service_charges', sa.Column('exchange_rate_delta_amount', sa.Float(), nullable=True))
    
 
 def downgrade() -> None:
     """Downgrade schema."""
 
-    op.drop_column('search_service_charges', 'exchange_rate_delta')
+    op.drop_column('search_service_charges', 'exchange_rate_delta_amount')
     op.drop_column('search_service_charges', 'demand_margin_currency')
     op.drop_column('search_service_charges', 'demand_margin')
     op.drop_column('search_service_charges', 'general_margin_currency')
