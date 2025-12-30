@@ -4,7 +4,8 @@ from app.constants.enums.checkout_enums import CheckoutHaulageFclFreightServiceS
 from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, SeaFclFreightRateTransportationMode
 from app.extensions.base_schema import BaseSchema
 from app.services.checkouts.models.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightService
-from app.services.checkouts.schemas.checkout_service_charge import CheckoutServiceChargeRead
+from app.services.checkouts.schemas.checkout_service_charge import CheckoutServiceChargeRead, \
+    CheckoutServiceChargeReadWithChargeDetail
 
 
 class BaseCheckoutHaulageFclFreightService(BaseSchema):
@@ -19,6 +20,7 @@ class BaseCheckoutHaulageFclFreightService(BaseSchema):
     applicability: SeaFclFreightRateServiceApplicableAt | None = None
     trip_type: str | None = None
     transportation_mode: SeaFclFreightRateTransportationMode | None = None
+    transportation_leg: int | None = None
 
 
 class CheckoutHaulageFclFreightServiceCreate(BaseCheckoutHaulageFclFreightService):
@@ -28,7 +30,9 @@ class CheckoutHaulageFclFreightServiceCreate(BaseCheckoutHaulageFclFreightServic
 class CheckoutHaulageFclFreightServiceRead(BaseCheckoutHaulageFclFreightService):
     id: int
     state: CheckoutHaulageFclFreightServiceState
+    transportation_leg: int = 1
+
 
 class CheckoutHaulageFclFreightServiceWithChargesRead(CheckoutHaulageFclFreightServiceRead):
     applicability: SeaFclFreightRateServiceApplicableAt | None = None
-    charges: list[CheckoutServiceChargeRead] = []
+    charges: list[CheckoutServiceChargeReadWithChargeDetail] = []

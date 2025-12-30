@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from app.constants.enums.rms_enums import SeaFclFreightRateTransportationMode
 from app.constants.enums.search_haulage_fcl_freight import SearchHaulageFclFreightState
 from app.extensions.base_schema import BaseSchema
 from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeRead
@@ -15,7 +16,8 @@ class SearchHaulageFclFreightServiceBase(BaseSchema):
     primary_service_type: str | None = None
 
     transportation_leg: int | None = None
-    transportation_mode: int | None = None
+
+    transportation_mode: SeaFclFreightRateTransportationMode | None = None
     applicability: str | None = None
 
     total_amount: float | None = None
@@ -44,6 +46,7 @@ class SearchHaulageFclFreightServiceRead(SearchHaulageFclFreightServiceBase):
 
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
 
 class SearchHaulageFclFreightServiceWithCharges(SearchHaulageFclFreightServiceRead):
     charges: list[SearchServicesChargeRead] = []
