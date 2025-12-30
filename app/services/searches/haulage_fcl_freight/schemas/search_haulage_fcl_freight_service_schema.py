@@ -15,6 +15,7 @@ class SearchHaulageFclFreightServiceBase(BaseSchema):
     primary_service_type: str | None = None
 
     transportation_leg: int | None = None
+    transportation_mode: int | None = None
     applicability: str | None = None
 
     total_amount: float | None = None

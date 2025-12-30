@@ -6,6 +6,10 @@ from app.constants.enums.rms_enums import SeaFclFreightRateValidityBasis
 from app.extensions.base_schema import BaseSchema
 
 
+class ExchangeRateConversions(BaseSchema):
+    conversions: dict[str, float] | None = None
+
+
 class SearchSeaFclFreightRateCardBase(BaseSchema):
     search_id: int
     requirement_id: int
@@ -13,6 +17,8 @@ class SearchSeaFclFreightRateCardBase(BaseSchema):
     validity_start_date: datetime
     validity_end_date: datetime
     validity_basis: SeaFclFreightRateValidityBasis
+    exchange_rates: dict[str, ExchangeRateConversions] = {}
+
 
 class SearchSeaFclFreightRateCardCreate(SearchSeaFclFreightRateCardBase):
     pass

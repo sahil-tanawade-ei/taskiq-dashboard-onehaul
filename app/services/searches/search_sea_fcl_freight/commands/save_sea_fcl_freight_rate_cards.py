@@ -1,8 +1,10 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
-from utility_app.constants.enums.global_enums import PointServices, ServiceType
+from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.charge_code_enums import TenantChargeCodeState
+from app.constants.enums.margin_enums import MarginType
+from app.constants.enums.onefx_enums import TenantOnefxExchangeRateSourceTypes
 from app.constants.enums.rms_enums import SeaFclFreightRateServiceRateSourceType
 from app.constants.enums.search_sea_fcl_freight import RateSourceType
 from app.extensions.base_command import AsyncBaseCommand
@@ -28,9 +30,10 @@ from app.services.searches.port_and_terminal.commands.create_service import (
 from app.services.searches.port_and_terminal.schemas.create_search_port_and_terminal_service_schema import (
     CreateSearchPortAndTerminalServiceRequest,
 )
-from app.services.searches.schemas.create_search_service_charge_schema import (
-    CreateSearchServicesChargeRequest,
-)
+from app.services.searches.schemas.create_search_service_charge_schema import CreateSearchServicesChargeRequest
+from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeTemp, \
+    SearchServicesChargeCreate
+
 from app.services.searches.search_sea_fcl_freight.commands.create_routes import (
     CreateSearchSeaFclFreightRoutes,
 )
@@ -40,10 +43,10 @@ from app.services.searches.search_sea_fcl_freight.commands.create_sea_fcl_freigh
 from app.services.searches.search_sea_fcl_freight.commands.create_service import (
     CreateSearchSeaFclFreightService,
 )
-from app.services.searches.search_sea_fcl_freight.helpers.apply_margin import apply_margin
-from app.services.searches.search_sea_fcl_freight.helpers.fetch_exchange_rates import (
-    fetch_exchange_rates,
-)
+from app.services.searches.search_sea_fcl_freight.helpers.exchange_rates_helper import fetch_charges_exchange_rates, \
+    reset_amount_to_buy_currency, ExchangeRatesHelper
+from app.services.searches.search_sea_fcl_freight.helpers.margin_helper import MarginHelper
+
 from app.services.searches.search_sea_fcl_freight.helpers.routes_builder import build_routes_and_point_services
 
 from app.services.searches.search_sea_fcl_freight.schemas.create_sea_fcl_freight_routes_schema import (
@@ -53,7 +56,7 @@ from app.services.searches.search_sea_fcl_freight.schemas.create_search_sea_fcl_
     CreateSearchSeaFclFreightRateCardRequest,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import (
-    SaveSeaFclFreightRateCardsRequest,
+    SaveSeaFclFreightRateCardsRequest, ServiceChargesMappings,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import (
     SearchSeaFclFreightServiceCreate,
@@ -67,6 +70,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         self.request_dto = request_dto
         self.routes_service_mappings = []
         self.rate_card_id = None
+        self.base_currency = self.get_base_currency()
 
     async def execute(self):
         rates = self.request_dto.rates
@@ -75,7 +79,28 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             self.rate_card_id = rate_card.id
             service_charges_mappings = await self.create_service_and_charges(rate, rate_card)
 
-            apply_margin(service_charges_mappings)
+            exchange_rate_helper = ExchangeRatesHelper(service_charges_mappings)
+
+            exchange_rates = await fetch_charges_exchange_rates(service_charges_mappings,
+                                                                TenantOnefxExchangeRateSourceTypes.MARKETPLACE,
+                                                                self.base_currency, self.db_session)
+
+            await MarginHelper(exchange_rates=exchange_rates, base_currency=self.base_currency,
+                               db_session=self.db_session, margin_type=MarginType.BASE.value).apply_margin(
+                service_charges_mappings, exchange_rates,
+                self.base_currency)
+
+            await MarginHelper(exchange_rates=exchange_rates, base_currency=self.base_currency,
+                               db_session=self.db_session,
+                               margin_type=MarginType.DEMAND.value).apply_margin(service_charges_mappings,
+                                                                                 exchange_rates,
+                                                                                 self.base_currency,
+                                                                                 )
+            reset_amount_to_buy_currency(service_charges_mappings, exchange_rates, self.base_currency)
+
+            apply_exchange_rate_delta(service_charges_mappings, exchange_rates, self.base_currency)
+
+            await self.create_search_services_charge(service_charges_mappings)
 
     async def _create_rate_card(self, rate: SearchSeaFclFreightRatesResponse):
         requirement = self.request_dto.requirement
@@ -118,9 +143,9 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             if service_type == ServiceType.SEA_FCL_FREIGHT.value:
                 primary_service = await service_functions_mapping[service_type](service, rate,
                                                                                 rate_card)
-                charges = await self.create_search_services_charge(primary_service, service)
+                charges = await self.fetch_search_services_charge(primary_service, service)
 
-                service_charges_mappings.append({
+                service_charges_mappings.append(ServiceChargesMappings ** {
                     "service_id": service.id,
                     "service_type": service_type,
                     "is_primary_service": True,
@@ -135,17 +160,16 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             if service_type != ServiceType.SEA_FCL_FREIGHT.value:
                 response = await service_functions_mapping[service_type](primary_service,
                                                                          service, rate, rate_card)
-                charges = await self.create_search_services_charge(response, service)
+                charges = await self.fetch_search_services_charge(response, service)
 
-                service_charges_mappings.append({
+                service_charges_mappings.append(ServiceChargesMappings ** {
                     "service_id": service.id,
                     "service_type": service_type,
-                    "is_primary_service": True,
+                    "is_primary_service": False,
                     "charges": charges
                 })
 
         await self.create_route(services)
-
         return service_charges_mappings
 
     async def create_port_and_terminal_services(self, primary_service, service, rate,
@@ -287,7 +311,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         self.routes_service_mappings.append({"id": response.id, "service_sort_key": service_sort_key})
         return response
 
-    async def create_search_services_charge(self, response, service):
+    async def fetch_search_services_charge(self, response, service):
         charges = service.sea_fcl_freight_rate_charges
         charges_dto = []
         for charge in charges:
@@ -305,11 +329,10 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                 "state": TenantChargeCodeState.ACTIVE.value
             }
 
-            dto = CreateSearchServicesChargeRequest(**dto)
+            dto = SearchServicesChargeTemp(**dto)
 
             charges_dto.append(dto)
         return charges_dto
-        # await CreateSearchServicesCharge(request_dto=dto, db_session=self.db_session).run()
 
     async def create_route(self, services):
         priority_1_plan = next(
@@ -377,3 +400,37 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                 pass
 
             await CreateSearchSeaFclFreightRoutes(request_dto=dto, db_session=self.db_session).run()
+
+    def get_base_currency(self):
+        return 'USD'
+
+    async def create_search_services_charge(self, service_charges_mappings):
+
+        for service_charge in service_charges_mappings:
+
+            for charge in (service_charge['charges'] or []):
+                dto = {
+                    "service_id": service_charge['service_id'],
+                    "service_type": service_charge['service_type'],
+                    "charge_code": charge.charge_code,
+                    "charge_code_id": charge.charge_code_id,
+                    "currency": charge.currency,
+                    "unit": charge.unit,
+                    "value": charge.value,
+                    "buy_price": charge.value,
+                    "buy_price_currency": charge.currency,
+                    "included_charge_ids": charge.included_charge_ids,
+                    "state": TenantChargeCodeState.ACTIVE.value,
+                    "base_margin": charge.base_margin,
+                    "base_margin_currency": charge.base_margin_currency,
+                    "general_margin": charge.general_margin,
+                    "general_margin_currency": charge.general_margin_currency,
+
+                    "demand_margin": 0.0,
+                    "demand_margin_currency": None,
+
+                }
+
+                dto = CreateSearchServicesChargeRequest(**dto)
+
+                await CreateSearchServicesCharge(request_dto=dto, db_session=self.db_session).run()
