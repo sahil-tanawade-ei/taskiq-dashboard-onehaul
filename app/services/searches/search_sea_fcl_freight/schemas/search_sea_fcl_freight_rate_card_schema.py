@@ -17,14 +17,18 @@ class SearchSeaFclFreightRateCardBase(BaseSchema):
     validity_start_date: datetime
     validity_end_date: datetime
     validity_basis: SeaFclFreightRateValidityBasis
-    exchange_rates: dict[str, ExchangeRateConversions] = {}
+    exchange_rates: dict | None = {}
 
 
 class SearchSeaFclFreightRateCardCreate(SearchSeaFclFreightRateCardBase):
     pass
 
 
-class SearchSeaFclFreightRateCardUpdate(BaseSchema):
+class SearchSeaFclFreightRateCardUpdate(SearchSeaFclFreightRateCardBase):
+    id: int
+    validity_start_date: datetime | None = None
+    validity_end_date: datetime | None = None
+    validity_basis: SeaFclFreightRateValidityBasis | None = None
     search_id: int | None = None
     requirement_id: int | None = None
     transit_time: int | None = None
@@ -32,5 +36,4 @@ class SearchSeaFclFreightRateCardUpdate(BaseSchema):
 
 class SearchSeaFclFreightRateCardRead(SearchSeaFclFreightRateCardBase):
     id: int
-    created_at: datetime
-    updated_at: datetime
+

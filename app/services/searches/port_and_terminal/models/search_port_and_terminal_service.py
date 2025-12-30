@@ -36,6 +36,7 @@ class SearchPortAndTerminalService(PrimaryDbBaseModel):
 
     all_services_total_amount: Mapped[float | None] = mapped_column(Float, nullable=True)
     all_services_total_amount_currency: Mapped[str | None] = mapped_column(String, nullable=True)
+    container_size: Mapped[str] = mapped_column(String, nullable=False)
 
     applicability: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
 

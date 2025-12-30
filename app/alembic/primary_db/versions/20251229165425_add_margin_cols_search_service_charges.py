@@ -32,13 +32,13 @@ def upgrade() -> None:
     op.add_column('search_service_charges', sa.Column('general_margin_currency', sa.String(), nullable=True))
     op.add_column('search_service_charges', sa.Column('demand_margin', sa.Float(), nullable=False))
     op.add_column('search_service_charges', sa.Column('demand_margin_currency', sa.String(), nullable=True))
-    op.add_column('search_service_charges', sa.Column('exchange_rate_delta', sa.Float(), nullable=True))
+    op.add_column('search_service_charges', sa.Column('exchange_rate_delta_amount', sa.Float(), nullable=True))
    
 
 def downgrade() -> None:
     """Downgrade schema."""
 
-    op.drop_column('search_service_charges', 'exchange_rate_delta')
+    op.drop_column('search_service_charges', 'exchange_rate_delta_amount')
     op.drop_column('search_service_charges', 'demand_margin_currency')
     op.drop_column('search_service_charges', 'demand_margin')
     op.drop_column('search_service_charges', 'general_margin_currency')

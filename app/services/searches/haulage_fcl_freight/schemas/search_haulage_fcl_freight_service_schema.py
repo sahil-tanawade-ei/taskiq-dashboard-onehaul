@@ -23,6 +23,7 @@ class SearchHaulageFclFreightServiceBase(BaseSchema):
 
     is_primary_service: bool | None = None
     included_in_primary_service: bool | None = False
+    container_size: str | None = None
 
     all_services_total_amount: float | None = None
     all_services_total_amount_currency: str | None = None

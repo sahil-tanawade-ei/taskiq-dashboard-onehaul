@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from pydantic_core.core_schema import computed_field
+
 from app.constants.enums.search_enums import SearchState
 from app.extensions.base_schema import BaseSchema
 
@@ -31,6 +33,8 @@ class SearchServicesChargeBase(BaseSchema):
 
     unit: str | None = None
 
+    exchange_rate_delta_amount: float | None = None
+
     included_charge_ids: list[int] | None = None
 
     state: SearchState | None = None
@@ -39,6 +43,9 @@ class SearchServicesChargeBase(BaseSchema):
 class SearchServicesChargeCreate(SearchServicesChargeBase):
     """Schema for creating a SearchServicesCharge."""
     pass
+
+
+
 
 
 class SearchServicesChargeUpdate(BaseSchema):
@@ -66,6 +73,8 @@ class SearchServicesChargeRead(SearchServicesChargeBase):
     updated_at: datetime | None = None
 
 
-class SearchServicesChargeTemp(SearchServicesChargeBase):
+class SearchServicesChargeTemp(SearchServicesChargeRead):
+    id: int | None = None
     amount_in_base_currency_default_rate: float | None = None
     amount_in_buy_currency_default_rate: float | None = None
+    container_size: str | None = None
