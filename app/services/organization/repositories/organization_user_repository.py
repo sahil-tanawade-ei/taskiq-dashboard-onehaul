@@ -35,13 +35,12 @@ class OrganizationUserRepository(BaseRepository):
         if organization_user is None:
             return None
         return OrganizationUserRead.model_validate(organization_user)
-
-    async def update_organization_user(self, organization_user: OrganizationUser, work_scope: str | None = None, tags: list[str] | None = None) -> OrganizationUserRead:
+    
+    async def update_organization_user(self, organization_user: OrganizationUser, **kwargs) -> OrganizationUserRead:
         try:
-            if work_scope is not None:
-                organization_user.work_scope = work_scope
-            if tags is not None:
-                organization_user.tags = tags
+            for key, value in kwargs.items():
+                if hasattr(organization_user, key):
+                    setattr(organization_user, key, value)
             await self.update_and_flush(organization_user)
             return OrganizationUserRead.model_validate(organization_user)
         except SQLAlchemyError as e:
