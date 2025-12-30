@@ -18,6 +18,8 @@ from app.services.organization.schemas.list_organization_addresses import (
     ListOrganizationAddressesResponseDto,
     OrganizationAddressReadFull,
     OrganizationPocReadSummary,
+    DirectFilterFields,
+    IndirectFilterFields,
 )
 
 
@@ -47,6 +49,14 @@ class ListOrganizationAddresses(AsyncBaseCommand):
             selectinload(OrganizationAddress.address_state),
             selectinload(OrganizationAddress.country),
             selectinload(OrganizationAddress.postal_code),
+        )
+
+        query = self.organization_address_repo.apply_direct_filter(
+            query, self.request_dto.filters, allowed_fields=DirectFilterFields.model_fields.keys()
+        )
+
+        query = self.organization_address_repo.apply_indirect_filter(
+            query, self.request_dto.filters, allowed_fields=IndirectFilterFields.model_fields.keys()
         )
 
         total_count = await self.organization_address_repo.find_total_count_by_query(query)
