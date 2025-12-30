@@ -52,6 +52,7 @@ class SearchHaulageFclFreightService(PrimaryDbBaseModel):
     trip_type: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
 
     included_in_primary_service: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    container_size: Mapped[str] = mapped_column(String, nullable=False)
 
     validity_start_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     validity_end_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)

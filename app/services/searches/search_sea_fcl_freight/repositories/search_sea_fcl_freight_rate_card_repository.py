@@ -9,6 +9,7 @@ from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_rate_card_schema import (
     SearchSeaFclFreightRateCardCreate,
     SearchSeaFclFreightRateCardRead,
+    SearchSeaFclFreightRateCardUpdate,
 )
 
 
@@ -30,3 +31,27 @@ class SearchSeaFclFreightRateCardRepository(BaseRepository):
             raise AppDatabaseError(f"Database error occurred while creating rate card: {e!s}") from e
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during rate card creation: {e!s}") from e
+
+    async def update_rate_card(self,  payload: SearchSeaFclFreightRateCardUpdate) -> SearchSeaFclFreightRateCardRead:
+        try:
+            rate_card = await self.find_by_id(payload.id)
+            if rate_card is None:
+                raise AppDatabaseError(f"SearchSeaFclFreightRateCard with id {payload.id} not found")
+
+            update_data = payload.model_dump() if hasattr(payload, 'model_dump') else payload.dict()
+            update_data.pop('id', None)
+
+            for key, value in update_data.items():
+                if value is not None and hasattr(rate_card, key):
+                    setattr(rate_card, key, value)
+
+            await self.update_and_flush(rate_card)
+
+            return SearchSeaFclFreightRateCardRead.model_validate(rate_card)
+
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Database error occurred while updating rate card: {e!s}") from e
+        except AppDatabaseError:
+            raise
+        except Exception as e:
+            raise AppDatabaseError(f"Unexpected error during rate card update: {e!s}") from e

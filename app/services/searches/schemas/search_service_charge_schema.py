@@ -25,9 +25,13 @@ class SearchServicesChargeBase(BaseSchema):
     demand_margin: float | None = None
     demand_margin_currency: str | None = None
 
-    currency: str | None = None
+    unit_price: float | None = None
+    total_price: float | None = None
+    quantity: int | None = None
+
     unit: str | None = None
-    value: float | None = None
+
+    exchange_rate_delta_amount: float | None = None
 
     included_charge_ids: list[int] | None = None
 
@@ -62,3 +66,10 @@ class SearchServicesChargeRead(SearchServicesChargeBase):
 
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+
+class SearchServicesChargeTemp(SearchServicesChargeRead):
+    id: int | None = None
+    amount_in_base_currency_default_rate: float | None = None
+    amount_in_buy_currency_default_rate: float | None = None
+    container_size: str | None = None

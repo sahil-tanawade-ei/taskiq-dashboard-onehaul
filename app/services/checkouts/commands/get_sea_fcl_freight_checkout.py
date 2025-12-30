@@ -76,7 +76,7 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
             return None
 
         primary_service = result[0]
-        target_currency = self.request_dto.currency
+        target_currency = "USD"
 
         async with asyncio.TaskGroup() as tg:
             haulage_task = tg.create_task(
@@ -201,12 +201,13 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
 
         return details
 
-    async def _process_services(self, data: Iterable[Any], model_cls: Type[T], target_curr: str) -> list[T]:
+    async def _process_services(self, data: Iterable[Any], model_cls: Type[T], target_curr: str = "USD") -> list[T]:
         objs = [model_cls.model_validate(s) for s in data]
 
         for obj in objs:
             charges = getattr(obj, "charges", [])
             for charge in charges:
+                await charge.calculate_total_price(self.db_session)
                 await charge.calculate_amount_in_currency(self.db_session, target_curr)
 
         return objs

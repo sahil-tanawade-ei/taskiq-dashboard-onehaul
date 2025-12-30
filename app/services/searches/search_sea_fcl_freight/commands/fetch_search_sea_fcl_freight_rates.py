@@ -34,12 +34,13 @@ class FetchSearchSeaFclFreightRates(AsyncBaseCommand):
         routes = build_route(self.requirement_read)
         plans = build_search_plans(routes)
         sub_plans = build_all_subroutes(plans)
-
+        containers_attributes = self.requirement_read.containers_attributes
         commodity_id: int
         container_id: int | list[int]
         tenant_entity_id: int
 
-        filters = SearchSeaFclFreightRatesFilters(commodity_id=self.requirement_read.commodity_id,
+        container_ids = [ca.id for ca in containers_attributes]
+        filters = SearchSeaFclFreightRatesFilters(commodity_id=self.requirement_read.commodity_id,container_id= container_ids
                                                   )
         dto = SearchSeaFclFreightRatesDtoSchema(filters=filters, plan={})
         for plan in sub_plans:

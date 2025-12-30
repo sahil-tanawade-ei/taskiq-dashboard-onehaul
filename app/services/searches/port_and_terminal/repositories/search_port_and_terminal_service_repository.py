@@ -9,6 +9,7 @@ from app.services.searches.port_and_terminal.models.search_port_and_terminal_ser
 from app.services.searches.port_and_terminal.schemas.search_port_and_terminal_service_schema import (
     SearchPortAndTerminalServiceCreate,
     SearchPortAndTerminalServiceRead,
+    SearchPortAndTerminalServiceUpdate,
 )
 
 
@@ -29,3 +30,26 @@ class SearchPortAndTerminalServiceRepository(BaseRepository):
             raise AppDatabaseError(f"Database error occurred while creating port/terminal service: {e!s}") from e
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during port/terminal service creation: {e!s}") from e
+
+    async def update_service(self, payload: SearchPortAndTerminalServiceUpdate) -> SearchPortAndTerminalServiceRead:
+        try:
+            service = await self.find_by_id(payload.id)
+            if service is None:
+                raise AppDatabaseError(f"SearchPortAndTerminalService with id {payload.id} not found")
+
+            update_data = payload.model_dump() if hasattr(payload, 'model_dump') else payload.dict()
+            update_data.pop('id', None)
+
+            for key, value in update_data.items():
+                if value is not None and hasattr(service, key):
+                    setattr(service, key, value)
+
+            await self.update_and_flush(service)
+            return SearchPortAndTerminalServiceRead.model_validate(service)
+
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Database error occurred while updating port/terminal service: {e!s}") from e
+        except AppDatabaseError:
+            raise
+        except Exception as e:
+            raise AppDatabaseError(f"Unexpected error during port/terminal service update: {e!s}") from e

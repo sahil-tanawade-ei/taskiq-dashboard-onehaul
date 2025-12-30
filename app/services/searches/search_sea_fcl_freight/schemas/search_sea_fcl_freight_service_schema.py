@@ -43,13 +43,8 @@ class SearchSeaFclFreightServiceCreate(SearchSeaFclFreightServiceBase):
 
 class SearchSeaFclFreightServiceUpdate(BaseSchema):
     """Schema used when updating a service — all fields optional."""
-    rate_card_id: int | None = None
+    id: int
 
-    origin_location_id: int | None = None
-    destination_location_id: int | None = None
-
-    movement_type: str | None = None
-    movement_via_location_ids: list[int] | None = None
 
     operator_id: int | None = None
     service_provider_id: int | None = None
