@@ -26,6 +26,7 @@ class CheckoutServiceCharge(PrimaryDbBaseModel):
     base_margin_currency: Mapped[str] = mapped_column(String, nullable=True)
     general_margin: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     general_margin_currency: Mapped[str] = mapped_column(String, nullable=True)
+    unit_price_pre_demand: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     demand_margin: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     demand_margin_currency: Mapped[str] = mapped_column(String, nullable=True)
     is_deletable: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
