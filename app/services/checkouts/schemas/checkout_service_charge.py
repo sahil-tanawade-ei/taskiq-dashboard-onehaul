@@ -1,4 +1,4 @@
-from pydantic import computed_field, Field
+from pydantic import computed_field, Field, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
 
@@ -26,6 +26,12 @@ class BaseCheckoutServiceCharge(BaseSchema):
     demand_margin_currency: str | None = None
     is_deletable: bool = False
 
+    @model_validator(mode="after")
+    def set_unit_price_default(self) -> "BaseCheckoutServiceCharge":
+        if self.unit_price_pre_demand == 0.0:
+            self.unit_price_pre_demand = self.buy_price
+        return self
+
 
 class CheckoutServiceChargeCreate(BaseCheckoutServiceCharge):
     checkout_id: int
@@ -52,17 +58,21 @@ class CheckoutServiceChargeReadWithChargeDetail(CheckoutServiceChargeRead):
         return self.charge_detail.name
 
     async def calculate_total_price(self, db_session: AsyncSession) -> None:
-        converted_demand_margin = await get_converted_amount(
-            db_session=db_session,
-            amount=self.demand_margin,
-            from_currency=self.demand_margin_currency,
-            to_currency=self.currency,
-        )
+        if self.currency and self.demand_margin_currency:
+            converted_demand_margin = await get_converted_amount(
+                db_session=db_session,
+                amount=self.demand_margin,
+                from_currency=self.demand_margin_currency,
+                to_currency=self.currency,
+            )
 
-        self.total_price = (self.unit_price_pre_demand + converted_demand_margin) * self.quantity
+            self.total_price = (self.unit_price_pre_demand + converted_demand_margin) * self.quantity
+
+        else:
+            self.total_price = self.unit_price_pre_demand * self.quantity
 
     async def calculate_amount_in_currency(self, db_session: AsyncSession, target_currency: str) -> None:
-        if self.currency and target_currency and self.unit_price:
+        if self.currency and target_currency and self.unit_price_pre_demand:
             converted_amount = await get_converted_amount(
                 db_session=db_session,
                 amount=self.total_price,
