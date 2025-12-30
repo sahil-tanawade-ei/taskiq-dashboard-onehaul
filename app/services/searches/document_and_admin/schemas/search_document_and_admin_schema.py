@@ -24,7 +24,7 @@ class SearchDocumentAndAdminServiceBase(BaseSchema):
     all_services_total_amount_currency: str | None = None
     operator_id: int | None = None
     service_provider_id: int | None = None
-
+    container_size: str | None = None
     state: str | None = None
 
 

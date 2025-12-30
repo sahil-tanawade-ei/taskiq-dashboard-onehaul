@@ -3,6 +3,7 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
+from app.services.currencies.schemas.tenant_currency import TenantCurrencyRead
 from app.services.operators.schemas.tenant_operator import TenantOperatorRead
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_rate_card_schema import \
     SearchSeaFclFreightRateCardBase, SearchSeaFclFreightRateCardRead
@@ -40,3 +41,4 @@ class ListRateCardsResponseObject(SearchSeaFclFreightRateCardRead):
 
 class ListRateCardsResponse(BaseListResponseDto):
     data: list = [ListRateCardsResponseObject]
+    base_currency: TenantCurrencyRead | None = None
