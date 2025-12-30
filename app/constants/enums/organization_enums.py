@@ -118,3 +118,19 @@ class OrganizationAddressType(Enum):
     FACTORY_PLANT_LOCATION = 'factory_plant_location'
     BRANCH_OFFICE = 'branch_office'
 
+
+class OrganizationDocumentCategory(Enum):
+    LEGAL_PROOF = 'legal_proof'
+    BILLING_ADDRESS = 'billing_address'
+    SHIPPING_ADDRESS = 'shipping_address'
+    SEZ_PROOF = 'sez_proof'
+    OTHER = 'other'
+
+
+class OrganizationDocumentType(Enum):
+    PDF = 'pdf'
+    APPLICATION_PDF = 'application/pdf'
+    JPEG = 'jpeg'
+    DOC = 'doc'
+    DOCX = 'docx'
+

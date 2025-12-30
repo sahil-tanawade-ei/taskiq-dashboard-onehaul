@@ -9,7 +9,6 @@ from app.services.organization.commands.create_organization_stakeholder import C
 from app.services.organization.commands.create_organization_user import CreateOrganizationUser
 from app.services.organization.commands.create_organization_document import CreateOrganizationDocument
 from app.services.organization.commands.validate_organization_uniqueness import ValidateOrganizationUniqueness
-from app.services.organization.commands.create_organization_persona import CreateOrganizationPersona
 from app.constants.enums.organization_enums import OrganizationAction, OrganizationPersonaType
 from app.services.organization.schemas.create_organization import (
     CreateOrganizationRequestDto,
@@ -206,6 +205,7 @@ class CreateOrganization(AsyncBaseCommand):
             organization_persona_id=persona.id,
             document_name=self.request_dto.legal_proof.document_name,
             document_type=self.request_dto.legal_proof.document_type,
+            document_category=self.request_dto.legal_proof.document_category,
             document_url=self.request_dto.legal_proof.document_url,   
             source_id=persona.id,
             source_type=OrganizationDocumentSourceType.ORGANIZATION_PERSONA.value,

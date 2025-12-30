@@ -24,11 +24,14 @@ class UpdateOrganizationStakeholder(AsyncBaseCommand):
                 f"Organization stakeholder with ID {self.request_dto.organization_stakeholder_id} not found"
             )
 
-        await self.stakeholder_repo.update_stakeholder(
-            organization_stakeholder=organization_stakeholder,
-            stakeholder_id=self.request_dto.stakeholder_id,
-            functional_mapping_id=self.request_dto.functional_mapping_id,
-        )
+        stakeholder_update_data = {}
+        stakeholder_update_data = self.request_dto.to_dict()
+        stakeholder_update_data.pop("organization_stakeholder_id")
+        stakeholder_update_data.pop("stakeholder_id")
+        stakeholder_update_data.pop("functional_mapping_id")
+
+        if stakeholder_update_data:
+            organization_stakeholder = await self.stakeholder_repo.update_stakeholder(organization_stakeholder, **stakeholder_update_data)
 
         response_data = {
             "id": organization_stakeholder.id,

@@ -25,7 +25,7 @@
             }
         }
     },
-    "list_organizations": {
+    "list_organization_personas": {
         "method": "POST",
         "description": "List Tenant Entity Organizations",
         "access_type": "private",
@@ -249,6 +249,19 @@
     "update_organization_stakeholder": {
         "method": "PUT",
         "description": "Update Organization Stakeholder",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "update_organization_address": {
+        "method": "PUT",
+        "description": "Update Organization Address",
         "access_type": "private",
         "platform_modes": {
             "admin_center": {
