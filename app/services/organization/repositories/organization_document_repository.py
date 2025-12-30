@@ -1,5 +1,9 @@
+from app.services.organization.models.organization_persona import OrganizationPersona
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
+from sqlalchemy import Select, or_, and_, cast, Date
+from typing import Any
+from datetime import datetime
 
 from app.constants.enums.organization_enums import OrganizationPersonaState
 from app.core.error_handler import AppDatabaseError
@@ -39,3 +43,41 @@ class OrganizationDocumentRepository(BaseRepository):
                 await self.update_and_flush(document)
         except SQLAlchemyError as e:
             raise AppDatabaseError(message="Failed to mark SEZ documents as inactive", details={"error": str(e)})
+
+
+    @staticmethod
+    def apply_search_query_filter(query: Select, search_query: str) -> Select:
+        if not search_query or not search_query.strip():
+            return query
+
+        search_term = f"%{search_query.strip()}%"
+        query = query.where(
+            or_(
+                OrganizationDocument.document_name.ilike(search_term)
+            )
+        )
+        return query
+
+    @staticmethod
+    def apply_added_by_user_id_filter(query: Select, added_by_user_id: int) -> Select:
+        return query.join(OrganizationDocument.organization_persona).where(OrganizationPersona.added_by_user_id == added_by_user_id)
+
+    @staticmethod
+    def apply_addition_overlap_filter(query: Select, addition_overlap: Any) -> Select:
+        if hasattr(addition_overlap, 'addition_start_date'):
+            start_date = addition_overlap.addition_start_date
+            end_date = addition_overlap.addition_end_date
+        else:
+            start_date = addition_overlap["addition_start_date"]
+            end_date = addition_overlap["addition_end_date"]
+
+        if isinstance(start_date, str):
+            start_date = datetime.fromisoformat(start_date)
+        if isinstance(end_date, str):
+            end_date = datetime.fromisoformat(end_date)
+
+        overlap_condition = and_(
+            cast(OrganizationDocument.created_at, Date) <= end_date.date(),
+            cast(OrganizationDocument.created_at, Date) >= start_date.date()
+        )
+        return query.where(overlap_condition)
