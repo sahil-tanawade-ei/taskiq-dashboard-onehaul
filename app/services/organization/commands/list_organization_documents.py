@@ -15,6 +15,8 @@ from app.services.organization.schemas.list_organization_documents import (
     ListOrganizationDocumentsRequestDto,
     ListOrganizationDocumentsResponseDto,
     OrganizationDocumentReadSummary,
+    DirectFilterFields,
+    IndirectFilterFields,
 )
 
 
@@ -41,6 +43,14 @@ class ListOrganizationDocuments(AsyncBaseCommand):
             OrganizationDocument.organization_persona_id == organization_persona_id
         )
 
+        query = self.organization_document_repo.apply_direct_filter(
+            query, self.request_dto.filters, allowed_fields=DirectFilterFields.model_fields.keys()
+        )
+
+        query = self.organization_document_repo.apply_indirect_filter(
+            query, self.request_dto.filters, allowed_fields=IndirectFilterFields.model_fields.keys()
+        )
+
         total_count = await self.organization_document_repo.find_total_count_by_query(query)
 
         page = max(self.request_dto.page, 1)
@@ -63,6 +73,7 @@ class ListOrganizationDocuments(AsyncBaseCommand):
                 "document_name": doc.document_name,
                 "document_type": doc.document_type,
                 "document_url": doc.document_url,
+                "document_category": doc.document_category,
                 "verification_state": doc.verification_state,
                 "state": doc.state,
                 "created_at": doc.created_at,
