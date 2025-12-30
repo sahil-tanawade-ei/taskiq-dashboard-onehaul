@@ -20,19 +20,22 @@ class CheckoutServiceCharge(PrimaryDbBaseModel):
     includes_charge_codes: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=False, default=[])
     currency: Mapped[str] = mapped_column(String, nullable=False, index=True)
     unit: Mapped[str] = mapped_column(String, nullable=False)
-    value: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    buy_price: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    base_margin: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    base_margin_currency: Mapped[str] = mapped_column(String, nullable=True)
+    general_margin: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    general_margin_currency: Mapped[str] = mapped_column(String, nullable=True)
+    demand_margin: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    demand_margin_currency: Mapped[str] = mapped_column(String, nullable=True)
     is_deletable: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     state: Mapped[str] = mapped_column(String, nullable=False, index=True)
 
     # ============================= Representation ============================= #
 
     def __repr__(self) -> str:
-        return (
-            f"<CheckoutServiceCharge(id={self.id}, checkout_id={self.checkout_id}, "
-            f"service_type='{self.service_type}', service_id={self.service_id}, "
-            f"charge_code='{self.charge_code}', currency='{self.currency}', "
-            f"value={self.value}, state='{self.state}')>"
-        )
+        return (f"<CheckoutServiceCharge id={self.id} checkout_id={self.checkout_id} charge_code={self.charge_code}"
+                f" buy_price={self.buy_price} currency={self.currency} state={self.state}>")
 
     # ============================= Relationships ============================= #
 
@@ -67,12 +70,6 @@ class CheckoutServiceCharge(PrimaryDbBaseModel):
             allowed_service_types = {service_type.value for service_type in ServiceType}
             if value not in allowed_service_types:
                 raise AppValidationError(details={"service_type": "Invalid service type"})
-        return value
-
-    @validates("value")
-    def validate_value(self, key: str, value: float) -> float:
-        if value < 0:
-            raise AppValidationError(details={"value": "Value cannot be negative"})
         return value
 
     @validates("currency")
