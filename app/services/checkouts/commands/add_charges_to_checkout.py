@@ -19,15 +19,17 @@ class AddChargesToCheckout(AsyncBaseCommand):
         self.checkout_service_repo = CheckoutServiceChargeRepository(db_session=db_session)
 
     async def execute(self) -> AddChargesToCheckoutResponse:
-        checkout = await self.checkout_repo.find_by_id(self.request_dto.checkout_id)
+        checkout = await self.checkout_repo.find_by("reference_id", self.request_dto.reference_id)
 
         if not checkout:
-            raise AppValidationError(details={"checkout_id": ["Checkout not found."]})
+            raise AppValidationError(
+                details={"reference_id": "Checkout with the given reference ID does not exist."}
+            )
 
         for charge in self.request_dto.charges:
             existing_charge = await self.checkout_service_repo.find_multiples(
                 filters={
-                    "checkout_id": self.request_dto.checkout_id,
+                    "checkout_id": checkout.id,
                     "service_type": charge.service_type,
                     "service_id": charge.service_id,
                     "charge_code": charge.charge_code,

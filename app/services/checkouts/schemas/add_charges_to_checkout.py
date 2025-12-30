@@ -3,7 +3,7 @@ from app.services.checkouts.schemas.checkout_service_charge import CheckoutServi
 
 
 class AddChargesToCheckoutRequest(BaseSchema):
-    checkout_id: int
+    reference_id: str
     charges: list[CheckoutServiceChargeCreateWithoutCheckoutId] = []
 
 class AddChargesToCheckoutResponse(BaseSchema):
