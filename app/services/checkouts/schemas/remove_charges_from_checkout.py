@@ -2,7 +2,7 @@ from app.extensions.base_schema import BaseSchema
 
 
 class RemoveChargesFromCheckoutRequest(BaseSchema):
-    checkout_id: int
+    reference_id: str
     service_charge_ids: list[int] = []
 
 
