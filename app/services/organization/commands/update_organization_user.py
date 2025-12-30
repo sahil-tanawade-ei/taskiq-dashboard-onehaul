@@ -28,20 +28,10 @@ class UpdateOrganizationUser(AsyncBaseCommand):
             raise AppNotFoundError(f"Organization user with ID {self.request_dto.organization_user_id} not found")
 
         user_update_data = {}
-        if self.request_dto.name is not None:
-            user_update_data["name"] = self.request_dto.name
-        if self.request_dto.email is not None:
-            user_update_data["email"] = self.request_dto.email
-        if self.request_dto.alternate_email is not None:
-            user_update_data["alternate_email"] = self.request_dto.alternate_email
-        if self.request_dto.primary_mobile_number is not None:
-            user_update_data["primary_mobile_number"] = self.request_dto.primary_mobile_number
-        if self.request_dto.primary_mobile_country_code is not None:
-            user_update_data["primary_mobile_country_code"] = self.request_dto.primary_mobile_country_code
-        if self.request_dto.alternate_mobile_number is not None:
-            user_update_data["alternate_mobile_number"] = self.request_dto.alternate_mobile_number
-        if self.request_dto.alternate_mobile_country_code is not None:
-            user_update_data["alternate_mobile_country_code"] = self.request_dto.alternate_mobile_country_code
+        user_update_data = self.request_dto.to_dict()
+        user_update_data.pop("organization_user_id")
+        user_update_data.pop("work_scope")
+        user_update_data.pop("tags")    
 
         if user_update_data:
             user = await self.user_repo.find_by_id(organization_user.user_id)
@@ -51,14 +41,14 @@ class UpdateOrganizationUser(AsyncBaseCommand):
             user_update_dto = UserUpdate(id=user.id, **user_update_data)
             await self.user_repo.update_user(user, user_update_dto)
 
-        if self.request_dto.work_scope is not None or self.request_dto.tags is not None:
-            await self.organization_user_repo.update_organization_user(
-                organization_user=organization_user,
-                work_scope=self.request_dto.work_scope,
-                tags=self.request_dto.tags
-            )
-            
-            if self.request_dto.tags is not None:
+        organization_user_update_data = {}
+        organization_user_update_data["work_scope"] = self.request_dto.work_scope
+        organization_user_update_data["tags"] = self.request_dto.tags
+
+        if organization_user_update_data:
+            organization_user = await self.organization_user_repo.update_organization_user(organization_user, **organization_user_update_data)
+
+            if self.request_dto.tags:
                 await self._update_organization_user_persona_tags(organization_user)
 
         response_data = {

@@ -19,3 +19,12 @@ class OrganizationAddressRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(message="Failed to create organization address", details={"error": str(e)})
 
+    async def update_address(self, address: OrganizationAddress, update_data: dict) -> OrganizationAddressRead:
+        try:
+            for key, value in update_data.items():
+                if hasattr(address, key):
+                    setattr(address, key, value)
+            await self.update_and_flush(address)
+            return OrganizationAddressRead.model_validate(address)
+        except Exception as e:
+            raise AppDatabaseError(message="Failed to update organization address", details={"error": str(e)}) from e

@@ -24,17 +24,15 @@ class OrganizationStakeholderRepository(BaseRepository):
     async def update_stakeholder(
         self,
         organization_stakeholder: OrganizationStakeholder,
-        stakeholder_id: int | None = None,
-        functional_mapping_id: int | None = None,
+        **update_data: dict,
     ) -> OrganizationStakeholderRead:
         try:
-            if stakeholder_id is not None:
-                organization_stakeholder.stakeholder_id = stakeholder_id
-            if functional_mapping_id is not None:
-                organization_stakeholder.functional_mapping_id = functional_mapping_id
+            for key, value in update_data.items():
+                if hasattr(organization_stakeholder, key):
+                    setattr(organization_stakeholder, key, value)
 
             await self.update_and_flush(organization_stakeholder)
-            return OrganizationStakeholderRead.model_validate(organization_stakeholder.to_dict())
+            return OrganizationStakeholderRead.model_validate(organization_stakeholder)
         except SQLAlchemyError as e:
             raise AppDatabaseError(
                 message="Failed to update organization stakeholder", details={"error": str(e)}

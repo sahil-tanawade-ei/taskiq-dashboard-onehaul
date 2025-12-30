@@ -1,3 +1,4 @@
+from app.constants.enums.organization_enums import OrganizationDocumentCategory
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.create_organization_poc import CreateOrganizationPocRequestDto   
 from app.services.organization.schemas.organization_address import BaseOrganizationAddress
@@ -7,6 +8,7 @@ from app.services.organization.schemas.create_organization_document import Creat
 class CreateOrganizationAddressSezProofDto(BaseSchema):
     document_name: str
     document_type: str
+    document_category: OrganizationDocumentCategory
     document_url: str
 
 

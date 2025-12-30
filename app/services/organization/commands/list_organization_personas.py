@@ -8,11 +8,11 @@ from app.services.organization.models.organization_persona import OrganizationPe
 from app.services.organization.repositories.organization_persona_repository import (
     OrganizationPersonaRepository,
 )
-from app.services.organization.schemas.list_organizations import (
+from app.services.organization.schemas.list_organization_personas import (
     DirectFilterFields,
     IndirectFilterFields,
-    ListOrganizationsRequestDto,
-    ListOrganizationsResponseDto,
+    ListOrganizationPersonasRequestDto,
+    ListOrganizationPersonasResponseDto,
 )
 from app.services.organization.schemas.organization_persona import OrganizationPersonaReadSummary
 from app.services.organization.models.organization_user import OrganizationUser
@@ -21,20 +21,22 @@ from app.services.users.models.user import User
 from app.constants.enums.organization_enums import OrganizationStakeholderType
 
 
-class ListOrganizations(AsyncBaseCommand):
-    def __init__(self, request_dto: ListOrganizationsRequestDto, db_session: AsyncSession):
+class ListOrganizationPersonas(AsyncBaseCommand):
+    def __init__(self, request_dto: ListOrganizationPersonasRequestDto, db_session: AsyncSession, tenant_entity_id: int):
         super().__init__(db_session, False)
         self.request_dto = request_dto
+        self.tenant_entity_id = tenant_entity_id
         self.organization_persona_repo = OrganizationPersonaRepository(db_session=db_session)
 
-    async def execute(self) -> ListOrganizationsResponseDto:
+    async def execute(self) -> ListOrganizationPersonasResponseDto:
         filters = self.request_dto.filters or {}
         page = max(self.request_dto.page, 1)
         page_limit = self.request_dto.page_limit
         sort_by = self.request_dto.sort_by
         sort_order = self.request_dto.sort_order
+        persona_type = filters.persona_type
 
-        query = select(OrganizationPersona).options(
+        query = select(OrganizationPersona).where(OrganizationPersona.tenant_entity_id == self.tenant_entity_id, OrganizationPersona.persona_type == persona_type).options(
             selectinload(OrganizationPersona.organization).selectinload(Organization.country),
             selectinload(OrganizationPersona.tenant_entity),
             selectinload(OrganizationPersona.organization_users).selectinload(OrganizationUser.user),
@@ -148,7 +150,7 @@ class ListOrganizations(AsyncBaseCommand):
 
             data.append(OrganizationPersonaReadSummary.model_validate(persona_data))
 
-        return ListOrganizationsResponseDto(
+        return ListOrganizationPersonasResponseDto(
             data=data,
             total_count=total_count,
             page=page,
