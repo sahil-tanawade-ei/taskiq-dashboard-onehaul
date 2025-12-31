@@ -1,4 +1,4 @@
-"""rename_checkout_sea_fcl_freight_service_commodities
+"""checkout_sea_fcl_freight_service_commodities
 
 Revision ID: 429e1d092850
 Revises: 07ae1c9c3b00
