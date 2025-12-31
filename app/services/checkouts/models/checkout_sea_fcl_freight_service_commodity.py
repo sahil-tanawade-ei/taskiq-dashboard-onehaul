@@ -28,9 +28,10 @@ class CheckoutSeaFclFreightServiceCommodity(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
 
-    checkout: Mapped["Checkout"] = relationship(lazy="selectin")
-    checkout_sea_fcl_freight_service: Mapped["CheckoutSeaFclFreightService"] = relationship(lazy="selectin")
-    commodity: Mapped["TenantCommodity"] = relationship(back_populates="container_commodity_mappings", lazy="selectin")
+    checkout = relationship("Checkout", lazy="selectin")
+    checkout_sea_fcl_freight_service = relationship("CheckoutSeaFclFreightService", lazy="selectin")
+    commodity = relationship("TenantCommodity", lazy="selectin")
+
 
     # ============================= Validations ============================= #
 

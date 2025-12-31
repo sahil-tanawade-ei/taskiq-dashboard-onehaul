@@ -1,4 +1,4 @@
-from pydantic import computed_field, Field, model_validator
+from pydantic import computed_field, Field, model_validator, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
 
@@ -32,13 +32,23 @@ class BaseCheckoutServiceCharge(BaseSchema):
             self.unit_price_pre_demand = self.buy_price
         return self
 
+    @field_validator("currency", mode="before")
+    @classmethod
+    def normalize_currency(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        return value.upper()
+
+    @field_validator("demand_margin_currency", mode="before")
+    @classmethod
+    def normalize_demand_currency(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        return value.upper()
+
 
 class CheckoutServiceChargeCreate(BaseCheckoutServiceCharge):
     checkout_id: int
-    state: CheckoutServiceChargeState = CheckoutServiceChargeState.ACTIVE
-
-
-class CheckoutServiceChargeCreateWithoutCheckoutId(BaseCheckoutServiceCharge):
     state: CheckoutServiceChargeState = CheckoutServiceChargeState.ACTIVE
 
 
