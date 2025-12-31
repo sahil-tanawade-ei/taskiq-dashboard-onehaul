@@ -10,6 +10,9 @@ from app.services.checkouts.schemas.checkout_service_charge import CheckoutServi
 class BaseCheckoutPortAndTerminalService(BaseSchema):
     checkout_id: int
     location_id: int
+    container_type: str
+    container_count: int
+    container_size: str
     operator_id: int
     service_provider_id: int
     is_primary: bool = False
