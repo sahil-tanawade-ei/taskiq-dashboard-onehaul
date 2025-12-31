@@ -7,7 +7,7 @@ from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
 class CheckoutSeaFclFreightServiceCommodity(PrimaryDbBaseModel):
-    __tablename__ = "checkout_sea_fcl_freight_services_commodities"
+    __tablename__ = "checkout_sea_fcl_freight_service_commodities"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     checkout_id: Mapped[int] = mapped_column(ForeignKey("checkouts.id"), nullable=False, index=True)
