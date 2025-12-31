@@ -12,6 +12,9 @@ class BaseCheckoutHaulageFclFreightService(BaseSchema):
     checkout_id: int
     origin_location_id: int
     destination_location_id: int
+    container_type: str
+    container_count: int
+    container_size: str
     operator_id: int
     service_provider_id: int
     is_primary: bool = False

@@ -26,6 +26,7 @@ class BaseCheckout(BaseSchema):
     transit_time_days: int = 0
     expire_at: datetime = datetime.now(timezone.utc) + timedelta(days=CheckoutExpireAt.expire_at_in_days.value)
     preferred_sailing_date: date | None = None
+    currency: str = "USD"
     remarks: str | None = None
 
 
