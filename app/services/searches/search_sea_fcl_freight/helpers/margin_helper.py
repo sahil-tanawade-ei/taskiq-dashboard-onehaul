@@ -17,7 +17,7 @@ class MarginHelper:
         self.base_currency = base_currency
         self.exchange_rate_helper = ExchangeRatesHelper(db_session=db_session, base_currency=base_currency)
 
-    async def apply_margin(self, margin_type: MarginType, rate_card_services_mappings: list[ServiceChargesMappings],
+    async def apply_margin(self, margin_type: MarginType, service_charges_mappings: list[ServiceChargesMappings],
                            exchange_rates: dict):
         self.margin_attr_key = f"{margin_type.value}_margin"
         self.margin_attr_currency_key = f"{margin_type.value}_margin_currency"

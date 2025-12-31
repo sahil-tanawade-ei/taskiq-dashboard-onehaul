@@ -50,6 +50,9 @@ class SearchPortAndTerminalService(PrimaryDbBaseModel):
 
     included_in_primary_service: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
 
+    container_type: Mapped[str] = mapped_column(String, nullable=False)
+    containers_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
     # Relationship
     location: Mapped['TenantLocation'] = relationship('TenantLocation', foreign_keys=[location_id])
 
