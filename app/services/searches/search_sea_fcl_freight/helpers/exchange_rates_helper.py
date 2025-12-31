@@ -12,7 +12,7 @@ class ExchangeRatesHelper:
         self.base_currency = base_currency
         self.db_session = db_session
 
-    async def set_applicable_exchange_rates(self, service_charges_mappings: list[ServiceChargesMappings],
+    async def set_applicable_exchange_rates(self, rate_card_services_mappings: list[list[ServiceChargesMappings]],
                                             source: str):
         exchange_rates = {source:
             {
@@ -20,46 +20,47 @@ class ExchangeRatesHelper:
             }
         }
 
-        for service in service_charges_mappings:
-            if service.charges:
-                for charge in service.charges:
-                    currency = charge.buy_price_currency
+        for services_mappings in rate_card_services_mappings:
+            for service in services_mappings:
+                if service.charges:
+                    for charge in service.charges:
+                        currency = charge.buy_price_currency
 
-                    if currency == self.base_currency:
-                        charge.amount_in_base_currency_default_rate = charge.buy_price
-                    elif exchange_rates.get(source).get(currency) and exchange_rates.get(source).get(
-                            currency).get(self.base_currency):
-                        rate = (exchange_rates.get(source) or {}).get(currency).get(self.base_currency)
-                        charge.amount_in_base_currency_default_rate = charge.buy_price * rate
-                    else:
-                        rate = await get_converted_amount(db_session=self.db_session,
-                                                          amount=1,
-                                                          from_currency=currency,
-                                                          to_currency=self.base_currency,
-                                                          source=source
-                                                          )
-                        charge.amount_in_base_currency_default_rate = charge.buy_price * rate
+                        if currency == self.base_currency:
+                            charge.base_price = charge.buy_price
+                        elif exchange_rates.get(source).get(currency) and exchange_rates.get(source).get(
+                                currency).get(self.base_currency):
+                            rate = (exchange_rates.get(source) or {}).get(currency).get(self.base_currency)
+                            charge.base_price = charge.buy_price * rate
+                        else:
+                            rate = await get_converted_amount(db_session=self.db_session,
+                                                              amount=1,
+                                                              from_currency=currency,
+                                                              to_currency=self.base_currency,
+                                                              source=source
+                                                              )
+                            charge.base_price = charge.buy_price * rate
 
-                        existing_rates = exchange_rates.get(source).get(currency) or {}
-                        existing_rates[self.base_currency] = rate
+                            existing_rates = exchange_rates.get(source).get(currency) or {}
+                            existing_rates[self.base_currency] = rate
 
-                        exchange_rates[source][currency] = existing_rates
+                            exchange_rates[source][currency] = existing_rates
 
-                        reverse_rate = await get_converted_amount(db_session=self.db_session,
-                                                                  amount=1,
-                                                                  from_currency=self.base_currency,
-                                                                  to_currency=currency,
-                                                                  source=source
-                                                                  )
+                            reverse_rate = await get_converted_amount(db_session=self.db_session,
+                                                                      amount=1,
+                                                                      from_currency=self.base_currency,
+                                                                      to_currency=currency,
+                                                                      source=source
+                                                                      )
 
-                        existing_reverse_rates = exchange_rates.get(source).get(self.base_currency) or {
-                            self.base_currency: 1}
+                            existing_reverse_rates = exchange_rates.get(source).get(self.base_currency) or {
+                                self.base_currency: 1}
 
-                        existing_reverse_rates[currency] = reverse_rate
+                            existing_reverse_rates[currency] = reverse_rate
 
-                        exchange_rates[source][self.base_currency] = existing_reverse_rates
+                            exchange_rates[source][self.base_currency] = existing_reverse_rates
 
-        return {"exchange_rates": exchange_rates, "service_charges_mappings": service_charges_mappings}
+        return {"exchange_rates": exchange_rates, "service_charges_mappings": rate_card_services_mappings}
 
     async def reset_amount_to_buy_currency(self, service_charges_mappings, exchange_rates, base_currency):
         for service in service_charges_mappings:
@@ -70,23 +71,27 @@ class ExchangeRatesHelper:
                 rate = await self.get_price(exchange_rates, from_currency, to_currency,
                                             TenantOnefxExchangeRateSourceTypes.MARKETPLACE.value
                                             )
-
-                charge.amount_in_base_currency_default_rate = charge.amount_in_base_currency_default_rate * rate
+                charge.unit_price = (
+                            (charge.base_price or 0.0) + (charge.base_margin or 0.0) + (charge.general_margin or 0.0))
+                charge.amount_in_buy_currency_rate = charge.unit_price * rate
 
     async def apply_exchange_rate_delta(self, service_charges_mappings, exchange_rates, base_currency, delta):
         for service in service_charges_mappings:
             for charge in service.charges:
                 from_currency = charge.buy_price_currency
                 to_currency = base_currency
-
-                market_rates = await self.get_price(exchange_rates, from_currency, to_currency,
-                                                    TenantOnefxExchangeRateSourceTypes.MARKETPLACE.value
-                                                    )
-
-                charge.unit_price = market_rates * charge.amount_in_base_currency_default_rate
+                market_rate = await self.get_price(exchange_rates, from_currency, to_currency,
+                                                   TenantOnefxExchangeRateSourceTypes.MARKETPLACE.value
+                                                   )
 
                 if delta > 0.0:
-                    charge.exchange_rate_delta_amount = market_rates * delta
+                    rate = market_rate * (1 + delta)
+                    diff = rate - market_rate
+                    charge.exchange_rate_delta_amount = (charge.unit_price * (rate - market_rate))
+
+                charge.unit_price = (
+                            (charge.base_price or 0.0) + (charge.base_margin or 0.0) + (charge.general_margin or 0.0) +
+                            (charge.exchange_rate_delta_amount or 0.0))
 
     async def get_price(self, exchange_rates, from_currency: str, to_currency: str, source):
         if from_currency == to_currency:

@@ -17,7 +17,7 @@ class MarginHelper:
         self.base_currency = base_currency
         self.exchange_rate_helper = ExchangeRatesHelper(db_session=db_session, base_currency=base_currency)
 
-    async def apply_margin(self, margin_type: MarginType, service_charges_mappings: list[ServiceChargesMappings],
+    async def apply_margin(self, margin_type: MarginType, rate_card_services_mappings: list[ServiceChargesMappings],
                            exchange_rates: dict):
         self.margin_attr_key = f"{margin_type.value}_margin"
         self.margin_attr_currency_key = f"{margin_type.value}_margin_currency"
@@ -31,10 +31,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "absolute_value",
-                        "margin_value": 34,
-                        "margin_min_value": 15,
-                        "margin_max_value": 34,
-                        "currency": "PKR"
+                        "margin_value": 100,
+                        "margin_min_value": 50,
+                        "margin_max_value": 150,
+                        "margin_currency": "PKR"
                     }
                 ]
             },
@@ -46,10 +46,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "percentage",
-                        "margin_value": 10,
-                        "margin_min_value": 5,
-                        "margin_max_value": 15,
-                        "currency": "INR"
+                        "margin_value": 101,
+                        "margin_min_value": 52,
+                        "margin_max_value": 154,
+                        "margin_currency": "INR"
 
                     }
                 ]
@@ -62,9 +62,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "percentage",
-                        "margin_value": 10,
-                        "margin_min_value": 5,
-                        "margin_max_value": 15
+                        "margin_value": 104,
+                        "margin_min_value": 54,
+                        "margin_max_value": 154,
+                        "margin_currency": "USD"
                     }
                 ]
             },
@@ -76,9 +77,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "percentage",
-                        "margin_value": 10,
-                        "margin_min_value": 5,
-                        "margin_max_value": 15
+                        "margin_value": 104,
+                        "margin_min_value": 54,
+                        "margin_max_value": 154,
+                        "margin_currency": "EUR"
                     }
                 ]
             },
@@ -91,9 +93,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "percentage",
-                        "margin_value": 8,
-                        "margin_min_value": 4,
-                        "margin_max_value": 12
+                        "margin_value": 84,
+                        "margin_min_value": 44,
+                        "margin_max_value": 124,
+                        "margin_currency": "USD"
                     }
                 ]
             },
@@ -105,9 +108,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "percentage",
-                        "margin_value": 8,
-                        "margin_min_value": 4,
-                        "margin_max_value": 12
+                        "margin_value": 84,
+                        "margin_min_value": 44,
+                        "margin_max_value": 124,
+                        "margin_currency": "USD"
                     }
                 ]
             },
@@ -119,9 +123,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "percentage",
-                        "margin_value": 8,
-                        "margin_min_value": 4,
-                        "margin_max_value": 12
+                        "margin_value": 84,
+                        "margin_min_value": 44,
+                        "margin_max_value": 124,
+                        "margin_currency": "USD"
                     }
                 ]
             },
@@ -133,9 +138,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "percentage",
-                        "margin_value": 8,
-                        "margin_min_value": 4,
-                        "margin_max_value": 12
+                        "margin_value": 84,
+                        "margin_min_value": 44,
+                        "margin_max_value": 124,
+                        "margin_currency": "USD"
                     }
                 ]
             },
@@ -148,9 +154,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "percentage",
-                        "margin_value": 6,
-                        "margin_min_value": 3,
-                        "margin_max_value": 10
+                        "margin_value": 64,
+                        "margin_min_value": 34,
+                        "margin_max_value": 104,
+                        "margin_currency": "USD"
                     }
                 ]
             },
@@ -162,9 +169,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "percentage",
-                        "margin_value": 6,
-                        "margin_min_value": 3,
-                        "margin_max_value": 10
+                        "margin_value": 64,
+                        "margin_min_value": 34,
+                        "margin_max_value": 104,
+                        "margin_currency": "USD"
                     }
                 ]
             },
@@ -176,9 +184,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "percentage",
-                        "margin_value": 6,
-                        "margin_min_value": 3,
-                        "margin_max_value": 10
+                        "margin_value": 64,
+                        "margin_min_value": 34,
+                        "margin_max_value": 104,
+                        "margin_currency": "USD"
                     }
                 ]
             },
@@ -190,9 +199,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "percentage",
-                        "margin_value": 6,
-                        "margin_min_value": 3,
-                        "margin_max_value": 10
+                        "margin_value": 64,
+                        "margin_min_value": 34,
+                        "margin_max_value": 104,
+                        "margin_currency": "USD"
                     }
                 ]
             },
@@ -205,9 +215,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "absolute_value",
-                        "margin_value": 50,
-                        "margin_min_value": 30,
-                        "margin_max_value": 70
+                        "margin_value": 504,
+                        "margin_min_value": 304,
+                        "margin_max_value": 704,
+                        "margin_currency": "USD"
                     }
                 ]
             },
@@ -219,9 +230,10 @@ class MarginHelper:
                 "slabs": [
                     {
                         "margin_type": "absolute_value",
-                        "margin_value": 50,
-                        "margin_min_value": 30,
-                        "margin_max_value": 70
+                        "margin_value": 504,
+                        "margin_min_value": 304,
+                        "margin_max_value": 704,
+                        "margin_currency": "USD"
                     }
                 ]
             },
@@ -235,7 +247,8 @@ class MarginHelper:
                         "margin_type": "absolute_value",
                         "margin_value": 50,
                         "margin_min_value": 30,
-                        "margin_max_value": 70
+                        "margin_max_value": 70,
+                        "margin_currency": "USD"
                     }
                 ]
             },
@@ -249,7 +262,8 @@ class MarginHelper:
                         "margin_type": "absolute_value",
                         "margin_value": 50,
                         "margin_min_value": 30,
-                        "margin_max_value": 70
+                        "margin_max_value": 70,
+                        "margin_currency": "USD"
                     }
                 ]
             }
@@ -257,7 +271,7 @@ class MarginHelper:
 
         random_num = randint(0, 12)
         margin_config = margin_configs[random_num]
-        margin_config = margin_configs[0]
+        print(f"Applying_Margin_Config: {margin_config}")
         primary_service_total_amount = 0
         primary_service_line_items_count = 0
         all_services_total_amount = 0
@@ -265,11 +279,12 @@ class MarginHelper:
 
         for services_data in service_charges_mappings:
             for charge in services_data.charges or []:
-                all_services_total_amount += charge.amount_in_base_currency_default_rate
+                all_services_total_amount += charge.base_price
+
                 all_services_line_items_count += 1
                 if services_data.is_primary_service:
                     primary_service_line_items_count += 1
-                    primary_service_total_amount += charge.amount_in_base_currency_default_rate
+                    primary_service_total_amount += charge.base_price
 
         margin_amount = await self.get_margin_amount(primary_service_total_amount, all_services_total_amount,
                                                      margin_config,
@@ -301,6 +316,21 @@ class MarginHelper:
         else:
             base_amount = all_services_total_amount
 
+        currency = slab.get('margin_currency')
+        margin_value = slab['margin_value']
+        margin_min_value = slab['margin_min_value']
+        margin_max_value = slab['margin_max_value']
+
+        if currency and currency != self.base_currency:
+            rate = await self.exchange_rate_helper.get_price(exchange_rates, currency, self.base_currency,
+                                                             TenantOnefxExchangeRateSourceTypes.MARKETPLACE.value)
+
+            slab['margin_min_value'] = slab['margin_min_value'] * rate
+            slab['margin_max_value'] = slab['margin_max_value'] * rate
+
+            if margin_value_expressions == ValueExpression.ABSOLUTE_VALUE.value:
+                slab['margin_value'] = slab['margin_value'] * rate
+
         if margin_value_expressions == ValueExpression.PERCENTAGE.value:
             percentage_value = slab['margin_value']
             margin_amount = (base_amount * percentage_value) / 100
@@ -314,15 +344,9 @@ class MarginHelper:
         if margin_value_expressions == ValueExpression.ABSOLUTE_VALUE.value:
             margin_amount = slab['margin_value']
 
-        currency = slab.get('currency')
-
-        if currency and currency != self.base_currency:
-            rate = await self.exchange_rate_helper.get_price(exchange_rates, currency, self.base_currency,
-                                                             TenantOnefxExchangeRateSourceTypes.MARKETPLACE.value)
-
-
-            margin_amount = margin_amount * rate
-
+        slab['margin_value'] = margin_value
+        slab['margin_min_value'] = margin_min_value
+        slab['margin_max_value'] = margin_max_value
         return margin_amount
 
     def distribute_margin_amount(self, margin_amount, service_charges_mappings, margin_config, slab, stats,
@@ -341,8 +365,8 @@ class MarginHelper:
 
         for service in services:
             for charge in service.charges:
-                if margin_config['distribution'] != DistributionMethod.EQUAL.value:
-                    unit_margin_amount = (charge.amount_in_base_currency_default_rate / total_amount) * margin_amount
 
+                if margin_config['distribution'] == DistributionMethod.WEIGHTED.value:
+                    unit_margin_amount = (charge.base_price / total_amount) * margin_amount
                 setattr(charge, self.margin_attr_key, unit_margin_amount)
                 setattr(charge, self.margin_attr_currency_key, slab.get('margin_currency'))

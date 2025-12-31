@@ -20,6 +20,7 @@ class SearchServicesChargeBase(BaseSchema):
 
     base_margin: float | None = None
     base_margin_currency: str | None = None
+    base_price: float | None = None
 
     general_margin: float | None = None
     general_margin_currency: str | None = None
@@ -76,6 +77,5 @@ class SearchServicesChargeRead(SearchServicesChargeBase):
 class SearchServicesChargeTemp(SearchServicesChargeRead):
     id: int | None = None
     service_id: int | None = None
-    amount_in_base_currency_default_rate: float | None = None
-    amount_in_buy_currency_default_rate: float | None = None
+    amount_in_buy_currency_rate: float | None = None
     container_size: str | None = None

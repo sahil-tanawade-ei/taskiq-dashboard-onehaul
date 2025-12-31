@@ -75,7 +75,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         self.routes_service_mappings = []
         self.rate_card_id = None
         self.base_currency = self.get_base_currency()
-        self.exchange_rate_delta = 0.1
+        self.exchange_rate_delta = 0.01
 
     async def execute(self):
         rates = self.request_dto.rates
@@ -85,40 +85,40 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             rate_card_services_mappings = []
 
             for rate in rates:
-                breakpoint()
                 service_charges_mappings = await self.set_service_and_charges(rate, rate_card)
-
-                exchange_rate_helper = ExchangeRatesHelper(db_session=self.db_session, base_currency=self.base_currency)
-
-                exchange_response = await exchange_rate_helper.set_applicable_exchange_rates(
-                    service_charges_mappings,
-                    TenantOnefxExchangeRateSourceTypes.MARKETPLACE.value
-                )
-
-                applicable_exchange_rates = exchange_response.get('exchange_rates')
-                service_charges_mappings = exchange_response.get('service_charges_mappings')
-
-                margin_helper = MarginHelper(
-                    db_session=self.db_session, base_currency=self.base_currency)
-
-                await margin_helper.apply_margin(margin_type=MarginType.BASE,
-                                                 service_charges_mappings=service_charges_mappings,
-                                                 exchange_rates=applicable_exchange_rates)
-
-                await margin_helper.apply_margin(margin_type=MarginType.GENERAL,
-                                                 service_charges_mappings=service_charges_mappings,
-                                                 exchange_rates=applicable_exchange_rates)
-
-                await exchange_rate_helper.reset_amount_to_buy_currency(service_charges_mappings,
-                                                                        applicable_exchange_rates,
-                                                                        self.base_currency)
-
-                await exchange_rate_helper.apply_exchange_rate_delta(service_charges_mappings,
-                                                                     applicable_exchange_rates,
-                                                                     self.base_currency, self.exchange_rate_delta)
                 rate_card_services_mappings.append(service_charges_mappings)
 
-                # await self.update_rate_card(rate_card.id, applicable_exchange_rates)
+            exchange_rate_helper = ExchangeRatesHelper(db_session=self.db_session, base_currency=self.base_currency)
+
+            exchange_response = await exchange_rate_helper.set_applicable_exchange_rates(
+                rate_card_services_mappings,
+                TenantOnefxExchangeRateSourceTypes.MARKETPLACE.value
+            )
+
+            applicable_exchange_rates = exchange_response.get('exchange_rates')
+            rate_card_services_mappings = exchange_response.get('service_charges_mappings')
+
+            margin_helper = MarginHelper(
+                db_session=self.db_session, base_currency=self.base_currency)
+
+            await margin_helper.apply_margin(margin_type=MarginType.BASE,
+                                             service_charges_mappings=rate_card_services_mappings,
+                                             exchange_rates=applicable_exchange_rates)
+
+
+            await margin_helper.apply_margin(margin_type=MarginType.GENERAL,
+                                             service_charges_mappings=service_charges_mappings,
+                                             exchange_rates=applicable_exchange_rates)
+
+            await exchange_rate_helper.reset_amount_to_buy_currency(service_charges_mappings,
+                                                                    applicable_exchange_rates,
+                                                                    self.base_currency)
+
+            await exchange_rate_helper.apply_exchange_rate_delta(service_charges_mappings,
+                                                                 applicable_exchange_rates,
+                                                                 self.base_currency, self.exchange_rate_delta)
+
+            await self.update_rate_card(rate_card.id, applicable_exchange_rates)
             await self.create_services(rate_card_services_mappings)
 
     async def _create_rate_card(self, rates: list[SearchSeaFclFreightRatesResponse]):
@@ -446,8 +446,12 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                 "unit": charge.unit,
                 "buy_price": charge.buy_price,
                 "buy_price_currency": charge.buy_price_currency,
+                "base_price": charge.base_price,
                 "included_charge_ids": charge.included_charge_ids,
-                "state": TenantChargeCodeState.ACTIVE.value,
+                "state": charge.state,
+                "quantity": charge.quantity,
+                "total_price": charge.total_price,
+                "unit_price": charge.unit_price,
                 "base_margin": charge.base_margin,
                 "base_margin_currency": charge.base_margin_currency,
                 "general_margin": charge.general_margin,
@@ -478,7 +482,6 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         for service_data in service_charges_mappings:
             for service in service_data:
                 for charge in service.charges:
-
                     if charge.unit in [code.value for code in CommonChargeCodes]:
                         charge.quantity = 1
                         key = f"{service.service_type}-{charge.charge_code}"
@@ -488,9 +491,11 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                             exiting_amount = charge.unit_price
                         common_charge_mappings[key] = exiting_amount
 
+
         for service_data in service_charges_mappings:
             for service in service_data:
                 for charge in service.charges:
+
                     if charge.unit in [code.value for code in CommonChargeCodes]:
                         charge.quantity = 1
                         key = f"{service.service_type}-{charge.charge_code}"
@@ -513,7 +518,8 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
 
                 for charge in service.charges:
                     if charge.state == 'active':
-                        total_price += (charge.unit_price or 0.0) * (charge.quantity or 1)
+                        charge.total_price = (charge.unit_price or 0.0) * (charge.quantity or 1)
+                        total_price += charge.total_price
 
                 all_services_total_amount += total_price
 
