@@ -34,6 +34,15 @@ class CheckoutCreate(BaseCheckout):
     state: CheckoutState = CheckoutState.ACTIVE
 
 
+class CheckoutUpdate(BaseSchema):
+    checkout_type: CheckoutType | None = None
+    transit_time_days: int | None = None
+    expire_at: datetime | None = None
+    preferred_sailing_date: date | None = None
+    remarks: str | None = None
+    state: CheckoutState | None = None
+
+
 class CheckoutRead(BaseCheckout):
     id: int
     reference_id: UUID
