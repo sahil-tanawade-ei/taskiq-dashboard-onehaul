@@ -59,7 +59,8 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
                     ),
                     include_aliases=True
                 ),
-            )
+
+            ).where(SeaFclFreightRate.container_id.in_(self.filters.container_id))
         )
 
         query = self.apply_route_filters(query)

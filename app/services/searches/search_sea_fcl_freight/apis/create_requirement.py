@@ -48,6 +48,7 @@ async def create_search_sea_fcl_freight_requirement(request: Request,
         requirement_read = SearchSeaFclFreightRequirementRead(**result.to_dict())
 
         await _create_rate_cards(requirement_read, db_session)
+        await db_session.commit()
 
         return CreateSearchSeaFclFreightRequirementResponse.model_validate(
             result
@@ -59,20 +60,19 @@ async def _create_rate_cards(requirement_read, db_session):
 
     rates = response.get('rates_data')
 
-    if not rates:
+    if not rates or not rates.rates:
         return
+
+    rates = rates.rates
 
     search_routes_plans = response.get('search_routes_plans_data')
 
-    if rates:
-        merge_rates(rates)
+    rates = merge_rates(rates)
 
-    if rates:
-        await save_rate_cards(requirement_read, rates.rates, search_routes_plans, db_session)
+    await save_rate_cards(requirement_read, rates, search_routes_plans, db_session)
 
 
 async def _create_search(request_dto, db_session, request):
-
     dto = CreateSearchRequest.model_validate(request_dto.search_details)
     dto.created_by_user_id = request.state.user_id
     return await CreateSearch(request_dto=dto, db_session=db_session).run()
@@ -84,10 +84,34 @@ async def _fetch_rates(requirement: SearchSeaFclFreightRequirementRead, db_sessi
 
 
 def merge_rates(rates):
-    breakpoint()
+    for rate in rates:
+        key = set_merging_keys(rate)
+        rate.rate_merging_key = key
+
+    from collections import defaultdict
+
+    merged: dict[str, list] = defaultdict(list)
+
+    for rate in rates:
+        key = set_merging_keys(rate)
+        merged[key].append(rate)
+    return dict(merged)
+
 
 async def save_rate_cards(requirement_read, rates, search_routes_plans, db_session):
     request_dto = SaveSeaFclFreightRateCardsRequest(rates=rates, requirement=requirement_read,
                                                     search_routes_plans=search_routes_plans)
 
     await SaveSeaFclFreightRateCards(request_dto=request_dto, db_session=db_session).run()
+
+
+def set_merging_keys(rate):
+    version_data = rate.version_data
+
+    validity_start_date = version_data.validity_start_date.strftime("%Y%m%d")
+    validity_end_date = version_data.validity_end_date.strftime("%Y%m%d")
+
+    operator_id = rate.operator_id
+    commodity_id = rate.commodity_id
+
+    return f"{validity_start_date}|{validity_end_date}|{operator_id}|{commodity_id}"

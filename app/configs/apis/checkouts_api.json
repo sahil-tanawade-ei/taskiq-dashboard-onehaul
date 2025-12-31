@@ -38,5 +38,15 @@
         "allowed": true
       }
     }
+  },
+  "update_checkout": {
+    "method": "PUT",
+    "description": "Update an existing Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }

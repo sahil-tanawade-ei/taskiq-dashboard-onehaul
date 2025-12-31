@@ -5,19 +5,17 @@ from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight
     SearchSeaFclFreightRoutesSummary
 
 
-def _service_name_sort_key(service) -> str | None:
-    key = f"{service.service_type}"
-
-    if service.service_type == ServiceType.SEA_FCL_FREIGHT.value:
+def get_route_service_key(service) -> str | None:
+    key = f"{service.get('service_type')}"
+    service_type = service.get('service_type')
+    if service_type == ServiceType.SEA_FCL_FREIGHT.value:
         service_sort_key = key
-    elif service.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value or service.service_type == ServiceType.PORT_AND_TERMINAL.value:
-        service_sort_key = f"{service.applicability}-{key}"
-    elif service.service_type == ServiceType.HAULAGE_FREIGHT.value:
-        service_sort_key = f"{service.applicability}-{key}-l{service.transportation_leg}"
+    elif service_type == ServiceType.DOCUMENTS_AND_ADMIN.value or service_type == ServiceType.PORT_AND_TERMINAL.value:
+        service_sort_key = f"{service.get('applicability')}-{key}"
+    elif service_type == ServiceType.HAULAGE_FREIGHT.value:
+        service_sort_key = f"{service.get('applicability')}-{key}-l{service.get('transportation_leg')}"
     else:
         service_sort_key = None
-
-    service.service_sort_key = service_sort_key
 
     return service_sort_key
 
@@ -152,13 +150,12 @@ def set_routes_response(routes, location_id_mappings):
         res["origin_location"] = location_id_mappings.get(route.origin_location_id)
         res["service"] = route.service_type
 
-
         if route.service_type == ServiceType.SEA_FCL_FREIGHT.value:
             res["destination_location"] = location_id_mappings.get(route.destination_location_id)
             res["origin_services"] = []
 
             res["destination_services"] = []
-            
+
             for ps_route in point_service_routes:
                 if ps_route.applicability == ChargeCodeApplicability.ORIGIN.value and ps_route.origin_location_id == route.origin_location_id and ps_route.service_id:
                     res["origin_services"].append(ps_route.service_type)

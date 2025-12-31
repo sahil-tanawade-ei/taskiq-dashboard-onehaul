@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.checkouts.models.checkout import Checkout
-from app.services.checkouts.schemas.checkout import CheckoutCreate, CheckoutRead
+from app.services.checkouts.schemas.checkout import CheckoutCreate, CheckoutRead, CheckoutUpdate
 
 
 class CheckoutRepository(BaseRepository):
@@ -15,6 +15,15 @@ class CheckoutRepository(BaseRepository):
         try:
             checkout = Checkout(**create_dto.to_dict(mode='python'))
             checkout = await self.add_and_flush(checkout)
+            return CheckoutRead.model_validate(checkout)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(details={"error": str(e)}) from e
+
+    async def update_checkout(self, instance, update_dto: CheckoutUpdate) -> CheckoutRead:
+        try:
+            for field, value in update_dto.to_dict(exclude_unset=True).items():
+                setattr(instance, field, value)
+            checkout = await self.add_and_flush(instance)
             return CheckoutRead.model_validate(checkout)
         except SQLAlchemyError as e:
             raise AppDatabaseError(details={"error": str(e)}) from e

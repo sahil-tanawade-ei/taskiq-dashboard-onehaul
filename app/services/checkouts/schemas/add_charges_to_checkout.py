@@ -1,10 +1,20 @@
 from app.extensions.base_schema import BaseSchema
-from app.services.checkouts.schemas.checkout_service_charge import CheckoutServiceChargeCreateWithoutCheckoutId
+
+
+class RequestServiceCharge(BaseSchema):
+    service_type: str
+    service_id: int
+    charge_code: str
+    includes_charge_codes: list[str] = []
+    currency: str
+    unit: str
+    price: float
 
 
 class AddChargesToCheckoutRequest(BaseSchema):
     reference_id: str
-    charges: list[CheckoutServiceChargeCreateWithoutCheckoutId] = []
+    charges: list[RequestServiceCharge]
+
 
 class AddChargesToCheckoutResponse(BaseSchema):
     success: bool

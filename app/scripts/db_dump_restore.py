@@ -19,31 +19,13 @@ Usage: run from repo root:
 
 import datetime
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
-
-def find_database_yml(max_levels=6):
-    """Search upward from this script's directory for a `database.yml` file.
-    Returns the first matching absolute path or the original relative fallback (two-levels up) for compatibility.
-    """
-    start = os.path.abspath(os.path.dirname(__file__))
-    cur = start
-    for _ in range(max_levels):
-        candidate = os.path.join(cur, 'database.yml')
-        if os.path.exists(candidate):
-            return candidate
-        # move one level up
-        parent = os.path.dirname(cur)
-        if parent == cur:
-            break
-        cur = parent
-    # fallback: previous behavior (app/database.yml)
-    return os.path.join(os.path.dirname(os.path.dirname(__file__)), 'database.yml')
-
-# Resolve database.yml path by searching upward from the script location
-DB_YML_PATH = find_database_yml()
+DB_YML_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'database.yml')
 
 # Define target databases and their credentials inside this script.
 # Edit these entries to control which targets are offered for restore.
@@ -66,12 +48,20 @@ TARGETS = {
         'db_port': 5433,
     },
     'local_primary_db': {
-        'db_name': 'onehaul_utility',
-        'db_user': 'postgres',
-        'db_password': 'changeme',
-        'db_host': 'localhost',
-        'db_port': 5432,
+        'db_name': 'postgres',
+        'db_user': 'local_app',
+        'db_password': 'pass123',
+        'db_host': '127.0.0.1',
+        'db_port': 5434,
     },
+    'demo_primary_db':
+        {
+            'db_host': 'ec2-13-201-172-223.ap-south-1.compute.amazonaws.com',
+            'db_port': 5432,
+            'db_name': 'demo_app_database',
+            'db_user': 'demo_app_user',
+            'db_password': 'GexmY899ot23f0Rr',
+        }
 }
 
 
@@ -172,9 +162,13 @@ def run_pg_dump(conn, out_file, extra_args=None):
     return result.returncode == 0
 
 
-def run_psql_restore(conn, in_file):
-    """Restore a plain-SQL dump using psql. We pass ON_ERROR_STOP to fail fast on SQL errors.
-    If the file is not plain SQL (custom format), callers should use pg_restore instead.
+def run_psql_restore(conn, in_file, on_error_stop=True):
+    """Restore a plain-SQL dump using psql.
+
+    If on_error_stop is True (default) we pass ON_ERROR_STOP=1 so psql stops at first SQL error.
+    If False, we omit ON_ERROR_STOP so psql will continue on SQL errors (useful for best-effort restores
+    into a cleaned schema when the dump may reference missing objects). This is less safe and may leave
+    a partially-applied restore; the user will be warned.
     """
     env = os.environ.copy()
     if conn.get('db_password'):
@@ -186,9 +180,11 @@ def run_psql_restore(conn, in_file):
         '-p', str(conn.get('db_port', 5432)),
         '-U', conn.get('db_user', ''),
         '-d', conn.get('db_name', ''),
-        '-v', 'ON_ERROR_STOP=1',
-        '-f', in_file,
     ]
+    if on_error_stop:
+        cmd.extend(['-v', 'ON_ERROR_STOP=1'])
+    cmd.extend(['-f', in_file])
+
     print('\nRunning psql restore: ' + ' '.join(cmd))
     result = subprocess.run(cmd, env=env)
     if result.returncode != 0:
@@ -196,9 +192,9 @@ def run_psql_restore(conn, in_file):
     return result.returncode == 0
 
 
-def run_pg_restore(conn, in_file):
+def run_pg_restore(conn, in_file, list_file=None):
     """Restore a custom-format dump using pg_restore and apply --clean --if-exists --no-owner --no-acl.
-    This will drop existing objects and recreate them from the dump.
+    If list_file is provided, pass it with -L to pg_restore to control which items are restored.
     """
     env = os.environ.copy()
     if conn.get('db_password'):
@@ -214,12 +210,158 @@ def run_pg_restore(conn, in_file):
         '-p', str(conn.get('db_port', 5432)),
         '-U', conn.get('db_user', ''),
         '-d', conn.get('db_name', ''),
-        in_file,
     ]
+    if list_file:
+        cmd.extend(['-L', list_file])
+    cmd.append(in_file)
+
     print('\nRunning pg_restore: ' + ' '.join(cmd))
     result = subprocess.run(cmd, env=env)
     if result.returncode != 0:
         print(f"pg_restore exited with code {result.returncode}")
+    return result.returncode == 0
+
+
+def detect_and_build_exclusion_list(dump_file, excluded_tables):
+    """For a custom-format dump, extract the schema SQL, detect views that reference any of the
+    excluded_tables, and produce an edited pg_restore list file excluding those dependent objects.
+
+    Returns (edited_list_path, dependents) where dependents is a list of object descriptions (e.g. 'VIEW public.vw_name').
+    Returns (None, []) on failure or if no dependents found.
+    """
+    # Create temporary files
+    tmp_schema = None
+    tmp_list = None
+    tmp_edited = None
+    try:
+        tmp_schema_f = tempfile.NamedTemporaryFile(prefix='schema_', suffix='.sql', delete=False)
+        tmp_schema = tmp_schema_f.name
+        tmp_schema_f.close()
+
+        tmp_list_f = tempfile.NamedTemporaryFile(prefix='list_', suffix='.txt', delete=False)
+        tmp_list = tmp_list_f.name
+        tmp_list_f.close()
+
+        # produce schema SQL and list of dump items
+        env = os.environ.copy()
+        # Use system pg_restore to extract schema (-s) and dump list (-l)
+        s_res = subprocess.run(['pg_restore', '-s', '-f', tmp_schema, dump_file], env=env)
+        if s_res.returncode != 0:
+            return (None, [])
+        l_res = subprocess.run(['pg_restore', '-l', dump_file], stdout=open(tmp_list, 'w'), env=env)
+        if l_res.returncode != 0:
+            return (None, [])
+
+        # Read schema SQL
+        with open(tmp_schema, encoding='utf-8', errors='ignore') as f:
+            schema_sql = f.read()
+
+        # Find CREATE VIEW blocks and see if they reference any excluded table names
+        # We'll use a regex to capture view name and body until the terminating semicolon.
+        view_pattern = re.compile(r'(CREATE\s+(?:OR\s+REPLACE\s+)?VIEW\s+([\w\.\"`]+).*?;)', re.IGNORECASE | re.DOTALL)
+        dependents = []
+        for m in view_pattern.finditer(schema_sql):
+            full_view_sql = m.group(1)
+            view_name_token = m.group(2)
+            # Normalize view name: remove quotes
+            view_name = view_name_token.strip().strip('"`')
+            # Check if any excluded table word appears in this view's SQL
+            for tbl in excluded_tables:
+                # match schema.table or table alone, word boundaries
+                if re.search(r'\b' + re.escape(tbl) + r'\b', full_view_sql, re.IGNORECASE):
+                    # Record dependent object name in the form used by pg_restore list lines (e.g. 'VIEW public vw_name')
+                    # Try to split schema-qualified name
+                    if '.' in view_name:
+                        schema_part, obj_part = view_name.split('.', 1)
+                    else:
+                        schema_part = 'public'
+                        obj_part = view_name
+                    dependents.append((schema_part, obj_part))
+                    break
+
+        if not dependents:
+            return (None, [])
+
+        # Read original list and remove lines matching these dependent objects
+        with open(tmp_list, encoding='utf-8', errors='ignore') as lf:
+            lines = lf.readlines()
+
+        # Build set of tokens to remove e.g. ('VIEW','public','vw_location_hierarchy')
+        def normalize_obj_type(objtype):
+            return objtype.strip()
+
+        depend_names = set()
+        for schema_part, obj_part in dependents:
+            depend_names.add((schema_part.lower(), obj_part.lower()))
+
+        edited_lines = []
+        removed = []
+        for line in lines:
+            lower = line.lower()
+            keep = True
+            for s, o in depend_names:
+                # check if both schema and object name appear in the line
+                if f' {s} {o}' in lower or f' {s}.{o}' in lower:
+                    keep = False
+                    removed.append(line.rstrip())
+                    break
+            if keep:
+                edited_lines.append(line)
+
+        if not removed:
+            # Nothing matched in the list file; return None
+            return (None, [])
+
+        tmp_edited_f = tempfile.NamedTemporaryFile(prefix='list_edited_', suffix='.txt', delete=False)
+        tmp_edited = tmp_edited_f.name
+        tmp_edited_f.close()
+        with open(tmp_edited, 'w', encoding='utf-8') as ef:
+            ef.writelines(edited_lines)
+
+        # Map dependents into readable descriptions
+        dep_descs = [f'VIEW {s}.{o}' for s, o in dependents]
+        return (tmp_edited, dep_descs)
+    finally:
+        # clean up intermediate schema and list (keep edited list for restore if created)
+        try:
+            if tmp_schema and os.path.exists(tmp_schema):
+                os.remove(tmp_schema)
+        except Exception:
+            pass
+        try:
+            if tmp_list and os.path.exists(tmp_list):
+                os.remove(tmp_list)
+        except Exception:
+            pass
+
+def clean_target_db(conn, schema='public'):
+    """Destructively drop and recreate a schema on the target database.
+
+    This is a simple, blunt tool: it executes
+        DROP SCHEMA <schema> CASCADE; CREATE SCHEMA <schema>;
+    via psql. It's destructive and will remove all objects in that schema.
+
+    Returns True on success, False on failure.
+    """
+    env = os.environ.copy()
+    if conn.get('db_password'):
+        env['PGPASSWORD'] = conn['db_password']
+
+    sql = f"DROP SCHEMA {schema} CASCADE; CREATE SCHEMA {schema};"
+    cmd = [
+        'psql',
+        '-h', conn.get('db_host', 'localhost'),
+        '-p', str(conn.get('db_port', 5432)),
+        '-U', conn.get('db_user', ''),
+        '-d', conn.get('db_name', ''),
+        '-v', 'ON_ERROR_STOP=1',
+        '-c', sql,
+    ]
+    print('\nCleaning target database schema with: ' + ' '.join(cmd))
+    print('WARNING: This will irreversibly remove all objects in the schema "{}" of database "{}".'.format(schema, conn.get('db_name')))
+    result = subprocess.run(cmd, env=env)
+    if result.returncode != 0:
+        print(f"Schema cleanup exited with code {result.returncode}")
     return result.returncode == 0
 
 
@@ -270,15 +412,24 @@ def main():
         dtype = input('Enter number [2]: ').strip()
         if dtype == '1':
             # For schema-only dumps we use the custom format so we can restore with pg_restore
-            # and apply --clean/--if-exists/--no-owner/--no-acl reliably.
+            # and apply --clean/--if-exists/--no-owner--no-acl reliably.
             dump_extra_args = ['-F', 'c', '--schema-only']
             break
         if dtype in ('', '2'):
-            dump_extra_args = []
-            # ask whether we should include DROP statements in the plain SQL dump
-            yn = input('Include DROP statements in the dump (so restore replaces objects)? [y/N]: ').strip().lower()
-            if yn in ('y', 'yes'):
-                dump_extra_args.extend(['--clean', '--no-owner', '--no-acl'])
+            # For full dumps, prefer the custom format (pg_restore) which correctly handles
+            # ordering and dependencies; but allow the user to pick plain SQL if they want.
+            print('\nPreferred dump output format for full dumps:')
+            print('1) Custom-format (recommended) - created with -F c and restored with pg_restore')
+            print('2) Plain SQL (restored with psql)')
+            fmt = input('Enter number [1]: ').strip()
+            if fmt in ('', '1'):
+                dump_extra_args = ['-F', 'c']
+            else:
+                dump_extra_args = []
+                # ask whether we should include DROP statements in the plain SQL dump
+                yn = input('Include DROP statements in the dump (so restore replaces objects)? [y/N]: ').strip().lower()
+                if yn in ('y', 'yes'):
+                    dump_extra_args.extend(['--clean', '--no-owner', '--no-acl'])
             break
         print('Please enter 1 or 2.')
 
@@ -287,6 +438,7 @@ def main():
     print('1) All tables')
     print('2) Include only specific tables')
     print('3) Exclude specific tables')
+    excluded_tables = []
     while True:
         sel = input('Enter number [1]: ').strip()
         if sel in ('', '1'):
@@ -310,6 +462,8 @@ def main():
                 continue
             for t in tables:
                 dump_extra_args.extend(['--exclude-table', t])
+            # record the excluded tables for later dependency analysis
+            excluded_tables = tables
             break
         print('Please enter 1, 2, or 3.')
 
@@ -369,12 +523,64 @@ def main():
         print('Restore aborted by user.')
         sys.exit(0)
 
+    # Offer to clean the target schema before proceeding (destructive)
+    yn = input('Do you want to CLEAR the target schema (drop + recreate schema) BEFORE restoring? This is destructive. [y/N]: ').strip().lower()
+    if yn in ('y', 'yes'):
+        schema_to_clean = 'public'
+        # You could extend this to prompt for a different schema name if needed.
+        ok_clean = clean_target_db(tgt_conn, schema=schema_to_clean)
+        if not ok_clean:
+            print('Schema cleanup failed or was not permitted. Aborting restore.')
+            sys.exit(1)
+
     # Choose restore method based on dump format
     if use_pg_restore:
-        ok = run_pg_restore(tgt_conn, out_path)
+        # If the dump excluded tables, detect dependent objects (views) that reference them and offer
+        # to exclude those dependents from restore using a modified pg_restore list file.
+        list_file_to_use = None
+        if excluded_tables:
+            print('\nDetected that you excluded tables from the dump: ' + ', '.join(excluded_tables))
+            print('Scanning dump for dependent objects (views) that reference excluded tables...')
+            edited_list, dependents = detect_and_build_exclusion_list(out_path, excluded_tables)
+            if dependents:
+                print('\nThe following dependent objects reference the excluded tables:')
+                for d in dependents:
+                    print(' - ' + d)
+                print('\nYou have a few choices:')
+                print('1) Exclude these dependent objects from the restore (recommended)')
+                print('2) Abort now and re-create the dump including the excluded tables')
+                print('3) Continue and attempt restore as-is (may error)')
+                while True:
+                    choice = input('Enter number [1]: ').strip()
+                    if choice in ('', '1'):
+                        if edited_list:
+                            list_file_to_use = edited_list
+                            print('Will run pg_restore excluding the dependent objects.')
+                        else:
+                            print('Could not build an edited list file; proceeding with normal pg_restore.')
+                        break
+                    if choice == '2':
+                        print('Aborting so you can re-create the dump with the required tables included.')
+                        sys.exit(0)
+                    if choice == '3':
+                        print('Proceeding with pg_restore as-is. Expect potential errors.')
+                        break
+                    print('Please enter 1, 2, or 3.')
+
+        ok = run_pg_restore(tgt_conn, out_path, list_file=list_file_to_use)
     else:
         # plain SQL: use psql
-        ok = run_psql_restore(tgt_conn, out_path)
+        # If we cleaned the schema and the dump was created with exclusions or has ordering issues,
+        # psql may abort on the first error. Offer an advanced option to continue-on-error (less safe).
+        cont_on_err = False
+        if yn in ('y', 'yes'):
+            # user chose to clear the schema; ask whether to continue on errors during plain restore
+            choice = input('Restore is plain SQL and you cleared the target schema — some statements may reference missing objects. Continue-on-error during psql restore? This will ignore SQL errors and attempt to apply the rest (unsafe). [y/N]: ').strip().lower()
+            if choice in ('y', 'yes'):
+                cont_on_err = True
+
+        ok = run_psql_restore(tgt_conn, out_path, on_error_stop=not cont_on_err)
+
     if not ok:
         print('psql restore failed.')
         sys.exit(1)
@@ -388,10 +594,12 @@ if __name__ == '__main__':
 
 
 #
-# docker run --name local_utility \
+# docker run --name local_app \
 #   -e POSTGRES_PASSWORD=pass123 \
-#   -e POSTGRES_USER=postgres \
+#   -e POSTGRES_USER=local_app \
 #   -e POSTGRES_DB=postgres \
-#   -p 5432:5432 \
+#   -p 5434:5432 \
 #   -d postgres:latest
 
+
+#pg_restore -h 127.0.0.1  -U local_app -d postgres   nov_6_primary.dump

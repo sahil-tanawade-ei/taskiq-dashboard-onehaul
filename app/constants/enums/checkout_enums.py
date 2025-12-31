@@ -53,3 +53,10 @@ class CheckoutRouteServiceScope(enum.Enum):
 
 class CheckoutExpireAt(enum.Enum):
     expire_at_in_days = 7
+
+class CheckoutDefaultCurrency(enum.Enum):
+    USD = "USD"
+
+class CheckoutSeaFclFreightServiceCommodityState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"

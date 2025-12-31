@@ -37,7 +37,7 @@ class SearchPortAndTerminalServiceRepository(BaseRepository):
             if service is None:
                 raise AppDatabaseError(f"SearchPortAndTerminalService with id {payload.id} not found")
 
-            update_data = payload.model_dump() if hasattr(payload, 'model_dump') else payload.dict()
+            update_data = payload.to_dict()
             update_data.pop('id', None)
 
             for key, value in update_data.items():
