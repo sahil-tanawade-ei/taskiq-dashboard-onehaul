@@ -1,11 +1,11 @@
 from datetime import datetime, timezone, timedelta, date
-from typing import Any
 from uuid import UUID
 
 from pydantic import Field
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutSourceType, CheckoutType, CheckoutState, CheckoutExpireAt
+from app.constants.enums.checkout_enums import CheckoutSourceType, CheckoutType, CheckoutState, CheckoutExpireAt, \
+    CheckoutDefaultCurrency
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization import OrganizationRead
 
@@ -26,7 +26,7 @@ class BaseCheckout(BaseSchema):
     transit_time_days: int = 0
     expire_at: datetime = datetime.now(timezone.utc) + timedelta(days=CheckoutExpireAt.expire_at_in_days.value)
     preferred_sailing_date: date | None = None
-    currency: str = "USD"
+    currency: str = CheckoutDefaultCurrency.USD
     remarks: str | None = None
 
 
