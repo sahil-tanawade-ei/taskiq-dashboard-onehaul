@@ -38,10 +38,6 @@ class CheckoutServiceChargeCreate(BaseCheckoutServiceCharge):
     state: CheckoutServiceChargeState = CheckoutServiceChargeState.ACTIVE
 
 
-class CheckoutServiceChargeCreateWithoutCheckoutId(BaseCheckoutServiceCharge):
-    state: CheckoutServiceChargeState = CheckoutServiceChargeState.ACTIVE
-
-
 class CheckoutServiceChargeRead(BaseCheckoutServiceCharge):
     id: int
     checkout_id: int
