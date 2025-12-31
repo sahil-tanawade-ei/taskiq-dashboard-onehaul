@@ -56,3 +56,7 @@ class CheckoutExpireAt(enum.Enum):
 
 class CheckoutDefaultCurrency(enum.Enum):
     USD = "USD"
+
+class CheckoutSeaFclFreightServiceCommodityState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
