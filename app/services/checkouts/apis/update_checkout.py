@@ -8,7 +8,7 @@ from app.services.checkouts.commands.update_checkout import UpdateCheckout
 router = CheckoutApiRouter()
 
 
-@router.post("/update_checkout", response_model=UpdateCheckoutResponse)
+@router.put("/update_checkout", response_model=UpdateCheckoutResponse)
 async def create_checkout(request: Request, request_dto: UpdateCheckoutRequest):
     db_session = request.state.db_session
 
