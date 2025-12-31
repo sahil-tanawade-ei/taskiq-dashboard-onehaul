@@ -21,6 +21,7 @@ from app.services.checkouts.models.checkout_service_charge import CheckoutServic
 from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_repository import (
     CheckoutSeaFclFreightServiceRepository,
 )
+from app.services.checkouts.schemas.checkout_sea_fcl_freight_service import CheckoutSeaFclFreightServiceWithChargesRead
 from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
     GetSeaFclFreightCheckoutRequest,
     GetSeaFclFreightCheckoutResponse,
@@ -76,9 +77,17 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
             return None
 
         primary_service = result[0]
-        target_currency = "USD"
+        target_currency = primary_service.checkout.currency
 
         async with asyncio.TaskGroup() as tg:
+            primary_service_task = tg.create_task(
+                self._process_services(
+                    result,
+                    CheckoutSeaFclFreightServiceWithChargesRead,
+                    target_currency
+                )
+            )
+
             haulage_task = tg.create_task(
                 self._process_services(
                     [s for i in result for s in i.haulage_fcl_freight_services],
@@ -112,7 +121,7 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
             "operator": primary_service.operator,
             "cargo_weight": primary_service.cargo_weight,
             "movement_type": primary_service.movement_type,
-            "primary_services": result,
+            "primary_services": primary_service_task.result(),
             "routes": route_task.result(),
             "additional_services": {
                 "haulage_fcl_freight": haulage_task.result(),

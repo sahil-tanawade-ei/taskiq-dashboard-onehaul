@@ -52,6 +52,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
     operator = relationship("TenantOperator", lazy="selectin")
     commodity = relationship("TenantCommodity", lazy="selectin")
     service_provider = relationship("Organization", lazy="selectin")
+    container_commodity_mappings = relationship("CheckoutSeaFclFreightServiceCommodity", lazy="selectin")
 
     charges = relationship(
         "CheckoutServiceCharge",

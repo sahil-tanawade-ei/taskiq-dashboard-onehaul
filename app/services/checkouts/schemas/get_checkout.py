@@ -17,7 +17,6 @@ class GetCheckoutRequest(BaseSchema):
 
 class GetCheckoutResponse(CheckoutReadWithOrganization):
     organization_user: dict[str, Any]
-    service_type: ServiceType = []
     service_details: Any | None = None
 
     @model_validator(mode="after")
