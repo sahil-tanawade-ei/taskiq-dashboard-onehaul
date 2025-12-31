@@ -44,6 +44,12 @@ class SearchHaulageFclFreightService(PrimaryDbBaseModel):
     all_services_total_amount: Mapped[float | None] = mapped_column(Float, nullable=True)
     all_services_total_amount_currency: Mapped[str | None] = mapped_column(String, nullable=True)
     state: Mapped[str | None] = mapped_column(String, nullable=False, index=True)
+
+    container_size: Mapped[str] = mapped_column(String, nullable=False)
+    container_type: Mapped[str] = mapped_column(String, nullable=False)
+    containers_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
+
     # Relationships
     origin_location: Mapped['TenantLocation'] = relationship('TenantLocation', foreign_keys=[origin_location_id])
     destination_location: Mapped['TenantLocation'] = relationship('TenantLocation',

@@ -23,6 +23,7 @@ class SearchSeaFclFreightRatesResponse(SeaFclFreightRateRead):
     services: list[SeaFclFreightRateServiceReadSummaryWithChargesSummary] | None = None
     version_data: SeaFclFreightRateVersionRead | None = None
     service_provider_id: int | None = None
+    rate_merging_key: str | None = None
 
 
 

@@ -17,13 +17,12 @@ class SearchRoutesPlans(BaseSchema):
 
 
 class SaveSeaFclFreightRateCardsRequest(BaseSchema):
-    rates: list[SearchSeaFclFreightRatesResponse]
+    rates: dict[str, list[SearchSeaFclFreightRatesResponse]]
     requirement: SearchSeaFclFreightRequirementRead
     search_routes_plans: SearchRoutesPlans
 
 
 class ServiceChargesMappings(BaseSchema):
-    service_id: int
     service_type: ServiceType
     is_primary_service: bool | None = False
     charges: list[SearchServicesChargeTemp] | None = []
@@ -32,5 +31,8 @@ class ServiceChargesMappings(BaseSchema):
     total_amount_currency: str | None = None
     all_services_total_amount: float | None = None
     all_services_total_amount_currency: str | None = None
-    primary_service_id: int
+    rate_service_id: int
+    rate_primary_service_id: int | None = None
+    search_service_id: int | None = None
+    service_dto: dict
 
