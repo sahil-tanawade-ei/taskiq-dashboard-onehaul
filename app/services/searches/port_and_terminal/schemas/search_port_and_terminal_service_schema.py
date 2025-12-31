@@ -36,28 +36,12 @@ class SearchPortAndTerminalServiceCreate(SearchPortAndTerminalServiceBase):
     state: SearchPortAndTerminalState | None = SearchPortAndTerminalState.ACTIVE
 
 
-class SearchPortAndTerminalServiceUpdate(BaseSchema):
+class SearchPortAndTerminalServiceUpdate(SearchPortAndTerminalServiceBase):
     id: int
-    """Schema used when updating a SearchPortAndTerminalService (all fields optional)."""
-    location_id: int | None = None
-    primary_service_id: int | None = None
-    primary_service_type: str | None = None
-
-    total_amount: float | None = None
-    total_amount_currency: str | None = None
-
-    is_primary_service: bool | None = None
-
-    all_services_total_amount: float | None = None
-    all_services_total_amount_currency: str | None = None
-
-    state: str | None = None
 
 
 class SearchPortAndTerminalServiceRead(SearchPortAndTerminalServiceBase):
     id: int
-    created_at: datetime | None = None
-    updated_at: datetime | None = None
 
 class SearchPortAndTerminalServiceWithCharges(SearchPortAndTerminalServiceRead):
     charges: list[SearchServicesChargeRead] = []

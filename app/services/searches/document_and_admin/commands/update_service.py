@@ -25,7 +25,7 @@ class UpdateSearchDocumentAndAdminService(AsyncBaseCommand):
 
         update_dto = UpdateSearchDocumentAndAdminServiceRequest.model_validate(update_payload)
 
-        service = await self.repo.update_service(update_dto.id, update_dto)
+        service = await self.repo.update_service(update_dto)
 
         return UpdateSearchDocumentAndAdminServiceResponse.model_validate(service)
 

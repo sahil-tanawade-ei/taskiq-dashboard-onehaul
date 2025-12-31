@@ -27,8 +27,7 @@ class UpdateSearchPortAndTerminalService(AsyncBaseCommand):
 
         update_dto = UpdateSearchPortAndTerminalServiceRequest.model_validate(update_payload)
 
-        # repo expects id to be provided separately
-        service = await self.repo.update_service(update_dto.id, update_dto)
+        service = await self.repo.update_service(update_dto)
 
         return UpdateSearchPortAndTerminalServiceResponse.model_validate(service)
 

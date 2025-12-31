@@ -38,7 +38,9 @@ class SearchHaulageFclFreightServiceCreate(SearchHaulageFclFreightServiceBase):
 
 
 class SearchHaulageFclFreightServiceUpdate(SearchHaulageFclFreightServiceBase):
-    pass
+    id: int
+    state: SearchHaulageFclFreightState | None = None
+
 
 
 class SearchHaulageFclFreightServiceRead(SearchHaulageFclFreightServiceBase):

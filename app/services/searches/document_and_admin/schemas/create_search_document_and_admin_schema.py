@@ -6,7 +6,7 @@ from app.services.searches.document_and_admin.schemas.search_document_and_admin_
 
 
 class CreateSearchDocumentAndAdminServiceRequest(SearchDocumentAndAdminServiceCreate):
-    """Request DTO for creating a SearchDocumentAndAdminService."""
+    primary_service_id: int | None = None
     state: SearchDocumentationAndAdminChargesState | None = SearchDocumentationAndAdminChargesState.ACTIVE
 
 

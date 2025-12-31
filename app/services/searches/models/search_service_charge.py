@@ -29,6 +29,8 @@ class SearchServicesCharge(PrimaryDbBaseModel):
     buy_price_currency: Mapped[str | None] = mapped_column(String, nullable=False)
     buy_price: Mapped[float | None] = mapped_column(Float, nullable=False)
 
+    base_price: Mapped[float | None] = mapped_column(Float, nullable=True, default=0.0)
+
     included_charge_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
 
     state: Mapped[str] = mapped_column(String, nullable=False, index=True, default=SearchState.ACTIVE.value)
