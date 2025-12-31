@@ -5,7 +5,7 @@ from app.services.searches.port_and_terminal.schemas.search_port_and_terminal_se
 
 
 class CreateSearchPortAndTerminalServiceRequest(SearchPortAndTerminalServiceCreate):
-    pass
+        primary_service_id: int | None = None
 
 
 class CreateSearchPortAndTerminalServiceResponse(SearchPortAndTerminalServiceRead):
