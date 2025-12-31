@@ -9,7 +9,8 @@ from pydantic import BaseModel
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutSeaFclFreightState, CheckoutRouteServiceScope
+from app.constants.enums.checkout_enums import CheckoutSeaFclFreightState, CheckoutRouteServiceScope, \
+    CheckoutServiceChargeState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.models.checkout import Checkout
 from app.services.checkouts.models.checkout_document_and_admin_service import CheckoutDocumentAndAdminService
@@ -57,10 +58,16 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 selectinload(CheckoutSeaFclFreightService.destination_location),
                 selectinload(CheckoutSeaFclFreightService.operator),
                 selectinload(CheckoutSeaFclFreightService.commodity),
-                selectinload(CheckoutSeaFclFreightService.charges).selectinload(CheckoutServiceCharge.charge_detail),
+                selectinload(CheckoutSeaFclFreightService.charges.and_(
+                    CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value
+                )).selectinload(CheckoutServiceCharge.charge_detail),
                 *[
-                    selectinload(getattr(CheckoutSeaFclFreightService, attr))
-                    .selectinload(model.charges)
+                    selectinload(getattr(CheckoutSeaFclFreightService, attr).and_(
+                        model.state == CheckoutServiceChargeState.ACTIVE.value
+                    ))
+                    .selectinload(model.charges.and_(
+                        CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value
+                    ))
                     .selectinload(CheckoutServiceCharge.charge_detail)
                     for attr, model in [
                         ("haulage_fcl_freight_services", CheckoutHaulageFclFreightService),
