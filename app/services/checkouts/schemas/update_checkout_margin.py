@@ -24,8 +24,8 @@ class CheckoutMarginBehavior(enum.Enum):
 
 
 class CheckoutSeaFclFreightMargin(BaseSchema):
-    apply_to: CheckoutApplyTo
-    service_ids: list[int] | None = []
+    margin_apply_to: CheckoutApplyTo
+    primary_service_ids: list[int] | None = []
     distribution_strategy: CheckoutDistributionStrategy
     margin_behavior: CheckoutMarginBehavior
     currency: str

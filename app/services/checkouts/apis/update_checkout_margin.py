@@ -15,4 +15,4 @@ async def update_checkout_margin(request: Request, request_dto: UpdateCheckoutMa
 
     async with transaction(db_session):
         command = UpdateCheckoutMargin(db_session=db_session, request_dto=request_dto)
-        await command.run()
+        return await command.run()

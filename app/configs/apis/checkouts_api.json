@@ -49,7 +49,7 @@
       }
     }
   },
-  "update_checkout_margins": {
+  "update_checkout_margin": {
     "method": "PUT",
     "description": "Update margins for an existing Checkout",
     "access_type": "private",
