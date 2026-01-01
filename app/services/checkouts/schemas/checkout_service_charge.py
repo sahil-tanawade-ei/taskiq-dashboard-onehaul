@@ -62,6 +62,7 @@ class CheckoutServiceChargeReadWithChargeDetail(CheckoutServiceChargeRead):
     charge_detail: TenantChargeCodeSummaryRead = Field(default=None, exclude=True)
     total_price: float = 0.0
     total_price_in_checkout_currency: float = 0.0
+    per_unit_price_in_checkout_currency: float = 0.0
 
     @computed_field
     def charge_name(self) -> str:
@@ -92,6 +93,26 @@ class CheckoutServiceChargeReadWithChargeDetail(CheckoutServiceChargeRead):
             self.total_price_in_checkout_currency = converted_amount
         else:
             self.total_price_in_checkout_currency = 0.0
+
+    async def per_unit_price_in_currency(self, db_session: AsyncSession, target_currency: str) -> float:
+        if self.currency and self.demand_margin_currency:
+            converted_demand_margin = await get_converted_amount(
+                db_session=db_session,
+                amount=self.demand_margin,
+                from_currency=self.demand_margin_currency,
+                to_currency=self.currency,
+            )
+
+            unit_price = self.unit_price_pre_demand + converted_demand_margin
+        else:
+            unit_price = self.unit_price_pre_demand
+
+        self.per_unit_price_in_checkout_currency = await get_converted_amount(
+            db_session=db_session,
+            amount=unit_price,
+            from_currency=self.currency,
+            to_currency=target_currency,
+        )
 
 
 class CheckoutServiceChargeUpdate(BaseSchema):

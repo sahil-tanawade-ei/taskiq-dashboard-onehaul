@@ -18,6 +18,10 @@ async def create_organization(request: Request, request_dto: CreateOrganizationR
     current_user_id = int(request.state.user_id)
 
     async with transaction(db_session):
-        command = CreateOrganization(request_dto=request_dto, db_session=db_session, tenant_entity_id=tenant_entity_id, current_user_id=current_user_id)
-        response = await command.execute()
+        command = CreateOrganization(
+            request_dto=request_dto, db_session=db_session, tenant_entity_id=tenant_entity_id,
+            current_user_id=current_user_id,
+            request=request,
+        )
+        response = await command.run()
         return response
