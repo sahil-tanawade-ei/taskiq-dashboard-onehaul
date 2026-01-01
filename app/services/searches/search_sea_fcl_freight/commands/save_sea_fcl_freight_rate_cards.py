@@ -197,6 +197,9 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         requirement = self.request_dto.requirement
         origin_free_days = rate.version_data.origin_free_days
         destination_free_days = rate.version_data.destination_free_days
+        container_att = next(
+            (attr for attr in requirement.containers_attributes if attr.container_size == rate.container_type),
+        )
 
         dto = {
             "rate_card_id": rate_card.id,
@@ -210,7 +213,9 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             "origin_free_days": origin_free_days.to_dict(),
             "destination_free_days": destination_free_days.to_dict(),
             "container_id": rate.container_id,
-            "container_size": rate.container_type,
+            "container_size": container_att.container_size,
+            "containers_count": container_att.containers_count,
+            "container_type": requirement.container_type,
             "rate_source_id": rate.id,
             "rate_source_type": RateSourceType.RMS.value,
 
@@ -237,6 +242,8 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             "applicability": service.applicability,
             "included_in_primary_service": True if service.rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value else False,
             "container_size": primary_service.container_size,
+            "containers_count": primary_service.containers_count,
+            "container_type": primary_service.container_type,
         }
 
         dto = CreateSearchPortAndTerminalServiceRequest(**dto)
@@ -259,6 +266,8 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             "applicability": service.applicability,
             "included_in_primary_service": True if service.rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value else False,
             "container_size": primary_service.container_size,
+            "containers_count": primary_service.containers_count,
+            "container_type": primary_service.container_type,
 
         }
 
@@ -306,6 +315,8 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             "state": "active",
             "included_in_primary_service": True if service.rate_source_type == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value else False,
             "container_size": primary_service.container_size,
+            "containers_count": primary_service.containers_count,
+            "container_type": primary_service.container_type,
         }
 
         dto = CreateSearchHaulageFreightServiceRequest(**dto)
@@ -547,6 +558,10 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         dto = CreateSearchDocumentAndAdminServiceRequest(**dto)
         response = await CreateSearchDocumentAndAdminService(request_dto=dto,
                                                              db_session=self.db_session).run()
+
+        service_sort_key = f"{response.applicability}-{ServiceType.DOCUMENTS_AND_ADMIN.value}"
+        self.routes_service_mappings[service_sort_key] = response.id
+
         return response
 
     async def create_port_and_terminal_service(self, primary_service, service):

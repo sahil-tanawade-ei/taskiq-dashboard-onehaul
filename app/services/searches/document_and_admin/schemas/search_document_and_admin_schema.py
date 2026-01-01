@@ -4,6 +4,7 @@ from datetime import datetime
 
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
+from app.constants.enums.search_documention_and_admin_charges import SearchDocumentationAndAdminChargesState
 from app.extensions.base_schema import BaseSchema
 from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeRead
 
@@ -25,12 +26,13 @@ class SearchDocumentAndAdminServiceBase(BaseSchema):
     operator_id: int | None = None
     service_provider_id: int | None = None
     container_size: str | None = None
-    state: str | None = None
+    containers_count: int | None = None
+    container_type: str | None = None
 
 
 class SearchDocumentAndAdminServiceCreate(SearchDocumentAndAdminServiceBase):
     """Schema used when creating a documentation/admin charges service."""
-    pass
+    state: SearchDocumentationAndAdminChargesState | None = SearchDocumentationAndAdminChargesState.ACTIVE.value
 
 
 class SearchDocumentAndAdminServiceUpdate(SearchDocumentAndAdminServiceBase):
@@ -40,6 +42,8 @@ class SearchDocumentAndAdminServiceUpdate(SearchDocumentAndAdminServiceBase):
 
 class SearchDocumentAndAdminServiceRead(SearchDocumentAndAdminServiceBase):
     id: int
+    state: SearchDocumentationAndAdminChargesState | None = None
+
 
 
 class SearchDocumentAndAdminServiceWithCharges(SearchDocumentAndAdminServiceRead):

@@ -23,7 +23,6 @@ class SearchSeaFclFreightServiceBase(BaseSchema):
     state: SearchSeaFclFreightServiceState | None = None
     operator_id: int | None = None
     service_provider_id: int | None = None
-
     total_amount: float | None = None
     total_amount_currency: str | None = None
     is_primary_service: bool | None = None
@@ -32,6 +31,8 @@ class SearchSeaFclFreightServiceBase(BaseSchema):
     all_services_total_amount: float | None = None
     all_services_total_amount_currency: str | None = None
     container_size: str
+    containers_count: int | None = None
+    container_type: str | None = None
     container_id: int
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
