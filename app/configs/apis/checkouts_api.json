@@ -68,5 +68,15 @@
         "allowed": true
       }
     }
+  },
+  "share_checkout": {
+    "method": "POST",
+    "description": "Share Checkout details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
