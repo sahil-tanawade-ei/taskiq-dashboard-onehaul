@@ -43,6 +43,7 @@ class FetchSearchSeaFclFreightRates(AsyncBaseCommand):
         filters = SearchSeaFclFreightRatesFilters(commodity_id=self.requirement_read.commodity_id,container_id= container_ids
                                                   )
         dto = SearchSeaFclFreightRatesDtoSchema(filters=filters, plan={})
+
         for plan in sub_plans:
             location_data = route_to_raw_locations(plan['route'])
 

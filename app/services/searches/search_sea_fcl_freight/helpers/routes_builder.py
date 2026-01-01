@@ -163,7 +163,7 @@ def set_routes_response(routes, location_id_mappings):
                     res["destination_services"].append(ps_route.service_type)
 
         res["applicability"] = route.applicability
-        res["is_rate_added"] = True if route.service_type else False
+        res["is_rate_added"] = True if route.service_id else False
 
         dto = SearchSeaFclFreightRoutesSummary(**res)
         response.append(dto)

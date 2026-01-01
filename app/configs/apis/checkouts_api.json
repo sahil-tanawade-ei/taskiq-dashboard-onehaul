@@ -58,5 +58,15 @@
         "allowed": true
       }
     }
+  },
+  "update_checkout_service_charge": {
+    "method": "PUT",
+    "description": "Update service charges for an existing Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
