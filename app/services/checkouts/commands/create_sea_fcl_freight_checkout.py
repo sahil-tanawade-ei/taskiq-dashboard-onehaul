@@ -149,20 +149,12 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
         await self._create_sea_fcl_freight_services(checkout, rate_card)
 
     async def _create_sea_fcl_freight_services(self, checkout: CheckoutRead, rate_card):
-        requirement = rate_card.requirement
-
         for service in rate_card.sea_fcl_freight_services:
-            container_count = next(
-                c["containers_count"]
-                for c in requirement.containers_attributes
-                if c["container_size"] == service.container_size
-            )
-
             dto = CreateCheckoutSeaFclFreightServiceRequest.model_validate(
                 {
                     "checkout_id": checkout.id,
-                    "container_type": requirement.container_type,
-                    "container_count": container_count,
+                    "container_type": service.container_type,
+                    "container_count": service.containers_count,
                     "container_size": service.container_size,
                     "commodity_id": checkout.commodity_id,
                     "origin_location_id": service.origin_location_id,
@@ -196,6 +188,9 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                         "checkout_id": checkout.id,
                         "origin_location_id": service.origin_location_id,
                         "destination_location_id": service.destination_location_id,
+                        "container_type": service.container_type,
+                        "container_count": service.containers_count,
+                        "container_size": service.container_size,
                         "operator_id": service.operator_id,
                         "service_provider_id": service.service_provider_id,
                         "is_primary": False,
@@ -223,6 +218,9 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                     {
                         "checkout_id": checkout.id,
                         "location_id": service.location_id,
+                        "container_type": service.container_type,
+                        "container_count": service.containers_count,
+                        "container_size": service.container_size,
                         "operator_id": service.operator_id,
                         "service_provider_id": service.service_provider_id,
                         "is_primary": False,
@@ -247,6 +245,9 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                     {
                         "checkout_id": checkout.id,
                         "location_id": service.location_id,
+                        "container_type": service.container_type,
+                        "container_count": service.containers_count,
+                        "container_size": service.container_size,
                         "operator_id": service.operator_id,
                         "service_provider_id": service.service_provider_id,
                         "is_primary": False,
@@ -309,7 +310,6 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
             self, checkout, rate_service, scope, service_id, service_type,
             rate_card, primary_service_id=None, primary_service_type=None
     ):
-
         origin_location_id = getattr(rate_service, "origin_location_id", None)
         destination_location_id = getattr(rate_service, "destination_location_id", None)
 
@@ -333,6 +333,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
 
     @staticmethod
     def _get_service_sequence(rate_card, rate_service_id, service_type) -> int:
+        return 0
         for route in rate_card.routes:
             if route.service_id == rate_service_id and route.service_type == service_type:
                 return route.sequence
