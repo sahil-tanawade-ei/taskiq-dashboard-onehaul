@@ -8,6 +8,7 @@ class CheckoutType(enum.Enum):
 
 class CheckoutSourceType(enum.Enum):
     SEARCH = "search"
+    SEA_FCL_RATE_CARD = "sea_fcl_freight_rate_card"
     CONTRACT = "contract"
 
 
@@ -51,11 +52,14 @@ class CheckoutRouteServiceScope(enum.Enum):
     ROUTE = "route"
     POINT = "point"
 
+
 class CheckoutExpireAt(enum.Enum):
     expire_at_in_days = 7
 
+
 class CheckoutDefaultCurrency(enum.Enum):
     USD = "USD"
+
 
 class CheckoutSeaFclFreightServiceCommodityState(enum.Enum):
     ACTIVE = "active"

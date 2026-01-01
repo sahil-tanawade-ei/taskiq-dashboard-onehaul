@@ -7,7 +7,7 @@ from app.extensions.base_repository import BaseRepository
 
 from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
 from app.services.checkouts.schemas.checkout_service_charge import CheckoutServiceChargeRead, \
-    CheckoutServiceChargeCreate
+    CheckoutServiceChargeCreate, CheckoutServiceChargeUpdate
 
 
 class CheckoutServiceChargeRepository(BaseRepository):
@@ -45,5 +45,17 @@ class CheckoutServiceChargeRepository(BaseRepository):
 
         try:
             await self.add_and_flush(service_charge)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(details={"error": str(e)}) from e
+
+    async def update_charge(
+            self, instance: CheckoutServiceCharge,
+            update_data: CheckoutServiceChargeUpdate
+    ) -> CheckoutServiceChargeRead:
+        for field, value in update_data.to_dict().items():
+            setattr(instance, field, value)
+        try:
+            updated_instance = await self.add_and_flush(instance)
+            return CheckoutServiceChargeRead.model_validate(updated_instance)
         except SQLAlchemyError as e:
             raise AppDatabaseError(details={"error": str(e)}) from e

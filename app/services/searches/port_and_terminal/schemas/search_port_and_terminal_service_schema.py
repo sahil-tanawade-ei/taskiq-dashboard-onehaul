@@ -28,7 +28,9 @@ class SearchPortAndTerminalServiceBase(BaseSchema):
     operator_id: int | None = None
     service_provider_id: int | None = None
     container_size: str | None = None
-
+    container_size: str
+    containers_count: int | None = None
+    container_type: str | None = None
     state: str | None = None
 
 

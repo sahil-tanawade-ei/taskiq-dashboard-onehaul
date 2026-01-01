@@ -22,7 +22,9 @@ class SearchHaulageFclFreightServiceBase(BaseSchema):
 
     total_amount: float | None = None
     total_amount_currency: str | None = None
-
+    container_size: str
+    containers_count: int | None = None
+    container_type: str | None = None
     is_primary_service: bool | None = None
     included_in_primary_service: bool | None = False
     container_size: str | None = None

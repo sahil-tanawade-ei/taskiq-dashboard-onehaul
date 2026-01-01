@@ -92,3 +92,15 @@ class CheckoutServiceChargeReadWithChargeDetail(CheckoutServiceChargeRead):
             self.total_price_in_checkout_currency = converted_amount
         else:
             self.total_price_in_checkout_currency = 0.0
+
+
+class CheckoutServiceChargeUpdate(BaseSchema):
+    demand_margin: float | None = None
+    demand_margin_currency: str | None = None
+
+    @field_validator("demand_margin_currency", mode="before")
+    @classmethod
+    def normalize_demand_currency(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        return value.upper()
