@@ -6,7 +6,6 @@ from utility_app.constants.enums.global_enums import ServiceType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.models.checkout import Checkout
-from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
 from app.services.checkouts.commands.get_sea_fcl_freight_checkout import (
     GetSeaFclFreightCheckout,
@@ -20,6 +19,8 @@ from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
 )
 from app.services.organization.models.organization_user import OrganizationUser
 from app.services.organization.schemas.organization_user import OrganizationUserWithUserRead
+from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import \
+    SearchSeaFclFreightRateCardRepository
 
 
 class GetCheckout(AsyncBaseCommand):
@@ -55,9 +56,25 @@ class GetCheckout(AsyncBaseCommand):
                 **CheckoutReadWithOrganization.model_validate(checkout).to_dict(),
                 "service_details": service_details,
                 "organization_user": OrganizationUserWithUserRead.model_validate(
-                    checkout.organization_user).to_dict()
+                    checkout.organization_user).to_dict(),
+                "source_details": await self._get_source_details(checkout),
             }
         )
+
+    async def _get_source_details(self, checkout: Checkout) -> dict:
+        service_repo_cls = self._service_repository_map(ServiceType(checkout.primary_service))
+        service_repo = service_repo_cls(db_session=self.db_session)
+
+        rate_card = await service_repo.find_by_id(checkout.source_id)
+
+        if not rate_card:
+            return {}
+
+        return {
+            "rate_card_id": rate_card.id,
+            "search_id": rate_card.search_id,
+            "requirement_id": rate_card.requirement_id,
+        }
 
     @classmethod
     def _resolve_service(cls, service_type: ServiceType):
@@ -74,5 +91,20 @@ class GetCheckout(AsyncBaseCommand):
             raise AppValidationError(
                 details={
                     "primary_service": f"Unsupported service type: {service_type}"
+                }
+            )
+
+    @classmethod
+    def _service_repository_map(cls, service_type: ServiceType):
+        service_repository_map = {
+            ServiceType.SEA_FCL_FREIGHT: SearchSeaFclFreightRateCardRepository,
+        }
+
+        try:
+            return service_repository_map[service_type]
+        except KeyError:
+            raise AppValidationError(
+                details={
+                    "primary_service": f"Unsupported service type for repository: {service_type}"
                 }
             )
