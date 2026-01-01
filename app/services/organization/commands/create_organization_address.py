@@ -97,6 +97,7 @@ class CreateOrganizationAddress(AsyncBaseCommand):
             source_type=OrganizationDocumentSourceType.ORGANIZATION_ADDRESS.value,
             document_name=self.request_dto.sez_proof.document_name,
             document_type=self.request_dto.sez_proof.document_type,
+            document_category=self.request_dto.sez_proof.document_category,
             document_url=self.request_dto.sez_proof.document_url,        
         )
         await self._create_organization_document(create_sez_proof_document_dto)

@@ -17,6 +17,7 @@ class BaseOrganizationPersona(BaseSchema):
 
 class OrganizationPersonaRead(BaseOrganizationPersona):
     id: int
+    tenant_entity_id: int | None = None
     state: OrganizationState
 
 

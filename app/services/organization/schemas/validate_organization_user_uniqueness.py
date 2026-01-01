@@ -13,7 +13,6 @@ class ValidateOrganizationUserUniquenessRequestDto(BaseSchema):
 class ValidateOrganizationUserUniquenessResponseDto(BaseSchema):
     is_valid: bool
     message: str
+    description: str | None = None
     existing_user: UserReadSummary | None = None
     action: str | None = None
-    existing_organization_user: OrganizationUserReadSummary | None = None
-

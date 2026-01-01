@@ -12,6 +12,7 @@ from app.services.organization.schemas.organization_user import (
 )
 from app.services.users.models.user import User
 from sqlalchemy.future import select
+from app.constants.enums.organization_enums import OrganizationUserState
 
 
 class OrganizationUserRepository(BaseRepository):
@@ -34,6 +35,24 @@ class OrganizationUserRepository(BaseRepository):
         if organization_user is None:
             return None
         return OrganizationUserRead.model_validate(organization_user)
+    
+    async def update_organization_user(self, organization_user: OrganizationUser, **kwargs) -> OrganizationUserRead:
+        try:
+            for key, value in kwargs.items():
+                if hasattr(organization_user, key):
+                    setattr(organization_user, key, value)
+            await self.update_and_flush(organization_user)
+            return OrganizationUserRead.model_validate(organization_user)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError("Failed to update organization user", details={"error": str(e)}) from e
+
+    async def mark_as_inactive(self, organization_user: OrganizationUser) -> OrganizationUserRead:
+        try:
+            organization_user.state = OrganizationUserState.INACTIVE.value
+            await self.update_and_flush(organization_user)
+            return OrganizationUserRead.model_validate(organization_user)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError("Failed to deactivate organization user", details={"error": str(e)}) from e
 
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:

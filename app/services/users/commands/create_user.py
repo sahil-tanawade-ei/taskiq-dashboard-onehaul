@@ -32,8 +32,10 @@ class CreateUser(BaseCommand):
         return {
             "id": user.id, 
             "name": user.name, 
+            "alternate_email": user.alternate_email,
             "email": user.email, 
             "primary_mobile_country_code": user.primary_mobile_country_code,
             "primary_mobile_number": user.primary_mobile_number,
-            "reference_id": user.reference_id
+            "alternate_mobile_country_code": user.alternate_mobile_country_code,
+            "alternate_mobile_number": user.alternate_mobile_number
         }

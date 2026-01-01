@@ -10,13 +10,14 @@ class CreateOrganizationPersonaRequestDto(BaseSchema):
 
 
 class OrganizationPersonaCreate(BaseOrganizationPersona):
-    tenant_entity_id: int | None = None
+    tenant_entity_id: int
     business_name: str | None = None
     business_type: str | None = None
     state: OrganizationState = OrganizationState.ACTIVE
     display_id: str
-    kyc_state: OrganizationKycState = OrganizationKycState.PENDING.value
-    activation_state: OrganizationActivationState = OrganizationActivationState.PENDING.value
+    kyc_state: OrganizationKycState = OrganizationKycState.VERIFIED.value
+    activation_state: OrganizationActivationState = OrganizationActivationState.ACTIVE.value
+    added_by_user_id: int
 
 
 class CreateOrganizationPersonaResponseDto(BaseSchema):

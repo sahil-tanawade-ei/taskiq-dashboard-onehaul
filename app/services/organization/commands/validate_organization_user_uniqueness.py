@@ -35,9 +35,10 @@ class ValidateOrganizationUserUniqueness(AsyncBaseCommand):
             return ValidateOrganizationUserUniquenessResponseDto(
                 is_valid=True,
                 message="Email ID is unique",
+                description="",
                 existing_user=None,
                 action=OrganizationAction.CREATE_USER.value,
-                existing_organization_user=None,
+                # existing_organization_user=None,
             )
 
         organization_user = None
@@ -55,23 +56,26 @@ class ValidateOrganizationUserUniqueness(AsyncBaseCommand):
             return ValidateOrganizationUserUniquenessResponseDto(
                 is_valid=True,
                 message="Contact exists and will be linked to customer org",
+                description="A contact with the same Email ID already exists. It will be linked to customer organisation since duplicates are not allowed. Edit email to add different contact or continue to link existing contact to customer organisation",
                 existing_user=UserReadSummary.model_validate(user),
-                existing_organization_user=None,
+                # existing_organization_user=None,
                 action=OrganizationAction.CREATE_ORGANIZATION_USER.value,
             )
         if organization_user is not None:
             return ValidateOrganizationUserUniquenessResponseDto(
                 is_valid=False,
                 message="Contact exists: Already linked to customer org.",
+                description="A contact with the same Email ID already exists. It is already linked to customer organisation. Edit email to add different contact or continue to link existing contact to customer organisation",
                 existing_user=UserReadSummary.model_validate(user),
-                existing_organization_user=OrganizationUserReadSummary.model_validate(organization_user),
+                # existing_organization_user=OrganizationUserReadSummary.model_validate(organization_user),
                 action=None,
             )
 
         return ValidateOrganizationUserUniquenessResponseDto(
             is_valid=True,
             message="",
+            description="",
             existing_user=None,
-            existing_organization_user=None,
+            # existing_organization_user=None,
             action=None,
         )

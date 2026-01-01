@@ -1,6 +1,8 @@
 from datetime import datetime
 
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
+from app.constants.enums.organization_enums import OrganizationAddressType
+
 
 
 class LocationReadSummary(BaseSchema):
@@ -39,7 +41,6 @@ class OrganizationAddressReadFull(BaseSchema):
     address_state_id: int
     country_id: int
     postal_code_id: int
-    tags: list[str] | None = None
     state: str
     created_at: datetime
     updated_at: datetime
@@ -50,8 +51,27 @@ class OrganizationAddressReadFull(BaseSchema):
     pocs: list[OrganizationPocReadSummary] | None = None
 
 
+class DirectFilterFields(BaseSchema):
+    id: int | list[int] | None = None
+    address_type: OrganizationAddressType | list[OrganizationAddressType] | None = None
+    country_id: int | list[int] | None = None
+    address_state_id: int | list[int] | None = None
+    city_id: int | list[int] | None = None
+    postal_code_id: int | list[int] | None = None
+    is_sez: bool | list[bool] | None = None
+
+
+class IndirectFilterFields(BaseSchema):
+    search_query: str | None = None
+
+
+class AllowedFilterFields(DirectFilterFields, IndirectFilterFields):
+    pass
+
+
 class ListOrganizationAddressesRequestDto(BaseListRequestDto):
     organization_persona_id: int
+    filters: AllowedFilterFields | None = None
 
 
 class ListOrganizationAddressesResponseDto(BaseListResponseDto):

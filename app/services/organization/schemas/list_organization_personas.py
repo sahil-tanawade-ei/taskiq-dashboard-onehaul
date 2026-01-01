@@ -27,7 +27,7 @@ class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     organization_id: int | list[int] | None = None
     tenant_entity_id: int | list[int] | None = None
-    persona_type: OrganizationPersonaType | list[OrganizationPersonaType] | None = None
+    persona_type: OrganizationPersonaType
     kyc_state: list[OrganizationKycState] | None = None
     activation_state: list[OrganizationActivationState] | None = None
     state: OrganizationPersonaState | list[OrganizationPersonaState] | None = None
@@ -47,9 +47,10 @@ class AllFilterFields(DirectFilterFields, IndirectFilterFields):
     pass
 
 
-class ListOrganizationsRequestDto(BaseListRequestDto):
-    filters: AllFilterFields | None = None
+class ListOrganizationPersonasRequestDto(BaseListRequestDto):
+    filters: AllFilterFields
 
 
-class ListOrganizationsResponseDto(BaseListResponseDto):
+class ListOrganizationPersonasResponseDto(BaseListResponseDto):
     data: list[OrganizationPersonaReadSummary] = []
+
