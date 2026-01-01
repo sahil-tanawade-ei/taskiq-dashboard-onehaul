@@ -369,14 +369,13 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         for route_service in routes_services:
             key = get_route_service_key(route_service)
 
-            selected_service_id = self.routes_service_mappings[key]
+            selected_service_id = self.routes_service_mappings.get(key)
 
             dto = {
                 "rate_card_id": self.rate_card_id,
                 "origin_location_id": route_service.get("from_location_id"),
                 "destination_location_id": route_service.get("to_location_id"),
                 "service_type": route_service.get("service_type"),
-                "is_point_service": True if route_service.get("service_type") in route_service else False,
                 "sequence": route_service.get("sequence"),
                 "applicability": route_service.get('applicability')
             }
