@@ -16,5 +16,7 @@ async def create_organization_user(request: Request, request_dto: CreateOrganiza
     db_session = request.state.db_session
 
     async with transaction(db_session):
-        command = CreateOrganizationUser(request_dto=request_dto, db_session=db_session)
+        command = CreateOrganizationUser(
+            request_dto=request_dto, db_session=db_session, request=request
+        )
         return await command.run()
