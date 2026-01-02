@@ -80,7 +80,6 @@ class ListRateCards(AsyncBaseCommand):
 
         response = await self._build_response(rate_cards)
 
-        total_count = len(response)
         page = self.request_dto.page
         page_limit = self.request_dto.page_limit
         total_pages = (total_count + page_limit - 1) // page_limit
@@ -159,6 +158,8 @@ class ListRateCards(AsyncBaseCommand):
         return response
 
     async def fetch_base_currency(self, response):
+        if not response or not response[0].services_data:
+            return None
         primary_service = response[0].services_data[0]
         all_services_total_amount_currency = primary_service.all_services_total_amount_currency
         total_amount_currency = primary_service.total_amount_currency
