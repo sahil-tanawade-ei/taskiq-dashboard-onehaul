@@ -82,23 +82,21 @@ class UpdateCheckoutSeaFclFreightMargin(AsyncBaseCommand):
         return await self.checkout_fcl_repo.execute_query(query)
 
     def _get_eligible_charges(self, primary_services):
-        primary_service_ids = self.request_dto.primary_service_ids
-
+        target_ids = set(self.request_dto.primary_service_ids or [])
         common_codes = {e.value for e in CommonChargeCodes}
-
+        include_common = self.request_dto.common_charges_included
         eligible_charges = []
 
         for service in primary_services:
-            if service.id not in primary_service_ids:
+            if target_ids and service.id not in target_ids:
                 continue
 
-            charge_groups = self._collect_charge_groups(service)
-
-            for group in charge_groups:
+            for group in self._collect_charge_groups(service):
                 for charge in group:
+                    is_common = charge.charge_code in common_codes
+                    if is_common and not include_common:
+                        continue
                     eligible_charges.append(charge)
-                    if self.request_dto.common_charges_included == False and charge.charge_code in common_codes:
-                        eligible_charges.remove(charge)
 
         return eligible_charges
 
