@@ -2,7 +2,7 @@ from sqlalchemy import ForeignKey, Boolean, String, Integer, and_
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutPortAndTerminalServiceState
+from app.constants.enums.checkout_enums import CheckoutPortAndTerminalServiceState, CheckoutServiceChargeState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
@@ -46,6 +46,7 @@ class CheckoutPortAndTerminalService(PrimaryDbBaseModel):
             foreign(CheckoutServiceCharge.service_id)
             == CheckoutPortAndTerminalService.id,
             CheckoutServiceCharge.service_type == ServiceType.PORT_AND_TERMINAL.value,
+            CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value,
         ),
         viewonly=True,
         uselist=True,

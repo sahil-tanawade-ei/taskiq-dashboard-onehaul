@@ -3,14 +3,15 @@ from typing import Type, TypeVar, Any, Iterable
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import selectinload, with_loader_criteria
 from pydantic import BaseModel
 
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import CheckoutSeaFclFreightState, CheckoutRouteServiceScope, \
-    CheckoutServiceChargeState, CheckoutType
+    CheckoutServiceChargeState, CheckoutType, CheckoutPortAndTerminalServiceState, CheckoutDocumentAndAdminServiceState, \
+    CheckoutHaulageFclFreightServiceState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.models.checkout import Checkout
 from app.services.checkouts.models.checkout_document_and_admin_service import CheckoutDocumentAndAdminService
@@ -50,8 +51,6 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
         self.checkout_fcl_repo = CheckoutSeaFclFreightServiceRepository(db_session=db_session)
 
     async def execute(self) -> GetSeaFclFreightCheckoutResponse | None:
-        from sqlalchemy.orm import with_loader_criteria
-
         query = (
             select(CheckoutSeaFclFreightService)
             .where(
@@ -59,52 +58,27 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 CheckoutSeaFclFreightService.state == CheckoutSeaFclFreightState.ACTIVE.value,
             )
             .options(
-                with_loader_criteria(
-                    CheckoutServiceCharge,
-                    CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value,
-                    include_aliases=True,
-                ),
-
-                with_loader_criteria(
-                    CheckoutHaulageFclFreightService,
-                    CheckoutHaulageFclFreightService.state == CheckoutServiceChargeState.ACTIVE.value,
-                    include_aliases=True,
-                ),
-                with_loader_criteria(
-                    CheckoutDocumentAndAdminService,
-                    CheckoutDocumentAndAdminService.state == CheckoutServiceChargeState.ACTIVE.value,
-                    include_aliases=True,
-                ),
-                with_loader_criteria(
-                    CheckoutPortAndTerminalService,
-                    CheckoutPortAndTerminalService.state == CheckoutServiceChargeState.ACTIVE.value,
-                    include_aliases=True,
-                ),
-
                 selectinload(CheckoutSeaFclFreightService.origin_location),
                 selectinload(CheckoutSeaFclFreightService.destination_location),
                 selectinload(CheckoutSeaFclFreightService.operator),
                 selectinload(CheckoutSeaFclFreightService.commodity),
-
-                selectinload(CheckoutSeaFclFreightService.charges)
-                .selectinload(CheckoutServiceCharge.charge_detail),
-
-                selectinload(CheckoutSeaFclFreightService.haulage_fcl_freight_services)
-                .selectinload(CheckoutHaulageFclFreightService.charges)
-                .selectinload(CheckoutServiceCharge.charge_detail),
-
-                selectinload(CheckoutSeaFclFreightService.document_and_admin_services)
-                .selectinload(CheckoutDocumentAndAdminService.charges)
-                .selectinload(CheckoutServiceCharge.charge_detail),
-
-                selectinload(CheckoutSeaFclFreightService.port_and_terminal_services)
-                .selectinload(CheckoutPortAndTerminalService.charges)
-                .selectinload(CheckoutServiceCharge.charge_detail),
-
+                selectinload(
+                    CheckoutSeaFclFreightService.charges
+                ).selectinload(CheckoutServiceCharge.charge_detail),
+                *[
+                    selectinload(getattr(CheckoutSeaFclFreightService, attr))
+                    .selectinload(model.charges)
+                    .selectinload(CheckoutServiceCharge.charge_detail)
+                    for attr, model in [
+                        ("haulage_fcl_freight_services", CheckoutHaulageFclFreightService),
+                        ("document_and_admin_services", CheckoutDocumentAndAdminService),
+                        ("port_and_terminal_services", CheckoutPortAndTerminalService),
+                    ]
+                ],
                 selectinload(CheckoutSeaFclFreightService.checkout).options(
                     selectinload(Checkout.routes),
                     selectinload(Checkout.sea_fcl_freight_checkouts)
-                    .selectinload(SeaFclFreightCheckout.container_commodity_mappings),
+                    .selectinload(SeaFclFreightCheckout.container_commodity_mappings)
                 ),
             )
         )
