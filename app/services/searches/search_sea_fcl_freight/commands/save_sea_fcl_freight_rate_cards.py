@@ -365,7 +365,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             (plan for plan in self.request_dto.search_routes_plans.routes_plans if plan["priority"] == 1),
             None
         )
-        services_mappings = build_routes_and_point_services(priority_1_plan)
+        services_mappings = build_routes_and_point_services(priority_1_plan,  self.request_dto.search_routes_plans.applied_routes_plans)
         routes_services = services_mappings['routes']
 
         point_sequence_mappings = {

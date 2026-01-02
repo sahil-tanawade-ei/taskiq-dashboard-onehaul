@@ -35,10 +35,10 @@ def _service_rates_name_key(service_type, service) -> str | None:
     return service_rates_name_key
 
 
-def build_routes_and_point_services(data: dict) -> dict:
+def build_routes_and_point_services(data: dict, applied_routes_plans: dict) -> dict:
     points = data["route"]
     priority = data["priority"]
-
+    applied_points = [p["point"] for p in applied_routes_plans.get("route", [])]
     routes = []
     point_services = []
 
@@ -52,6 +52,7 @@ def build_routes_and_point_services(data: dict) -> dict:
     # -------------------------
     # Route-level services
     # -------------------------
+
     for i in range(len(points) - 1):
         from_p = points[i]
         to_p = points[i + 1]
@@ -142,6 +143,7 @@ def set_routes_response(routes, location_id_mappings):
     response = []
 
     paths = [route for route in routes if route.is_point_service == False]
+    paths = sorted(paths, key=lambda r: r.sequence)
 
     point_service_routes = [route for route in routes if route.is_point_service is True]
 
