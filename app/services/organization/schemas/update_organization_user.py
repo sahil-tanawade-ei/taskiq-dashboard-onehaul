@@ -7,16 +7,14 @@ from app.services.users.schemas.user_schema import UserReadSummary
 
 class UpdateOrganizationUserRequest(BaseSchema):
     organization_user_id: int
-    # User fields
-    name: str | None = None
-    email: EmailStr | None = None
+    name: str
+    email: EmailStr
     alternate_email: EmailStr | None = None
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
     alternate_mobile_number: str | None = None
     alternate_mobile_country_code: str | None = None
-    # OrganizationUser fields
-    work_scope: WorkScope | None = None
+    work_scope: WorkScope
     tags: list[str] | None = None
 
 
