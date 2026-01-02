@@ -21,7 +21,7 @@ class CheckoutRepository(BaseRepository):
 
     async def update_checkout(self, instance, update_dto: CheckoutUpdate) -> CheckoutRead:
         try:
-            for field, value in update_dto.to_dict(exclude_unset=True).items():
+            for field, value in update_dto.to_dict(mode='python', exclude_unset=True).items():
                 setattr(instance, field, value)
             checkout = await self.add_and_flush(instance)
             return CheckoutRead.model_validate(checkout)

@@ -1,8 +1,11 @@
+from sqlalchemy import update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.checkout_enums import CheckoutSeaFclFreightServiceCommodityState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
+from app.services.checkouts.models.checkout import Checkout
 from app.services.checkouts.models.checkout_sea_fcl_freight_service_commodity import \
     CheckoutSeaFclFreightServiceCommodity
 from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import \
@@ -23,4 +26,21 @@ class CheckoutSeaFclFreightServiceCommodityRepository(BaseRepository):
 
             return CheckoutSeaFclFreightServiceCommodityRead.model_validate(commodity_mapping)
         except SQLAlchemyError as e:
-            raise AppValidationError(details={"error": str(e)}) from e
+            raise AppValidationError(details={"error": "Database integrity error during creation."}) from e
+
+    async def deactivate_all_checkout_commodities(self, checkout_instance: Checkout) -> None:
+        try:
+            query = (
+                update(CheckoutSeaFclFreightServiceCommodity)
+                .where(
+                    CheckoutSeaFclFreightServiceCommodity.checkout_id == checkout_instance.id,
+                    CheckoutSeaFclFreightServiceCommodity.state == CheckoutSeaFclFreightServiceCommodityState.ACTIVE.value,
+                )
+                .values(state=CheckoutSeaFclFreightServiceCommodityState.INACTIVE.value)
+            )
+
+            await self.db_session.execute(query)
+            await self.db_session.flush()
+
+        except SQLAlchemyError as e:
+            raise AppValidationError(details={"error": f"Failed to deactivate commodities: {str(e)}"}) from e

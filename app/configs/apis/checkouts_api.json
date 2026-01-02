@@ -78,5 +78,15 @@
         "allowed": true
       }
     }
+  },
+  "book_checkout": {
+    "method": "POST",
+    "description": "Book a Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
