@@ -1,39 +1,42 @@
 import asyncio
-from typing import Type, TypeVar, Any, Iterable
 from collections import defaultdict
+from collections.abc import Iterable
+from typing import Any, TypeVar
 
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
-from pydantic import BaseModel
-
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import (
-    CheckoutSeaFclFreightState, CheckoutRouteServiceScope,
-    CheckoutType
+    CheckoutRouteServiceScope,
+    CheckoutSeaFclFreightState,
+    CheckoutType,
 )
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.models.checkout import Checkout
-from app.services.checkouts.models.checkout_document_and_admin_service import CheckoutDocumentAndAdminService
-from app.services.checkouts.models.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightService
-from app.services.checkouts.models.checkout_port_and_terminal_service import CheckoutPortAndTerminalService
+from app.services.checkouts.models.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminService,
+)
+from app.services.checkouts.models.checkout_haulage_fcl_freight_service import (
+    CheckoutHaulageFclFreightService,
+)
+from app.services.checkouts.models.checkout_port_and_terminal_service import (
+    CheckoutPortAndTerminalService,
+)
 from app.services.checkouts.models.checkout_route import CheckoutRoute
-from app.services.checkouts.models.checkout_sea_fcl_freight_service import CheckoutSeaFclFreightService
+from app.services.checkouts.models.checkout_sea_fcl_freight_service import (
+    CheckoutSeaFclFreightService,
+)
 from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
 from app.services.checkouts.models.sea_fcl_freight_checkout import SeaFclFreightCheckout
 from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_repository import (
     CheckoutSeaFclFreightServiceRepository,
 )
-from app.services.checkouts.schemas.checkout_sea_fcl_freight_service import CheckoutSeaFclFreightServiceWithChargesRead
-from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import (
-    CheckoutSeaFclFreightServiceCommodityRead
-)
-from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
-    GetSeaFclFreightCheckoutRequest,
-    GetSeaFclFreightCheckoutResponse,
-    ResponseContainer, ResponseCheckoutRouteDetails,
+from app.services.checkouts.schemas.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminServiceWithChargesRead,
 )
 from app.services.checkouts.schemas.checkout_haulage_fcl_freight_service import (
     CheckoutHaulageFclFreightServiceWithChargesRead,
@@ -41,11 +44,20 @@ from app.services.checkouts.schemas.checkout_haulage_fcl_freight_service import 
 from app.services.checkouts.schemas.checkout_port_and_terminal_service import (
     CheckoutPortAndTerminalServiceWithChargesRead,
 )
-from app.services.checkouts.schemas.checkout_document_and_admin_service import (
-    CheckoutDocumentAndAdminServiceWithChargesRead,
+from app.services.checkouts.schemas.checkout_sea_fcl_freight_service import (
+    CheckoutSeaFclFreightServiceWithChargesRead,
+)
+from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import (
+    CheckoutSeaFclFreightServiceCommodityRead,
 )
 from app.services.checkouts.schemas.checkout_service_charge import (
     CheckoutServiceChargeReadWithChargeDetail,
+)
+from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
+    GetSeaFclFreightCheckoutRequest,
+    GetSeaFclFreightCheckoutResponse,
+    ResponseCheckoutRouteDetails,
+    ResponseContainer,
 )
 
 T = TypeVar("T", bound=BaseModel)
@@ -179,7 +191,7 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
         charge.per_unit_price_in_checkout_currency = getattr(charge_dto, 'per_unit_price_in_checkout_currency', None)
 
     @staticmethod
-    async def _build_service_models(data: Iterable[Any], model_cls: Type[T]) -> list[T]:
+    async def _build_service_models(data: Iterable[Any], model_cls: type[T]) -> list[T]:
         return [model_cls.model_validate(s) for s in data]
 
     @staticmethod
