@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from pydantic import EmailStr, computed_field
+from uuid import UUID
 
 from app.constants.enums.global_enums import Platform
 from app.constants.enums.user_session_enums import UserSessionAuthMode
@@ -66,4 +67,4 @@ class UserReadSummary(BaseSchema):
     alternate_mobile_country_code: str | None = None
     work_scope: str | None = None
     tags: list[str] | None = None
-    reference_id: str | None = None
+    reference_id: str | UUID | None = None
