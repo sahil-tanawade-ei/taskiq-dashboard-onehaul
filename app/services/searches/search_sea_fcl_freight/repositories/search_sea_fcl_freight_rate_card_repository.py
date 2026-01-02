@@ -75,3 +75,4 @@ class SearchSeaFclFreightRateCardRepository(BaseRepository):
             raise AppDatabaseError(f"Database error occurred while deactivating rate cards: {e!s}") from e
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during rate card deactivation: {e!s}") from e
+

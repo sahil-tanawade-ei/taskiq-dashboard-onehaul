@@ -46,7 +46,7 @@ class FetchSearchSeaFclFreightRates(AsyncBaseCommand):
 
         for plan in sub_plans:
             location_data = route_to_raw_locations(plan['route'])
-
+            breakpoint()
             dto.plan = location_data
 
             rates_data = await SearchSeaFclFreightRates(dto=dto, db_session=self.db_session).run()
