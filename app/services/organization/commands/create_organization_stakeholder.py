@@ -46,5 +46,5 @@ class CreateOrganizationStakeholder(AsyncBaseCommand):
             role_function=ResourceFunction.SALES.value
         )
         get_reporting_manager_ids_command = GetTenantUserReportingManagerIds(request_dto=get_reporting_manager_ids_dto, db_session=self.db_session)
-        reporting_manager_ids = await get_reporting_manager_ids_command.execute()
-        return reporting_manager_ids
+        response = await get_reporting_manager_ids_command.execute()
+        return response.reporting_manager_ids
