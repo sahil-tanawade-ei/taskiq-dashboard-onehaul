@@ -77,6 +77,10 @@ class Checkout(PrimaryDbBaseModel):
     commodity = relationship("TenantCommodity", lazy="selectin")
     charges = relationship("CheckoutServiceCharge", back_populates="checkout", lazy="selectin")
     routes = relationship("CheckoutRoute", back_populates="checkout", lazy="selectin")
+    sea_fcl_freight_commodities = relationship(
+        "CheckoutSeaFclFreightServiceCommodity", back_populates="checkout",
+        lazy="selectin"
+    )
 
     # =============================== Validations =============================== #
 
