@@ -6,16 +6,21 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.extensions.base_schema import BaseSchema
-from app.services.checkouts.schemas.checkout_document_and_admin_service import CheckoutDocumentAndAdminServiceRead, \
-    CheckoutDocumentAndAdminServiceWithChargesRead
-from app.services.checkouts.schemas.checkout_haulage_fcl_freight_service import \
-    CheckoutHaulageFclFreightServiceWithChargesRead
-from app.services.checkouts.schemas.checkout_port_and_terminal_service import CheckoutPortAndTerminalServiceRead, \
-    CheckoutPortAndTerminalServiceWithChargesRead
-from app.services.checkouts.schemas.checkout_sea_fcl_freight_service import CheckoutSeaFclFreightServiceWithChargesRead
-from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import \
-    CheckoutSeaFclFreightServiceCommodityRead
-from app.services.checkouts.schemas.sea_fcl_freight_checkout import SeaFclFreightCheckoutRead
+from app.services.checkouts.schemas.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminServiceWithChargesRead,
+)
+from app.services.checkouts.schemas.checkout_haulage_fcl_freight_service import (
+    CheckoutHaulageFclFreightServiceWithChargesRead,
+)
+from app.services.checkouts.schemas.checkout_port_and_terminal_service import (
+    CheckoutPortAndTerminalServiceWithChargesRead,
+)
+from app.services.checkouts.schemas.checkout_sea_fcl_freight_service import (
+    CheckoutSeaFclFreightServiceWithChargesRead,
+)
+from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import (
+    CheckoutSeaFclFreightServiceCommodityRead,
+)
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary
 from app.services.locations.schemas.tenant_location import TenantLocationReadSummary
 from app.services.operators.schemas.tenant_operator import TenantOperatorReadSummary

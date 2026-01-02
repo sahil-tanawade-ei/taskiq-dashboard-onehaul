@@ -1,12 +1,15 @@
-from attr.filters import exclude
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.checkouts.models.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightService
-from app.services.checkouts.schemas.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightServiceCreate, \
-    CheckoutHaulageFclFreightServiceRead
+from app.services.checkouts.models.checkout_haulage_fcl_freight_service import (
+    CheckoutHaulageFclFreightService,
+)
+from app.services.checkouts.schemas.checkout_haulage_fcl_freight_service import (
+    CheckoutHaulageFclFreightServiceCreate,
+    CheckoutHaulageFclFreightServiceRead,
+)
 
 
 class CheckoutHaulageFclFreightServiceRepository(BaseRepository):

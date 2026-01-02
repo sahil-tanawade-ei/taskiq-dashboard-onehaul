@@ -4,9 +4,14 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.checkouts.commands.share_sea_fcl_freight_checkout import (
+    ShareSeaFclFreightCheckout,
+)
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
-from app.services.checkouts.schemas.share_checkout import ShareCheckoutRequest, ShareCheckoutResponse
-from app.services.checkouts.commands.share_sea_fcl_freight_checkout import ShareSeaFclFreightCheckout
+from app.services.checkouts.schemas.share_checkout import (
+    ShareCheckoutRequest,
+    ShareCheckoutResponse,
+)
 
 
 class ShareCheckout(AsyncBaseCommand):

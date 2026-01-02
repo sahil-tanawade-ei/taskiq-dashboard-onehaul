@@ -1,8 +1,10 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.checkouts.schemas.update_checkout_margin import UpdateCheckoutMarginRequest, \
-    UpdateCheckoutMarginResponse
+from app.services.checkouts.schemas.update_checkout_margin import (
+    UpdateCheckoutMarginRequest,
+    UpdateCheckoutMarginResponse,
+)
 
 
 class UpdateCheckoutMargin(AsyncBaseCommand):

@@ -3,7 +3,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
-from app.services.checkouts.schemas.update_checkout import UpdateCheckoutRequest, UpdateCheckoutResponse
+from app.services.checkouts.schemas.update_checkout import (
+    UpdateCheckoutRequest,
+    UpdateCheckoutResponse,
+)
 
 
 class UpdateCheckout(AsyncBaseCommand):

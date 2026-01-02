@@ -1,6 +1,6 @@
 import datetime
 
-from sqlalchemy import Integer, ForeignKey, Date, String
+from sqlalchemy import Date, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.checkout_enums import SeaFclFreightCheckoutState

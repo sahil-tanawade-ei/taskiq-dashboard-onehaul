@@ -1,8 +1,11 @@
-from sqlalchemy import ForeignKey, Boolean, String, Integer, and_
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
+from sqlalchemy import Boolean, ForeignKey, Integer, String, and_
+from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutPortAndTerminalServiceState, CheckoutServiceChargeState
+from app.constants.enums.checkout_enums import (
+    CheckoutPortAndTerminalServiceState,
+    CheckoutServiceChargeState,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge

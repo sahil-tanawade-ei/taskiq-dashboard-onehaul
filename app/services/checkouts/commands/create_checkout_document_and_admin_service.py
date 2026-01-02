@@ -2,13 +2,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.extensions.base_repository import BaseRepository
-from app.services.checkouts.commands.create_checkout_service_charge import CreateCheckoutServiceCharge
-from app.services.checkouts.repositories.checkout_document_and_admin_service_repository import \
-    CheckoutDocumentAndAdminServiceRepository
-from app.services.checkouts.schemas.checkout_document_and_admin_service import CheckoutDocumentAndAdminServiceCreate
-from app.services.checkouts.schemas.create_checkout_document_and_admin_service import \
-    CreateCheckoutDocumentAndAdminServiceRequest, CreateCheckoutDocumentAndAdminServiceResponse
+from app.services.checkouts.commands.create_checkout_service_charge import (
+    CreateCheckoutServiceCharge,
+)
+from app.services.checkouts.repositories.checkout_document_and_admin_service_repository import (
+    CheckoutDocumentAndAdminServiceRepository,
+)
+from app.services.checkouts.schemas.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminServiceCreate,
+)
+from app.services.checkouts.schemas.create_checkout_document_and_admin_service import (
+    CreateCheckoutDocumentAndAdminServiceRequest,
+    CreateCheckoutDocumentAndAdminServiceResponse,
+)
 
 
 class CreateCheckoutDocumentAndAdminService(AsyncBaseCommand):

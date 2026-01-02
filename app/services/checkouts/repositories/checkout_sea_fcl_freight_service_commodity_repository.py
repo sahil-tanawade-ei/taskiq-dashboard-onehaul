@@ -6,10 +6,13 @@ from app.constants.enums.checkout_enums import CheckoutSeaFclFreightServiceCommo
 from app.core.error_handler import AppValidationError
 from app.extensions.base_repository import BaseRepository
 from app.services.checkouts.models.checkout import Checkout
-from app.services.checkouts.models.checkout_sea_fcl_freight_service_commodity import \
-    CheckoutSeaFclFreightServiceCommodity
-from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import \
-    CheckoutSeaFclFreightServiceCommodityCreate, CheckoutSeaFclFreightServiceCommodityRead
+from app.services.checkouts.models.checkout_sea_fcl_freight_service_commodity import (
+    CheckoutSeaFclFreightServiceCommodity,
+)
+from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import (
+    CheckoutSeaFclFreightServiceCommodityCreate,
+    CheckoutSeaFclFreightServiceCommodityRead,
+)
 
 
 class CheckoutSeaFclFreightServiceCommodityRepository(BaseRepository):
@@ -43,4 +46,4 @@ class CheckoutSeaFclFreightServiceCommodityRepository(BaseRepository):
             await self.db_session.flush()
 
         except SQLAlchemyError as e:
-            raise AppValidationError(details={"error": f"Failed to deactivate commodities: {str(e)}"}) from e
+            raise AppValidationError(details={"error": f"Failed to deactivate commodities: {e!s}"}) from e

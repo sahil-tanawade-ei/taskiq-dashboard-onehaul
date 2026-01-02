@@ -3,7 +3,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.repositories.checkout_route_repository import CheckoutRouteRepository
 from app.services.checkouts.schemas.checkout_route import CheckoutRouteCreate
-from app.services.checkouts.schemas.create_checkout_route import CreateCheckoutRouteRequest, CreateCheckoutRouteResponse
+from app.services.checkouts.schemas.create_checkout_route import (
+    CreateCheckoutRouteRequest,
+    CreateCheckoutRouteResponse,
+)
 
 
 class CreateCheckoutRoute(AsyncBaseCommand):

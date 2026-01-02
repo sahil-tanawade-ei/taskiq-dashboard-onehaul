@@ -5,22 +5,24 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.checkouts.models.checkout import Checkout
-from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
 from app.services.checkouts.commands.get_sea_fcl_freight_checkout import (
     GetSeaFclFreightCheckout,
 )
+from app.services.checkouts.models.checkout import Checkout
+from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
 from app.services.checkouts.schemas.checkout import CheckoutReadWithOrganization
 from app.services.checkouts.schemas.get_checkout import (
-    GetCheckoutResponse, GetCheckoutRequest,
+    GetCheckoutRequest,
+    GetCheckoutResponse,
 )
 from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
-    GetSeaFclFreightCheckoutRequest
+    GetSeaFclFreightCheckoutRequest,
 )
 from app.services.organization.models.organization_user import OrganizationUser
 from app.services.organization.schemas.organization_user import OrganizationUserWithUserRead
-from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import \
-    SearchSeaFclFreightRateCardRepository
+from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import (
+    SearchSeaFclFreightRateCardRepository,
+)
 
 
 class GetCheckout(AsyncBaseCommand):
