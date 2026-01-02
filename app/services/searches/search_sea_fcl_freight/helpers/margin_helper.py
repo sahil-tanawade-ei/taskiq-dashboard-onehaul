@@ -1,20 +1,25 @@
+from novu_py.utils import get_headers
 from sqlalchemy.ext.asyncio import AsyncSession
 from random import randint
 
 from app.constants.enums.margin_enums import ValueExpression, PercentageBase, ApplicableServices, DistributionMethod, \
     MarginType
 from app.constants.enums.onefx_enums import TenantOnefxExchangeRateSourceTypes
+from app.core.request_context import get_context_headers
+from app.services.margins.commands.fetch_apply_margins import FetchApplyMargins
+from app.services.margins.schemas.fetch_apply_margin import FetchApplyMarginRequest
 from app.services.searches.search_sea_fcl_freight.helpers.exchange_rates_helper import ExchangeRatesHelper
 from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import \
     ServiceChargesMappings
 
 
 class MarginHelper:
-    def __init__(self, db_session: AsyncSession, base_currency: str):
+    def __init__(self, db_session: AsyncSession, base_currency: str, procuring_entity_id: int):
         self.db_session = db_session
         self.margin_attr_key = None
         self.margin_attr_currency_key = None
         self.base_currency = base_currency
+        self.procuring_entity_id = procuring_entity_id
         self.exchange_rate_helper = ExchangeRatesHelper(db_session=db_session, base_currency=base_currency)
 
     async def apply_margin(self, margin_type: MarginType, service_charges_mappings: list[ServiceChargesMappings],
@@ -22,256 +27,10 @@ class MarginHelper:
         self.margin_attr_key = f"{margin_type.value}_margin"
         self.margin_attr_currency_key = f"{margin_type.value}_margin_currency"
 
-        margin_configs = [
-            {
-                "margin_value_expressions": "percentage",
-                "percentage_base": "primary_service_total",
-                "applicable_service": "primary_service",
-                "distribution": "equal",
-                "slabs": [
-                    {
-                        "margin_type": "absolute_value",
-                        "margin_value": 100,
-                        "margin_min_value": 50,
-                        "margin_max_value": 150,
-                        "margin_currency": "PKR"
-                    }
-                ]
-            },
-            {
-                "margin_value_expressions": "percentage",
-                "percentage_base": "primary_service_total",
-                "applicable_service": "primary_service",
-                "distribution": "weighted",
-                "slabs": [
-                    {
-                        "margin_type": "percentage",
-                        "margin_value": 101,
-                        "margin_min_value": 52,
-                        "margin_max_value": 154,
-                        "margin_currency": "INR"
+        margin_dto = FetchApplyMarginRequest(margin_type=margin_type, entity_id=self.procuring_entity_id)
 
-                    }
-                ]
-            },
-            {
-                "margin_value_expressions": "percentage",
-                "percentage_base": "primary_service_total",
-                "applicable_service": "all_services",
-                "distribution": "equal",
-                "slabs": [
-                    {
-                        "margin_type": "percentage",
-                        "margin_value": 104,
-                        "margin_min_value": 54,
-                        "margin_max_value": 154,
-                        "margin_currency": "USD"
-                    }
-                ]
-            },
-            {
-                "margin_value_expressions": "percentage",
-                "percentage_base": "primary_service_total",
-                "applicable_service": "all_services",
-                "distribution": "weighted",
-                "slabs": [
-                    {
-                        "margin_type": "percentage",
-                        "margin_value": 104,
-                        "margin_min_value": 54,
-                        "margin_max_value": 154,
-                        "margin_currency": "EUR"
-                    }
-                ]
-            },
+        margins = await  FetchApplyMargins(request_dto=margin_dto, db_session=self.db_session).run()
 
-            {
-                "margin_value_expressions": "percentage",
-                "percentage_base": "primary_service_unit",
-                "applicable_service": "primary_service",
-                "distribution": "equal",
-                "slabs": [
-                    {
-                        "margin_type": "percentage",
-                        "margin_value": 84,
-                        "margin_min_value": 44,
-                        "margin_max_value": 124,
-                        "margin_currency": "USD"
-                    }
-                ]
-            },
-            {
-                "margin_value_expressions": "percentage",
-                "percentage_base": "primary_service_unit",
-                "applicable_service": "primary_service",
-                "distribution": "weighted",
-                "slabs": [
-                    {
-                        "margin_type": "percentage",
-                        "margin_value": 84,
-                        "margin_min_value": 44,
-                        "margin_max_value": 124,
-                        "margin_currency": "USD"
-                    }
-                ]
-            },
-            {
-                "margin_value_expressions": "percentage",
-                "percentage_base": "primary_service_unit",
-                "applicable_service": "all_services",
-                "distribution": "equal",
-                "slabs": [
-                    {
-                        "margin_type": "percentage",
-                        "margin_value": 84,
-                        "margin_min_value": 44,
-                        "margin_max_value": 124,
-                        "margin_currency": "USD"
-                    }
-                ]
-            },
-            {
-                "margin_value_expressions": "percentage",
-                "percentage_base": "primary_service_unit",
-                "applicable_service": "all_services",
-                "distribution": "weighted",
-                "slabs": [
-                    {
-                        "margin_type": "percentage",
-                        "margin_value": 84,
-                        "margin_min_value": 44,
-                        "margin_max_value": 124,
-                        "margin_currency": "USD"
-                    }
-                ]
-            },
-
-            {
-                "margin_value_expressions": "percentage",
-                "percentage_base": "shipment_total",
-                "applicable_service": "primary_service",
-                "distribution": "equal",
-                "slabs": [
-                    {
-                        "margin_type": "percentage",
-                        "margin_value": 64,
-                        "margin_min_value": 34,
-                        "margin_max_value": 104,
-                        "margin_currency": "USD"
-                    }
-                ]
-            },
-            {
-                "margin_value_expressions": "percentage",
-                "percentage_base": "shipment_total",
-                "applicable_service": "primary_service",
-                "distribution": "weighted",
-                "slabs": [
-                    {
-                        "margin_type": "percentage",
-                        "margin_value": 64,
-                        "margin_min_value": 34,
-                        "margin_max_value": 104,
-                        "margin_currency": "USD"
-                    }
-                ]
-            },
-            {
-                "margin_value_expressions": "percentage",
-                "percentage_base": "shipment_total",
-                "applicable_service": "all_services",
-                "distribution": "equal",
-                "slabs": [
-                    {
-                        "margin_type": "percentage",
-                        "margin_value": 64,
-                        "margin_min_value": 34,
-                        "margin_max_value": 104,
-                        "margin_currency": "USD"
-                    }
-                ]
-            },
-            {
-                "margin_value_expressions": "percentage",
-                "percentage_base": "shipment_total",
-                "applicable_service": "all_services",
-                "distribution": "weighted",
-                "slabs": [
-                    {
-                        "margin_type": "percentage",
-                        "margin_value": 64,
-                        "margin_min_value": 34,
-                        "margin_max_value": 104,
-                        "margin_currency": "USD"
-                    }
-                ]
-            },
-
-            {
-                "margin_value_expressions": "absolute_value",
-                "percentage_base": "primary_service_total",
-                "applicable_service": "primary_service",
-                "distribution": "equal",
-                "slabs": [
-                    {
-                        "margin_type": "absolute_value",
-                        "margin_value": 504,
-                        "margin_min_value": 304,
-                        "margin_max_value": 704,
-                        "margin_currency": "USD"
-                    }
-                ]
-            },
-            {
-                "margin_value_expressions": "absolute_value",
-                "percentage_base": "primary_service_total",
-                "applicable_service": "primary_service",
-                "distribution": "weighted",
-                "slabs": [
-                    {
-                        "margin_type": "absolute_value",
-                        "margin_value": 504,
-                        "margin_min_value": 304,
-                        "margin_max_value": 704,
-                        "margin_currency": "USD"
-                    }
-                ]
-            },
-            {
-                "margin_value_expressions": "absolute_value",
-                "percentage_base": "primary_service_total",
-                "applicable_service": "all_services",
-                "distribution": "equal",
-                "slabs": [
-                    {
-                        "margin_type": "absolute_value",
-                        "margin_value": 50,
-                        "margin_min_value": 30,
-                        "margin_max_value": 70,
-                        "margin_currency": "USD"
-                    }
-                ]
-            },
-            {
-                "margin_value_expressions": "absolute_value",
-                "percentage_base": "primary_service_total",
-                "applicable_service": "all_services",
-                "distribution": "weighted",
-                "slabs": [
-                    {
-                        "margin_type": "absolute_value",
-                        "margin_value": 50,
-                        "margin_min_value": 30,
-                        "margin_max_value": 70,
-                        "margin_currency": "USD"
-                    }
-                ]
-            }
-        ]
-
-        random_num = randint(0, 12)
-        margin_config = margin_configs[random_num]
-        print(f"Applying_Margin_Config: {margin_config}")
         primary_service_total_amount = 0
         primary_service_line_items_count = 0
         all_services_total_amount = 0
@@ -286,23 +45,26 @@ class MarginHelper:
                     primary_service_line_items_count += 1
                     primary_service_total_amount += charge.base_price
 
-        margin_amount = await self.get_margin_amount(primary_service_total_amount, all_services_total_amount,
-                                                     margin_config,
-                                                     margin_config['slabs'][0], exchange_rates
-                                                     )
-
-        stats = {
+        amount_calculation_data = {
             "primary_service_total_amount": primary_service_total_amount,
             "primary_service_line_items_count": primary_service_line_items_count,
             "all_services_total_amount": all_services_total_amount,
             "all_services_line_items_count": all_services_line_items_count
         }
 
-        self.distribute_margin_amount(margin_amount, service_charges_mappings, margin_config,
-                                      margin_config['slabs'][0],
-                                      stats)
+        margin_config = self.get_applicable_margin(amount_calculation_data, margins)
+        slab = margin_config.get('slab')
 
-    async def get_margin_amount(self, primary_service_total_amount, all_services_total_amount, margin_config, slab,
+        margin_amount = await self.get_margin_amount(amount_calculation_data,
+                                                     margin_config,
+                                                     slab, exchange_rates
+                                                     )
+
+        self.distribute_margin_amount(margin_amount, service_charges_mappings, margin_config,
+                                      slab,
+                                      amount_calculation_data)
+
+    async def get_margin_amount(self, amount_calculation_data, margin_config, slab,
                                 exchange_rates):
         margin_value_expressions = margin_config['margin_value_expressions']
 
@@ -310,11 +72,11 @@ class MarginHelper:
         base_amount_applicability = margin_config['percentage_base']
 
         if base_amount_applicability == PercentageBase.PRIMARY_SERVICE_TOTAL.value:
-            base_amount = primary_service_total_amount
+            base_amount = amount_calculation_data.get('primary_service_total_amount')
         elif base_amount_applicability == PercentageBase.SHIPMENT_TOTAL.value:
-            base_amount = all_services_total_amount
+            base_amount = amount_calculation_data.get('all_services_total_amount')
         else:
-            base_amount = all_services_total_amount
+            base_amount = amount_calculation_data.get('all_services_total_amount')
 
         currency = slab.get('margin_currency')
         margin_value = slab['margin_value']
@@ -370,3 +132,14 @@ class MarginHelper:
                     unit_margin_amount = (charge.base_price / total_amount) * margin_amount
                 setattr(charge, self.margin_attr_key, unit_margin_amount)
                 setattr(charge, self.margin_attr_currency_key, slab.get('margin_currency'))
+
+    def get_applicable_margin(self, amount_calculation_data, margins) -> dict:
+        margin_attribute = margins.margin_attributes[0]
+        margin_attribute_value = margin_attribute.margin_attribute_value
+        return {
+            "margin_value_expressions": margin_attribute_value.value_expression,
+            "percentage_base": margin_attribute_value.percentage_base,
+            "applicable_service": margin_attribute_value.applicable_services,
+            "distribution": margin_attribute_value.distribution_method,
+            "slab": margin_attribute.margin_slabs[0].to_dict()
+        }
