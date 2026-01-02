@@ -7,6 +7,7 @@ from app.constants.enums.margin_enums import (
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
+from typing import Optional
 
 
 class BaseMarginSlab(BaseSchema):
@@ -18,8 +19,8 @@ class BaseMarginSlab(BaseSchema):
     margin_value: float
     margin_min_value: float | None = None
     margin_max_value: float | None = None
-    margin_currency: str
-    margin_currency_id: int
+    margin_currency: str | None = None
+    margin_currency_id: int | None = None
     state: MarginSlabState = MarginSlabState.ACTIVE
     slab_level: int
     slab_currency: str | None = None
@@ -33,8 +34,8 @@ class BaseMarginSlabRequest(BaseSchema):
     margin_value: float
     margin_min_value: float | None = None
     margin_max_value: float | None = None
-    margin_currency: str
-    margin_currency_id: int
+    margin_currency: str | None = None
+    margin_currency_id: int | None = None
     slab_level: int
 
 
@@ -71,7 +72,7 @@ class MarginSlabRead(BaseSchema):
     margin_value: float | None = None
     margin_min_value: float | None = None
     margin_max_value: float | None = None
-    margin_currency: str
-    margin_currency_id: int
+    margin_currency: str | None = None
+    margin_currency_id: int | None = None
     margin_currency_detail: CurrencyDetails | None = None
     slab_level: int | None = None

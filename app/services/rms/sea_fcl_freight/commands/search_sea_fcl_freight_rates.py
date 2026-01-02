@@ -91,6 +91,8 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
         response = []
         for result in results:
             rates_read_dto = SearchSeaFclFreightRatesResponse.model_validate(result)
+            rates_read_dto.owning_entity_id = result.rate_detail.owning_entity_id
+            rates_read_dto.procuring_entity_id = result.rate_detail.procuring_entity_id
             rates_read_dto.version_data = SeaFclFreightRateVersionRead.model_validate(
                 result.current_rate_version
             )
