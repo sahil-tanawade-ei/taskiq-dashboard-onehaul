@@ -12,7 +12,7 @@ class OrganizationDocumentReadSummary(BaseSchema):
     document_type: str
     document_url: str
     verification_state: str
-    document_category: str
+    document_category: str | None = None
     state: str
     created_at: datetime
     updated_at: datetime

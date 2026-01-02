@@ -21,8 +21,8 @@ class OrganizationUserPersonaTagRepository(BaseRepository):
         self, create_dto: OrganizationUserPersonaTagCreate
     ) -> OrganizationUserPersonaTagRead:
         try:
-            # Normalize tag for matching (strip and lowercase)
-            normalized_tag = create_dto.tag.strip().lower()
+            # Normalize tag for matching (lowercase and strip spaces)
+            normalized_tag = create_dto.tag.lower().replace(" ", "")
 
             existing_tag = await self.find_by_normalized_tag(
                 persona_type=create_dto.persona_type,

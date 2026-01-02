@@ -138,3 +138,9 @@ class TenantUserAnalyticsMode(enum.Enum):
 class TenantUserRoleState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
+
+class TenantUserRoleFunction(enum.Enum):
+    SALES = "sales"
+    OPERATIONS = "operations"
+    FINANCE = "finance"
