@@ -23,9 +23,11 @@ from app.services.users.models.user import User
 from app.constants.enums.tenant_enums import TenantUserRoleState, TenantUserState
 from sqlalchemy import func, and_, or_
 from app.services.tenant.models.tenant_user_role import TenantUserRole
+from app.constants.enums.organization_enums import OrganizationStakeholderType
+from app.constants.enums.tenant_enums import TenantUserRoleFunction
 
 
-
+# Only made for Sales Agent now, will change later it to list api with filtering by stakeholder type
 class GetOrganizationStakeholders(AsyncBaseCommand):
     def __init__(self, organization_persona_id: int, db_session: AsyncSession):
         super().__init__(db_session, False)
@@ -63,18 +65,24 @@ class GetOrganizationStakeholders(AsyncBaseCommand):
             raise AppNotFoundError(f"Organization persona with id {self.organization_persona_id} not found")
 
         stakeholders = []
-        if op.organization_stakeholders:
+        # Filter only stakeholders with type "sales_agent"
+        filtered_stakeholders = [
+            os for os in (op.organization_stakeholders or [])
+            if os.stakeholder_type == OrganizationStakeholderType.SALES_AGENT.value
+        ]
+
+        if filtered_stakeholders:
             # Collect all functional mapping IDs to query reporting managers
             functional_mapping_ids = [
                 os.functional_mapping_id 
-                for os in op.organization_stakeholders 
+                for os in filtered_stakeholders 
                 if os.functional_mapping_id
             ]
 
             # Get reporting managers for all functional mappings
             reporting_managers_map = await self._get_reporting_managers(functional_mapping_ids)
 
-            for os in op.organization_stakeholders:
+            for os in filtered_stakeholders:
                 functional_mapping = os.functional_mapping
                 reporting_managers = reporting_managers_map.get(os.functional_mapping_id, []) if os.functional_mapping_id else []
 
@@ -156,7 +164,7 @@ class GetOrganizationStakeholders(AsyncBaseCommand):
                 ),
             ),
         )
-        
+
         reporting_manager_query = (
             select(
                 TenantUserFunctionalMapping.id,
@@ -166,11 +174,12 @@ class GetOrganizationStakeholders(AsyncBaseCommand):
             .where(
                 TenantUserFunctionalMapping.id.in_(functional_mapping_ids),
                 TenantUserRole.state == TenantUserRoleState.ACTIVE.value,
-                TenantUserRole.reporting_manager_id.is_not(None)
+                TenantUserRole.reporting_manager_id.is_not(None),
+                TenantUserRole.role_function == TenantUserRoleFunction.SALES.value
             )
             .group_by(TenantUserFunctionalMapping.id)
         )
-        
+
         result = await self.db_session.execute(reporting_manager_query)
         role_results = result.all()
         
