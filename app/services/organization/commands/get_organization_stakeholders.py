@@ -24,7 +24,7 @@ from app.constants.enums.tenant_enums import TenantUserRoleState, TenantUserStat
 from sqlalchemy import func, and_, or_
 from app.services.tenant.models.tenant_user_role import TenantUserRole
 from app.constants.enums.organization_enums import OrganizationStakeholderType
-from app.constants.enums.tenant_enums import TenantUserRoleFunction
+from app.constants.enums.oh_admin_enums import ResourceFunction
 
 
 # Only made for Sales Agent now, will change later it to list api with filtering by stakeholder type
@@ -175,7 +175,7 @@ class GetOrganizationStakeholders(AsyncBaseCommand):
                 TenantUserFunctionalMapping.id.in_(functional_mapping_ids),
                 TenantUserRole.state == TenantUserRoleState.ACTIVE.value,
                 TenantUserRole.reporting_manager_id.is_not(None),
-                TenantUserRole.role_function == TenantUserRoleFunction.SALES.value
+                TenantUserRole.role_function == ResourceFunction.SALES.value
             )
             .group_by(TenantUserFunctionalMapping.id)
         )

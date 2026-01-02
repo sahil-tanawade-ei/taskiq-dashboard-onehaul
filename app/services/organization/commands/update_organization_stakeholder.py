@@ -9,6 +9,9 @@ from app.services.organization.schemas.update_organization_stakeholder import (
     UpdateOrganizationStakeholderRequest,
     UpdateOrganizationStakeholderResponse,
 )
+from app.services.tenant.commands.get_tenant_user_reporting_manager_ids import GetTenantUserReportingManagerIds
+from app.services.tenant.schemas.get_tenant_user_reporting_manager_ids import GetTenantUserReportingManagerIdsRequest
+from app.constants.enums.oh_admin_enums import ResourceFunction
 
 
 class UpdateOrganizationStakeholder(AsyncBaseCommand):
@@ -29,6 +32,13 @@ class UpdateOrganizationStakeholder(AsyncBaseCommand):
         stakeholder_update_data.pop("organization_stakeholder_id")
         stakeholder_update_data.pop("stakeholder_id")
         stakeholder_update_data.pop("functional_mapping_id")
+        
+        if organization_stakeholder.stakeholder_id != self.request_dto.stakeholder_id:
+            reporting_manager_ids = await self._get_reporting_manager_ids()
+            if reporting_manager_ids:
+                stakeholder_update_data["stakeholder_rm_ids"] = reporting_manager_ids
+            else:
+                stakeholder_update_data["stakeholder_rm_ids"] = []
 
         if stakeholder_update_data:
             organization_stakeholder = await self.stakeholder_repo.update_stakeholder(organization_stakeholder, **stakeholder_update_data)
@@ -40,3 +50,12 @@ class UpdateOrganizationStakeholder(AsyncBaseCommand):
 
         return UpdateOrganizationStakeholderResponse.model_validate(response_data)
 
+    async def _get_reporting_manager_ids(self) -> list[int]:
+        get_reporting_manager_ids_dto = GetTenantUserReportingManagerIdsRequest(
+            user_id=self.request_dto.stakeholder_id,
+            functional_mapping_id=self.request_dto.functional_mapping_id,
+            role_function=ResourceFunction.SALES.value
+        )
+        get_reporting_manager_ids_command = GetTenantUserReportingManagerIds(request_dto=get_reporting_manager_ids_dto, db_session=self.db_session)
+        reporting_manager_ids = await get_reporting_manager_ids_command.execute()
+        return reporting_manager_ids
