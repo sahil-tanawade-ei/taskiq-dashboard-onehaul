@@ -54,6 +54,7 @@ class CheckoutUpdate(BaseSchema):
 class CheckoutRead(BaseCheckout):
     id: int
     reference_id: UUID
+    serial_id: int
     state: CheckoutState
 
 

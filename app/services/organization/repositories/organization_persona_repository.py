@@ -24,6 +24,7 @@ from app.services.organization.schemas.organization_persona import (
 from app.services.organization.schemas.create_organization_persona import OrganizationPersonaCreate
 from sqlalchemy.sql.selectable import Select
 from app.constants.enums.organization_enums import OrganizationStakeholderType
+from app.core.error_handler import AppValidationError
 
 
 class OrganizationPersonaRepository(BaseRepository):
@@ -51,7 +52,13 @@ class OrganizationPersonaRepository(BaseRepository):
             raise AppDatabaseError(message="Failed to update organization persona", details={"error": str(e)})
 
     async def generate_display_id(self, persona_type: OrganizationPersonaType) -> str:
-        persona_prefix = "B" if persona_type == OrganizationPersonaType.BUYER else "S"
+        if persona_type == OrganizationPersonaType.BUYER.value:
+            persona_prefix = "B"
+        elif persona_type == OrganizationPersonaType.SELLER.value:
+            persona_prefix = "S"
+        else:
+            raise AppValidationError(message="Invalid persona type", details={"persona_type": persona_type})
+
         random_number = random.randint(1000, 9999)
         display_id = f"ORG_{persona_prefix}_{random_number}"
         query = select(OrganizationPersona).where(OrganizationPersona.display_id == display_id)
@@ -60,6 +67,14 @@ class OrganizationPersonaRepository(BaseRepository):
         if persona:
             return await self.generate_display_id(persona_type)
         return display_id
+
+    async def get_organization_persona(self, organization_persona_id: int) -> OrganizationPersonaRead:
+        query = select(OrganizationPersona).where(OrganizationPersona.id == organization_persona_id)
+        result = await self.db_session.execute(query)
+        organization_persona = result.scalar_one_or_none()
+        if not organization_persona:
+            raise AppDatabaseError(message=f"Organization persona with id {organization_persona_id} not found", details={})
+        return OrganizationPersonaRead.model_validate(organization_persona)
 
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:

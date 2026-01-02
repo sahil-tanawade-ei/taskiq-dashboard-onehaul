@@ -21,3 +21,20 @@ class OrganizationStakeholderRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(message="Failed to create organization stakeholder", details={"error": str(e)})
 
+    async def update_stakeholder(
+        self,
+        organization_stakeholder: OrganizationStakeholder,
+        **update_data: dict,
+    ) -> OrganizationStakeholderRead:
+        try:
+            for key, value in update_data.items():
+                if hasattr(organization_stakeholder, key):
+                    setattr(organization_stakeholder, key, value)
+
+            await self.update_and_flush(organization_stakeholder)
+            return OrganizationStakeholderRead.model_validate(organization_stakeholder)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                message="Failed to update organization stakeholder", details={"error": str(e)}
+            ) from e
+

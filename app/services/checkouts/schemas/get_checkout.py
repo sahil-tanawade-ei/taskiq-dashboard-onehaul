@@ -1,6 +1,6 @@
 from typing import Any
 
-from pydantic import model_validator
+from pydantic import model_validator, Field
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 
@@ -18,6 +18,7 @@ class GetCheckoutRequest(BaseSchema):
 class GetCheckoutResponse(CheckoutReadWithOrganization):
     organization_user: dict[str, Any]
     service_details: Any | None = None
+    source_details: dict = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def validate_service_details(self):

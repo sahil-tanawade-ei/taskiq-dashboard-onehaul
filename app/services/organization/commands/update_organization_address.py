@@ -1,0 +1,81 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.error_handler import AppNotFoundError
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.organization.repositories.organization_address_repository import (
+    OrganizationAddressRepository,
+)
+from app.services.organization.repositories.organization_document_repository import (
+    OrganizationDocumentRepository,
+)
+from app.services.organization.schemas.create_organization_document import (
+    CreateOrganizationDocumentRequestDto,
+)
+from app.services.organization.schemas.update_organization_address import (
+    UpdateOrganizationAddressRequestDto,
+    UpdateOrganizationAddressResponseDto,
+)
+from app.constants.enums.organization_enums import OrganizationDocumentSourceType
+from app.services.organization.commands.create_organization_document import CreateOrganizationDocument
+
+
+class UpdateOrganizationAddress(AsyncBaseCommand):
+    def __init__(self, request_dto: UpdateOrganizationAddressRequestDto, db_session: AsyncSession):
+        super().__init__(db_session=db_session)
+        self.request_dto = request_dto
+        self.address_repo = OrganizationAddressRepository(db_session=db_session)
+        self.document_repo = OrganizationDocumentRepository(db_session=db_session)
+
+    async def execute(self) -> UpdateOrganizationAddressResponseDto:
+        updated_address = await self._update_organization_address()
+
+        # await self._mark_existing_sez_documents_inactive(updated_address.id)
+
+        if self.request_dto.is_sez and self.request_dto.sez_proof:
+            await self._create_sez_proof_document(self.request_dto.organization_persona_id, updated_address)
+
+        response_data = {
+            "id": updated_address.id,
+        }
+        return UpdateOrganizationAddressResponseDto.model_validate(response_data)
+
+    async def _update_organization_address(self):
+        address = await self.address_repo.find_by_id(self.request_dto.id)
+        if not address:
+            raise AppNotFoundError(f"Organization address with ID {self.request_dto.id} not found")
+
+        address_data = self.request_dto.to_dict(mode="python")
+        address_data.pop("id", None)
+        address_data.pop("sez_proof", None)
+
+        updated_address = await self.address_repo.update_address(
+            address=address,
+            update_data=address_data
+        )
+
+        return updated_address
+
+    async def _mark_existing_sez_documents_inactive(self, address_id: int):
+        """Mark all existing SEZ documents for this address as inactive."""
+        await self.document_repo.mark_sez_documents_as_inactive(
+            source_id=address_id,
+            source_type=OrganizationDocumentSourceType.ORGANIZATION_ADDRESS.value
+        )
+
+    async def _create_sez_proof_document(self, organization_persona_id: int, address):
+        create_sez_proof_document_dto = CreateOrganizationDocumentRequestDto(
+            organization_persona_id=organization_persona_id,
+            source_id=address.id,
+            source_type=OrganizationDocumentSourceType.ORGANIZATION_ADDRESS.value,
+            document_name=self.request_dto.sez_proof.document_name,
+            document_type=self.request_dto.sez_proof.document_type,
+            document_category=self.request_dto.sez_proof.document_category,
+            document_url=self.request_dto.sez_proof.document_url,
+        )
+        await self._create_organization_document(create_sez_proof_document_dto)
+
+    async def _create_organization_document(self, dto: CreateOrganizationDocumentRequestDto):
+        command = CreateOrganizationDocument(request_dto=dto, db_session=self.db_session)
+        organization_document = await command.execute()
+        return organization_document
+

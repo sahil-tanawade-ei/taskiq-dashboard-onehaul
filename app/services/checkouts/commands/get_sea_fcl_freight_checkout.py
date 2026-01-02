@@ -225,5 +225,6 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
             for charge in charges:
                 await charge.calculate_total_price(self.db_session)
                 await charge.calculate_amount_in_currency(self.db_session, target_curr)
+                await charge.per_unit_price_in_currency(self.db_session, target_curr)
 
         return objs

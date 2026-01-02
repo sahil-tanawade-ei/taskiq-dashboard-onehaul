@@ -10,6 +10,7 @@ from app.extensions.base_schema import BaseSchema
 class UserCreate(BaseSchema):
     name: str
     email: EmailStr
+    alternate_email: EmailStr | None = None
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
     alternate_mobile_number: str | None = None
@@ -58,8 +59,11 @@ class UserReadSummary(BaseSchema):
     id: int
     name: str | None = None
     email: EmailStr | None = None
+    alternate_email: EmailStr | None = None
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
     alternate_mobile_number: str | None = None
     alternate_mobile_country_code: str | None = None
     work_scope: str | None = None
+    tags: list[str] | None = None
+    reference_id: str | None = None

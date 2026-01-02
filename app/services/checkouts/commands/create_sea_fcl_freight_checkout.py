@@ -129,7 +129,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                     "organization_user_id": rate_card.search.organization_user_id,
                     "tenant_entity_id": self.current_entity_id,
                     "source_id": rate_card.id,
-                    "source_type": CheckoutSourceType.SEARCH,
+                    "source_type": CheckoutSourceType.SEA_FCL_RATE_CARD,
                     "checkout_type": CheckoutType.SINGLE.value,
                     "origin_location_id": rate_card.requirement.origin_location_id,
                     "destination_location_id": rate_card.requirement.destination_location_id,

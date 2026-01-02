@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -9,7 +10,6 @@ from app.services.organization.commands.create_organization_stakeholder import C
 from app.services.organization.commands.create_organization_user import CreateOrganizationUser
 from app.services.organization.commands.create_organization_document import CreateOrganizationDocument
 from app.services.organization.commands.validate_organization_uniqueness import ValidateOrganizationUniqueness
-from app.services.organization.commands.create_organization_persona import CreateOrganizationPersona
 from app.constants.enums.organization_enums import OrganizationAction, OrganizationPersonaType
 from app.services.organization.schemas.create_organization import (
     CreateOrganizationRequestDto,
@@ -17,7 +17,8 @@ from app.services.organization.schemas.create_organization import (
 )
 from app.services.organization.schemas.create_organization_address import CreateOrganizationAddressRequestDto
 from app.services.organization.schemas.create_organization_stakeholder import CreateOrganizationStakeholderRequestDto
-from app.services.organization.schemas.create_organization_user import CreateOrganizationUserRequest, CreateOrganizationUserResponse
+from app.services.organization.schemas.create_organization_user import CreateOrganizationUserRequest, \
+    CreateOrganizationUserResponse
 from app.services.organization.schemas.create_organization_document import CreateOrganizationDocumentRequestDto
 from app.services.organization.schemas.organization import OrganizationReadSummary
 from app.services.organization.schemas.create_organization_persona import CreateOrganizationPersonaRequestDto
@@ -33,18 +34,24 @@ from app.services.organization.schemas.organization import OrganizationCreate
 from app.services.organization.schemas.create_organization_persona import OrganizationPersonaCreate
 from app.services.users.commands.create_user import CreateUser
 from app.services.users.schemas.create_user import CreateUserRequest
-from app.constants.enums.organization_enums import OrganizationStakeholderMappedTo, OrganizationStakeholderType, OrganizationDocumentSourceType
+from app.constants.enums.organization_enums import OrganizationStakeholderMappedTo, OrganizationStakeholderType, \
+    OrganizationDocumentSourceType
 from app.services.organization.schemas.create_organization import CreateOrganizationStakeholderDto
 
 
 class CreateOrganization(AsyncBaseCommand):
-    def __init__(self, request_dto: CreateOrganizationRequestDto, db_session: AsyncSession, tenant_entity_id: int, current_user_id: int):
+    def __init__(
+            self,
+            request_dto: CreateOrganizationRequestDto, db_session: AsyncSession, tenant_entity_id: int,
+            current_user_id: int, request: Request,
+    ):
         super().__init__(db_session=db_session, with_transaction=True, request_dto=request_dto)
         self.request_dto = request_dto
         self.tenant_entity_id = tenant_entity_id
         self.current_user_id = current_user_id
         self.organization_repo = OrganizationRepository(db_session=db_session)
         self.organization_persona_repo = OrganizationPersonaRepository(db_session=db_session)
+        self.request = request
 
     async def execute(self) -> CreateOrganizationResponseDto:
         org_validation = await ValidateOrganizationUniqueness(
@@ -70,8 +77,8 @@ class CreateOrganization(AsyncBaseCommand):
             organization = org_validation.existing_organization
 
         if org_validation.action in (
-            OrganizationAction.CREATE_ORGANIZATION.value,
-            OrganizationAction.CREATE_ORGANIZATION_PERSONA.value,
+                OrganizationAction.CREATE_ORGANIZATION.value,
+                OrganizationAction.CREATE_ORGANIZATION_PERSONA.value,
         ):
             organization_persona = await self._create_organization_persona(organization)
         else:
@@ -110,34 +117,41 @@ class CreateOrganization(AsyncBaseCommand):
         display_id = await self.organization_persona_repo.generate_display_id(self.request_dto.persona_type)
 
         organization_persona_create_dto = OrganizationPersonaCreate(
-            organization_id=organization.id, 
+            organization_id=organization.id,
             persona_type=self.request_dto.persona_type,
             tenant_entity_id=self.tenant_entity_id,
             business_name=self.request_dto.business_name,
             business_type=self.request_dto.business_type,
             display_id=display_id,
+            added_by_user_id=self.current_user_id,
         )
         persona = await self.organization_persona_repo.create_organization_persona(dto=organization_persona_create_dto)
         return persona
 
-    async def _create_organization_user(self, organization: OrganizationReadSummary, organization_persona: OrganizationPersonaReadSummary):
+    async def _create_organization_user(self, organization: OrganizationReadSummary,
+                                        organization_persona: OrganizationPersonaReadSummary):
         create_organization_user_dto = CreateOrganizationUserRequest(
             organization_id=organization.id,
             organization_persona_id=organization_persona.id,
             email=self.request_dto.contact.email,
+            alternate_email=self.request_dto.contact.alternate_email,
             name=self.request_dto.contact.name,
             primary_mobile_number=self.request_dto.contact.primary_mobile_number,
             primary_mobile_country_code=self.request_dto.contact.primary_mobile_country_code,
             alternate_mobile_number=self.request_dto.contact.alternate_mobile_number,
             alternate_mobile_country_code=self.request_dto.contact.alternate_mobile_country_code,
+            work_scope=self.request_dto.contact.work_scope,
+            tags=self.request_dto.contact.tags,
         )
         organization_user_result = await CreateOrganizationUser(
             request_dto=create_organization_user_dto,
-            db_session=self.db_session
+            db_session=self.db_session,
+            request=self.request
         ).execute()
         return organization_user_result
 
-    async def _create_organization_address(self, organization_persona: OrganizationPersonaReadSummary, user: UserReadSummary, organization_user: CreateOrganizationUserResponse):
+    async def _create_organization_address(self, organization_persona: OrganizationPersonaReadSummary,
+                                           user: UserReadSummary, organization_user: CreateOrganizationUserResponse):
         create_poc_dto = OrganizationPocCreate(
             organization_persona_id=organization_persona.id,
             organization_user_id=organization_user.id,
@@ -145,10 +159,10 @@ class CreateOrganization(AsyncBaseCommand):
             primary_email=user.email,
             primary_mobile_number=user.primary_mobile_number,
             primary_mobile_country_code=user.primary_mobile_country_code,
-            alternate_email=None, # TODO: Add alternate email in User first
+            alternate_email=user.alternate_email,
             alternate_mobile_number=user.alternate_mobile_number,
             alternate_mobile_country_code=user.alternate_mobile_country_code,
-            work_scope=user.work_scope,
+            work_scope=self.request_dto.contact.work_scope,
         )
 
         create_address_dto = CreateOrganizationAddressRequestDto(
@@ -172,7 +186,8 @@ class CreateOrganization(AsyncBaseCommand):
         organization_address = await command.execute()
         return organization_address
 
-    async def _create_organization_stakeholder(self, organization_persona: OrganizationPersonaReadSummary, organization_user: CreateOrganizationUserResponse):     
+    async def _create_organization_stakeholder(self, organization_persona: OrganizationPersonaReadSummary,
+                                               organization_user: CreateOrganizationUserResponse):
         stakeholder_dto = CreateOrganizationStakeholderDto(
             mapped_to=self.request_dto.stakeholder.mapped_to,
             stakeholder_id=self.request_dto.stakeholder.stakeholder_id,
@@ -180,7 +195,7 @@ class CreateOrganization(AsyncBaseCommand):
             stakeholder_rm_ids=self.request_dto.stakeholder.stakeholder_rm_ids,
             functional_mapping_id=self.request_dto.stakeholder.functional_mapping_id,
             service_type=self.request_dto.stakeholder.service_type
-        )       
+        )
 
         create_stakeholder_dto = CreateOrganizationStakeholderRequestDto(
             organization_persona_id=organization_persona.id,
@@ -202,7 +217,8 @@ class CreateOrganization(AsyncBaseCommand):
             organization_persona_id=persona.id,
             document_name=self.request_dto.legal_proof.document_name,
             document_type=self.request_dto.legal_proof.document_type,
-            document_url=self.request_dto.legal_proof.document_url,   
+            document_category=self.request_dto.legal_proof.document_category,
+            document_url=self.request_dto.legal_proof.document_url,
             source_id=persona.id,
             source_type=OrganizationDocumentSourceType.ORGANIZATION_PERSONA.value,
         )
