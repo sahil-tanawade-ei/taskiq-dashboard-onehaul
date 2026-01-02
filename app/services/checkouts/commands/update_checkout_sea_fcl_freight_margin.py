@@ -93,7 +93,7 @@ class UpdateCheckoutSeaFclFreightMargin(AsyncBaseCommand):
 
             for group in self._collect_charge_groups(service):
                 for charge in group:
-                    is_common = charge.charge_code in common_codes
+                    is_common = charge.unit in common_codes
                     if is_common and not include_common:
                         continue
                     eligible_charges.append(charge)
