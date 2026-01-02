@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightServiceState
 from app.extensions.base_schema import BaseSchema
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_version import (
@@ -18,7 +19,7 @@ class SearchSeaFclFreightServiceBase(BaseSchema):
     origin_location_id: int | None = None
     destination_location_id: int | None = None
 
-    movement_type: str | None = None
+    movement_type: SeaFclFreightRateMovementType | None = None
     movement_via_location_ids: list[int] | None = None
     state: SearchSeaFclFreightServiceState | None = None
     operator_id: int | None = None
