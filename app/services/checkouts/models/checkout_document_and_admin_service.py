@@ -2,7 +2,7 @@ from sqlalchemy import ForeignKey, Integer, String, and_
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutDocumentAndAdminServiceState
+from app.constants.enums.checkout_enums import CheckoutDocumentAndAdminServiceState, CheckoutServiceChargeState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
@@ -48,6 +48,7 @@ class CheckoutDocumentAndAdminService(PrimaryDbBaseModel):
             foreign(CheckoutServiceCharge.service_id)
             == CheckoutDocumentAndAdminService.id,
             CheckoutServiceCharge.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value,
+            CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value,
         ),
         viewonly=True,
         uselist=True,
