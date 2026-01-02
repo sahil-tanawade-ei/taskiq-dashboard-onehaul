@@ -4,6 +4,7 @@ from app.extensions.base_schema import BaseSchema
 
 class BaseCheckoutSeaFclFreightServiceCommodity(BaseSchema):
     checkout_id: int | None = None
+    sea_fcl_freight_checkout_id: int | None = None
     checkout_sea_fcl_freight_service_id: int
     commodity_id: int
     container_count: int = 0
