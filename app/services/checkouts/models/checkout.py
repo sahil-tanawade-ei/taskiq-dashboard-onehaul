@@ -1,12 +1,12 @@
 import datetime
 import uuid
 
-from sqlalchemy import Integer, String, ForeignKey, DateTime, Sequence, UUID, Date, desc
+from sqlalchemy import UUID, DateTime, ForeignKey, Integer, Sequence, String, desc
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-
 from utility_app.constants.enums.global_enums import ServiceType
-from app.constants.enums.checkout_enums import CheckoutType, CheckoutSourceType, CheckoutState
+
+from app.constants.enums.checkout_enums import CheckoutSourceType, CheckoutState, CheckoutType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 from app.services.checkouts.models.sea_fcl_freight_checkout import SeaFclFreightCheckout

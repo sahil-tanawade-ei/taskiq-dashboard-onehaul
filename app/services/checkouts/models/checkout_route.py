@@ -1,8 +1,8 @@
-from sqlalchemy import ForeignKey, String, Integer
+from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutRouteState, CheckoutRouteServiceScope
+from app.constants.enums.checkout_enums import CheckoutRouteServiceScope, CheckoutRouteState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 

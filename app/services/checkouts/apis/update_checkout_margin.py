@@ -3,8 +3,10 @@ from starlette.requests import Request
 from app.db.transaction import transaction
 from app.services.checkouts.checkout_api_router import CheckoutApiRouter
 from app.services.checkouts.commands.update_checkout_margin import UpdateCheckoutMargin
-from app.services.checkouts.schemas.update_checkout_margin import UpdateCheckoutMarginResponse, \
-    UpdateCheckoutMarginRequest
+from app.services.checkouts.schemas.update_checkout_margin import (
+    UpdateCheckoutMarginRequest,
+    UpdateCheckoutMarginResponse,
+)
 
 router = CheckoutApiRouter()
 

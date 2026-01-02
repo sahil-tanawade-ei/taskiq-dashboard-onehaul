@@ -1,5 +1,7 @@
 from app.extensions.base_schema import BaseSchema
-from app.services.checkouts.schemas.book_sea_fcl_freight_checkout import BookSeaFclFreightCheckoutRequest
+from app.services.checkouts.schemas.book_sea_fcl_freight_checkout import (
+    BookSeaFclFreightCheckoutRequest,
+)
 
 
 class BookCheckoutRequest(BaseSchema):

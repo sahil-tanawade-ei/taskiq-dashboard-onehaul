@@ -3,9 +3,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.checkouts.models.checkout_document_and_admin_service import CheckoutDocumentAndAdminService
-from app.services.checkouts.schemas.checkout_document_and_admin_service import CheckoutDocumentAndAdminServiceCreate, \
-    CheckoutDocumentAndAdminServiceRead
+from app.services.checkouts.models.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminService,
+)
+from app.services.checkouts.schemas.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminServiceCreate,
+    CheckoutDocumentAndAdminServiceRead,
+)
 
 
 class CheckoutDocumentAndAdminServiceRepository(BaseRepository):

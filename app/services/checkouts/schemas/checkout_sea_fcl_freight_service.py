@@ -1,8 +1,9 @@
 from app.constants.enums.checkout_enums import CheckoutSeaFclFreightState
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.extensions.base_schema import BaseSchema
-from app.services.checkouts.schemas.checkout_service_charge import CheckoutServiceChargeRead, \
-    CheckoutServiceChargeReadWithChargeDetail
+from app.services.checkouts.schemas.checkout_service_charge import (
+    CheckoutServiceChargeReadWithChargeDetail,
+)
 
 
 class BaseCheckoutSeaFclFreightService(BaseSchema):

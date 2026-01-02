@@ -1,4 +1,4 @@
-from pydantic import computed_field, Field, model_validator, field_validator
+from pydantic import Field, computed_field, field_validator, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
 
@@ -94,7 +94,7 @@ class CheckoutServiceChargeReadWithChargeDetail(CheckoutServiceChargeRead):
         else:
             self.total_price_in_checkout_currency = 0.0
 
-    async def per_unit_price_in_currency(self, db_session: AsyncSession, target_currency: str) -> float:
+    async def per_unit_price_in_currency(self, db_session: AsyncSession, target_currency: str) -> None:
         if self.currency and self.demand_margin_currency:
             converted_demand_margin = await get_converted_amount(
                 db_session=db_session,

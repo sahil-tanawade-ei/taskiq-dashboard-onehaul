@@ -1,16 +1,27 @@
-from sqlalchemy import ForeignKey, String, Float, Integer, Boolean, Sequence, and_, ARRAY
+from sqlalchemy import ARRAY, Boolean, Float, ForeignKey, Integer, String, and_
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
+from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutSeaFclFreightState, CheckoutServiceChargeState, \
-    CheckoutPortAndTerminalServiceState, CheckoutDocumentAndAdminServiceState, CheckoutHaulageFclFreightServiceState
+from app.constants.enums.checkout_enums import (
+    CheckoutDocumentAndAdminServiceState,
+    CheckoutHaulageFclFreightServiceState,
+    CheckoutPortAndTerminalServiceState,
+    CheckoutSeaFclFreightState,
+    CheckoutServiceChargeState,
+)
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
-from app.services.checkouts.models.checkout_document_and_admin_service import CheckoutDocumentAndAdminService
-from app.services.checkouts.models.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightService
-from app.services.checkouts.models.checkout_port_and_terminal_service import CheckoutPortAndTerminalService
+from app.services.checkouts.models.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminService,
+)
+from app.services.checkouts.models.checkout_haulage_fcl_freight_service import (
+    CheckoutHaulageFclFreightService,
+)
+from app.services.checkouts.models.checkout_port_and_terminal_service import (
+    CheckoutPortAndTerminalService,
+)
 from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
 
 

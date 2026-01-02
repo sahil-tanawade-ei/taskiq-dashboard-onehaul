@@ -3,9 +3,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.checkouts.models.checkout_port_and_terminal_service import CheckoutPortAndTerminalService
-from app.services.checkouts.schemas.checkout_port_and_terminal_service import CheckoutPortAndTerminalServiceRead, \
-    CheckoutPortAndTerminalServiceCreate
+from app.services.checkouts.models.checkout_port_and_terminal_service import (
+    CheckoutPortAndTerminalService,
+)
+from app.services.checkouts.schemas.checkout_port_and_terminal_service import (
+    CheckoutPortAndTerminalServiceCreate,
+    CheckoutPortAndTerminalServiceRead,
+)
 
 
 class CheckoutPortAndTerminalServiceRepository(BaseRepository):

@@ -2,9 +2,11 @@ from starlette.requests import Request
 
 from app.db.transaction import transaction
 from app.services.checkouts.checkout_api_router import CheckoutApiRouter
-from app.services.checkouts.schemas.add_charges_to_checkout import AddChargesToCheckoutResponse, \
-    AddChargesToCheckoutRequest
 from app.services.checkouts.commands.add_charges_to_checkout import AddChargesToCheckout
+from app.services.checkouts.schemas.add_charges_to_checkout import (
+    AddChargesToCheckoutRequest,
+    AddChargesToCheckoutResponse,
+)
 
 router = CheckoutApiRouter()
 
