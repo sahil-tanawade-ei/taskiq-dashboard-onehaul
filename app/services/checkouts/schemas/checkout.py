@@ -25,9 +25,8 @@ class BaseCheckout(BaseSchema):
     additional_services: list[ServiceType] | None = None
     transit_time_days: int = 0
     expire_at: datetime = datetime.now(timezone.utc) + timedelta(days=CheckoutExpireAt.expire_at_in_days.value)
-    preferred_sailing_date: date | None = None
     currency: str = CheckoutDefaultCurrency.USD
-    remarks: str | None = None
+    is_shared: bool = False
 
 
 class CheckoutCreate(BaseCheckout):
@@ -38,9 +37,7 @@ class CheckoutUpdate(BaseSchema):
     checkout_type: CheckoutType | None = None
     transit_time_days: int | None = None
     expire_at: datetime | None = None
-    preferred_sailing_date: date | None = None
     currency: str | None = None
-    remarks: str | None = None
     state: CheckoutState | None = None
 
     @field_validator("currency", mode="before")
