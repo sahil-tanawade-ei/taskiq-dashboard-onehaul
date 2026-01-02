@@ -27,3 +27,11 @@ class CheckoutRepository(BaseRepository):
             return CheckoutRead.model_validate(checkout)
         except SQLAlchemyError as e:
             raise AppDatabaseError(details={"error": str(e)}) from e
+
+    async def mark_checkout_shared(self, instance) -> CheckoutRead:
+        try:
+            instance.is_shared = True
+            checkout = await self.add_and_flush(instance)
+            return CheckoutRead.model_validate(checkout)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(details={"error": str(e)}) from e
