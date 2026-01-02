@@ -83,7 +83,7 @@ class CheckoutServiceChargeReadWithChargeDetail(CheckoutServiceChargeRead):
             self.total_price = self.unit_price_pre_demand * self.quantity
 
     async def calculate_amount_in_currency(self, db_session: AsyncSession, target_currency: str) -> None:
-        if self.currency and target_currency and self.unit_price_pre_demand:
+        if self.currency and target_currency:
             converted_amount = await get_converted_amount(
                 db_session=db_session,
                 amount=self.total_price,
