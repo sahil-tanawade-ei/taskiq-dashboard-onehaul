@@ -64,3 +64,9 @@ class CheckoutDefaultCurrency(enum.Enum):
 class CheckoutSeaFclFreightServiceCommodityState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
+
+class SeaFclFreightCheckoutState(enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+    BOOKED = "booked"

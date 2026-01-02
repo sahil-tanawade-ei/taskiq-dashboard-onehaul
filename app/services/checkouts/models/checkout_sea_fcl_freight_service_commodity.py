@@ -11,6 +11,9 @@ class CheckoutSeaFclFreightServiceCommodity(PrimaryDbBaseModel):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     checkout_id: Mapped[int] = mapped_column(ForeignKey("checkouts.id"), nullable=False, index=True)
+    sea_fcl_freight_checkout_id: Mapped[int] = mapped_column(
+        ForeignKey("sea_fcl_freight_checkouts.id"), nullable=False, index=True
+    )
     checkout_sea_fcl_freight_service_id: Mapped[int] = mapped_column(
         ForeignKey("checkout_sea_fcl_freight_services.id"), nullable=False, index=True
     )
@@ -31,7 +34,7 @@ class CheckoutSeaFclFreightServiceCommodity(PrimaryDbBaseModel):
     checkout = relationship("Checkout", lazy="selectin")
     checkout_sea_fcl_freight_service = relationship("CheckoutSeaFclFreightService", lazy="selectin")
     commodity = relationship("TenantCommodity", lazy="selectin")
-
+    sea_fcl_freight_checkout = relationship("SeaFclFreightCheckout", lazy="selectin")
 
     # ============================= Validations ============================= #
 
