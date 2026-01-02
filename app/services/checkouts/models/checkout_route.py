@@ -35,9 +35,9 @@ class CheckoutRoute(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
 
-    checkout = relationship("Checkout", lazy="selectin")
-    origin_location = relationship("TenantLocation", foreign_keys=[origin_location_id], lazy="selectin")
-    destination_location = relationship("TenantLocation", foreign_keys=[destination_location_id], lazy="selectin")
+    checkout = relationship("Checkout")
+    origin_location = relationship("TenantLocation", foreign_keys=[origin_location_id])
+    destination_location = relationship("TenantLocation", foreign_keys=[destination_location_id])
 
     # =============================== Validations =============================== #
 

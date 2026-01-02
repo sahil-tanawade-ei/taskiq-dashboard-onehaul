@@ -40,11 +40,11 @@ class CheckoutHaulageFclFreightService(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
 
-    checkout = relationship("Checkout", lazy="selectin")
-    origin_location = relationship("TenantLocation", foreign_keys=[origin_location_id], lazy="selectin")
-    destination_location = relationship("TenantLocation", foreign_keys=[destination_location_id], lazy="selectin")
-    operator = relationship("TenantOperator", lazy="selectin")
-    service_provider = relationship("Organization", lazy="selectin")
+    checkout = relationship("Checkout")
+    origin_location = relationship("TenantLocation", foreign_keys=[origin_location_id])
+    destination_location = relationship("TenantLocation", foreign_keys=[destination_location_id])
+    operator = relationship("TenantOperator")
+    service_provider = relationship("Organization")
     charges = relationship(
         "CheckoutServiceCharge",
         primaryjoin=lambda: and_(

@@ -40,13 +40,12 @@ class CheckoutServiceCharge(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
 
-    checkout = relationship("Checkout", lazy="selectin")
+    checkout = relationship("Checkout")
     charge_detail: Mapped["TenantChargeCode"] = relationship(
         "TenantChargeCode",
         primaryjoin=and_(
             foreign(charge_code) == TenantChargeCode.code
         ),
-        lazy="selectin",
         uselist=False,
     )
 

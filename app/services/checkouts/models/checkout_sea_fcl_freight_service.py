@@ -47,13 +47,13 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
 
-    checkout = relationship("Checkout", lazy="selectin")
-    origin_location = relationship("TenantLocation", foreign_keys=[origin_location_id], lazy="selectin")
-    destination_location = relationship("TenantLocation", foreign_keys=[destination_location_id], lazy="selectin")
-    operator = relationship("TenantOperator", lazy="selectin")
-    commodity = relationship("TenantCommodity", lazy="selectin")
-    service_provider = relationship("Organization", lazy="selectin")
-    container_commodity_mappings = relationship("CheckoutSeaFclFreightServiceCommodity", lazy="selectin")
+    checkout = relationship("Checkout")
+    origin_location = relationship("TenantLocation", foreign_keys=[origin_location_id])
+    destination_location = relationship("TenantLocation", foreign_keys=[destination_location_id])
+    operator = relationship("TenantOperator")
+    commodity = relationship("TenantCommodity")
+    service_provider = relationship("Organization")
+    container_commodity_mappings = relationship("CheckoutSeaFclFreightServiceCommodity")
 
     charges = relationship(
         "CheckoutServiceCharge",
@@ -61,7 +61,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
             foreign(CheckoutServiceCharge.service_id) == CheckoutSeaFclFreightService.id,
             CheckoutServiceCharge.service_type == ServiceType.SEA_FCL_FREIGHT.value,
             CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value,
-        ), lazy="selectin", uselist=True
+        ), uselist=True
     )
 
     port_and_terminal_services = relationship(

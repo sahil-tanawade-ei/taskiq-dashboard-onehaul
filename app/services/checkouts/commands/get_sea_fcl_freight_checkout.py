@@ -76,19 +76,24 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 selectinload(CheckoutSeaFclFreightService.destination_location),
                 selectinload(CheckoutSeaFclFreightService.operator),
                 selectinload(CheckoutSeaFclFreightService.commodity),
-                selectinload(
-                    CheckoutSeaFclFreightService.charges
-                ).selectinload(CheckoutServiceCharge.charge_detail),
-                *[
-                    selectinload(getattr(CheckoutSeaFclFreightService, attr))
-                    .selectinload(model.charges)
-                    .selectinload(CheckoutServiceCharge.charge_detail)
-                    for attr, model in [
-                        ("haulage_fcl_freight_services", CheckoutHaulageFclFreightService),
-                        ("document_and_admin_services", CheckoutDocumentAndAdminService),
-                        ("port_and_terminal_services", CheckoutPortAndTerminalService),
-                    ]
-                ],
+                selectinload(CheckoutSeaFclFreightService.charges).selectinload(CheckoutServiceCharge.charge_detail),
+
+                selectinload(CheckoutSeaFclFreightService.haulage_fcl_freight_services).options(
+                    selectinload(CheckoutHaulageFclFreightService.origin_location),
+                    selectinload(CheckoutHaulageFclFreightService.destination_location),
+                    selectinload(CheckoutHaulageFclFreightService.charges).selectinload(
+                        CheckoutServiceCharge.charge_detail)
+                ),
+
+                selectinload(CheckoutSeaFclFreightService.port_and_terminal_services).options(
+                    selectinload(CheckoutPortAndTerminalService.charges).selectinload(
+                        CheckoutServiceCharge.charge_detail)
+                ),
+
+                selectinload(CheckoutSeaFclFreightService.document_and_admin_services).options(
+                    selectinload(CheckoutDocumentAndAdminService.charges).selectinload(
+                        CheckoutServiceCharge.charge_detail)
+                ),
                 selectinload(CheckoutSeaFclFreightService.checkout).options(
                     selectinload(Checkout.routes),
                     selectinload(Checkout.sea_fcl_freight_checkouts)
