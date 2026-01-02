@@ -22,7 +22,7 @@ class SearchServicesChargeBase(BaseSchema):
 
     general_margin: float | None = None
     general_margin_currency: str | None = None
-
+    standard_sell_price: float | None = None
     demand_margin: float | None = None
     demand_margin_currency: str | None = None
 

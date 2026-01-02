@@ -44,6 +44,8 @@ class SearchServicesCharge(PrimaryDbBaseModel):
     demand_margin: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     demand_margin_currency: Mapped[str | None] = mapped_column(String, nullable=True)
 
+    standard_sell_price: Mapped[float] = mapped_column(Float, nullable=True, default=0.0)
+
     exchange_rate_delta_amount: Mapped[float] = mapped_column(Float, nullable=True, default=0.0)
 
     def __repr__(self) -> str:
