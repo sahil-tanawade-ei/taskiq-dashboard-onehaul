@@ -31,6 +31,13 @@ class UpdateCheckoutServiceCharge(AsyncBaseCommand):
                 details={"error": "Service charges of an expired checkout cannot be updated."}
             )
 
+        demand_margin_currency = (
+                self.request_dto.demand_margin_currency
+                or service_charge.demand_margin_currency or service_charge.currency
+        )
+
+        self.request_dto.demand_margin_currency = demand_margin_currency
+
         updated_service_charge = await self.service_repo.update_charge(
             instance=service_charge,
             update_data=self.request_dto
