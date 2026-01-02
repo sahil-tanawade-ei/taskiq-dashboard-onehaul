@@ -1,7 +1,7 @@
 import datetime
 import uuid
 
-from sqlalchemy import Integer, String, ForeignKey, DateTime, Sequence, UUID, Date
+from sqlalchemy import Integer, String, ForeignKey, DateTime, Sequence, UUID, Date, desc
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
@@ -9,6 +9,7 @@ from utility_app.constants.enums.global_enums import ServiceType
 from app.constants.enums.checkout_enums import CheckoutType, CheckoutSourceType, CheckoutState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
+from app.services.checkouts.models.sea_fcl_freight_checkout import SeaFclFreightCheckout
 
 
 class Checkout(PrimaryDbBaseModel):
@@ -80,6 +81,13 @@ class Checkout(PrimaryDbBaseModel):
         "CheckoutSeaFclFreightServiceCommodity", back_populates="checkout",
         lazy="selectin"
     )
+    sea_fcl_freight_checkouts = relationship(
+        "SeaFclFreightCheckout",
+        back_populates="checkout",
+        lazy="selectin",
+        order_by=lambda: desc(SeaFclFreightCheckout.created_at),
+        primaryjoin="and_(Checkout.id == SeaFclFreightCheckout.checkout_id)"
+    )
 
     # =============================== Validations =============================== #
 
@@ -114,3 +122,6 @@ class Checkout(PrimaryDbBaseModel):
         if value not in valid_source_types:
             raise AppValidationError(details={"source_type": "Invalid checkout source type"})
         return value
+
+    def is_expired(self) -> bool:
+        return self.expire_at < datetime.datetime.now(datetime.timezone.utc)

@@ -21,6 +21,9 @@ class ShareCheckout(AsyncBaseCommand):
         if not checkout:
             raise AppValidationError(details={"reference_id": "Checkout with the given reference ID does not exist."})
 
+        if checkout.is_expired():
+            raise AppValidationError(details={"reference_id": "The checkout has expired and cannot be shared."})
+
         if checkout.primary_service == ServiceType.SEA_FCL_FREIGHT.value:
             share_command = ShareSeaFclFreightCheckout(
                 db_session=self.db_session,
