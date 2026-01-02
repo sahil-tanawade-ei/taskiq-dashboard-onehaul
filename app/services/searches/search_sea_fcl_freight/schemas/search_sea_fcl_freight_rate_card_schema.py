@@ -21,7 +21,7 @@ class SearchSeaFclFreightRateCardBase(BaseSchema):
     exchange_rates: dict | None = {}
 
 class SearchSeaFclFreightRateCardCreate(SearchSeaFclFreightRateCardBase):
-    state: SearchSeaFclFreightCardsState
+    state: SearchSeaFclFreightCardsState | None = SearchSeaFclFreightCardsState.ACTIVE
 
 
 class SearchSeaFclFreightRateCardUpdate(SearchSeaFclFreightRateCardBase):
@@ -32,8 +32,9 @@ class SearchSeaFclFreightRateCardUpdate(SearchSeaFclFreightRateCardBase):
     search_id: int | None = None
     requirement_id: int | None = None
     transit_time: int | None = None
+    state: SearchSeaFclFreightCardsState | None = None
 
 
 class SearchSeaFclFreightRateCardRead(SearchSeaFclFreightRateCardBase):
     id: int
-
+    state: SearchSeaFclFreightCardsState

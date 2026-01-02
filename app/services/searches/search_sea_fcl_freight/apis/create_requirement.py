@@ -40,7 +40,7 @@ async def create_search_sea_fcl_freight_requirement(request: Request,
     async with transaction(db_session):
         if request_dto.search_id:
             await deactivate_existing_cards(request_dto.search_id, db_session)
-        breakpoint()
+
         if not request_dto.search_id and request_dto.search_details:
             search = await _create_search(request_dto, db_session, request)
             request_dto.search_id = search.id
