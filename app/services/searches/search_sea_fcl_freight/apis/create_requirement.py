@@ -1,3 +1,4 @@
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.db.transaction import transaction
@@ -12,6 +13,8 @@ from app.services.searches.search_sea_fcl_freight.commands.fetch_search_sea_fcl_
 from app.services.searches.search_sea_fcl_freight.commands.save_sea_fcl_freight_rate_cards import (
     SaveSeaFclFreightRateCards,
 )
+from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import \
+    SearchSeaFclFreightRateCardRepository
 from app.services.searches.search_sea_fcl_freight.schemas.create_search_sea_fcl_freight_requirement_schema import (
     CreateSearchSeaFclFreightRequirementRequest,
     CreateSearchSeaFclFreightRequirementResponse,
@@ -35,6 +38,9 @@ async def create_search_sea_fcl_freight_requirement(request: Request,
     db_session = request.state.db_session
 
     async with transaction(db_session):
+        if request_dto.search_id:
+            await deactivate_existing_cards(request_dto.search_id, db_session)
+
         if not request_dto.search_id and request_dto.search_details:
             search = await _create_search(request_dto, db_session, request)
             request_dto.search_id = search.id
@@ -48,6 +54,7 @@ async def create_search_sea_fcl_freight_requirement(request: Request,
         requirement_read = SearchSeaFclFreightRequirementRead(**result.to_dict())
 
         await _create_rate_cards(requirement_read, db_session)
+
         await db_session.commit()
 
         return CreateSearchSeaFclFreightRequirementResponse.model_validate(
@@ -115,3 +122,7 @@ def set_merging_keys(rate):
     commodity_id = rate.commodity_id
 
     return f"{validity_start_date}|{validity_end_date}|{operator_id}|{commodity_id}"
+
+
+async def deactivate_existing_cards(search_id: int, db_session: AsyncSession):
+    await SearchSeaFclFreightRateCardRepository(db_session).deactivate_rate_cards_by_search_id(search_id)

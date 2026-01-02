@@ -1,4 +1,4 @@
-from pydantic_core.core_schema import computed_field
+from pydantic import computed_field
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
@@ -6,7 +6,7 @@ from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, 
 from app.services.currencies.schemas.tenant_currency import TenantCurrencyRead
 from app.services.operators.schemas.tenant_operator import TenantOperatorRead
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_rate_card_schema import \
-    SearchSeaFclFreightRateCardBase, SearchSeaFclFreightRateCardRead
+    SearchSeaFclFreightRateCardRead
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
     SearchSeaFclFreightRoutesSummary,
 )
@@ -37,8 +37,18 @@ class ListRateCardsResponseObject(SearchSeaFclFreightRateCardRead):
     operator_data: TenantOperatorRead | None = None
     movement_type: SeaFclFreightRateMovementType | None = SeaFclFreightRateMovementType.DIRECT
     primary_service: ServiceType = ServiceType.SEA_FCL_FREIGHT
+    base_currency: TenantCurrencyRead | None = None
 
+    @computed_field
+    @property
+    def shipment_amount_per_container(self) -> int:
+        avg_shipment_amount = 0
+        for service in self.services_data:
+            unit_per_shipment_amount = service.all_services_total_amount / service.containers_count
+            avg_shipment_amount += unit_per_shipment_amount
+        return avg_shipment_amount
 
 class ListRateCardsResponse(BaseListResponseDto):
     data: list = [ListRateCardsResponseObject]
     base_currency: TenantCurrencyRead | None = None
+    primary_service_currency: TenantCurrencyRead | None = None

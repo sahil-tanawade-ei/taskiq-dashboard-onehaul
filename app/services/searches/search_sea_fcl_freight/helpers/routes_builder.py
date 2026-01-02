@@ -147,11 +147,9 @@ def set_routes_response(routes, location_id_mappings):
 
     for route in paths:
         res = route.to_dict()
-        res["origin_location"] = location_id_mappings.get(route.origin_location_id)
         res["service"] = route.service_type
 
         if route.service_type == ServiceType.SEA_FCL_FREIGHT.value:
-            res["destination_location"] = location_id_mappings.get(route.destination_location_id)
             res["origin_services"] = []
 
             res["destination_services"] = []
@@ -164,6 +162,13 @@ def set_routes_response(routes, location_id_mappings):
 
         res["applicability"] = route.applicability
         res["is_rate_added"] = True if route.service_id else False
+
+        if not route.applicability or route.applicability == ChargeCodeApplicability.DESTINATION.value:
+            res["destination_location"] = location_id_mappings.get(route.destination_location_id)
+
+        if not route.applicability or route.applicability == ChargeCodeApplicability.ORIGIN.value:
+            res["origin_location"] = location_id_mappings.get(route.origin_location_id)
+
 
         dto = SearchSeaFclFreightRoutesSummary(**res)
         response.append(dto)
