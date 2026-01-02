@@ -31,9 +31,8 @@ class SearchSeaFclFreightRoutesRead(SearchSeaFclFreightRoutesBaseSchema):
     state: SearchSeaFclFreightRouteState
 
 
-
 class SearchSeaFclFreightRoutesSummary(SearchSeaFclFreightRoutesBaseSchema):
-    origin_location: TenantLocationRead
+    origin_location: TenantLocationRead | None = None
     destination_location: TenantLocationRead | None = None
     service_type: ServiceType
     is_rate_added: bool | None = False

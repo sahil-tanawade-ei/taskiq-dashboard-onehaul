@@ -37,8 +37,10 @@ class ListRateCardsResponseObject(SearchSeaFclFreightRateCardRead):
     operator_data: TenantOperatorRead | None = None
     movement_type: SeaFclFreightRateMovementType | None = SeaFclFreightRateMovementType.DIRECT
     primary_service: ServiceType = ServiceType.SEA_FCL_FREIGHT
+    base_currency: TenantCurrencyRead | None = None
 
 
 class ListRateCardsResponse(BaseListResponseDto):
     data: list = [ListRateCardsResponseObject]
     base_currency: TenantCurrencyRead | None = None
+    primary_service_currency: TenantCurrencyRead | None = None
