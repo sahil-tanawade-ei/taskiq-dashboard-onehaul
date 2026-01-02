@@ -24,6 +24,9 @@ class BookCheckout(AsyncBaseCommand):
         if not checkout:
             raise AppValidationError(details={'reference_id': "Invalid reference ID provided."})
 
+        if checkout.is_expired():
+            raise AppValidationError(details={'reference_id': "The checkout has expired and cannot be booked."})
+
         await self._book_checkout_and_send_mail(checkout=checkout)
 
         return BookCheckoutResponse(
