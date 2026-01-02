@@ -61,22 +61,16 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 selectinload(CheckoutSeaFclFreightService.destination_location),
                 selectinload(CheckoutSeaFclFreightService.operator),
                 selectinload(CheckoutSeaFclFreightService.commodity),
-                selectinload(
-                    CheckoutSeaFclFreightService.charges.and_(
-                        CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value
-                    )
-                ).selectinload(CheckoutServiceCharge.charge_detail),
+                selectinload(CheckoutSeaFclFreightService.charges.and_(
+                    CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value
+                )).selectinload(CheckoutServiceCharge.charge_detail),
                 *[
-                    selectinload(
-                        getattr(CheckoutSeaFclFreightService, attr).and_(
-                            model.state == CheckoutSeaFclFreightState.ACTIVE.value
-                        )
-                    )
-                    .selectinload(
-                        model.charges.and_(
-                            CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value
-                        )
-                    )
+                    selectinload(getattr(CheckoutSeaFclFreightService, attr).and_(
+                        model.state == CheckoutServiceChargeState.ACTIVE.value
+                    ))
+                    .selectinload(model.charges.and_(
+                        CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value
+                    ))
                     .selectinload(CheckoutServiceCharge.charge_detail)
                     for attr, model in [
                         ("haulage_fcl_freight_services", CheckoutHaulageFclFreightService),
