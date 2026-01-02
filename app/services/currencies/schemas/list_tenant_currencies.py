@@ -5,6 +5,7 @@ from app.services.currencies.schemas.tenant_currency import ListTenantCurrencyRe
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     utility_currency_id: int | list[int] | None = None
+    alphabetic_code: str | list[int] | None = None
 
 class IndirectFilterFields(BaseSchema):
     search_query: str | None = None

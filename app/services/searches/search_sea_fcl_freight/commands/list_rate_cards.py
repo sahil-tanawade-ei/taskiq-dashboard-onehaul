@@ -100,14 +100,15 @@ class ListRateCards(AsyncBaseCommand):
         page_limit = self.request_dto.page_limit
         total_pages = (total_count + page_limit - 1) // page_limit
 
-        base_currency = await  self.fetch_base_currency()
+        base_currency = await  self.fetch_base_currency(response)
 
         return ListRateCardsResponse(data=response,
                                      total_count=total_count,
                                      page=page,
                                      page_limit=page_limit,
                                      total_pages=total_pages,
-                                     base_currency=base_currency)
+                                     base_currency=base_currency,
+                                     primary_service_currency=base_currency)
 
     async def fetch_tenant_locations(self, rate_cards):
         location_ids = set()
@@ -149,8 +150,14 @@ class ListRateCards(AsyncBaseCommand):
         response = set_routes_response(routes, location_id_mappings)
         return response
 
-    async def fetch_base_currency(self):
-        filters = CurrencyAllowedFilterFields(id=2331)
+    async def fetch_base_currency(self, response):
+        primary_service = response[0].services_data[0]
+        all_services_total_amount_currency = primary_service.all_services_total_amount_currency
+        total_amount_currency = primary_service.total_amount_currency
+
+        filters = CurrencyAllowedFilterFields(alphabetic_code=all_services_total_amount_currency)
+
         dto = ListTenantCurrenciesRequestDto(filters=filters)
+
         response = await ListTenantCurrencies(request_dto=dto, db_session=self.db_session).run()
         return response.data[0]
