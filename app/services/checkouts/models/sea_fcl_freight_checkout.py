@@ -25,6 +25,9 @@ class SeaFclFreightCheckout(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
     checkout = relationship("Checkout", lazy="selectin")
+    container_commodity_mappings = relationship(
+        "CheckoutSeaFclFreightServiceCommodity", back_populates="sea_fcl_freight_checkout", lazy="selectin"
+    )
 
     # ============================= Validations ============================= #
 

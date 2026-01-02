@@ -39,6 +39,11 @@ class AddChargesToCheckout(AsyncBaseCommand):
                 details={"reference_id": "Checkout with the given reference ID does not exist."}
             )
 
+        if checkout.is_expired():
+            raise AppValidationError(
+                details={"reference_id": "Charges cannot be added to an expired checkout."}
+            )
+
         await self._validate_duplicate_charges(checkout.id)
 
         for charge in self.request_dto.charges:

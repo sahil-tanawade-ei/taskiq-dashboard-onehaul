@@ -17,6 +17,11 @@ class UpdateCheckout(AsyncBaseCommand):
         if not checkout:
             raise AppValidationError(details={"reference_id": "Checkout with given reference_id does not exist."})
 
+        if checkout.is_expired():
+            raise AppValidationError(
+                details={"reference_id": "An expired checkout cannot be updated."}
+            )
+
         update_dto = UpdateCheckoutRequest.model_validate(self.request_dto)
 
         updated_checkout = await self.checkout_repo.update_checkout(instance=checkout, update_dto=update_dto)
