@@ -9,7 +9,12 @@ class SearchSeaFclFreightRouteState(Enum):
     ACTIVE = 'active'
     INACTIVE = 'inactive'
 
+
 class SearchSeaFclFreightServiceState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
+
+class SearchSeaFclFreightCardsState(Enum):
     ACTIVE = 'active'
     INACTIVE = 'inactive'
 

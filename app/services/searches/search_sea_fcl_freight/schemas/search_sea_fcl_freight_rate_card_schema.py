@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from app.constants.enums.rms_enums import SeaFclFreightRateValidityBasis
+from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightCardsState
 from app.extensions.base_schema import BaseSchema
 
 
@@ -19,9 +20,8 @@ class SearchSeaFclFreightRateCardBase(BaseSchema):
     validity_basis: SeaFclFreightRateValidityBasis
     exchange_rates: dict | None = {}
 
-
 class SearchSeaFclFreightRateCardCreate(SearchSeaFclFreightRateCardBase):
-    pass
+    state: SearchSeaFclFreightCardsState
 
 
 class SearchSeaFclFreightRateCardUpdate(SearchSeaFclFreightRateCardBase):
