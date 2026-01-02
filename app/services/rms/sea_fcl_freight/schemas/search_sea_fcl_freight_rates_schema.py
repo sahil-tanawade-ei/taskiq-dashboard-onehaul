@@ -24,7 +24,8 @@ class SearchSeaFclFreightRatesResponse(SeaFclFreightRateRead):
     version_data: SeaFclFreightRateVersionRead | None = None
     service_provider_id: int | None = None
     rate_merging_key: str | None = None
-
+    owning_entity_id: int | None = None
+    procuring_entity_id: int | None = None
 
 
 class SearchSeaFclFreightRateResponseDto(BaseSchema):
