@@ -36,10 +36,10 @@ class CheckoutPortAndTerminalService(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
 
-    checkout = relationship("Checkout", lazy="selectin")
-    location = relationship("TenantLocation", lazy="selectin")
-    operator = relationship("TenantOperator", lazy="selectin")
-    service_provider = relationship("Organization", lazy="selectin")
+    checkout = relationship("Checkout")
+    location = relationship("TenantLocation")
+    operator = relationship("TenantOperator")
+    service_provider = relationship("Organization")
     charges = relationship(
         "CheckoutServiceCharge",
         primaryjoin=lambda: and_(
