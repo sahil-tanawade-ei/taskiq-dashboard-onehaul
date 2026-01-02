@@ -13,6 +13,7 @@ from app.services.currencies.schemas.list_tenant_currencies import ListTenantCur
 from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
 from app.services.operators.schemas.tenant_operator import TenantOperatorRead
+from app.services.searches.search_sea_fcl_freight.commands.filters_configs import FiltersConfigs
 from app.services.searches.search_sea_fcl_freight.helpers.routes_builder import set_routes_response
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_rate_cards import (
     SearchSeaFclFreightRateCard,
@@ -23,12 +24,13 @@ from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_
 from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import (
     SearchSeaFclFreightRateCardRepository,
 )
+from app.services.searches.search_sea_fcl_freight.schemas.filters_config import FiltersConfigRequest
 from app.services.searches.search_sea_fcl_freight.schemas.list_rate_cards_schema import (
     DirectFilterFields,
     IndirectFilterFields,
     ListRateCardsRequest,
     ListRateCardsResponse,
-    ListRateCardsResponseObject,
+    ListRateCardsResponseObject, ApplicableFilters,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
     SearchSeaFclFreightRoutesSummary, SearchSeaFclFreightRoutesRead,
@@ -78,7 +80,25 @@ class ListRateCards(AsyncBaseCommand):
 
         response = await self._build_response(rate_cards)
 
-        return response
+        total_count = len(response)
+        page = self.request_dto.page
+        page_limit = self.request_dto.page_limit
+        total_pages = (total_count + page_limit - 1) // page_limit
+
+        base_currency = await  self.fetch_base_currency(response)
+
+        applicable_filters = await self.fetch_applicable_filters(response)
+        # If/when applicable filters are implemented, set them on the response object
+        # response.applicable_filters = applicable_filters
+
+        return ListRateCardsResponse(data=response,
+                                     total_count=total_count,
+                                     page=page,
+                                     page_limit=page_limit,
+                                     total_pages=total_pages,
+                                     base_currency=base_currency,
+                                     primary_service_currency=base_currency,
+                                     applicable_filters=applicable_filters)
 
     async def _build_response(self, rate_cards):
         location_id_mappings = await self.fetch_tenant_locations(rate_cards)
@@ -96,20 +116,7 @@ class ListRateCards(AsyncBaseCommand):
             response_dto.movement_type = card.sea_fcl_freight_services[0].movement_type
             response.append(response_dto)
 
-        total_count = len(response)
-        page = self.request_dto.page
-        page_limit = self.request_dto.page_limit
-        total_pages = (total_count + page_limit - 1) // page_limit
-
-        base_currency = await  self.fetch_base_currency(response)
-
-        return ListRateCardsResponse(data=response,
-                                     total_count=total_count,
-                                     page=page,
-                                     page_limit=page_limit,
-                                     total_pages=total_pages,
-                                     base_currency=base_currency,
-                                     primary_service_currency=base_currency)
+        return response
 
     async def fetch_tenant_locations(self, rate_cards):
         location_ids = set()
@@ -162,3 +169,12 @@ class ListRateCards(AsyncBaseCommand):
 
         response = await ListTenantCurrencies(request_dto=dto, db_session=self.db_session).run()
         return response.data[0]
+
+    async def fetch_applicable_filters(self, rate_cards: list[ListRateCardsResponseObject]):
+        dto = FiltersConfigRequest(rate_cards=rate_cards)
+        response = await FiltersConfigs(
+            request_dto=dto,
+            db_session=self.db_session
+        ).run()
+
+        return ApplicableFilters.model_validate(response)
