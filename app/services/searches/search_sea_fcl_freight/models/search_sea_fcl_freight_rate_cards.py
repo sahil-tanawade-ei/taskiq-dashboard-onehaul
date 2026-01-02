@@ -31,6 +31,7 @@ class SearchSeaFclFreightRateCard(PrimaryDbBaseModel):
     validity_start_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     validity_end_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     validity_basis: Mapped[str] = mapped_column(String, nullable=True)
+    state: Mapped[str] = mapped_column(String, nullable=False)
 
     base_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())
     general_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())

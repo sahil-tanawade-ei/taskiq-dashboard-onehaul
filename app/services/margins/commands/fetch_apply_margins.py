@@ -78,10 +78,8 @@ class FetchApplyMargins(AsyncBaseCommand):
 
         margin: Margin = results[0]
 
-        # Build margin_attributes with nested value and slabs
         attrs: list[MarginAttributeWithDetails] = []
         for attr in margin.margin_attributes or []:
-            # Build margin_attribute_value
             mav = None
             if attr.margin_attribute_value:
                 mav_obj = attr.margin_attribute_value
