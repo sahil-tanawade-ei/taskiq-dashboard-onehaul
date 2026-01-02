@@ -76,6 +76,7 @@ class ExchangeRatesHelper:
                 charge.unit_price = (
                             (charge.base_price or 0.0) + (charge.base_margin or 0.0) + (charge.general_margin or 0.0))
                 charge.amount_in_buy_currency_rate = charge.unit_price * rate
+                charge.standard_sell_price = charge.amount_in_buy_currency_rate * (charge.quantity or 1)
 
     async def apply_exchange_rate_delta(self, service_charges_mappings, exchange_rates, base_currency, delta):
         for service in service_charges_mappings:

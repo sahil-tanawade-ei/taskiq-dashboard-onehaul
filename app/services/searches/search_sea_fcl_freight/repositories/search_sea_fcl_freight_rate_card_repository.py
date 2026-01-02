@@ -69,7 +69,7 @@ class SearchSeaFclFreightRateCardRepository(BaseRepository):
                 .values(state=SearchSeaFclFreightCardsState.INACTIVE.value)
             )
 
-            await self.update_and_flush(query)
+            await self.db_session.execute(query)
 
         except SQLAlchemyError as e:
             raise AppDatabaseError(f"Database error occurred while deactivating rate cards: {e!s}") from e

@@ -445,6 +445,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                 "general_margin": charge.general_margin,
                 "general_margin_currency": charge.general_margin_currency,
                 "exchange_rate_delta_amount": charge.exchange_rate_delta_amount,
+                "standard_sell_price": charge.standard_sell_price,
                 "demand_margin": 0.0,
                 "demand_margin_currency": None,
 
