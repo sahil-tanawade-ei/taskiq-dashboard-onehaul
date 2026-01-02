@@ -3,14 +3,17 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.checkouts.commands.update_checkout_sea_fcl_freight_margin import UpdateCheckoutSeaFclFreightMargin
+from app.services.checkouts.commands.update_checkout_sea_fcl_freight_margin import (
+    UpdateCheckoutSeaFclFreightMargin,
+)
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
 from app.services.checkouts.schemas.update_checkout_margin import (
     UpdateCheckoutMarginRequest,
     UpdateCheckoutMarginResponse,
 )
-from app.services.checkouts.schemas.update_checkout_sea_fcl_freight_margin import \
-    UpdateCheckoutSeaFclFreightMarginRequest
+from app.services.checkouts.schemas.update_checkout_sea_fcl_freight_margin import (
+    UpdateCheckoutSeaFclFreightMarginRequest,
+)
 
 
 class UpdateCheckoutMargin(AsyncBaseCommand):

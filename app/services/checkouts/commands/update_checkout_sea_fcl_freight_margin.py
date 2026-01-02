@@ -2,22 +2,36 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
+from app.constants.enums.charge_code_enums import CommonChargeCodes
 from app.constants.enums.checkout_enums import CheckoutSeaFclFreightState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.checkouts.models.checkout_document_and_admin_service import CheckoutDocumentAndAdminService
-from app.services.checkouts.models.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightService
-from app.services.checkouts.models.checkout_port_and_terminal_service import CheckoutPortAndTerminalService
-from app.services.checkouts.models.checkout_sea_fcl_freight_service import CheckoutSeaFclFreightService
+from app.services.checkouts.models.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminService,
+)
+from app.services.checkouts.models.checkout_haulage_fcl_freight_service import (
+    CheckoutHaulageFclFreightService,
+)
+from app.services.checkouts.models.checkout_port_and_terminal_service import (
+    CheckoutPortAndTerminalService,
+)
+from app.services.checkouts.models.checkout_sea_fcl_freight_service import (
+    CheckoutSeaFclFreightService,
+)
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
-from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_repository import \
-    CheckoutSeaFclFreightServiceRepository
-from app.services.checkouts.repositories.checkout_service_charge_repository import CheckoutServiceChargeRepository
+from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_repository import (
+    CheckoutSeaFclFreightServiceRepository,
+)
+from app.services.checkouts.repositories.checkout_service_charge_repository import (
+    CheckoutServiceChargeRepository,
+)
 from app.services.checkouts.schemas.checkout_service_charge import CheckoutServiceChargeUpdate
-from app.constants.enums.charge_code_enums import CommonChargeCodes
-from app.services.checkouts.schemas.update_checkout_sea_fcl_freight_margin import \
-    UpdateCheckoutSeaFclFreightMarginResponse, UpdateCheckoutSeaFclFreightMarginRequest, CheckoutDistributionStrategy, \
-    CheckoutMarginBehavior
+from app.services.checkouts.schemas.update_checkout_sea_fcl_freight_margin import (
+    CheckoutDistributionStrategy,
+    CheckoutMarginBehavior,
+    UpdateCheckoutSeaFclFreightMarginRequest,
+    UpdateCheckoutSeaFclFreightMarginResponse,
+)
 from app.utils.currency_conversion import get_converted_amount
 
 
