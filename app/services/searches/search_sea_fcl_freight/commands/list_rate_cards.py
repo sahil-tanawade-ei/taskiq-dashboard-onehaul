@@ -5,6 +5,7 @@ from utility_app.services.locations.schemas.list_locations import (
     AllowedFilterFields as LocationAllowedFilterFields,
 )
 
+from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightCardsState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.currencies.commands.list_tenant_currencies import ListTenantCurrencies
 from app.services.currencies.schemas.list_tenant_currencies import ListTenantCurrenciesRequestDto, \
@@ -57,7 +58,7 @@ class ListRateCards(AsyncBaseCommand):
 
                 selectinload(SearchSeaFclFreightRateCard.sea_fcl_freight_services)
                 .selectinload(SearchSeaFclFreightService.operator)
-            )
+            ).where(SearchSeaFclFreightRateCard.state == SearchSeaFclFreightCardsState.ACTIVE.value)
         )
 
         query = self.repo.apply_direct_filter(
