@@ -27,6 +27,8 @@ class ShareCheckout(AsyncBaseCommand):
                 request_dto=self.request_dto,
                 request=self.request
             )
-            return await share_command.run()
+
+            await share_command.run()
+            await self.checkout_repo.mark_checkout_shared(checkout)
         else:
             raise AppValidationError(details={"primary_service": "Sharing not implemented for this service type."})
