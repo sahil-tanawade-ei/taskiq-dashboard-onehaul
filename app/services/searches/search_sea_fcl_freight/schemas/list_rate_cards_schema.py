@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import computed_field
 from utility_app.constants.enums.global_enums import ServiceType
 
@@ -31,6 +33,17 @@ class ListRateCardsRequest(BaseListRequestDto):
     filters: AllFilterFields | None = None
 
 
+class WeekRange(BaseSchema):
+    week_number: int
+    start_date: datetime
+    end_date: datetime
+
+
+class ApplicableFilters(BaseSchema):
+    week_ranges: list[WeekRange] = []
+    movement_types: list[SeaFclFreightRateMovementType] = []
+    operator_ids: list[int] = []
+
 class ListRateCardsResponseObject(SearchSeaFclFreightRateCardRead):
     route_data: list[SearchSeaFclFreightRoutesSummary] = []
     services_data: list[SearchSeaFclFreightServiceSummary] = []
@@ -52,3 +65,5 @@ class ListRateCardsResponse(BaseListResponseDto):
     data: list = [ListRateCardsResponseObject]
     base_currency: TenantCurrencyRead | None = None
     primary_service_currency: TenantCurrencyRead | None = None
+    applicable_filters: ApplicableFilters | None = None
+
