@@ -1,13 +1,14 @@
-from app.constants.enums.margin_enums import MarginType, MarginAttributeState
+from app.constants.enums.margin_enums import MarginAttributeState, MarginType, RateType
 from app.extensions.base_schema import BaseSchema
 from app.services.margins.schemas.margin import MarginReadSummary
 from app.services.margins.schemas.margin_attribute_value import MarginAttributeValueRead
 from app.services.margins.schemas.margin_slab import MarginSlabRead
 
 
-class FetchApplyMarginRequest(BaseSchema):
+class GetApplicableMarginsRequest(BaseSchema):
+    rate_type: RateType
     margin_type: MarginType
-    entity_id: int | None = None
+    tenant_entity_id: int | None = None
 
 
 class MarginAttributeWithDetails(BaseSchema):
@@ -17,5 +18,10 @@ class MarginAttributeWithDetails(BaseSchema):
     margin_slabs: list[MarginSlabRead]
 
 
-class FetchApplyMarginResponse(MarginReadSummary):
+class MarginResponse(MarginReadSummary):
     margin_attributes: list[MarginAttributeWithDetails]
+
+
+class GetApplicableMarginsResponse(BaseSchema):
+    margin: MarginResponse | None = None
+

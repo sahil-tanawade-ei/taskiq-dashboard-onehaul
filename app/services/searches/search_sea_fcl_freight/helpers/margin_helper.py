@@ -6,8 +6,9 @@ from app.constants.enums.margin_enums import ValueExpression, PercentageBase, Ap
     MarginType
 from app.constants.enums.onefx_enums import TenantOnefxExchangeRateSourceTypes
 from app.core.request_context import get_context_headers
-from app.services.margins.commands.fetch_apply_margins import FetchApplyMargins
-from app.services.margins.schemas.fetch_apply_margin import FetchApplyMarginRequest
+from app.constants.enums.margin_enums import RateType
+from app.services.margins.commands.get_applicable_margins import GetApplicableMargins
+from app.services.margins.schemas.get_applicable_margins import GetApplicableMarginsRequest
 from app.services.searches.search_sea_fcl_freight.helpers.exchange_rates_helper import ExchangeRatesHelper
 from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import \
     ServiceChargesMappings
@@ -27,9 +28,21 @@ class MarginHelper:
         self.margin_attr_key = f"{margin_type.value}_margin"
         self.margin_attr_currency_key = f"{margin_type.value}_margin_currency"
 
-        margin_dto = FetchApplyMarginRequest(margin_type=margin_type, entity_id=self.procuring_entity_id)
+        # Fetch the requested margin type
+        margin_dto = GetApplicableMarginsRequest(
+            rate_type=RateType.GENERAL.value,
+            margin_type=margin_type,
+            tenant_entity_id=self.procuring_entity_id
+        )
+        response = await GetApplicableMargins(
+            request_dto=margin_dto, 
+            db_session=self.db_session
+        ).execute()
 
-        margins = await  FetchApplyMargins(request_dto=margin_dto, db_session=self.db_session).run()
+        margin = response.margin
+
+        if not margin:
+            return
 
         primary_service_total_amount = 0
         primary_service_line_items_count = 0
@@ -52,7 +65,7 @@ class MarginHelper:
             "all_services_line_items_count": all_services_line_items_count
         }
 
-        margin_config = self.get_applicable_margin(amount_calculation_data, margins)
+        margin_config = self.get_applicable_margin(amount_calculation_data, margin)
         slab = margin_config.get('slab')
 
         margin_amount = await self.get_margin_amount(amount_calculation_data,
@@ -133,13 +146,20 @@ class MarginHelper:
                 setattr(charge, self.margin_attr_key, unit_margin_amount)
                 setattr(charge, self.margin_attr_currency_key, slab.get('margin_currency'))
 
-    def get_applicable_margin(self, amount_calculation_data, margins) -> dict:
-        margin_attribute = margins.margin_attributes[0]
+    def get_applicable_margin(self, amount_calculation_data, margin) -> dict:
+        if not margin or not margin.margin_attributes:
+            return None
+        
+        margin_attribute = margin.margin_attributes[0]
         margin_attribute_value = margin_attribute.margin_attribute_value
+
+        if not margin_attribute_value or not margin_attribute.margin_slabs:
+            return None
+
         return {
             "margin_value_expressions": margin_attribute_value.value_expression,
             "percentage_base": margin_attribute_value.percentage_base,
             "applicable_service": margin_attribute_value.applicable_services,
             "distribution": margin_attribute_value.distribution_method,
-            "slab": margin_attribute.margin_slabs[0].to_dict()
+            "slab": margin_attribute.margin_slabs[0].model_dump()
         }

@@ -1,23 +1,26 @@
-from sqlalchemy import desc
+from sqlalchemy import desc, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload, with_loader_criteria
 
 from app.constants.enums.margin_enums import (
+    MarginApplicability,
     MarginAttributeState,
     MarginAttributeValueState,
     MarginSlabState,
     MarginState,
+    MarginType,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.margins.models import Margin, MarginAttributeValue, MarginSlab
 from app.services.margins.models.margin_attribute import MarginAttribute
 from app.services.margins.repositories.margin_repository import MarginRepository
-from app.services.margins.schemas.fetch_apply_margin import (
-    FetchApplyMarginRequest,
-    FetchApplyMarginResponse,
+from app.services.margins.schemas.get_applicable_margins import (
+    GetApplicableMarginsRequest,
+    GetApplicableMarginsResponse,
     MarginAttributeWithDetails,
+    MarginResponse,
 )
 from app.services.margins.schemas.margin_attribute_value import (
     MarginAttributeValueRead,
@@ -27,52 +30,146 @@ from app.services.margins.schemas.margin_slab import (
 )
 
 
-class FetchApplyMargins(AsyncBaseCommand):
-    def __init__(self, request_dto: FetchApplyMarginRequest, db_session: AsyncSession):
+class GetApplicableMargins(AsyncBaseCommand):
+    def __init__(self, request_dto: GetApplicableMarginsRequest, db_session: AsyncSession):
         super().__init__(db_session)
         self.margin_repo = MarginRepository(db_session)
         self.request_dto = request_dto
 
-    async def execute(self)-> FetchApplyMarginResponse:
-        margin_query = (
+    async def execute(self) -> GetApplicableMarginsResponse:
+        rate_type = self.request_dto.rate_type
+        margin_type = self.request_dto.margin_type
+        tenant_entity_id = self.request_dto.tenant_entity_id
+
+        base_query = (
             select(Margin)
             .where(Margin.state == MarginState.ACTIVE.value)
-            .where(Margin.margin_type == self.request_dto.margin_type)
+            .where(Margin.rate_type == rate_type)
             .options(
                 selectinload(Margin.margin_attributes)
                 .selectinload(MarginAttribute.margin_attribute_value),
-
                 selectinload(Margin.margin_attributes)
                 .selectinload(MarginAttribute.margin_slabs),
-
-                # Filter inactive MarginAttributes
                 with_loader_criteria(
                     MarginAttribute,
                     MarginAttribute.state != MarginAttributeState.INACTIVE.value,
                     include_aliases=True,
                 ),
-
                 with_loader_criteria(
                     MarginAttributeValue,
                     MarginAttributeValue.state != MarginAttributeValueState.INACTIVE.value,
                     include_aliases=True,
                 ),
-
                 with_loader_criteria(
                     MarginSlab,
                     MarginSlab.state != MarginSlabState.INACTIVE.value,
                     include_aliases=True,
                 ),
-            ).order_by(desc(Margin.created_at)).limit(1)
+            )
         )
 
-        results = await self.margin_repo.execute_query(margin_query)
+        # Fetch the requested margin type
+        if margin_type == MarginType.BASE.value:
+            margin = await self._get_base_margin(base_query, tenant_entity_id)
+        elif margin_type == MarginType.GENERAL.value:
+            margin = await self._get_general_margin(base_query, tenant_entity_id)
+        else:
+            margin = None
 
-        response = self.build_response(results)
+        # Build response
+        margin_response = self.build_response([margin]) if margin else None
+
+        response = GetApplicableMarginsResponse(
+            margin=margin_response,
+        )
 
         return response
 
-    def build_response(self, results)->FetchApplyMarginResponse:
+    async def _get_margin_by_applicability(
+        self, 
+        base_query,
+        tenant_entity_id: int | None,
+        margin_type: str, 
+        margin_applicability: str,
+        is_default: bool | None = None
+    ) -> Margin | None:
+        query = (
+            base_query
+            .where(Margin.margin_type == margin_type)
+            .where(Margin.margin_applicability == margin_applicability)
+        )
+
+        if is_default is not None:
+            query = query.where(Margin.is_default == is_default)
+
+        if tenant_entity_id is not None:
+            query = query.where(Margin.rate_owning_tenant_entity_ids.any(tenant_entity_id))
+
+        result = await self.db_session.execute(query)
+        return result.scalar_one_or_none()
+
+    async def _get_base_margin(self, base_query, tenant_entity_id) -> Margin | None:
+        margin_type = MarginType.BASE.value
+
+        # 1. Check for override
+        override_margin = await self._get_margin_by_applicability(
+            base_query,
+            tenant_entity_id,
+            margin_type,
+            MarginApplicability.OVERRIDE.value
+        )
+        if override_margin:
+            return override_margin
+
+        # 2. Check for fallback with entity_id which is not default
+        fallback_margin = await self._get_margin_by_applicability(
+            base_query,
+            tenant_entity_id,
+            margin_type,
+            MarginApplicability.FALLBACK.value,
+            is_default=False
+        )
+        if fallback_margin:
+            return fallback_margin
+
+        # 3. Check for fallback default (always exists)
+        fallback_default_margin = await self._get_margin_by_applicability(
+            base_query,
+            None,
+            margin_type,
+            MarginApplicability.FALLBACK.value,
+            is_default=True
+        )
+
+        return fallback_default_margin
+
+    async def _get_general_margin(self, base_query, tenant_entity_id) -> Margin | None:
+        margin_type = MarginType.GENERAL.value
+
+        # 1. Check for override
+        override_margin = await self._get_margin_by_applicability(
+            base_query,
+            tenant_entity_id,
+            margin_type,
+            MarginApplicability.OVERRIDE.value
+        )
+        if override_margin:
+            return override_margin
+
+        # 2. Check for fallback with entity_id
+        fallback_margin = await self._get_margin_by_applicability(
+            base_query,
+            tenant_entity_id,
+            margin_type,
+            MarginApplicability.FALLBACK.value
+        )
+        if fallback_margin:
+            return fallback_margin
+
+        # 3. No default for general margin
+        return None
+
+    def build_response(self, results) -> MarginResponse:
         if not results:
             raise AppValidationError("No active margin found for the given type")
 
@@ -141,4 +238,4 @@ class FetchApplyMargins(AsyncBaseCommand):
             "margin_attributes": attrs,
         }
 
-        return FetchApplyMarginResponse.model_validate(resp_dict)
+        return MarginResponse.model_validate(resp_dict)
