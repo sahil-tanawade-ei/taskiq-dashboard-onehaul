@@ -4,8 +4,11 @@ from app.services.margins.schemas.margin import MarginReadSummary
 from app.services.margins.schemas.margin_attribute_value import MarginAttributeValueRead
 from app.services.margins.schemas.margin_slab import MarginSlabRead
 
+from utility_app.constants.enums.global_enums import ServiceType
+
 
 class GetApplicableMarginsRequest(BaseSchema):
+    service_type: ServiceType
     rate_type: RateType
     margin_type: MarginType
     tenant_entity_id: int | None = None

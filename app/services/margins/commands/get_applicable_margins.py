@@ -37,12 +37,14 @@ class GetApplicableMargins(AsyncBaseCommand):
         self.request_dto = request_dto
 
     async def execute(self) -> GetApplicableMarginsResponse:
+        service_type = self.request_dto.service_type
         rate_type = self.request_dto.rate_type
         margin_type = self.request_dto.margin_type
         tenant_entity_id = self.request_dto.tenant_entity_id
 
         base_query = (
             select(Margin)
+            .where(Margin.service_type == service_type)
             .where(Margin.state == MarginState.ACTIVE.value)
             .where(Margin.rate_type == rate_type)
         )
