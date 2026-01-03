@@ -1,15 +1,27 @@
-from sqlalchemy import ForeignKey, String, Float, Integer, Boolean, Sequence, and_, ARRAY
+from sqlalchemy import ARRAY, Boolean, Float, ForeignKey, Integer, String, and_
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
+from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutSeaFclFreightState
+from app.constants.enums.checkout_enums import (
+    CheckoutDocumentAndAdminServiceState,
+    CheckoutHaulageFclFreightServiceState,
+    CheckoutPortAndTerminalServiceState,
+    CheckoutSeaFclFreightState,
+    CheckoutServiceChargeState,
+)
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
-from app.services.checkouts.models.checkout_document_and_admin_service import CheckoutDocumentAndAdminService
-from app.services.checkouts.models.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightService
-from app.services.checkouts.models.checkout_port_and_terminal_service import CheckoutPortAndTerminalService
+from app.services.checkouts.models.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminService,
+)
+from app.services.checkouts.models.checkout_haulage_fcl_freight_service import (
+    CheckoutHaulageFclFreightService,
+)
+from app.services.checkouts.models.checkout_port_and_terminal_service import (
+    CheckoutPortAndTerminalService,
+)
 from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
 
 
@@ -46,20 +58,21 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
 
-    checkout = relationship("Checkout", lazy="selectin")
-    origin_location = relationship("TenantLocation", foreign_keys=[origin_location_id], lazy="selectin")
-    destination_location = relationship("TenantLocation", foreign_keys=[destination_location_id], lazy="selectin")
-    operator = relationship("TenantOperator", lazy="selectin")
-    commodity = relationship("TenantCommodity", lazy="selectin")
-    service_provider = relationship("Organization", lazy="selectin")
-    container_commodity_mappings = relationship("CheckoutSeaFclFreightServiceCommodity", lazy="selectin")
+    checkout = relationship("Checkout")
+    origin_location = relationship("TenantLocation", foreign_keys=[origin_location_id])
+    destination_location = relationship("TenantLocation", foreign_keys=[destination_location_id])
+    operator = relationship("TenantOperator")
+    commodity = relationship("TenantCommodity")
+    service_provider = relationship("Organization")
+    container_commodity_mappings = relationship("CheckoutSeaFclFreightServiceCommodity")
 
     charges = relationship(
         "CheckoutServiceCharge",
         primaryjoin=lambda: and_(
             foreign(CheckoutServiceCharge.service_id) == CheckoutSeaFclFreightService.id,
             CheckoutServiceCharge.service_type == ServiceType.SEA_FCL_FREIGHT.value,
-        ), lazy="selectin", uselist=True
+            CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value,
+        ), uselist=True
     )
 
     port_and_terminal_services = relationship(
@@ -69,6 +82,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
             == CheckoutSeaFclFreightService.id,
             CheckoutPortAndTerminalService.primary_service_type
             == ServiceType.SEA_FCL_FREIGHT.value,
+            CheckoutPortAndTerminalService.state == CheckoutPortAndTerminalServiceState.ACTIVE.value,
         ),
         viewonly=True,
         uselist=True,
@@ -80,6 +94,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
             foreign(CheckoutDocumentAndAdminService.primary_service_id)
             == CheckoutSeaFclFreightService.id, CheckoutDocumentAndAdminService.primary_service_type ==
             ServiceType.SEA_FCL_FREIGHT.value,
+            CheckoutDocumentAndAdminService.state == CheckoutDocumentAndAdminServiceState.ACTIVE.value,
         ),
         viewonly=True,
         uselist=True,
@@ -91,6 +106,7 @@ class CheckoutSeaFclFreightService(PrimaryDbBaseModel):
             foreign(CheckoutHaulageFclFreightService.primary_service_id)
             == CheckoutSeaFclFreightService.id,
             CheckoutHaulageFclFreightService.primary_service_type == ServiceType.SEA_FCL_FREIGHT.value,
+            CheckoutHaulageFclFreightService.state == CheckoutHaulageFclFreightServiceState.ACTIVE.value,
         ),
         viewonly=True,
         uselist=True,

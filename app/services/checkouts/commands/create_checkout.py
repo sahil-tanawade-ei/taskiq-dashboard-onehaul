@@ -1,15 +1,15 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
-
 from utility_app.constants.enums.global_enums import ServiceType
+
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.checkouts.commands.create_sea_fcl_freight_checkout import (
+    CreateSeaFclFreightCheckout,
+)
 from app.services.checkouts.schemas.create_checkout import (
     CreateCheckoutRequest,
     CreateCheckoutResponse,
-)
-from app.services.checkouts.commands.create_sea_fcl_freight_checkout import (
-    CreateSeaFclFreightCheckout,
 )
 
 

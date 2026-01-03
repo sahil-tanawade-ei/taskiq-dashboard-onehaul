@@ -1,8 +1,11 @@
 from sqlalchemy import ForeignKey, Integer, String, and_
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
+from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutDocumentAndAdminServiceState
+from app.constants.enums.checkout_enums import (
+    CheckoutDocumentAndAdminServiceState,
+    CheckoutServiceChargeState,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
@@ -37,10 +40,10 @@ class CheckoutDocumentAndAdminService(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
 
-    checkout = relationship("Checkout", lazy="selectin")
-    location = relationship("TenantLocation", lazy="selectin")
-    operator = relationship("TenantOperator", lazy="selectin")
-    service_provider = relationship("Organization", lazy="selectin")
+    checkout = relationship("Checkout")
+    location = relationship("TenantLocation")
+    operator = relationship("TenantOperator")
+    service_provider = relationship("Organization")
 
     charges = relationship(
         "CheckoutServiceCharge",
@@ -48,6 +51,7 @@ class CheckoutDocumentAndAdminService(PrimaryDbBaseModel):
             foreign(CheckoutServiceCharge.service_id)
             == CheckoutDocumentAndAdminService.id,
             CheckoutServiceCharge.service_type == ServiceType.DOCUMENTS_AND_ADMIN.value,
+            CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value,
         ),
         viewonly=True,
         uselist=True,

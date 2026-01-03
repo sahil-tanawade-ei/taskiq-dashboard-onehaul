@@ -35,10 +35,10 @@ def _service_rates_name_key(service_type, service) -> str | None:
     return service_rates_name_key
 
 
-def build_routes_and_point_services(data: dict) -> dict:
+def build_routes_and_point_services(data: dict, applied_routes_plans: dict) -> dict:
     points = data["route"]
     priority = data["priority"]
-
+    applied_points = [p["point"] for p in applied_routes_plans.get("route", [])]
     routes = []
     point_services = []
 
@@ -46,7 +46,7 @@ def build_routes_and_point_services(data: dict) -> dict:
     p4_index = next(i for i, p in enumerate(points) if p["point"] == "P4")
 
     origin_leg = 1
-    destination_leg = 1
+    destination_leg = 2
     seq = 1
 
     # -------------------------
@@ -55,15 +55,18 @@ def build_routes_and_point_services(data: dict) -> dict:
     for i in range(len(points) - 1):
         from_p = points[i]
         to_p = points[i + 1]
+        service_sort_key = None
 
         transportation_leg = None
 
         if i < p3_index:
             service_type = "haulage_fcl_freight"
             applicability = "origin"
-            transportation_leg = origin_leg
-            service_sort_key = f"{applicability}-{service_type}-l{transportation_leg}"
-            origin_leg += 1
+
+            if from_p.get('point') in applied_points:
+                transportation_leg = origin_leg
+                service_sort_key = f"{applicability}-{service_type}-l{transportation_leg}"
+                origin_leg += 1
 
         elif i == p3_index:
             service_type = "sea_fcl_freight"
@@ -73,9 +76,11 @@ def build_routes_and_point_services(data: dict) -> dict:
         else:
             service_type = "haulage_fcl_freight"
             applicability = "destination"
-            transportation_leg = destination_leg
-            service_sort_key = f"{applicability}-{service_type}-l{transportation_leg}"
-            destination_leg += 1
+
+            if from_p.get('point') in applied_points:
+                transportation_leg = destination_leg
+                service_sort_key = f"{applicability}-{service_type}-l{transportation_leg}"
+                destination_leg -= 1
 
         routes.append({
             "sequence": seq,
@@ -142,6 +147,7 @@ def set_routes_response(routes, location_id_mappings):
     response = []
 
     paths = [route for route in routes if route.is_point_service == False]
+    paths = sorted(paths, key=lambda r: r.sequence)
 
     point_service_routes = [route for route in routes if route.is_point_service is True]
 
@@ -168,7 +174,6 @@ def set_routes_response(routes, location_id_mappings):
 
         if not route.applicability or route.applicability == ChargeCodeApplicability.ORIGIN.value:
             res["origin_location"] = location_id_mappings.get(route.origin_location_id)
-
 
         dto = SearchSeaFclFreightRoutesSummary(**res)
         response.append(dto)

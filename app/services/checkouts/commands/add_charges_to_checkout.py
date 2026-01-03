@@ -6,16 +6,33 @@ from utility_app.constants.enums.global_enums import ServiceType
 from app.constants.enums.checkout_enums import CheckoutServiceChargeState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.checkouts.commands.create_checkout_service_charge import CreateCheckoutServiceCharge
-from app.services.checkouts.models.checkout_document_and_admin_service import CheckoutDocumentAndAdminService
-from app.services.checkouts.models.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightService
-from app.services.checkouts.models.checkout_port_and_terminal_service import CheckoutPortAndTerminalService
-from app.services.checkouts.models.checkout_sea_fcl_freight_service import CheckoutSeaFclFreightService
+from app.services.checkouts.commands.create_checkout_service_charge import (
+    CreateCheckoutServiceCharge,
+)
+from app.services.checkouts.models.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminService,
+)
+from app.services.checkouts.models.checkout_haulage_fcl_freight_service import (
+    CheckoutHaulageFclFreightService,
+)
+from app.services.checkouts.models.checkout_port_and_terminal_service import (
+    CheckoutPortAndTerminalService,
+)
+from app.services.checkouts.models.checkout_sea_fcl_freight_service import (
+    CheckoutSeaFclFreightService,
+)
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
-from app.services.checkouts.repositories.checkout_service_charge_repository import CheckoutServiceChargeRepository
-from app.services.checkouts.schemas.add_charges_to_checkout import AddChargesToCheckoutRequest, \
-    AddChargesToCheckoutResponse, RequestServiceCharge
-from app.services.checkouts.schemas.create_checkout_service_charge import CreateCheckoutServiceChargeRequest
+from app.services.checkouts.repositories.checkout_service_charge_repository import (
+    CheckoutServiceChargeRepository,
+)
+from app.services.checkouts.schemas.add_charges_to_checkout import (
+    AddChargesToCheckoutRequest,
+    AddChargesToCheckoutResponse,
+    RequestServiceCharge,
+)
+from app.services.checkouts.schemas.create_checkout_service_charge import (
+    CreateCheckoutServiceChargeRequest,
+)
 
 
 class AddChargesToCheckout(AsyncBaseCommand):
@@ -37,6 +54,11 @@ class AddChargesToCheckout(AsyncBaseCommand):
         if not checkout:
             raise AppValidationError(
                 details={"reference_id": "Checkout with the given reference ID does not exist."}
+            )
+
+        if checkout.is_expired():
+            raise AppValidationError(
+                details={"reference_id": "Charges cannot be added to an expired checkout."}
             )
 
         await self._validate_duplicate_charges(checkout.id)

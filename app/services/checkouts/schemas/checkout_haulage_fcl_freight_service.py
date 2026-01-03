@@ -1,11 +1,14 @@
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import CheckoutHaulageFclFreightServiceState
-from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt, SeaFclFreightRateTransportationMode
+from app.constants.enums.rms_enums import (
+    SeaFclFreightRateServiceApplicableAt,
+    SeaFclFreightRateTransportationMode,
+)
 from app.extensions.base_schema import BaseSchema
-from app.services.checkouts.models.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightService
-from app.services.checkouts.schemas.checkout_service_charge import CheckoutServiceChargeRead, \
-    CheckoutServiceChargeReadWithChargeDetail
+from app.services.checkouts.schemas.checkout_service_charge import (
+    CheckoutServiceChargeReadWithChargeDetail,
+)
 
 
 class BaseCheckoutHaulageFclFreightService(BaseSchema):

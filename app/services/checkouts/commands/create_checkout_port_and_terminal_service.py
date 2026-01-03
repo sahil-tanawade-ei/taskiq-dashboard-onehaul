@@ -2,12 +2,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.checkouts.commands.create_checkout_service_charge import CreateCheckoutServiceCharge
-from app.services.checkouts.repositories.checkout_port_and_terminal_service_repository import \
-    CheckoutPortAndTerminalServiceRepository
-from app.services.checkouts.schemas.checkout_port_and_terminal_service import CheckoutPortAndTerminalServiceCreate
-from app.services.checkouts.schemas.create_checkout_port_and_terminal_service import \
-    CreateCheckoutPortAndTerminalServiceRequest, CreateCheckoutPortAndTerminalServiceResponse
+from app.services.checkouts.commands.create_checkout_service_charge import (
+    CreateCheckoutServiceCharge,
+)
+from app.services.checkouts.repositories.checkout_port_and_terminal_service_repository import (
+    CheckoutPortAndTerminalServiceRepository,
+)
+from app.services.checkouts.schemas.checkout_port_and_terminal_service import (
+    CheckoutPortAndTerminalServiceCreate,
+)
+from app.services.checkouts.schemas.create_checkout_port_and_terminal_service import (
+    CreateCheckoutPortAndTerminalServiceRequest,
+    CreateCheckoutPortAndTerminalServiceResponse,
+)
 
 
 class CreateCheckoutPortAndTerminalService(AsyncBaseCommand):

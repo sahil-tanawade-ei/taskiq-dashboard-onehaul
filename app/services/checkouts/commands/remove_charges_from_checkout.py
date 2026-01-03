@@ -3,9 +3,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
-from app.services.checkouts.repositories.checkout_service_charge_repository import CheckoutServiceChargeRepository
-from app.services.checkouts.schemas.remove_charges_from_checkout import RemoveChargesFromCheckoutRequest, \
-    RemoveChargesFromCheckoutResponse
+from app.services.checkouts.repositories.checkout_service_charge_repository import (
+    CheckoutServiceChargeRepository,
+)
+from app.services.checkouts.schemas.remove_charges_from_checkout import (
+    RemoveChargesFromCheckoutRequest,
+    RemoveChargesFromCheckoutResponse,
+)
 
 
 class RemoveChargesFromCheckout(AsyncBaseCommand):
@@ -19,6 +23,11 @@ class RemoveChargesFromCheckout(AsyncBaseCommand):
 
         if not checkout:
             raise AppValidationError(details={"reference_id": "Checkout with the given reference ID does not exist."})
+
+        if checkout.is_expired():
+            raise AppValidationError(
+                details={"reference_id": "Charges cannot be removed from an expired checkout."}
+            )
 
         for charge_id in self.request_dto.service_charge_ids:
             await self.service_charge_repo.mark_charge_as_inactive(

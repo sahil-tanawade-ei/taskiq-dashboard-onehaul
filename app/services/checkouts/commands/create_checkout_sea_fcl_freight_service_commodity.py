@@ -1,10 +1,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_commodity_repository import \
-    CheckoutSeaFclFreightServiceCommodityRepository
-from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import \
-    CheckoutSeaFclFreightServiceCommodityCreate, CheckoutSeaFclFreightServiceCommodityRead
+from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_commodity_repository import (
+    CheckoutSeaFclFreightServiceCommodityRepository,
+)
+from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import (
+    CheckoutSeaFclFreightServiceCommodityCreate,
+    CheckoutSeaFclFreightServiceCommodityRead,
+)
 
 
 class CreateCheckoutSeaFclFreightServiceCommodity(AsyncBaseCommand):

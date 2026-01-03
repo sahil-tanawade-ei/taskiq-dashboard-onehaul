@@ -1,6 +1,6 @@
-from sqlalchemy import ForeignKey, String, Integer, Float, and_, Boolean
+from sqlalchemy import Boolean, Float, ForeignKey, Integer, String, and_
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates, foreign
+from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import CheckoutServiceChargeState
@@ -40,13 +40,12 @@ class CheckoutServiceCharge(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
 
-    checkout = relationship("Checkout", lazy="selectin")
+    checkout = relationship("Checkout")
     charge_detail: Mapped["TenantChargeCode"] = relationship(
         "TenantChargeCode",
         primaryjoin=and_(
             foreign(charge_code) == TenantChargeCode.code
         ),
-        lazy="selectin",
         uselist=False,
     )
 

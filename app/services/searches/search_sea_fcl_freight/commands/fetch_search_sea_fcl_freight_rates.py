@@ -56,6 +56,6 @@ class FetchSearchSeaFclFreightRates(AsyncBaseCommand):
                                                              applied_routes_plans=plan)
 
 
-                return {"rates_data": rates_data, "search_routes_plans_data": search_routes_plans_data}
+                return {"rates_data": rates_data, "search_routes_plans_data": search_routes_plans_data, }
 
         return {"rates_data": None, "search_routes_plans_data": None}

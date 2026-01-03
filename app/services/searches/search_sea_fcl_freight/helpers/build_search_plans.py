@@ -129,7 +129,7 @@ def route_to_raw_locations(route: list[dict]) -> dict:
     if origin_location_id is None:
         if origin_leg1_location_id is not None:
             # P2 exists, P1 missing → promote to P3
-            origin_location_id = origin_main_port_id
+            origin_location_id = origin_leg1_location_id
             origin_leg1_location_id = None
         else:
             # Only P3 exists
@@ -140,7 +140,7 @@ def route_to_raw_locations(route: list[dict]) -> dict:
     if destination_location_id is None:
         if destination_leg1_location_id is not None:
             # P5 exists, P6 missing → promote to P4
-            destination_location_id = destination_main_port_id
+            destination_location_id = destination_leg1_location_id
             destination_leg1_location_id = None
         else:
             # Only P4 exists

@@ -1,32 +1,41 @@
 import asyncio
-from typing import Type, TypeVar, Any, Iterable
+from collections.abc import Iterable
+from typing import Any, TypeVar
 
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
-from pydantic import BaseModel
-
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.checkout_enums import CheckoutSeaFclFreightState, CheckoutRouteServiceScope, \
-    CheckoutServiceChargeState
+from app.constants.enums.checkout_enums import (
+    CheckoutRouteServiceScope,
+    CheckoutSeaFclFreightState,
+    CheckoutType,
+)
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.models.checkout import Checkout
-from app.services.checkouts.models.checkout_document_and_admin_service import CheckoutDocumentAndAdminService
-from app.services.checkouts.models.checkout_haulage_fcl_freight_service import CheckoutHaulageFclFreightService
-from app.services.checkouts.models.checkout_port_and_terminal_service import CheckoutPortAndTerminalService
+from app.services.checkouts.models.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminService,
+)
+from app.services.checkouts.models.checkout_haulage_fcl_freight_service import (
+    CheckoutHaulageFclFreightService,
+)
+from app.services.checkouts.models.checkout_port_and_terminal_service import (
+    CheckoutPortAndTerminalService,
+)
 from app.services.checkouts.models.checkout_route import CheckoutRoute
-from app.services.checkouts.models.checkout_sea_fcl_freight_service import CheckoutSeaFclFreightService
+from app.services.checkouts.models.checkout_sea_fcl_freight_service import (
+    CheckoutSeaFclFreightService,
+)
 from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
+from app.services.checkouts.models.sea_fcl_freight_checkout import SeaFclFreightCheckout
 from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_repository import (
     CheckoutSeaFclFreightServiceRepository,
 )
-from app.services.checkouts.schemas.checkout_sea_fcl_freight_service import CheckoutSeaFclFreightServiceWithChargesRead
-from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
-    GetSeaFclFreightCheckoutRequest,
-    GetSeaFclFreightCheckoutResponse,
-    ResponseContainer, ResponseCheckoutRouteDetails,
+from app.services.checkouts.schemas.checkout_document_and_admin_service import (
+    CheckoutDocumentAndAdminServiceWithChargesRead,
 )
 from app.services.checkouts.schemas.checkout_haulage_fcl_freight_service import (
     CheckoutHaulageFclFreightServiceWithChargesRead,
@@ -34,8 +43,17 @@ from app.services.checkouts.schemas.checkout_haulage_fcl_freight_service import 
 from app.services.checkouts.schemas.checkout_port_and_terminal_service import (
     CheckoutPortAndTerminalServiceWithChargesRead,
 )
-from app.services.checkouts.schemas.checkout_document_and_admin_service import (
-    CheckoutDocumentAndAdminServiceWithChargesRead,
+from app.services.checkouts.schemas.checkout_sea_fcl_freight_service import (
+    CheckoutSeaFclFreightServiceWithChargesRead,
+)
+from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import (
+    CheckoutSeaFclFreightServiceCommodityRead,
+)
+from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
+    GetSeaFclFreightCheckoutRequest,
+    GetSeaFclFreightCheckoutResponse,
+    ResponseCheckoutRouteDetails,
+    ResponseContainer,
 )
 
 T = TypeVar("T", bound=BaseModel)
@@ -58,24 +76,29 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 selectinload(CheckoutSeaFclFreightService.destination_location),
                 selectinload(CheckoutSeaFclFreightService.operator),
                 selectinload(CheckoutSeaFclFreightService.commodity),
-                selectinload(CheckoutSeaFclFreightService.charges.and_(
-                    CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value
-                )).selectinload(CheckoutServiceCharge.charge_detail),
-                *[
-                    selectinload(getattr(CheckoutSeaFclFreightService, attr).and_(
-                        model.state == CheckoutServiceChargeState.ACTIVE.value
-                    ))
-                    .selectinload(model.charges.and_(
-                        CheckoutServiceCharge.state == CheckoutServiceChargeState.ACTIVE.value
-                    ))
-                    .selectinload(CheckoutServiceCharge.charge_detail)
-                    for attr, model in [
-                        ("haulage_fcl_freight_services", CheckoutHaulageFclFreightService),
-                        ("document_and_admin_services", CheckoutDocumentAndAdminService),
-                        ("port_and_terminal_services", CheckoutPortAndTerminalService),
-                    ]
-                ],
-                selectinload(CheckoutSeaFclFreightService.checkout).selectinload(Checkout.routes),
+                selectinload(CheckoutSeaFclFreightService.charges).selectinload(CheckoutServiceCharge.charge_detail),
+
+                selectinload(CheckoutSeaFclFreightService.haulage_fcl_freight_services).options(
+                    selectinload(CheckoutHaulageFclFreightService.origin_location),
+                    selectinload(CheckoutHaulageFclFreightService.destination_location),
+                    selectinload(CheckoutHaulageFclFreightService.charges).selectinload(
+                        CheckoutServiceCharge.charge_detail)
+                ),
+
+                selectinload(CheckoutSeaFclFreightService.port_and_terminal_services).options(
+                    selectinload(CheckoutPortAndTerminalService.charges).selectinload(
+                        CheckoutServiceCharge.charge_detail)
+                ),
+
+                selectinload(CheckoutSeaFclFreightService.document_and_admin_services).options(
+                    selectinload(CheckoutDocumentAndAdminService.charges).selectinload(
+                        CheckoutServiceCharge.charge_detail)
+                ),
+                selectinload(CheckoutSeaFclFreightService.checkout).options(
+                    selectinload(Checkout.routes),
+                    selectinload(Checkout.sea_fcl_freight_checkouts)
+                    .selectinload(SeaFclFreightCheckout.container_commodity_mappings)
+                ),
             )
         )
 
@@ -120,6 +143,21 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 self._get_routes_details(primary_service.checkout.routes, primary_service)
             )
 
+        latest_booking = next(iter(primary_service.checkout.sea_fcl_freight_checkouts or []), None)
+
+        booking_details = {
+            "preferred_sailing_date": getattr(latest_booking, "preferred_sailing_date", None),
+            "remarks": getattr(latest_booking, "remarks", None),
+            "container_commodity_mappings": [
+                CheckoutSeaFclFreightServiceCommodityRead.model_validate(c)
+                for c in (latest_booking.container_commodity_mappings if latest_booking else [])
+            ],
+            "is_bookable": (
+                    not latest_booking or
+                    primary_service.checkout.checkout_type != CheckoutType.SINGLE.value
+            )
+        }
+
         return GetSeaFclFreightCheckoutResponse.model_validate({
             "origin_port": primary_service.origin_location,
             "destination_port": primary_service.destination_location,
@@ -134,7 +172,8 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 "haulage_fcl_freight": haulage_task.result(),
                 "port_and_terminal": port_task.result(),
                 "document_and_admin": doc_task.result(),
-            }
+            },
+            **booking_details
         })
 
     @staticmethod
@@ -217,7 +256,7 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
 
         return details
 
-    async def _process_services(self, data: Iterable[Any], model_cls: Type[T], target_curr: str = "USD") -> list[T]:
+    async def _process_services(self, data: Iterable[Any], model_cls: type[T], target_curr: str = "USD") -> list[T]:
         objs = [model_cls.model_validate(s) for s in data]
 
         for obj in objs:

@@ -4,10 +4,12 @@ from sqlalchemy.future import select
 from app.constants.enums.checkout_enums import CheckoutServiceChargeState
 from app.core.error_handler import AppDatabaseError, AppValidationError
 from app.extensions.base_repository import BaseRepository
-
 from app.services.checkouts.models.checkout_service_charge import CheckoutServiceCharge
-from app.services.checkouts.schemas.checkout_service_charge import CheckoutServiceChargeRead, \
-    CheckoutServiceChargeCreate, CheckoutServiceChargeUpdate
+from app.services.checkouts.schemas.checkout_service_charge import (
+    CheckoutServiceChargeCreate,
+    CheckoutServiceChargeRead,
+    CheckoutServiceChargeUpdate,
+)
 
 
 class CheckoutServiceChargeRepository(BaseRepository):

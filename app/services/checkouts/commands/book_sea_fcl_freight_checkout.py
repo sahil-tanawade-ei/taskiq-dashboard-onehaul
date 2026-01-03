@@ -1,14 +1,26 @@
-from datetime import datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
+
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.commands.get_checkout import GetCheckout
-from app.services.checkouts.schemas.book_sea_fcl_freight_checkout import BookSeaFclFreightCheckoutRequest, \
-    BookSeaFclFreightCheckoutResponse
+from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_commodity_repository import (
+    CheckoutSeaFclFreightServiceCommodityRepository,
+)
+from app.services.checkouts.repositories.sea_fcl_freight_checkout_repository import (
+    SeaFclFreightCheckoutRepository,
+)
+from app.services.checkouts.schemas.book_sea_fcl_freight_checkout import (
+    BookSeaFclFreightCheckoutRequest,
+    BookSeaFclFreightCheckoutResponse,
+)
 from app.services.checkouts.schemas.get_checkout import GetCheckoutRequest
-from app.services.communications.schemas.send_communication import SendCommunicationRequest
+from app.services.checkouts.schemas.sea_fcl_freight_checkout import (
+    SeaFclFreightCheckoutCreate,
+    SeaFclFreightCheckoutRead,
+)
 from app.services.communications.commands.send_communication import SendCommunication
+from app.services.communications.schemas.send_communication import SendCommunicationRequest
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository
 from app.services.users.repositories.user_repository import UserRepository
 from app.utils.novu_helper import get_novu_subscriber_id
@@ -17,20 +29,65 @@ from app.utils.novu_helper import get_novu_subscriber_id
 class BookSeaFclFreightCheckout(AsyncBaseCommand):
     WORKFLOW_ID = "fcl-booking-request"
 
-    def __init__(self, request: Request, db_session: AsyncSession, request_dto: BookSeaFclFreightCheckoutRequest):
+    def __init__(
+            self,
+            request: Request,
+            db_session: AsyncSession,
+            request_dto: BookSeaFclFreightCheckoutRequest,
+            reference_id: str
+    ):
         super().__init__(db_session=db_session, request_dto=request_dto)
         self.request = request
         self.current_tenant = request.state.current_tenant
         self.current_entity_id = request.state.current_tenant_entity_id
+        self.reference_id = reference_id
         self.tenant_entity_repo = TenantEntityRepository(db_session=db_session)
         self.user_repo = UserRepository(db_session=db_session)
+        self.sea_fcl_checkout_repo = SeaFclFreightCheckoutRepository(db_session=db_session)
+        self.commodity_repo = CheckoutSeaFclFreightServiceCommodityRepository(db_session=db_session)
 
     async def execute(self) -> BookSeaFclFreightCheckoutResponse:
-        current_entity = await self.tenant_entity_repo.find_by_id(int(self.current_entity_id))
-
-        get_checkout_request_dto = GetCheckoutRequest(reference_id=self.request_dto.reference_id)
+        get_checkout_request_dto = GetCheckoutRequest(reference_id=self.reference_id)
         checkout_data = await GetCheckout(db_session=self.db_session, request_dto=get_checkout_request_dto).run()
 
+        sea_fcl_checkout = await self._create_sea_fcl_freight_checkout(checkout_data=checkout_data)
+
+        await self._update_container_commodity_mapping(
+            checkout_id=checkout_data.id,
+            sea_fcl_checkout_id=sea_fcl_checkout.id
+        )
+
+        await self._send_booking_request_email(checkout_data)
+
+        await self.sea_fcl_checkout_repo.mark_as_booked(sea_fcl_freight_checkout_id=sea_fcl_checkout.id)
+
+        return BookSeaFclFreightCheckoutResponse(
+            reference_id=self.reference_id,
+            status="success"
+        )
+
+    async def _create_sea_fcl_freight_checkout(self, checkout_data) -> SeaFclFreightCheckoutRead:
+        create_dto = SeaFclFreightCheckoutCreate.model_validate(
+            {
+                "checkout_id": checkout_data.id,
+                "preferred_sailing_date": self.request_dto.preferred_sailing_date,
+                "remarks": self.request_dto.remarks,
+            }
+        )
+        return await self.sea_fcl_checkout_repo.create(create_dto=create_dto)
+
+    async def _update_container_commodity_mapping(self, checkout_id: int, sea_fcl_checkout_id: int):
+        for commodity_mapping in self.request_dto.container_commodity_mappings:
+            create_commodity_dto = commodity_mapping.model_copy(
+                update={
+                    'checkout_id': checkout_id,
+                    'sea_fcl_freight_checkout_id': sea_fcl_checkout_id
+                }
+            )
+            await self.commodity_repo.create(create_dto=create_commodity_dto)
+
+    async def _send_booking_request_email(self, checkout_data):
+        current_entity = await self.tenant_entity_repo.find_by_id(int(self.current_entity_id))
         user = await self.user_repo.find_by("email", self.request_dto.mail_attributes.to_email)
 
         if not user:
@@ -51,36 +108,31 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
 
         await SendCommunication(request_dto=communication_request_dto).execute()
 
-        return BookSeaFclFreightCheckoutResponse(
-            reference_id=self.request_dto.reference_id,
-            status="success"
-        )
-
     def _build_payload(self, checkout_data, current_entity) -> dict:
         routes = checkout_data.service_details.routes
 
-        origin_location = next((r.origin_location for r in routes if
-                                r.origin_location.id == checkout_data.origin_location_id), None)
+        origin_location = next(
+            (r.origin_location for r in routes if r.origin_location.id == checkout_data.origin_location_id), None)
         destination_location = next((r.destination_location for r in routes if
                                      r.destination_location.id == checkout_data.destination_location_id), None)
 
         equipment_details = []
         grand_total_landed = 0.0
 
+        additional_services = checkout_data.service_details.additional_services or {}
+        if hasattr(additional_services, 'to_dict'):
+            additional_services = additional_services.to_dict()
+
         for primary in checkout_data.service_details.primary_services:
             unit_freight_sum = sum(c.per_unit_price_in_checkout_currency for c in primary.charges)
 
-            if checkout_data.service_details.additional_services:
-                additional_dict = checkout_data.service_details.additional_services
-                if hasattr(additional_dict, 'to_dict'):
-                    additional_dict = additional_dict.to_dict()
-
-                for service_type, services in additional_dict.items():
-                    if not services: continue
-                    for srv in services:
-                        if srv.get("primary_service_id") == primary.id:
-                            unit_freight_sum += sum(
-                                c.get("per_unit_price_in_checkout_currency", 0) for c in srv.get("charges", []))
+            for services in additional_services.values():
+                if not services:
+                    continue
+                for srv in services:
+                    if srv.get("primary_service_id") == primary.id:
+                        unit_freight_sum += sum(
+                            c.get("per_unit_price_in_checkout_currency", 0) for c in srv.get("charges", []))
 
             total_for_this_group = unit_freight_sum * primary.container_count
             grand_total_landed += total_for_this_group
@@ -92,15 +144,15 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
                 "free_days": str(primary.destination_free_days.get("total_free_days", 0))
             })
 
-        payload = {
+        return {
             "booking_request_id": checkout_data.reference_id,
-            "requested_sailing_date": checkout_data.preferred_sailing_date.isoformat(),
-            "org_user": checkout_data.organization_user.get("name"),
-            "org": checkout_data.organization.legal_name.strip(),
+            "requested_sailing_date": self.request_dto.preferred_sailing_date.isoformat(),
+            "org_user": checkout_data.organization_user.get("name") if checkout_data.organization_user else "N/A",
+            "org": checkout_data.organization.legal_name.strip() if checkout_data.organization else "N/A",
             "sales_agent": "Operations Team",
             "tenant_name": self.current_tenant.tenant_name,
             "tenant_logo": "https://cdn.onehaul.io/statics/countries/ind.svg",
-            "tenant_entity_name": current_entity.legal_name,
+            "tenant_entity_name": current_entity.legal_name if current_entity else self.current_tenant.tenant_name,
             "tenant_entity_logo": None,
             "quotation": {
                 "quote_id": f"Q-{checkout_data.serial_id}",
@@ -120,5 +172,3 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
                 "view_quote_url": f"https://example.com/checkout/{checkout_data.reference_id}",
             }
         }
-
-        return payload

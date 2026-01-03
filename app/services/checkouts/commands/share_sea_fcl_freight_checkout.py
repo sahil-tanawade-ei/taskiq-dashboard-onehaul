@@ -5,8 +5,10 @@ from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.commands.get_checkout import GetCheckout
 from app.services.checkouts.schemas.get_checkout import GetCheckoutRequest
-from app.services.checkouts.schemas.share_sea_fcl_freight_checkout import ShareSeaFclFreightCheckoutResponse, \
-    ShareSeaFclFreightCheckoutRequest
+from app.services.checkouts.schemas.share_sea_fcl_freight_checkout import (
+    ShareSeaFclFreightCheckoutRequest,
+    ShareSeaFclFreightCheckoutResponse,
+)
 from app.services.communications.commands.send_communication import SendCommunication
 from app.services.communications.schemas.send_communication import SendCommunicationRequest
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository

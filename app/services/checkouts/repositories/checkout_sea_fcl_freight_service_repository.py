@@ -3,10 +3,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-
-from app.services.checkouts.models.checkout_sea_fcl_freight_service import CheckoutSeaFclFreightService
-from app.services.checkouts.schemas.checkout_sea_fcl_freight_service import CheckoutSeaFclFreightServiceCreate, \
-    CheckoutSeaFclFreightServiceRead
+from app.services.checkouts.models.checkout_sea_fcl_freight_service import (
+    CheckoutSeaFclFreightService,
+)
+from app.services.checkouts.schemas.checkout_sea_fcl_freight_service import (
+    CheckoutSeaFclFreightServiceCreate,
+    CheckoutSeaFclFreightServiceRead,
+)
 
 
 class CheckoutSeaFclFreightServiceRepository(BaseRepository):

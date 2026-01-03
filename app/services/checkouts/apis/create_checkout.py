@@ -3,7 +3,10 @@ from starlette.requests import Request
 from app.db.transaction import transaction
 from app.services.checkouts.checkout_api_router import CheckoutApiRouter
 from app.services.checkouts.commands.create_checkout import CreateCheckout
-from app.services.checkouts.schemas.create_checkout import CreateCheckoutRequest, CreateCheckoutResponse
+from app.services.checkouts.schemas.create_checkout import (
+    CreateCheckoutRequest,
+    CreateCheckoutResponse,
+)
 
 router = CheckoutApiRouter()
 
