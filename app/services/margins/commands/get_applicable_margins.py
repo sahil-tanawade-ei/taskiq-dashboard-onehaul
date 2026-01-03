@@ -45,30 +45,8 @@ class GetApplicableMargins(AsyncBaseCommand):
             select(Margin)
             .where(Margin.state == MarginState.ACTIVE.value)
             .where(Margin.rate_type == rate_type)
-            .options(
-                selectinload(Margin.margin_attributes)
-                .selectinload(MarginAttribute.margin_attribute_value),
-                selectinload(Margin.margin_attributes)
-                .selectinload(MarginAttribute.margin_slabs),
-                with_loader_criteria(
-                    MarginAttribute,
-                    MarginAttribute.state != MarginAttributeState.INACTIVE.value,
-                    include_aliases=True,
-                ),
-                with_loader_criteria(
-                    MarginAttributeValue,
-                    MarginAttributeValue.state != MarginAttributeValueState.INACTIVE.value,
-                    include_aliases=True,
-                ),
-                with_loader_criteria(
-                    MarginSlab,
-                    MarginSlab.state != MarginSlabState.INACTIVE.value,
-                    include_aliases=True,
-                ),
-            )
         )
 
-        # Fetch the requested margin type
         if margin_type == MarginType.BASE.value:
             margin = await self._get_base_margin(base_query, tenant_entity_id)
         elif margin_type == MarginType.GENERAL.value:
@@ -76,7 +54,9 @@ class GetApplicableMargins(AsyncBaseCommand):
         else:
             margin = None
 
-        # Build response
+        if margin:
+            margin = await self._load_margin_with_relationships(margin.id)
+
         margin_response = self.build_response([margin]) if margin else None
 
         response = GetApplicableMarginsResponse(
@@ -168,6 +148,37 @@ class GetApplicableMargins(AsyncBaseCommand):
 
         # 3. No default for general margin
         return None
+
+    async def _load_margin_with_relationships(self, margin_id: int) -> Margin:
+        """Load margin with all its relationships (attributes, attribute values, and slabs)"""
+        query = (
+            select(Margin)
+            .where(Margin.id == margin_id)
+            .options(
+                selectinload(Margin.margin_attributes)
+                .selectinload(MarginAttribute.margin_attribute_value),
+                selectinload(Margin.margin_attributes)
+                .selectinload(MarginAttribute.margin_slabs),
+                with_loader_criteria(
+                    MarginAttribute,
+                    MarginAttribute.state != MarginAttributeState.INACTIVE.value,
+                    include_aliases=True,
+                ),
+                with_loader_criteria(
+                    MarginAttributeValue,
+                    MarginAttributeValue.state != MarginAttributeValueState.INACTIVE.value,
+                    include_aliases=True,
+                ),
+                with_loader_criteria(
+                    MarginSlab,
+                    MarginSlab.state != MarginSlabState.INACTIVE.value,
+                    include_aliases=True,
+                ),
+            )
+        )
+        result = await self.db_session.execute(query)
+        margin = result.scalar_one()
+        return margin
 
     def build_response(self, results) -> MarginResponse:
         if not results:
