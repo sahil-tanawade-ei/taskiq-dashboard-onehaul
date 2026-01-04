@@ -1,8 +1,10 @@
 from sqlalchemy import ARRAY, Boolean, ForeignKey, String
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 from app.constants.enums.organization_enums import OrganizationAddressState
+from app.constants.enums.organization_enums import OrganizationAddressType
+from app.core.error_handler import AppValidationError
 
 
 class OrganizationAddress(PrimaryDbBaseModel):
@@ -41,3 +43,16 @@ class OrganizationAddress(PrimaryDbBaseModel):
             f"address_state={self.address_state}, country={self.country}, postal_code={self.postal_code}, "
             f"state={self.state}, tags={self.tags})>"
         )
+
+    @validates("address_type")
+    def validate_address_type(self, _key, value: str) -> str:
+        if value not in OrganizationAddressType._value2member_map_:
+            raise AppValidationError(f"Invalid address type {value}")
+        return value
+
+    @validates("tax_number")
+    def validate_tax_number(self, _key, value: str) -> str:
+        if value is not None and value != "" and len(value) < 4:
+            raise AppValidationError(f"Invalid tax number {value}")
+        return value
+

@@ -35,6 +35,7 @@ class UpdateOrganizationAddress(AsyncBaseCommand):
 
         response_data = {
             "id": updated_address.id,
+            "state": updated_address.state,
         }
         return UpdateOrganizationAddressResponseDto.model_validate(response_data)
 

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from app.constants.enums.organization_enums import OrganizationUserState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
+from app.constants.enums.organization_enums import WorkScope
 
 
 class OrganizationUser(PrimaryDbBaseModel):
@@ -43,4 +44,10 @@ class OrganizationUser(PrimaryDbBaseModel):
     def validate_state(self, _key, value: str) -> str:
         if value not in OrganizationUserState._value2member_map_:
             raise AppValidationError(f"Invalid state {value}")
+        return value
+
+    @validates("work_scope")
+    def validate_work_scope(self, _key, value: str) -> str:
+        if value not in WorkScope._value2member_map_:
+            raise AppValidationError(f"Invalid work scope {value}")
         return value
