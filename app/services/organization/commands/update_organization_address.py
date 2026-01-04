@@ -29,9 +29,8 @@ class UpdateOrganizationAddress(AsyncBaseCommand):
     async def execute(self) -> UpdateOrganizationAddressResponseDto:
         updated_address = await self._update_organization_address()
 
-        # await self._mark_existing_sez_documents_inactive(updated_address.id)
-
         if self.request_dto.is_sez and self.request_dto.sez_proof:
+            await self._mark_existing_sez_documents_inactive(updated_address.id)
             await self._create_sez_proof_document(self.request_dto.organization_persona_id, updated_address)
 
         response_data = {
