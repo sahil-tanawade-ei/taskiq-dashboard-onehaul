@@ -28,6 +28,14 @@ class OrganizationPocReadSummary(BaseSchema):
     updated_at: datetime
 
 
+class SezProofReadSummary(BaseSchema):
+    id: int
+    document_name: str
+    document_type: str
+    document_category: str
+    document_url: str
+
+
 class OrganizationAddressReadFull(BaseSchema):
     id: int
     organization_persona_id: int
@@ -49,6 +57,7 @@ class OrganizationAddressReadFull(BaseSchema):
     country: LocationReadSummary | None = None
     postal_code: LocationReadSummary | None = None
     pocs: list[OrganizationPocReadSummary] | None = None
+    sez_proof: SezProofReadSummary | None = None
 
 
 class DirectFilterFields(BaseSchema):

@@ -2,10 +2,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
+from app.constants.enums.organization_enums import (
+    OrganizationDocumentCategory,
+    OrganizationDocumentSourceType,
+    OrganizationPersonaState,
+)
 from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization_address import OrganizationAddress
 from app.services.organization.models.organization_address_poc import OrganizationAddressPoc
+from app.services.organization.models.organization_document import OrganizationDocument
 from app.services.organization.models.organization_persona import OrganizationPersona
 from app.services.organization.repositories.organization_address_repository import (
     OrganizationAddressRepository,
@@ -18,6 +24,7 @@ from app.services.organization.schemas.list_organization_addresses import (
     ListOrganizationAddressesResponseDto,
     OrganizationAddressReadFull,
     OrganizationPocReadSummary,
+    SezProofReadSummary,
     DirectFilterFields,
     IndirectFilterFields,
 )
@@ -71,6 +78,19 @@ class ListOrganizationAddresses(AsyncBaseCommand):
 
         result = await self.db_session.execute(query)
         addresses = result.scalars().all()
+
+        address_ids = [addr.id for addr in addresses if addr.is_sez]
+        sez_proof_docs_map = {}
+        if address_ids:
+            sez_proof_query = select(OrganizationDocument).where(
+                OrganizationDocument.organization_persona_id == organization_persona_id,
+                OrganizationDocument.source_type == OrganizationDocumentSourceType.ORGANIZATION_ADDRESS.value,
+                OrganizationDocument.document_category == OrganizationDocumentCategory.SEZ_PROOF.value,
+                OrganizationDocument.source_id.in_(address_ids)
+            )
+            sez_proof_result = await self.db_session.execute(sez_proof_query)
+            sez_proof_docs = sez_proof_result.scalars().all()
+            sez_proof_docs_map = {doc.source_id: doc for doc in sez_proof_docs}
 
         address_data = []
         for addr in addresses:
@@ -151,6 +171,22 @@ class ListOrganizationAddresses(AsyncBaseCommand):
                     pocs.append(OrganizationPocReadSummary.model_validate(poc_dict))
 
             addr_dict["pocs"] = pocs
+
+            if addr.is_sez:
+                sez_proof_doc = sez_proof_docs_map.get(addr.id)
+                if sez_proof_doc:
+                    addr_dict["sez_proof"] = {
+                        "id": sez_proof_doc.id,
+                        "document_name": sez_proof_doc.document_name,
+                        "document_type": sez_proof_doc.document_type,
+                        "document_category": sez_proof_doc.document_category,
+                        "document_url": sez_proof_doc.document_url,
+                    }
+                else:
+                    addr_dict["sez_proof"] = None
+            else:
+                addr_dict["sez_proof"] = None
+
             address_data.append(OrganizationAddressReadFull.model_validate(addr_dict))
 
         return ListOrganizationAddressesResponseDto(
