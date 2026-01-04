@@ -3,15 +3,15 @@ from app.constants.enums.organization_enums import OrganizationAddressType
 
 class BaseOrganizationAddress(BaseSchema):
     name: str
-    address_type: OrganizationAddressType
+    address_type: OrganizationAddressType | None = None
     is_sez: bool = False
-    tax_number: str
+    tax_number: str | None = None
     address_line_1: str
     address_line_2: str | None = None
-    city_id: int
-    address_state_id: int
-    country_id: int
-    postal_code_id: int
+    city_id: int | None = None
+    address_state_id: int | None = None
+    country_id: int | None = None
+    postal_code_id: int | None = None
     tags: list[str] | None = None
 
 

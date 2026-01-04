@@ -29,10 +29,7 @@ class UpdateOrganizationStakeholder(AsyncBaseCommand):
 
         stakeholder_update_data = {}
         stakeholder_update_data = self.request_dto.to_dict()
-        stakeholder_update_data.pop("organization_stakeholder_id")
-        stakeholder_update_data.pop("stakeholder_id")
-        stakeholder_update_data.pop("functional_mapping_id")
-        
+
         if organization_stakeholder.stakeholder_id != self.request_dto.stakeholder_id:
             reporting_manager_ids = await self._get_reporting_manager_ids()
             if reporting_manager_ids:

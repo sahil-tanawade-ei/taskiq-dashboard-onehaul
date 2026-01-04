@@ -35,7 +35,8 @@ class OrganizationUserWithUserRead(BaseSchema):
     @model_serializer
     def flatten_user(self) -> dict[str, Any]:
         base = {k: v for k, v in vars(self).items() if k != "user"}
-        user_data = self.user.to_dict(exclude={"id", "state"})
+        # Use model_dump with exclude_none=False to include None values for alternate_email
+        user_data = self.user.model_dump(exclude={"id", "state"}, exclude_none=False)
         return {**base, **user_data}
 
 
@@ -47,5 +48,6 @@ class OrganizationUserReadSummary(BaseSchema):
     @model_serializer
     def flatten_user(self) -> dict[str, Any]:
         base = {k: v for k, v in vars(self).items() if k != "user"}
-        user_data = self.user.to_dict(exclude={"id", "state"})
+        # Use model_dump with exclude_none=False to include None values for alternate_email
+        user_data = self.user.model_dump(exclude={"id", "state"}, exclude_none=False)
         return {**base, **user_data}
