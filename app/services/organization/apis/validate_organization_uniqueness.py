@@ -19,6 +19,6 @@ async def validate_organization_uniqueness(
     request: Request, request_dto: ValidateOrganizationUniquenessRequestDto
 ):
     db_session = request.state.db_session
-    tenant_entity_id = int( request.state.current_tenant.id)
+    tenant_entity_id = int( request.state.current_tenant_entity_id)
     current_user_id = int(request.state.user_id)
     return await ValidateOrganizationUniqueness(request_dto=request_dto, current_user_id=current_user_id, tenant_entity_id=tenant_entity_id, db_session=db_session).execute()
