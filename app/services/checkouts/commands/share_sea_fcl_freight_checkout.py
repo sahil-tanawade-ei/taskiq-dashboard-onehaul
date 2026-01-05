@@ -49,8 +49,8 @@ class ShareSeaFclFreightCheckout(AsyncBaseCommand):
             "workflow_id": self.WORKFLOW_ID,
             "subscriber_id": subscriber_id,
             "payload": communication_payload,
-            "cc_emails": self.request_dto.cc_emails,
-            "bcc_emails": self.request_dto.bcc_emails,
+            "cc": self.request_dto.cc_emails,
+            "bcc": self.request_dto.bcc_emails,
         })
 
         await SendCommunication(request_dto=communication_request_dto).execute()
