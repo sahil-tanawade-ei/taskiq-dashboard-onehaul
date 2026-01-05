@@ -108,15 +108,15 @@ class Checkout(PrimaryDbBaseModel):
             raise AppValidationError(details={"primary_service": "Invalid service type"})
         return value
 
-    @validates("expire_at")
-    def validate_expire_at(self, key, value):
-        if value:
-            if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
-                value = datetime.datetime.combine(value, datetime.time.max, tzinfo=datetime.timezone.utc)
-            now = datetime.datetime.now(datetime.timezone.utc)
-            if value <= now:
-                raise AppValidationError(details={"expire_at": "Expiration date must be in the future"})
-        return value
+    # @validates("expire_at")
+    # def validate_expire_at(self, key, value):
+    #     if value:
+    #         if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
+    #             value = datetime.datetime.combine(value, datetime.time.max, tzinfo=datetime.timezone.utc)
+    #         now = datetime.datetime.now(datetime.timezone.utc)
+    #         if value <= now:
+    #             raise AppValidationError(details={"expire_at": "Expiration date must be in the future"})
+    #     return value
 
     @validates("state")
     def validate_state(self, _, value):
@@ -133,4 +133,12 @@ class Checkout(PrimaryDbBaseModel):
         return value
 
     def is_expired(self) -> bool:
-        return self.expire_at < datetime.datetime.now(datetime.timezone.utc)
+        return False
+        if self.expire_at is None:
+            return False
+
+        # # Get the current UTC date
+        # # .date() converts the datetime object to a date object for a valid comparison
+        # current_date = datetime.now(datetime.timezone.utc).date()
+        #
+        # return self.expire_at < current_date
