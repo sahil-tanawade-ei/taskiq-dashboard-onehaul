@@ -41,6 +41,7 @@ class GetOrganizationPersona(AsyncBaseCommand):
             "business_name": op.business_name,
             "business_type": op.business_type,
             "state": op.state,
+            "display_id": op.display_id,
             "created_at": op.created_at,
             "updated_at": op.updated_at,
         }

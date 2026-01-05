@@ -13,6 +13,7 @@ from app.services.organization.schemas.create_organization_document import (
     OrganizationDocumentCreate,
     OrganizationDocumentRead,
 )
+from app.constants.enums.organization_enums import OrganizationDocumentCategory
 
 
 class OrganizationDocumentRepository(BaseRepository):
@@ -33,11 +34,12 @@ class OrganizationDocumentRepository(BaseRepository):
             query = select(OrganizationDocument).where(
                 OrganizationDocument.source_id == source_id,
                 OrganizationDocument.source_type == source_type,
+                OrganizationDocument.document_category == OrganizationDocumentCategory.SEZ_PROOF.value,
                 OrganizationDocument.state == OrganizationPersonaState.ACTIVE.value
             )
             result = await self.db_session.execute(query)
             documents = result.scalars().all()
-            
+
             for document in documents:
                 document.state = OrganizationPersonaState.INACTIVE.value
                 await self.update_and_flush(document)

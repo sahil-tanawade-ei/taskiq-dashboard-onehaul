@@ -17,6 +17,7 @@ from app.services.organization.schemas.update_organization_address import (
 )
 from app.constants.enums.organization_enums import OrganizationDocumentSourceType
 from app.services.organization.commands.create_organization_document import CreateOrganizationDocument
+from app.constants.enums.organization_enums import OrganizationDocumentCategory
 
 
 class UpdateOrganizationAddress(AsyncBaseCommand):
@@ -29,9 +30,12 @@ class UpdateOrganizationAddress(AsyncBaseCommand):
     async def execute(self) -> UpdateOrganizationAddressResponseDto:
         updated_address = await self._update_organization_address()
 
-        if self.request_dto.is_sez and self.request_dto.sez_proof:
+        if self.request_dto.is_sez == True and self.request_dto.sez_proof is not None:
             await self._mark_existing_sez_documents_inactive(updated_address.id)
-            await self._create_sez_proof_document(self.request_dto.organization_persona_id, updated_address)
+            await self._create_sez_proof_document(updated_address.organization_persona_id, updated_address)
+
+        if self.request_dto.is_sez == False and self.request_dto.sez_proof is None:
+            await self._mark_existing_sez_documents_inactive(updated_address.id)
 
         response_data = {
             "id": updated_address.id,
@@ -69,7 +73,7 @@ class UpdateOrganizationAddress(AsyncBaseCommand):
             source_type=OrganizationDocumentSourceType.ORGANIZATION_ADDRESS.value,
             document_name=self.request_dto.sez_proof.document_name,
             document_type=self.request_dto.sez_proof.document_type,
-            document_category=self.request_dto.sez_proof.document_category,
+            document_category=OrganizationDocumentCategory.SEZ_PROOF.value,
             document_url=self.request_dto.sez_proof.document_url,
         )
         await self._create_organization_document(create_sez_proof_document_dto)
