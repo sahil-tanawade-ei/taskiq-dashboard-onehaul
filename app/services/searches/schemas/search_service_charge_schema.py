@@ -68,12 +68,14 @@ class SearchServicesChargeUpdate(BaseSchema):
 class SearchServicesChargeRead(SearchServicesChargeBase):
     id: int
     service_id: int
-    charge_detail: TenantChargeCodeRead = Field(default=None, exclude=True)
+    charge_detail: TenantChargeCodeRead | None = Field(default=None, exclude=True)
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
     @computed_field()
     def charge_name(self) -> str:
+        if not self.charge_detail:
+            return ""
         return self.charge_detail.name
 
 class SearchServicesChargeTemp(SearchServicesChargeRead):

@@ -90,28 +90,28 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                 service_charges_mappings = await self.set_service_and_charges(rate, rate_card)
                 rate_card_services_mappings.append(service_charges_mappings)
 
-            procuring_entity_id = rates[0].procuring_entity_id
+            exchange_response = await exchange_rate_helper.set_applicable_exchange_rates(
+                rate_card_services_mappings,
+                TenantOnefxExchangeRateSourceTypes.MARKETPLACE.value
+            )
+
+            applicable_exchange_rates = exchange_rate_helper.get_rate_card_exchange_rates()
 
             for service_charges_mappings in rate_card_services_mappings:
-                exchange_response = await exchange_rate_helper.set_applicable_exchange_rates(
-                    rate_card_services_mappings,
-                    TenantOnefxExchangeRateSourceTypes.MARKETPLACE.value
-                )
-
-                applicable_exchange_rates = exchange_rate_helper.get_rate_card_exchange_rates()
-
                 rate_card_services_mappings = exchange_response.get('service_charges_mappings')
 
                 margin_helper = MarginHelper(
                     db_session=self.db_session, base_currency=self.base_currency)
 
-                await margin_helper.apply_margin(margin_type=MarginType.BASE,
-                                                 service_charges_mappings=service_charges_mappings,
-                                                 exchange_rates=applicable_exchange_rates)
+                #await margin_helper.apply_margin(margin_type=MarginType.BASE,
+                                                 # service_charges_mappings=service_charges_mappings,
+                                                 # exchange_rates=applicable_exchange_rates,
+                                                 # )
 
                 await margin_helper.apply_margin(margin_type=MarginType.GENERAL,
                                                  service_charges_mappings=service_charges_mappings,
-                                                 exchange_rates=applicable_exchange_rates)
+                                                 exchange_rates=applicable_exchange_rates,
+                                                 )
 
                 await exchange_rate_helper.reset_amount_to_buy_currency(service_charges_mappings,
                                                                         applicable_exchange_rates,
@@ -161,6 +161,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         }
 
         for service in services:
+
             service_type = service.service_type
 
             rate_primary_service_id = service.id
@@ -328,6 +329,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         return dto
 
     async def fetch_search_services_charge(self, response, service):
+
         requirement = self.request_dto.requirement
         container_attributes = requirement.containers_attributes or {}
         charges = service.sea_fcl_freight_rate_charges
@@ -364,7 +366,8 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             (plan for plan in self.request_dto.search_routes_plans.routes_plans if plan["priority"] == 1),
             None
         )
-        services_mappings = build_routes_and_point_services(priority_1_plan,  self.request_dto.search_routes_plans.applied_routes_plans)
+        services_mappings = build_routes_and_point_services(priority_1_plan,
+                                                            self.request_dto.search_routes_plans.applied_routes_plans)
         routes_services = services_mappings['routes']
 
         point_sequence_mappings = {

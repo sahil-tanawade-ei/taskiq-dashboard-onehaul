@@ -21,7 +21,6 @@ class ExchangeRatesHelper:
                     self.base_currency: {self.base_currency: 1.0}
                 }
             }
-
         for services_mappings in rate_card_services_mappings:
             for service in services_mappings:
                 if service.charges:
