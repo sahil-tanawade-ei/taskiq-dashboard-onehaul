@@ -221,6 +221,8 @@ class GetApplicableMargins(AsyncBaseCommand):
                     "margin_min_value": slab_obj.margin_min_value,
                     "margin_max_value": slab_obj.margin_max_value,
                     "slab_level": slab_obj.slab_level,
+                    "margin_currency": slab_obj.margin_currency,
+                    "slab_currency": slab_obj.slab_currency,
                 }
                 slab_read = MarginSlabRead.model_validate(slab_dict)
                 slabs.append(slab_read)

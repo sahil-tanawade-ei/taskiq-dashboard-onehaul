@@ -38,7 +38,7 @@ def upgrade() -> None:
             nullable=False,
             server_default=sa.text("'{}'::jsonb"),
         ),
-    )g
+    )
 
 def downgrade() -> None:
     """Downgrade schema."""

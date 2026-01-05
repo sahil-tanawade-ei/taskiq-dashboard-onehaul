@@ -105,11 +105,11 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                 margin_helper = MarginHelper(
                     db_session=self.db_session, base_currency=self.base_currency, procuring_entity_id=procuring_entity_id)
 
-                await margin_helper.apply_margin(margin_type=MarginType.BASE,
+                base_margin_attr = await margin_helper.apply_margin(margin_type=MarginType.BASE,
                                                  service_charges_mappings=service_charges_mappings,
                                                  exchange_rates=applicable_exchange_rates)
 
-                await margin_helper.apply_margin(margin_type=MarginType.GENERAL,
+                general_margin_attr = await margin_helper.apply_margin(margin_type=MarginType.GENERAL,
                                                  service_charges_mappings=service_charges_mappings,
                                                  exchange_rates=applicable_exchange_rates)
 
