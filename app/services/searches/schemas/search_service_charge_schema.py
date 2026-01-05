@@ -2,8 +2,12 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from pydantic import computed_field, Field
+
 from app.constants.enums.searches_enums import SearchState
 from app.extensions.base_schema import BaseSchema
+from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
+from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
 
 
 class SearchServicesChargeBase(BaseSchema):
@@ -64,10 +68,13 @@ class SearchServicesChargeUpdate(BaseSchema):
 class SearchServicesChargeRead(SearchServicesChargeBase):
     id: int
     service_id: int
-
+    charge_detail: TenantChargeCodeRead = Field(default=None, exclude=True)
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
+    @computed_field()
+    def charge_name(self) -> str:
+        return self.charge_detail.name
 
 class SearchServicesChargeTemp(SearchServicesChargeRead):
     id: int | None = None

@@ -1,9 +1,10 @@
-from sqlalchemy import ARRAY, Float, Integer, String
-from sqlalchemy.orm import Mapped, mapped_column, validates
+from sqlalchemy import ARRAY, Float, Integer, String, and_
+from sqlalchemy.orm import Mapped, mapped_column, validates, relationship, foreign
 
 from app.constants.enums.searches_enums import SearchState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
+from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
 
 
 class SearchServicesCharge(PrimaryDbBaseModel):
@@ -47,6 +48,17 @@ class SearchServicesCharge(PrimaryDbBaseModel):
     standard_sell_price: Mapped[float] = mapped_column(Float, nullable=True, default=0.0)
 
     exchange_rate_delta_amount: Mapped[float] = mapped_column(Float, nullable=True, default=0.0)
+
+    # Relationships can be defined here if needed
+
+    charge_detail: Mapped["TenantChargeCode"] = relationship(
+        "TenantChargeCode",
+        primaryjoin=and_(
+            foreign(charge_code) == TenantChargeCode.code
+        ),
+        uselist=False,
+    )
+
 
     def __repr__(self) -> str:
         return (

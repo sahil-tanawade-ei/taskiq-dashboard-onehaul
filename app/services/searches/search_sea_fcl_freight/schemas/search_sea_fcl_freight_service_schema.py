@@ -77,3 +77,4 @@ class SearchSeaFclFreightServiceSummary(SearchSeaFclFreightServiceBase):
 
 class SearchSeaFclFreightServiceWithCharges(SearchSeaFclFreightServiceRead):
     charges: list[SearchServicesChargeRead] = []
+

@@ -64,16 +64,20 @@ class GetRateCard(AsyncBaseCommand):
         stmt = (
             select(SearchSeaFclFreightService)
             .options(
-                selectinload(SearchSeaFclFreightService.charges),
+                selectinload(SearchSeaFclFreightService.charges)
+                .selectinload(SearchServicesCharge.charge_detail),
 
                 selectinload(SearchSeaFclFreightService.port_and_terminal_services)
-                .selectinload(SearchPortAndTerminalService.charges),
+                .selectinload(SearchPortAndTerminalService.charges)
+                .selectinload(SearchServicesCharge.charge_detail),
 
                 selectinload(SearchSeaFclFreightService.document_and_admin_services)
-                .selectinload(SearchDocumentAndAdminService.charges),
+                .selectinload(SearchDocumentAndAdminService.charges)
+                .selectinload(SearchServicesCharge.charge_detail),
 
                 selectinload(SearchSeaFclFreightService.haulage_fcl_freight_services)
-                .selectinload(SearchHaulageFclFreightService.charges),
+                .selectinload(SearchHaulageFclFreightService.charges)
+                .selectinload(SearchServicesCharge.charge_detail),
 
                 with_loader_criteria(
                     SearchServicesCharge,
@@ -111,7 +115,7 @@ class GetRateCard(AsyncBaseCommand):
                 continue
             dto = SearchSeaFclFreightServiceWithCharges.model_validate(service)
 
-            dto.charges = [SearchServicesChargeRead.model_validate(charge) for charge in service.charges]
+            dto.charges = [self._build_charge_with_detail(charge) for charge in service.charges]
             response.append(dto)
         return response
 
@@ -433,4 +437,10 @@ class GetRateCard(AsyncBaseCommand):
 
         return dto
 
-
+    def _build_charge_with_detail(self, charge):
+        charge_dto = SearchServicesChargeRead.model_validate(charge)
+        if hasattr(charge, 'charge_detail') and charge.charge_detail:
+            charge_dto.charge_detail = charge.charge_detail
+        else:
+            charge_dto.charge_detail = None
+        return charge_dto
