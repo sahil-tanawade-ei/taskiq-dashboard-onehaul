@@ -3,6 +3,7 @@ from datetime import datetime
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.constants.enums.organization_enums import OrganizationDocumentType, OrganizationDocumentVerificationState, OrganizationDocumentCategory
 from app.services.organization.schemas.list_organization_personas import AdditionOverlapFilter
+from app.constants.enums.organization_enums import OrganizationDocumentState
 
 
 class OrganizationDocumentReadSummary(BaseSchema):
@@ -25,6 +26,7 @@ class AdditionOverlapFilter(BaseSchema):
 
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
+    state: OrganizationDocumentState | list[OrganizationDocumentState] | None = None
     document_type: OrganizationDocumentType | list[OrganizationDocumentType] | None = None
     verification_state: OrganizationDocumentVerificationState | list[OrganizationDocumentVerificationState] | None = None
     document_category: OrganizationDocumentCategory | list[OrganizationDocumentCategory] | None = None

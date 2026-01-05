@@ -1,4 +1,5 @@
-from app.constants.enums.organization_enums import OrganizationDocumentVerificationState, OrganizationPersonaState, OrganizationDocumentCategory
+from app.constants.enums.organization_enums import OrganizationDocumentVerificationState, OrganizationDocumentState, OrganizationDocumentCategory
+from app.constants.enums.organization_enums import OrganizationDocumentState
 from app.extensions.base_schema import BaseSchema
 
 
@@ -17,8 +18,8 @@ class CreateOrganizationDocumentRequestDto(BaseOrganizationDocument):
 
 
 class OrganizationDocumentCreate(BaseOrganizationDocument):
-    verification_state: str = OrganizationDocumentVerificationState.PENDING.value
-    state: str = OrganizationPersonaState.ACTIVE.value
+    verification_state: str = OrganizationDocumentVerificationState.VERIFIED.value
+    state: str = OrganizationDocumentState.ACTIVE.value
 
 
 class OrganizationDocumentRead(BaseOrganizationDocument):

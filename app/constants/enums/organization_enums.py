@@ -134,3 +134,12 @@ class OrganizationDocumentType(Enum):
     DOC = 'doc'
     DOCX = 'docx'
 
+class OrganizationDocumentState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
+
+
+class OrganizationAddressState(Enum):
+    ACTIVE = 'active'
+    INACTIVE = 'inactive'
+

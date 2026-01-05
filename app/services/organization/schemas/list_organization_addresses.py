@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
-from app.constants.enums.organization_enums import OrganizationAddressType
+from app.constants.enums.organization_enums import OrganizationAddressType, OrganizationAddressState
 
 
 
@@ -61,6 +61,7 @@ class OrganizationAddressReadFull(BaseSchema):
 
 
 class DirectFilterFields(BaseSchema):
+    state: OrganizationAddressState | list[OrganizationAddressState] | None = None
     id: int | list[int] | None = None
     address_type: OrganizationAddressType | list[OrganizationAddressType] | None = None
     country_id: int | list[int] | None = None
