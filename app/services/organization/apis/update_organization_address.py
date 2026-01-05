@@ -7,7 +7,6 @@ from app.services.organization.schemas.update_organization_address import (
     UpdateOrganizationAddressResponseDto,
 )
 
-
 router = OrganizationApiRouter()
 
 

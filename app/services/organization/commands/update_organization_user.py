@@ -1,18 +1,19 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.error_handler import AppNotFoundError, AppValidationError
+from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.organization.commands.create_organization_user_persona_tags import CreateOrganizationUserPersonaTags
+from app.services.organization.commands.create_organization_user_persona_tags import (
+    CreateOrganizationUserPersonaTags,
+)
 from app.services.organization.repositories.organization_user_repository import (
     OrganizationUserRepository,
 )
-from app.services.organization.schemas.organization_user import OrganizationUserRead
 from app.services.organization.schemas.update_organization_user import (
     UpdateOrganizationUserRequest,
     UpdateOrganizationUserResponse,
 )
 from app.services.users.repositories.user_repository import UserRepository
-from app.services.users.schemas.user_schema import UserReadSummary, UserUpdate
+from app.services.users.schemas.user_schema import UserUpdate
 
 
 class UpdateOrganizationUser(AsyncBaseCommand):

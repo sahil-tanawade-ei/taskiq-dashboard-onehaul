@@ -1,9 +1,14 @@
 from starlette.requests import Request
 
 from app.db.transaction import transaction
-from app.services.margins.commands.create_margin_attributes_and_slabs import CreateMarginAttributesAndSlabs
-from app.services.margins.schemas.create_margin_attributes_and_slabs import CreateMarginAttributesAndSlabsRequest, CreateMarginAttributesAndSlabsResponse
+from app.services.margins.commands.create_margin_attributes_and_slabs import (
+    CreateMarginAttributesAndSlabs,
+)
 from app.services.margins.margin_api_router import MarginAPIRouter
+from app.services.margins.schemas.create_margin_attributes_and_slabs import (
+    CreateMarginAttributesAndSlabsRequest,
+    CreateMarginAttributesAndSlabsResponse,
+)
 
 router = MarginAPIRouter()
 

@@ -1,7 +1,7 @@
 import datetime
 import uuid
 
-from sqlalchemy import UUID, DateTime, ForeignKey, Integer, Sequence, String, desc, Date
+from sqlalchemy import UUID, Date, ForeignKey, Integer, Sequence, String, desc
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import ServiceType

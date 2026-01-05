@@ -9,34 +9,36 @@ from utility_app.services.locations.schemas.list_locations import (
 from app.constants.enums.search_documention_and_admin_charges import (
     SearchDocumentationAndAdminChargesState,
 )
-from app.constants.enums.searches_enums import SearchServicesChargesState
 from app.constants.enums.search_haulage_fcl_freight import SearchHaulageFclFreightState
 from app.constants.enums.search_port_and_terminal import SearchPortAndTerminalState
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightServiceState
+from app.constants.enums.searches_enums import SearchServicesChargesState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
 from app.services.searches.document_and_admin.models.search_document_and_admin_service import (
     SearchDocumentAndAdminService,
 )
-from app.services.searches.document_and_admin.schemas.search_document_and_admin_schema import \
-    SearchDocumentAndAdminServiceWithCharges
-
+from app.services.searches.document_and_admin.schemas.search_document_and_admin_schema import (
+    SearchDocumentAndAdminServiceWithCharges,
+)
 from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight_service import (
     SearchHaulageFclFreightService,
 )
-from app.services.searches.haulage_fcl_freight.schemas.search_haulage_fcl_freight_service_schema import \
-    SearchHaulageFclFreightServiceWithCharges
-
+from app.services.searches.haulage_fcl_freight.schemas.search_haulage_fcl_freight_service_schema import (
+    SearchHaulageFclFreightServiceWithCharges,
+)
 from app.services.searches.models.search_service_charge import SearchServicesCharge
 from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import (
     SearchPortAndTerminalService,
 )
-from app.services.searches.port_and_terminal.schemas.search_port_and_terminal_service_schema import \
-    SearchPortAndTerminalServiceWithCharges
+from app.services.searches.port_and_terminal.schemas.search_port_and_terminal_service_schema import (
+    SearchPortAndTerminalServiceWithCharges,
+)
 from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeRead
-
-from app.services.searches.search_sea_fcl_freight.helpers.routes_builder import _service_rates_name_key
+from app.services.searches.search_sea_fcl_freight.helpers.routes_builder import (
+    _service_rates_name_key,
+)
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import (
     SearchSeaFclFreightService,
 )
@@ -47,11 +49,12 @@ from app.services.searches.search_sea_fcl_freight.schemas.get_rate_card_schema i
     GetRateCardRequest,
     GetRateCardResponse,
     RateCardChargesObject,
-    RateCardServiceObject, ServicesObject, RequestGetCheckoutAdditionalServices,
+    RateCardServiceObject,
+    RequestGetCheckoutAdditionalServices,
 )
-
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import \
-    SearchSeaFclFreightServiceRead, SearchSeaFclFreightServiceWithCharges
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import (
+    SearchSeaFclFreightServiceWithCharges,
+)
 
 
 class GetRateCard(AsyncBaseCommand):

@@ -1,13 +1,13 @@
-from sqlalchemy.exc import SQLAlchemyError
+
+from sqlalchemy import Select, or_
+from sqlalchemy.orm import aliased
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
+from app.services.locations.models.tenant_location import TenantLocation
 from app.services.organization.models.organization_address import OrganizationAddress
 from app.services.organization.schemas.create_organization_address import OrganizationAddressCreate
 from app.services.organization.schemas.organization_address import OrganizationAddressRead
-from sqlalchemy import Select, or_
-from app.services.locations.models.tenant_location import TenantLocation
-from sqlalchemy.orm import aliased
 
 
 class OrganizationAddressRepository(BaseRepository):

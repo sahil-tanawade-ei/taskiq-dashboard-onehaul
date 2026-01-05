@@ -8,8 +8,10 @@ from utility_app.services.locations.schemas.list_locations import (
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightCardsState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.currencies.commands.list_tenant_currencies import ListTenantCurrencies
-from app.services.currencies.schemas.list_tenant_currencies import ListTenantCurrenciesRequestDto, \
-    AllowedFilterFields as CurrencyAllowedFilterFields
+from app.services.currencies.schemas.list_tenant_currencies import (
+    AllowedFilterFields as CurrencyAllowedFilterFields,
+)
+from app.services.currencies.schemas.list_tenant_currencies import ListTenantCurrenciesRequestDto
 from app.services.locations.commands.list_tenant_locations import ListTenantLocations
 from app.services.locations.schemas.tenant_location import TenantLocationRequestDto
 from app.services.operators.schemas.tenant_operator import TenantOperatorRead
@@ -18,22 +20,23 @@ from app.services.searches.search_sea_fcl_freight.helpers.routes_builder import 
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_rate_cards import (
     SearchSeaFclFreightRateCard,
 )
-
-from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import \
-    SearchSeaFclFreightService
+from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import (
+    SearchSeaFclFreightService,
+)
 from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import (
     SearchSeaFclFreightRateCardRepository,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.filters_config import FiltersConfigRequest
 from app.services.searches.search_sea_fcl_freight.schemas.list_rate_cards_schema import (
+    ApplicableFilters,
     DirectFilterFields,
     IndirectFilterFields,
     ListRateCardsRequest,
     ListRateCardsResponse,
-    ListRateCardsResponseObject, ApplicableFilters,
+    ListRateCardsResponseObject,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_routes_schema import (
-    SearchSeaFclFreightRoutesSummary, SearchSeaFclFreightRoutesRead,
+    SearchSeaFclFreightRoutesRead,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import (
     SearchSeaFclFreightServiceSummary,

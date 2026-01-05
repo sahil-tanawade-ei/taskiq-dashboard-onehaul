@@ -1,7 +1,13 @@
 from pydantic import EmailStr
 
-from app.constants.enums.organization_enums import OrganizationPersonaType, WorkScope, OrganizationAddressType, OrganizationDocumentCategory
+from app.constants.enums.organization_enums import (
+    OrganizationAddressType,
+    OrganizationDocumentCategory,
+    OrganizationPersonaType,
+    WorkScope,
+)
 from app.extensions.base_schema import BaseSchema
+
 
 class CreateOrganizationContactDto(BaseSchema):
     name: str

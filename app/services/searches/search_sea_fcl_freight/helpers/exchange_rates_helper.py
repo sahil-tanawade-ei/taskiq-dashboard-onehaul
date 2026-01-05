@@ -1,8 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.onefx_enums import TenantOnefxExchangeRateSourceTypes
-from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import \
-    ServiceChargesMappings
+from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import (
+    ServiceChargesMappings,
+)
 from app.utils.currency_conversion import get_converted_amount
 
 

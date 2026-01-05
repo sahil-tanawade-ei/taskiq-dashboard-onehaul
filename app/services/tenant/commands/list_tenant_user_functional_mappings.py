@@ -1,17 +1,24 @@
-from sqlalchemy import select, and_, or_, func
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.constants.enums.tenant_enums import (
+    TenantUserFunctionalMappingState,
+    TenantUserRoleState,
+    TenantUserState,
+)
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.product_seat.models.tenant_product_seat import TenantProductSeat
+from app.services.product_seat.repositories.tenant_product_seat_repository import (
+    TenantProductSeatRepository,
+)
+from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
 from app.services.tenant.models.tenant_user_role import TenantUserRole
-from app.services.tenant.models.tenant_user import TenantUser
-from app.services.product_seat.models.tenant_product_seat import TenantProductSeat
 from app.services.tenant.repositories.tenant_user_functional_mapping_repository import (
     TenantUserFunctionalMappingRepository,
 )
 from app.services.tenant.repositories.tenant_user_repository import TenantUserRepository
-from app.services.product_seat.repositories.tenant_product_seat_repository import TenantProductSeatRepository
 from app.services.tenant.schemas.list_tenant_user_functional_mappings import (
     DirectFilterFields,
     IndirectFilterFields,
@@ -20,11 +27,6 @@ from app.services.tenant.schemas.list_tenant_user_functional_mappings import (
 )
 from app.services.tenant.schemas.tenant_user_functional_mapping import (
     TenantUserFunctionalMappingWithEntityRead,
-)
-from app.constants.enums.tenant_enums import (
-    TenantUserRoleState,
-    TenantUserFunctionalMappingState,
-    TenantUserState,
 )
 
 

@@ -1,7 +1,9 @@
 from starlette.requests import Request
 
 from app.db.transaction import transaction
-from app.services.organization.commands.update_organization_stakeholder import UpdateOrganizationStakeholder
+from app.services.organization.commands.update_organization_stakeholder import (
+    UpdateOrganizationStakeholder,
+)
 from app.services.organization.organization_api_router import OrganizationApiRouter
 from app.services.organization.schemas.update_organization_stakeholder import (
     UpdateOrganizationStakeholderRequest,

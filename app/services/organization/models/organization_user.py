@@ -1,10 +1,9 @@
 from sqlalchemy import ARRAY, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
-from app.constants.enums.organization_enums import OrganizationUserState
+from app.constants.enums.organization_enums import OrganizationUserState, WorkScope
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
-from app.constants.enums.organization_enums import WorkScope
 
 
 class OrganizationUser(PrimaryDbBaseModel):

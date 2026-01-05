@@ -5,12 +5,16 @@ from sqlalchemy.orm import selectinload
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization_user import OrganizationUser
 from app.services.searches.models.search import Search
-from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_requirement import \
-    SearchSeaFclFreightRequirement
-from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_requirement_repository import \
-    SearchSeaFclFreightRequirementRepository
-from app.services.searches.search_sea_fcl_freight.schemas.get_requirement import GetRequirementRequest, \
-    GetRequirementResponse
+from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_requirement import (
+    SearchSeaFclFreightRequirement,
+)
+from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_requirement_repository import (
+    SearchSeaFclFreightRequirementRepository,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.get_requirement import (
+    GetRequirementRequest,
+    GetRequirementResponse,
+)
 
 
 class GetRequirement(AsyncBaseCommand):

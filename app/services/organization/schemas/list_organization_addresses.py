@@ -1,8 +1,7 @@
 from datetime import datetime
 
+from app.constants.enums.organization_enums import OrganizationAddressState, OrganizationAddressType
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
-from app.constants.enums.organization_enums import OrganizationAddressType, OrganizationAddressState
-
 
 
 class LocationReadSummary(BaseSchema):

@@ -1,7 +1,9 @@
-from app.constants.enums.organization_enums import OrganizationDocumentCategory
+from app.constants.enums.organization_enums import (
+    OrganizationAddressState,
+    OrganizationDocumentCategory,
+)
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization_address import BaseOrganizationAddress
-from app.constants.enums.organization_enums import OrganizationAddressState
 
 
 class UpdateOrganizationAddressSezProofDto(BaseSchema):

@@ -4,9 +4,6 @@ from starlette.requests import Request
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.commands.get_checkout import GetCheckout
-from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_commodity_repository import (
-    CheckoutSeaFclFreightServiceCommodityRepository,
-)
 from app.services.checkouts.repositories.sea_fcl_freight_checkout_repository import (
     SeaFclFreightCheckoutRepository,
 )
@@ -15,10 +12,6 @@ from app.services.checkouts.schemas.book_sea_fcl_freight_checkout import (
     BookSeaFclFreightCheckoutResponse,
 )
 from app.services.checkouts.schemas.get_checkout import GetCheckoutRequest
-from app.services.checkouts.schemas.sea_fcl_freight_checkout import (
-    SeaFclFreightCheckoutCreate,
-    SeaFclFreightCheckoutRead,
-)
 from app.services.communications.commands.send_communication import SendCommunication
 from app.services.communications.schemas.send_communication import SendCommunicationRequest
 from app.services.tenant.repositories.tenant_entity_repository import TenantEntityRepository

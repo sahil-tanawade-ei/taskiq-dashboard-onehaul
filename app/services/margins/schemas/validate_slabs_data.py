@@ -1,6 +1,8 @@
 from typing import Any
-from app.extensions.base_schema import BaseSchema
+
 from pydantic import Field
+
+from app.extensions.base_schema import BaseSchema
 
 
 class SlabInputField(BaseSchema):

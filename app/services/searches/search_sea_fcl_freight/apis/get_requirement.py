@@ -2,9 +2,13 @@ from fastapi import Query
 from starlette.requests import Request
 
 from app.services.searches.search_sea_fcl_freight.commands.get_requirement import GetRequirement
-from app.services.searches.search_sea_fcl_freight.schemas.get_requirement import GetRequirementResponse, \
-    GetRequirementRequest
-from app.services.searches.search_sea_fcl_freight.search_sea_fcl_freight_api_router import SearchSeaFclFreightApiRouter
+from app.services.searches.search_sea_fcl_freight.schemas.get_requirement import (
+    GetRequirementRequest,
+    GetRequirementResponse,
+)
+from app.services.searches.search_sea_fcl_freight.search_sea_fcl_freight_api_router import (
+    SearchSeaFclFreightApiRouter,
+)
 
 router = SearchSeaFclFreightApiRouter()
 

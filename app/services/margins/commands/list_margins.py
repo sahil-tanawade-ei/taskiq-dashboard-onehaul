@@ -1,12 +1,17 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
-    
+
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.models.margin import Margin
+from app.services.margins.repositories.margin_repository import MarginRepository
+from app.services.margins.schemas.list_margins import (
+    DirectFilterFields,
+    IndirectFilterFields,
+    ListMarginsRequestDto,
+    ListMarginsResponseDto,
+)
 from app.services.margins.schemas.margin import MarginReadSummary
-from app.services.margins.schemas.list_margins import ListMarginsRequestDto, ListMarginsResponseDto, DirectFilterFields, IndirectFilterFields
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.users.schemas.user_schema import UserReadSummary
 

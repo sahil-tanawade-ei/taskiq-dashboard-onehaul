@@ -1,7 +1,7 @@
 from app.constants.enums.tenant_enums import TenantUserOnboardingState
 from app.extensions.base_schema import BaseSchema
 from app.services.tenant.schemas.tenant_entity import TenantEntityRead
-from app.services.users.schemas.user_schema import UserRead, UserReadSummary
+from app.services.users.schemas.user_schema import UserRead
 
 
 class BaseTenantUser(BaseSchema):

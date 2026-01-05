@@ -10,6 +10,7 @@ from app.constants.enums.tenant_enums import (
     TenantUserFunctionalMappingState,
     TenantUserLoginMethods,
     TenantUserOnboardingState,
+    TenantUserRoleState,
     TenantUserState,
 )
 from app.core.error_handler import AppDatabaseError, AppValidationError
@@ -18,10 +19,8 @@ from app.services.tenant.hooks.tenant_user_hooks import TenantUserHooks
 from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
 from app.services.tenant.models.tenant_user_role import TenantUserRole
-from app.services.tenant.models.tenant_product_unit import TenantProductUnit
 from app.services.tenant.schemas.tenant_user_schema import TenantUserCreate
 from app.services.users.models.user import User
-from app.constants.enums.tenant_enums import TenantUserRoleState
 
 
 class TenantUserRepository(BaseRepository):

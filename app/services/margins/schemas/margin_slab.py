@@ -1,13 +1,10 @@
-from re import A, S
 from app.constants.enums.margin_enums import (
     MarginSlabMarginType,
     MarginSlabState,
     MarginSlabType,
     MarginSlabUnit,
 )
-from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
-from typing import Optional
 
 
 class BaseMarginSlab(BaseSchema):

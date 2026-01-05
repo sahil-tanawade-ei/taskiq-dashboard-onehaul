@@ -1,11 +1,12 @@
 from fastapi import Query, Request
 
-from app.services.organization.commands.get_organization_stakeholders import GetOrganizationStakeholders
+from app.services.organization.commands.get_organization_stakeholders import (
+    GetOrganizationStakeholders,
+)
 from app.services.organization.organization_api_router import OrganizationApiRouter
 from app.services.organization.schemas.get_organization_stakeholders import (
     GetOrganizationStakeholdersResponseDto,
 )
-
 
 router = OrganizationApiRouter()
 

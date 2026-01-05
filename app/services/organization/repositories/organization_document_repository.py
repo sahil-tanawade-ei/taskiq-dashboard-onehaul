@@ -1,19 +1,22 @@
-from app.services.organization.models.organization_persona import OrganizationPersona
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import Date, Select, and_, cast, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
-from sqlalchemy import Select, or_, and_, cast, Date
-from typing import Any
-from datetime import datetime
 
-from app.constants.enums.organization_enums import OrganizationPersonaState
+from app.constants.enums.organization_enums import (
+    OrganizationDocumentCategory,
+    OrganizationPersonaState,
+)
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.organization.models.organization_document import OrganizationDocument
+from app.services.organization.models.organization_persona import OrganizationPersona
 from app.services.organization.schemas.create_organization_document import (
     OrganizationDocumentCreate,
     OrganizationDocumentRead,
 )
-from app.constants.enums.organization_enums import OrganizationDocumentCategory
 
 
 class OrganizationDocumentRepository(BaseRepository):

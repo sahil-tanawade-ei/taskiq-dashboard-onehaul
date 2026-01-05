@@ -1,7 +1,10 @@
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.organization.models.organization_poc import OrganizationPoc
-from app.services.organization.schemas.organzation_poc import OrganizationPocCreate, OrganizationPocRead
+from app.services.organization.schemas.organzation_poc import (
+    OrganizationPocCreate,
+    OrganizationPocRead,
+)
 
 
 class OrganizationPocRepository(BaseRepository):

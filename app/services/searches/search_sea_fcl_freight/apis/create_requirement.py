@@ -13,8 +13,9 @@ from app.services.searches.search_sea_fcl_freight.commands.fetch_search_sea_fcl_
 from app.services.searches.search_sea_fcl_freight.commands.save_sea_fcl_freight_rate_cards import (
     SaveSeaFclFreightRateCards,
 )
-from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import \
-    SearchSeaFclFreightRateCardRepository
+from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import (
+    SearchSeaFclFreightRateCardRepository,
+)
 from app.services.searches.search_sea_fcl_freight.schemas.create_search_sea_fcl_freight_requirement_schema import (
     CreateSearchSeaFclFreightRequirementRequest,
     CreateSearchSeaFclFreightRequirementResponse,

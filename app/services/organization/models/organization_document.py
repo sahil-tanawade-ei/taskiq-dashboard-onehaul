@@ -1,9 +1,12 @@
-from re import S
-from sqlalchemy import ForeignKey, String, Integer
+from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.types import Enum
 
-from app.constants.enums.organization_enums import OrganizationDocumentVerificationState, OrganizationPersonaState, OrganizationDocumentCategory, OrganizationDocumentType
+from app.constants.enums.organization_enums import (
+    OrganizationDocumentCategory,
+    OrganizationDocumentType,
+    OrganizationDocumentVerificationState,
+    OrganizationPersonaState,
+)
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 

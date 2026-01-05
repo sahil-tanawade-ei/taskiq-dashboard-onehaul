@@ -1,13 +1,9 @@
 from __future__ import annotations
 
-from datetime import datetime
-
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
 from app.constants.enums.search_port_and_terminal import SearchPortAndTerminalState
 from app.extensions.base_schema import BaseSchema
-from app.services.searches.haulage_fcl_freight.schemas.search_haulage_fcl_freight_service_schema import \
-    SearchHaulageFclFreightServiceRead
 from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeRead
 
 

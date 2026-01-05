@@ -3,13 +3,18 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
+from app.constants.enums.organization_enums import OrganizationAction
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.organization.commands.create_organization_user_persona_tags import CreateOrganizationUserPersonaTags
+from app.services.organization.commands.create_organization_user_persona_tags import (
+    CreateOrganizationUserPersonaTags,
+)
 from app.services.organization.commands.validate_organization_user_uniqueness import (
     ValidateOrganizationUserUniqueness,
 )
-from app.services.organization.repositories.organization_persona_repository import OrganizationPersonaRepository
+from app.services.organization.repositories.organization_persona_repository import (
+    OrganizationPersonaRepository,
+)
 from app.services.organization.repositories.organization_user_repository import (
     OrganizationUserRepository,
 )
@@ -21,13 +26,11 @@ from app.services.organization.schemas.organization_user import OrganizationUser
 from app.services.organization.schemas.validate_organization_user_uniqueness import (
     ValidateOrganizationUserUniquenessRequestDto,
 )
-from app.constants.enums.organization_enums import OrganizationAction
 from app.services.tenant.commands.create_novu_subscriber import CreateNovuSubscriber
 from app.services.tenant.schemas.create_novu_subscriber import CreateNovuSubscriberRequest
 from app.services.users.commands.create_user import CreateUser
 from app.services.users.schemas.create_user import CreateUserRequest
 from app.services.users.schemas.user_schema import UserReadSummary
-from app.constants.enums.organization_enums import OrganizationPersonaType
 from app.utils.novu_helper import get_novu_subscriber_id
 
 

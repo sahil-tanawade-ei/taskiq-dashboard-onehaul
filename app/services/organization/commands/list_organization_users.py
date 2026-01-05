@@ -1,9 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select as future_select
 from sqlalchemy.orm import selectinload
 
-from app.core.error_handler import AppNotFoundError, AppValidationError
+from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization_persona import OrganizationPersona
 from app.services.organization.models.organization_user import OrganizationUser

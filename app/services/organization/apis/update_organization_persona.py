@@ -8,7 +8,6 @@ from app.services.organization.schemas.update_organization_persona import (
     UpdateOrganizationPersonaResponseDto,
 )
 
-
 router = OrganizationApiRouter()
 
 

@@ -1,11 +1,12 @@
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import update
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.enums.margin_enums import MarginSlabState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.margins.models.margin_slab import MarginSlab
 from app.services.margins.schemas.margin_slab import BaseMarginSlab, MarginSlabRead
+
 
 class MarginSlabRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):

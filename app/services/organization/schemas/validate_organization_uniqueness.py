@@ -1,7 +1,6 @@
 from app.constants.enums.organization_enums import OrganizationPersonaType
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization import OrganizationReadSummary
-from app.services.organization.schemas.organization_persona import OrganizationPersonaReadSummary
 from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
 
 

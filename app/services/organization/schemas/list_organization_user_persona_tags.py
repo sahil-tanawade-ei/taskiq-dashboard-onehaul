@@ -1,6 +1,8 @@
 from app.constants.enums.organization_enums import OrganizationPersonaType
-from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
-from app.services.organization.schemas.organization_user_persona_tag import OrganizationUserPersonaTagReadSummary
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto
+from app.services.organization.schemas.organization_user_persona_tag import (
+    OrganizationUserPersonaTagReadSummary,
+)
 
 
 class ListOrganizationUserPersonaTagsRequestDto(BaseListRequestDto):

@@ -1,13 +1,13 @@
 from sqlalchemy import or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload, aliased
+from sqlalchemy.orm import aliased, joinedload
 
 from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
 from app.services.tenant.models.tenant_user import TenantUser
+from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
 from app.services.tenant.schemas.get_tenant_user_functional_mapping import (
     GetTenantUserFunctionalMappingRequest,
 )
@@ -19,7 +19,6 @@ from app.services.tenant.schemas.tenant_user_functional_mapping import (
     TenantUserFunctionalMappingWithEntityRead,
 )
 from app.services.users.models.user import User
-from app.services.tenant.models.tenant_user import TenantUser
 
 
 class TenantUserFunctionalMappingRepository(BaseRepository):

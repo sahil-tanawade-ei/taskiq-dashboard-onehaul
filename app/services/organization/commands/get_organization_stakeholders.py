@@ -1,30 +1,28 @@
-from app.services.organization.models import organization_user
+from sqlalchemy import and_, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
+from app.constants.enums.oh_admin_enums import ResourceFunction
+from app.constants.enums.organization_enums import OrganizationStakeholderType
+from app.constants.enums.tenant_enums import TenantUserRoleState
 from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization_persona import OrganizationPersona
 from app.services.organization.models.organization_stakeholder import OrganizationStakeholder
+from app.services.organization.models.organization_user import OrganizationUser
 from app.services.organization.repositories.organization_persona_repository import (
     OrganizationPersonaRepository,
 )
 from app.services.organization.schemas.get_organization_stakeholders import (
     GetOrganizationStakeholdersResponseDto,
 )
-from app.services.organization.models.organization_user import OrganizationUser
-from app.services.organization.schemas.organization_stakeholder import OrganizationStakeholderReadSummary
-from app.services.tenant.schemas.tenant_user_functional_mapping import TenantUserFunctionalMappingRead
-from app.services.tenant.models.tenant_user_role import TenantUserRole
+from app.services.organization.schemas.organization_stakeholder import (
+    OrganizationStakeholderReadSummary,
+)
 from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
-from app.services.tenant.models.tenant_user import TenantUser
-from app.services.users.models.user import User
-from app.constants.enums.tenant_enums import TenantUserRoleState, TenantUserState
-from sqlalchemy import func, and_, or_
 from app.services.tenant.models.tenant_user_role import TenantUserRole
-from app.constants.enums.organization_enums import OrganizationStakeholderType
-from app.constants.enums.oh_admin_enums import ResourceFunction
+from app.services.users.models.user import User
 
 
 # Only made for Sales Agent now, will change later it to list api with filtering by stakeholder type

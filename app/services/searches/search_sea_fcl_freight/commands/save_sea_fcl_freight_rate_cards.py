@@ -18,24 +18,22 @@ from app.services.searches.document_and_admin.commands.create_service import (
 from app.services.searches.document_and_admin.schemas.create_search_document_and_admin_schema import (
     CreateSearchDocumentAndAdminServiceRequest,
 )
-
 from app.services.searches.haulage_fcl_freight.commands.create_service import (
     CreateSearchHaulageFreightService,
 )
 from app.services.searches.haulage_fcl_freight.schemas.create_search_haulage_fcl_freight_service_schema import (
     CreateSearchHaulageFreightServiceRequest,
 )
-
 from app.services.searches.port_and_terminal.commands.create_service import (
     CreateSearchPortAndTerminalService,
 )
 from app.services.searches.port_and_terminal.schemas.create_search_port_and_terminal_service_schema import (
     CreateSearchPortAndTerminalServiceRequest,
 )
-
-from app.services.searches.schemas.create_search_service_charge_schema import CreateSearchServicesChargeRequest
+from app.services.searches.schemas.create_search_service_charge_schema import (
+    CreateSearchServicesChargeRequest,
+)
 from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeTemp
-
 from app.services.searches.search_sea_fcl_freight.commands.create_routes import (
     CreateSearchSeaFclFreightRoutes,
 )
@@ -45,13 +43,17 @@ from app.services.searches.search_sea_fcl_freight.commands.create_sea_fcl_freigh
 from app.services.searches.search_sea_fcl_freight.commands.create_service import (
     CreateSearchSeaFclFreightService,
 )
-from app.services.searches.search_sea_fcl_freight.commands.update_rate_card import UpdateSearchSeaFclFreightRateCard
-from app.services.searches.search_sea_fcl_freight.helpers.exchange_rates_helper import ExchangeRatesHelper
+from app.services.searches.search_sea_fcl_freight.commands.update_rate_card import (
+    UpdateSearchSeaFclFreightRateCard,
+)
+from app.services.searches.search_sea_fcl_freight.helpers.exchange_rates_helper import (
+    ExchangeRatesHelper,
+)
 from app.services.searches.search_sea_fcl_freight.helpers.margin_helper import MarginHelper
-
-from app.services.searches.search_sea_fcl_freight.helpers.routes_builder import build_routes_and_point_services, \
-    get_route_service_key
-
+from app.services.searches.search_sea_fcl_freight.helpers.routes_builder import (
+    build_routes_and_point_services,
+    get_route_service_key,
+)
 from app.services.searches.search_sea_fcl_freight.schemas.create_sea_fcl_freight_routes_schema import (
     CreateSeaFclFreightRoutesRequest,
 )
@@ -59,12 +61,15 @@ from app.services.searches.search_sea_fcl_freight.schemas.create_search_sea_fcl_
     CreateSearchSeaFclFreightRateCardRequest,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import (
-    SaveSeaFclFreightRateCardsRequest, ServiceChargesMappings,
+    SaveSeaFclFreightRateCardsRequest,
+    ServiceChargesMappings,
 )
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_service_schema import (
-    SearchSeaFclFreightServiceCreate)
-from app.services.searches.search_sea_fcl_freight.schemas.update_search_sea_fcl_freight_rate_card_schema import \
-    UpdateSearchSeaFclFreightRateCardRequest
+    SearchSeaFclFreightServiceCreate,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.update_search_sea_fcl_freight_rate_card_schema import (
+    UpdateSearchSeaFclFreightRateCardRequest,
+)
 
 
 class SaveSeaFclFreightRateCards(AsyncBaseCommand):

@@ -1,6 +1,8 @@
 from starlette.requests import Request
 
-from app.services.organization.commands.list_organization_user_persona_tags import ListOrganizationUserPersonaTags
+from app.services.organization.commands.list_organization_user_persona_tags import (
+    ListOrganizationUserPersonaTags,
+)
 from app.services.organization.organization_api_router import OrganizationApiRouter
 from app.services.organization.schemas.list_organization_user_persona_tags import (
     ListOrganizationUserPersonaTagsRequestDto,

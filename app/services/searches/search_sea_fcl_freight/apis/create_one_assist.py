@@ -1,13 +1,15 @@
+from starlette.requests import Request
+
 from app.services.searches.search_sea_fcl_freight.commands.create_one_assist import (
     CreateSearchSeaFclFreightOneAssist,
 )
-from starlette.requests import Request
-
 from app.services.searches.search_sea_fcl_freight.schemas.create_search_sea_fcl_freight_one_assist_schema import (
     CreateSearchSeaFclFreightOneAssistRequest,
     CreateSearchSeaFclFreightOneAssistResponse,
 )
-from app.services.searches.search_sea_fcl_freight.search_sea_fcl_freight_api_router import SearchSeaFclFreightApiRouter
+from app.services.searches.search_sea_fcl_freight.search_sea_fcl_freight_api_router import (
+    SearchSeaFclFreightApiRouter,
+)
 
 router = SearchSeaFclFreightApiRouter()
 

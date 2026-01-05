@@ -6,7 +6,7 @@ from app.services.margins.models.margin_attribute import MarginAttribute
 from app.services.margins.schemas.margin_attribute import (
     MarginAttributeCreate,
     MarginAttributeRead,
-    MarginAttributeState
+    MarginAttributeState,
 )
 
 

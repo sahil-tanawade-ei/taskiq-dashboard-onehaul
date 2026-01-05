@@ -1,9 +1,10 @@
-from sqlalchemy import ARRAY, Boolean, ForeignKey, Integer, String
+from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.margin_enums import MarginAttributeState
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
+
 
 class MarginAttribute(PrimaryDbBaseModel):
     __tablename__ = "margin_attributes"

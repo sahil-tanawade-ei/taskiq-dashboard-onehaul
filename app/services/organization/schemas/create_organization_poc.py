@@ -1,5 +1,7 @@
-from app.extensions.base_schema import BaseSchema
-from app.services.organization.schemas.organzation_poc import BaseOrganizationPoc, OrganizationPocCreate
+from app.services.organization.schemas.organzation_poc import (
+    BaseOrganizationPoc,
+    OrganizationPocCreate,
+)
 
 
 class CreateOrganizationPocRequestDto(OrganizationPocCreate):

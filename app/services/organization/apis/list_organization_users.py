@@ -1,4 +1,4 @@
-from fastapi import Query, Request
+from fastapi import Request
 
 from app.services.organization.commands.list_organization_users import ListOrganizationUsers
 from app.services.organization.organization_api_router import OrganizationApiRouter

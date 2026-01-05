@@ -1,11 +1,11 @@
 from starlette.requests import Request
 
 from app.services.margins.commands.get_applicable_margins import GetApplicableMargins
+from app.services.margins.margin_api_router import MarginAPIRouter
 from app.services.margins.schemas.get_applicable_margins import (
     GetApplicableMarginsRequest,
     GetApplicableMarginsResponse,
 )
-from app.services.margins.margin_api_router import MarginAPIRouter
 
 router = MarginAPIRouter()
 

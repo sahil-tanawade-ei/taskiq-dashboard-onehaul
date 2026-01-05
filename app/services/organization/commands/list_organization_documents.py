@@ -12,11 +12,11 @@ from app.services.organization.repositories.organization_persona_repository impo
     OrganizationPersonaRepository,
 )
 from app.services.organization.schemas.list_organization_documents import (
+    DirectFilterFields,
+    IndirectFilterFields,
     ListOrganizationDocumentsRequestDto,
     ListOrganizationDocumentsResponseDto,
     OrganizationDocumentReadSummary,
-    DirectFilterFields,
-    IndirectFilterFields,
 )
 
 

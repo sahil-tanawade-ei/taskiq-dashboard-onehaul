@@ -1,5 +1,8 @@
-from app.constants.enums.organization_enums import OrganizationDocumentVerificationState, OrganizationDocumentState, OrganizationDocumentCategory
-from app.constants.enums.organization_enums import OrganizationDocumentState
+from app.constants.enums.organization_enums import (
+    OrganizationDocumentCategory,
+    OrganizationDocumentState,
+    OrganizationDocumentVerificationState,
+)
 from app.extensions.base_schema import BaseSchema
 
 

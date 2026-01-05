@@ -4,8 +4,9 @@ from app.extensions.base_command import AsyncBaseCommand
 from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import (
     SearchSeaFclFreightRateCardRepository,
 )
-from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_rate_card_schema import \
-    SearchSeaFclFreightRateCardUpdate
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_rate_card_schema import (
+    SearchSeaFclFreightRateCardUpdate,
+)
 from app.services.searches.search_sea_fcl_freight.schemas.update_search_sea_fcl_freight_rate_card_schema import (
     UpdateSearchSeaFclFreightRateCardRequest,
     UpdateSearchSeaFclFreightRateCardResponse,

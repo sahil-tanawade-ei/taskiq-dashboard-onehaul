@@ -1,7 +1,6 @@
-from sqlalchemy import Boolean, ForeignKey, String, UniqueConstraint, Index
+from sqlalchemy import Boolean, ForeignKey, Index, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.constants.enums.organization_enums import OrganizationPersonaType
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 

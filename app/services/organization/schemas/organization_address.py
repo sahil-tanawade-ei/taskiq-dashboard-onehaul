@@ -1,5 +1,6 @@
-from app.extensions.base_schema import BaseSchema
 from app.constants.enums.organization_enums import OrganizationAddressType
+from app.extensions.base_schema import BaseSchema
+
 
 class BaseOrganizationAddress(BaseSchema):
     name: str

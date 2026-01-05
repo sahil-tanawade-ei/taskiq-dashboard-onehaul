@@ -1,7 +1,8 @@
-from app.services.tenant.models import tenant_entity
 from fastapi import Request
 
-from app.services.tenant.commands.list_tenant_user_functional_mappings import ListTenantUserFunctionalMappings
+from app.services.tenant.commands.list_tenant_user_functional_mappings import (
+    ListTenantUserFunctionalMappings,
+)
 from app.services.tenant.schemas.list_tenant_user_functional_mappings import (
     ListTenantUserFunctionalMappingsRequestDto,
     ListTenantUserFunctionalMappingsResponseDto,

@@ -3,9 +3,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
-from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_commodity_repository import \
-    CheckoutSeaFclFreightServiceCommodityRepository
-from app.services.checkouts.repositories.sea_fcl_freight_checkout_repository import SeaFclFreightCheckoutRepository
+from app.services.checkouts.repositories.checkout_sea_fcl_freight_service_commodity_repository import (
+    CheckoutSeaFclFreightServiceCommodityRepository,
+)
+from app.services.checkouts.repositories.sea_fcl_freight_checkout_repository import (
+    SeaFclFreightCheckoutRepository,
+)
 from app.services.checkouts.schemas.sea_fcl_freight_checkout import SeaFclFreightCheckoutUpdate
 from app.services.checkouts.schemas.update_checkout import (
     UpdateCheckoutRequest,

@@ -1,4 +1,4 @@
-from app.constants.enums.organization_enums import OrganizationState, OrganizationKycState
+from app.constants.enums.organization_enums import OrganizationState
 from app.extensions.base_schema import BaseSchema
 
 

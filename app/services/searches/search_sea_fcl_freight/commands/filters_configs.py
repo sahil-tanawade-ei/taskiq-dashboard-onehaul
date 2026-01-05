@@ -1,12 +1,14 @@
-from datetime import date, datetime
+from datetime import date
 
-from jinja2.lexer import operator_re
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.searches.helper.fetch_week_days import fetch_week_ranges
-from app.services.searches.search_sea_fcl_freight.schemas.filters_config import FiltersConfigRequest, \
-    FiltersConfigResponse, WeekRange
+from app.services.searches.search_sea_fcl_freight.schemas.filters_config import (
+    FiltersConfigRequest,
+    FiltersConfigResponse,
+    WeekRange,
+)
 
 
 class FiltersConfigs(AsyncBaseCommand):

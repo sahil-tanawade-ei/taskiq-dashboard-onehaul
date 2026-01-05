@@ -5,9 +5,8 @@ from app.services.organization.repositories.organization_address_poc_repository 
     OrganizationAddressPocRepository,
 )
 from app.services.organization.schemas.create_organization_address_poc import (
-    OrganizationAddressPocCreateRequestDto,
     CreateOrganizationAddressPocResponseDto,
-    OrganizationAddressPocCreate,
+    OrganizationAddressPocCreateRequestDto,
 )
 
 

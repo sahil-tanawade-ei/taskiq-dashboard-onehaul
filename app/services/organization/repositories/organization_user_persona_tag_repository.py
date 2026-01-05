@@ -5,7 +5,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.constants.enums.organization_enums import OrganizationPersonaType
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
-from app.services.organization.models.organization_user_persona_tag import OrganizationUserPersonaTag
+from app.services.organization.models.organization_user_persona_tag import (
+    OrganizationUserPersonaTag,
+)
 from app.services.organization.schemas.organization_user_persona_tag import (
     OrganizationUserPersonaTagCreate,
     OrganizationUserPersonaTagRead,

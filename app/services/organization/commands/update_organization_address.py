@@ -1,7 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.organization_enums import (
+    OrganizationDocumentCategory,
+    OrganizationDocumentSourceType,
+)
 from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.organization.commands.create_organization_document import (
+    CreateOrganizationDocument,
+)
 from app.services.organization.repositories.organization_address_repository import (
     OrganizationAddressRepository,
 )
@@ -15,9 +22,6 @@ from app.services.organization.schemas.update_organization_address import (
     UpdateOrganizationAddressRequestDto,
     UpdateOrganizationAddressResponseDto,
 )
-from app.constants.enums.organization_enums import OrganizationDocumentSourceType
-from app.services.organization.commands.create_organization_document import CreateOrganizationDocument
-from app.constants.enums.organization_enums import OrganizationDocumentCategory
 
 
 class UpdateOrganizationAddress(AsyncBaseCommand):

@@ -1,4 +1,4 @@
-from fastapi import Query, Request
+from fastapi import Request
 
 from app.services.organization.commands.list_organization_documents import ListOrganizationDocuments
 from app.services.organization.organization_api_router import OrganizationApiRouter
@@ -6,7 +6,6 @@ from app.services.organization.schemas.list_organization_documents import (
     ListOrganizationDocumentsRequestDto,
     ListOrganizationDocumentsResponseDto,
 )
-
 
 router = OrganizationApiRouter()
 

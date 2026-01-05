@@ -1,14 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
-from app.core.error_handler import AppNotFoundError, AppDatabaseError
+from app.constants.enums.organization_enums import OrganizationPersonaState
+from app.core.error_handler import AppDatabaseError, AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization_persona import OrganizationPersona
 from app.services.organization.schemas.discontinue_organization_persona import (
     DiscontinueOrganizationPersonaRequestDto,
     DiscontinueOrganizationPersonaResponseDto,
 )
-from app.constants.enums.organization_enums import OrganizationPersonaState
 
 
 class DiscontinueOrganizationPersona(AsyncBaseCommand):

@@ -1,4 +1,4 @@
-from app.constants.enums.searches_enums import SearchDocumentType, SearchDocumentState
+from app.constants.enums.searches_enums import SearchDocumentState, SearchDocumentType
 from app.extensions.base_schema import BaseSchema
 
 

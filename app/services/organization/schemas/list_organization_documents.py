@@ -1,9 +1,13 @@
 from datetime import datetime
 
+from app.constants.enums.organization_enums import (
+    OrganizationDocumentCategory,
+    OrganizationDocumentState,
+    OrganizationDocumentType,
+    OrganizationDocumentVerificationState,
+)
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
-from app.constants.enums.organization_enums import OrganizationDocumentType, OrganizationDocumentVerificationState, OrganizationDocumentCategory
 from app.services.organization.schemas.list_organization_personas import AdditionOverlapFilter
-from app.constants.enums.organization_enums import OrganizationDocumentState
 
 
 class OrganizationDocumentReadSummary(BaseSchema):

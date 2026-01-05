@@ -2,7 +2,6 @@ from datetime import datetime
 from uuid import UUID
 
 from pydantic import EmailStr, computed_field
-from uuid import UUID
 
 from app.constants.enums.global_enums import Platform
 from app.constants.enums.user_session_enums import UserSessionAuthMode

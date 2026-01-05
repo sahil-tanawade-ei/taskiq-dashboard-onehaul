@@ -1,12 +1,12 @@
+from sqlalchemy import func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import func
 
+from app.constants.enums.margin_enums import MarginState, MarginType
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.margins.models.margin import Margin
 from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.schemas.get_margin_types_count import GetMarginTypesCountResponse
-from app.constants.enums.margin_enums import MarginType, MarginState
 
 
 class GetMarginTypesCount(AsyncBaseCommand):

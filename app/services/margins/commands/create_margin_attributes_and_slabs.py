@@ -1,21 +1,29 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.margin_enums import MarginState
+from app.constants.enums.margin_enums import (
+    MarginSlabMarginType,
+    MarginSlabType,
+    MarginState,
+    TierBasis,
+    ValueExpression,
+    ValueStructure,
+)
+from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.repositories.margin_attribute_repository import MarginAttributeRepository
-from app.services.margins.repositories.margin_attribute_value_repository import MarginAttributeValueRepository
+from app.services.margins.repositories.margin_attribute_value_repository import (
+    MarginAttributeValueRepository,
+)
+from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.repositories.margin_slab_repository import MarginSlabRepository
+from app.services.margins.schemas.create_margin_attributes_and_slabs import (
+    CreateMarginAttributesAndSlabsRequest,
+    CreateMarginAttributesAndSlabsResponse,
+)
+from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
 from app.services.margins.schemas.margin_attribute import MarginAttributeCreate
 from app.services.margins.schemas.margin_attribute_value import MarginAttributeValueCreate
 from app.services.margins.schemas.margin_slab import MarginSlabCreate
-from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
-from app.services.margins.schemas.create_margin_attributes_and_slabs import CreateMarginAttributesAndSlabsRequest, CreateMarginAttributesAndSlabsResponse
-from app.core.error_handler import AppValidationError
-from app.constants.enums.margin_enums import ValueStructure
-from app.constants.enums.margin_enums import MarginSlabType, MarginSlabMarginType
-from app.constants.enums.margin_enums import ValueExpression
-from app.constants.enums.margin_enums import TierBasis
 
 
 class CreateMarginAttributesAndSlabs(AsyncBaseCommand):

@@ -1,7 +1,11 @@
-from app.constants.enums.organization_enums import OrganizationPersonaType, OrganizationState
+from app.constants.enums.organization_enums import (
+    OrganizationActivationState,
+    OrganizationKycState,
+    OrganizationPersonaType,
+    OrganizationState,
+)
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization_persona import BaseOrganizationPersona
-from app.constants.enums.organization_enums import OrganizationKycState, OrganizationActivationState
 
 
 class CreateOrganizationPersonaRequestDto(BaseSchema):

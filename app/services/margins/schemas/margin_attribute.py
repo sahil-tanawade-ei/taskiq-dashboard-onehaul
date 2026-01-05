@@ -1,8 +1,11 @@
+
 from app.constants.enums.margin_enums import MarginAttributeState
 from app.extensions.base_schema import BaseSchema
-from app.services.margins.schemas.margin_attribute_value import CreateMarginAttributeValueRequest
-from app.services.margins.schemas.margin_attribute_value import UpdateMarginAttributeValueRequest
-from pydantic import Field
+from app.services.margins.schemas.margin_attribute_value import (
+    CreateMarginAttributeValueRequest,
+    UpdateMarginAttributeValueRequest,
+)
+
 
 class BaseMarginAttribute(BaseSchema):
     margin_id: int

@@ -1,10 +1,9 @@
 from sqlalchemy import ARRAY, Boolean, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
-from app.extensions.base_model_mixin import PrimaryDbBaseModel
-from app.constants.enums.organization_enums import OrganizationAddressState
-from app.constants.enums.organization_enums import OrganizationAddressType
+from app.constants.enums.organization_enums import OrganizationAddressState, OrganizationAddressType
 from app.core.error_handler import AppValidationError
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
 class OrganizationAddress(PrimaryDbBaseModel):

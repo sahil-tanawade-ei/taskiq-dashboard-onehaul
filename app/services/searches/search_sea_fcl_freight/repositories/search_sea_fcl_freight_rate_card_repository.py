@@ -1,6 +1,6 @@
+from sqlalchemy import update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import update
 
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightCardsState
 from app.core.error_handler import AppDatabaseError

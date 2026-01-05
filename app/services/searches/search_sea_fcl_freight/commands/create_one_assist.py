@@ -1,5 +1,4 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.requests import Request
 
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_one_assist_repository import (
