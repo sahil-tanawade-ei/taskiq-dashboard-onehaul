@@ -332,7 +332,6 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
 
     @staticmethod
     def _get_service_sequence(rate_card, rate_service_id, service_type) -> int:
-        return 0
         for route in rate_card.routes:
             if route.service_id == rate_service_id and route.service_type == service_type:
                 return route.sequence
