@@ -55,6 +55,7 @@ from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
     ResponseCheckoutRouteDetails,
     ResponseContainer,
 )
+from app.services.checkouts.schemas.sea_fcl_freight_checkout import SeaFclFreightCheckoutRead
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -184,6 +185,7 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 "document_and_admin": doc_task.result(),
             },
             "latest_sea_fcl_freight_checkout_id": getattr(latest_booking, "id", None),
+            "latest_sea_fcl_freight_checkout": SeaFclFreightCheckoutRead.model_validate(latest_booking),
             **booking_details
         })
 

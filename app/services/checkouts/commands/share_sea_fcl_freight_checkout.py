@@ -103,7 +103,7 @@ class ShareSeaFclFreightCheckout(AsyncBaseCommand):
             "org_user": checkout_data.organization_user.get("name"),
             "org": checkout_data.organization.legal_name.strip(),
             "tenant_name": self.current_tenant.tenant_name,
-            "tenant_logo": "https://cdn.onehaul.io/statics/countries/ind.svg",
+            "tenant_logo": self.current_tenant.logo_url,
             "tenant_entity_name": current_entity.legal_name,
             "tenant_entity_logo": None,
             "links": {
@@ -129,7 +129,7 @@ class ShareSeaFclFreightCheckout(AsyncBaseCommand):
                 }
             ],
             "display_cost_as": self.request_dto.display_cost_as,
-            "notes": "This is an example message.",
+            "notes": self.request_dto.notes,
             "attachments": []
         }
 
