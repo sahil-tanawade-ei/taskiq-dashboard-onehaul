@@ -60,16 +60,6 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
             status="success"
         )
 
-    async def _create_sea_fcl_freight_checkout(self, checkout_data) -> SeaFclFreightCheckoutRead:
-        create_dto = SeaFclFreightCheckoutCreate.model_validate(
-            {
-                "checkout_id": checkout_data.id,
-                "preferred_sailing_date": self.request_dto.preferred_sailing_date,
-                "remarks": self.request_dto.remarks,
-            }
-        )
-        return await self.sea_fcl_checkout_repo.create(create_dto=create_dto)
-
     async def _send_booking_request_email(self, checkout_data):
         current_entity = await self.tenant_entity_repo.find_by_id(int(self.current_entity_id))
         user = await self.user_repo.find_by("email", self.request_dto.mail_attributes.to_email)
@@ -87,7 +77,9 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
         communication_request_dto = SendCommunicationRequest.model_validate({
             "workflow_id": self.WORKFLOW_ID,
             "subscriber_id": subscriber_id,
-            "payload": communication_payload
+            "payload": communication_payload,
+            "cc": self.request_dto.mail_attributes.cc_emails,
+            "bcc": self.request_dto.mail_attributes.bcc_emails,
         })
 
         await SendCommunication(request_dto=communication_request_dto).execute()
@@ -128,14 +120,16 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
                 "free_days": str(primary.destination_free_days.get("total_free_days", 0))
             })
 
+        preferred_sailing_date = checkout_data.service_details.latest_sea_fcl_freight_checkout.preferred_sailing_date.isoformat()
+
         return {
             "booking_request_id": checkout_data.reference_id,
-            "requested_sailing_date": self.request_dto.preferred_sailing_date.isoformat(),
+            "requested_sailing_date": preferred_sailing_date,
             "org_user": checkout_data.organization_user.get("name") if checkout_data.organization_user else "N/A",
             "org": checkout_data.organization.legal_name.strip() if checkout_data.organization else "N/A",
             "sales_agent": "Operations Team",
             "tenant_name": self.current_tenant.tenant_name,
-            "tenant_logo": "https://cdn.onehaul.io/statics/countries/ind.svg",
+            "tenant_logo": self.current_tenant.logo_url,
             "tenant_entity_name": current_entity.legal_name if current_entity else self.current_tenant.tenant_name,
             "tenant_entity_logo": None,
             "quotation": {
@@ -154,5 +148,6 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
             },
             "links": {
                 "view_quote_url": f"https://example.com/checkout/{checkout_data.reference_id}",
-            }
+            },
+            "notes": self.request_dto.mail_attributes.notes
         }

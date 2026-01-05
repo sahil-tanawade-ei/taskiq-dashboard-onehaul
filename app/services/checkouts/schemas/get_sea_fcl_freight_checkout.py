@@ -21,6 +21,7 @@ from app.services.checkouts.schemas.checkout_sea_fcl_freight_service import (
 from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import (
     CheckoutSeaFclFreightServiceCommodityRead,
 )
+from app.services.checkouts.schemas.sea_fcl_freight_checkout import SeaFclFreightCheckoutRead
 from app.services.commodities.schemas.tenant_commodities import TenantCommodityReadSummary
 from app.services.locations.schemas.tenant_location import TenantLocationReadSummary
 from app.services.operators.schemas.tenant_operator import TenantOperatorReadSummary
@@ -69,3 +70,4 @@ class GetSeaFclFreightCheckoutResponse(BaseSchema):
     container_commodity_mappings: list[CheckoutSeaFclFreightServiceCommodityRead] = Field(default_factory=list)
     is_bookable: bool = True
     latest_sea_fcl_freight_checkout_id: int | None = None
+    latest_sea_fcl_freight_checkout: SeaFclFreightCheckoutRead | None = None
