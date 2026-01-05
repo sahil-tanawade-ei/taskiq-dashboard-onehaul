@@ -16,5 +16,6 @@ async def list_organization_addresses(request: Request, request_dto: ListOrganiz
     db_session = request.state.db_session
     if request_dto is None:
         request_dto = ListOrganizationAddressesRequestDto()
-    return await ListOrganizationAddresses(request_dto=request_dto, db_session=db_session).execute()
+    tenant_entity_id = int(request.state.current_tenant_entity_id)
+    return await ListOrganizationAddresses(request_dto=request_dto, db_session=db_session, tenant_entity_id=tenant_entity_id).execute()
 

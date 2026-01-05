@@ -21,17 +21,18 @@ from app.services.organization.schemas.list_organization_documents import (
 
 
 class ListOrganizationDocuments(AsyncBaseCommand):
-    def __init__(self, request_dto: ListOrganizationDocumentsRequestDto, db_session: AsyncSession):
+    def __init__(self, request_dto: ListOrganizationDocumentsRequestDto, db_session: AsyncSession, tenant_entity_id: int):
         super().__init__(db_session, False)
         self.request_dto = request_dto
         self.organization_persona_repo = OrganizationPersonaRepository(db_session=db_session)
         self.organization_document_repo = OrganizationDocumentRepository(db_session=db_session)
-
+        self.tenant_entity_id = tenant_entity_id
     async def execute(self) -> ListOrganizationDocumentsResponseDto:
         organization_persona_id = self.request_dto.organization_persona_id
     
         persona_query = select(OrganizationPersona).where(
-            OrganizationPersona.id == organization_persona_id
+            OrganizationPersona.id == organization_persona_id,
+            OrganizationPersona.tenant_entity_id == self.tenant_entity_id
         )
         persona_result = await self.db_session.execute(persona_query)
         persona = persona_result.scalar_one_or_none()
