@@ -12,7 +12,7 @@ class OrganizationPersona(PrimaryDbBaseModel):
     id: Mapped[int] = mapped_column(primary_key=True)
     organization_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
     persona_type: Mapped[str] = mapped_column(String, nullable=False, index=True)    
-    tenant_entity_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_entities.id"), nullable=True, index=True)
+    tenant_entity_id: Mapped[int] = mapped_column(ForeignKey("tenant_entities.id"), nullable=False, index=True)
     business_name: Mapped[str | None] = mapped_column(String, nullable=True)
     business_type: Mapped[str | None] = mapped_column(String, nullable=True)
     state: Mapped[str] = mapped_column(String, default=OrganizationPersonaState.ACTIVE.value, nullable=False, index=True)

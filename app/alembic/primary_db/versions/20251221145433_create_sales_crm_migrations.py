@@ -140,7 +140,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_organization_stakeholders_stakeholder_id'), 'organization_stakeholders', ['stakeholder_id'], unique=False)
     op.create_index(op.f('ix_organization_stakeholders_stakeholder_type'), 'organization_stakeholders', ['stakeholder_type'], unique=False)
     op.create_index(op.f('ix_organization_stakeholders_state'), 'organization_stakeholders', ['state'], unique=False)
-    op.add_column('organization_personas', sa.Column('tenant_entity_id', sa.Integer(), nullable=True))
+    op.add_column('organization_personas', sa.Column('tenant_entity_id', sa.Integer(), nullable=False))
     op.add_column('organization_personas', sa.Column('business_name', sa.String(), nullable=True))
     op.add_column('organization_personas', sa.Column('business_type', sa.String(), nullable=True))
     op.create_index(op.f('ix_organization_personas_tenant_entity_id'), 'organization_personas', ['tenant_entity_id'], unique=False)

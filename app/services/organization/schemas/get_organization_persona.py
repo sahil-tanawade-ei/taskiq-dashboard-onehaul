@@ -9,6 +9,7 @@ class GetOrganizationPersonaResponseDto(BaseSchema):
     id: int
     organization_id: int
     persona_type: str
+    display_id: str
     tenant_entity: TenantEntityReadSummary | None = None
     organization: OrganizationReadSummary | None = None
     business_name: str | None = None

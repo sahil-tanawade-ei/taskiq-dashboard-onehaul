@@ -26,7 +26,6 @@ class UpdatingOverlapFilter(BaseSchema):
 class DirectFilterFields(BaseSchema):
     id: int | list[int] | None = None
     organization_id: int | list[int] | None = None
-    tenant_entity_id: int | list[int] | None = None
     persona_type: OrganizationPersonaType
     kyc_state: list[OrganizationKycState] | None = None
     activation_state: list[OrganizationActivationState] | None = None
