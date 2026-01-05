@@ -34,6 +34,8 @@ class SearchSeaFclFreightServiceBase(BaseSchema):
     container_size: str
     containers_count: int | None = None
     container_type: str | None = None
+    base_margin_attributes: dict[str, Any] | None = None
+    general_margin_attributes: dict[str, Any] | None = None
     container_id: int
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
