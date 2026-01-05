@@ -18,6 +18,7 @@ class BaseOrganizationAddress(BaseSchema):
 class OrganizationAddressRead(BaseSchema):
     id: int
     organization_persona_id: int
+    state: str
 
 
 class OrganizationAddressReadSummary(BaseSchema):
