@@ -157,7 +157,7 @@ class CreateOrganizationPersona(AsyncBaseCommand):
         create_address_dto = CreateOrganizationAddressRequestDto(
             organization_persona_id=organization_persona.id,
             name=self.request_dto.address.name,
-            address_type=self.request_dto.address.address_type,
+            address_types=self.request_dto.address.address_types,
             is_sez=self.request_dto.address.is_sez,
             tax_number=self.request_dto.address.tax_number,
             address_line_1=self.request_dto.address.address_line_1,

@@ -15,7 +15,7 @@ class OrganizationAddress(PrimaryDbBaseModel):
         ForeignKey("organization_personas.id"), nullable=False, index=True
     )
     name: Mapped[str] = mapped_column(String, nullable=False)
-    address_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    address_types: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=False)
     is_sez: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     tax_number: Mapped[str] = mapped_column(String, nullable=False, index=True)
     address_line_1: Mapped[str] = mapped_column(String, nullable=False)
@@ -38,16 +38,19 @@ class OrganizationAddress(PrimaryDbBaseModel):
     def __repr__(self) -> str:
         return (
             f"<OrganizationAddress(id={self.id}, organization_persona_id={self.organization_persona_id}, "
-            f"name={self.name}, address_type={self.address_type}, is_sez={self.is_sez}, tax_number={self.tax_number}, "
+            f"name={self.name}, address_types={self.address_types}, is_sez={self.is_sez}, tax_number={self.tax_number}, "
             f"address_line_1={self.address_line_1}, address_line_2={self.address_line_2}, city={self.city}, "
             f"address_state={self.address_state}, country={self.country}, postal_code={self.postal_code}, "
             f"state={self.state}, tags={self.tags})>"
         )
 
-    @validates("address_type")
-    def validate_address_type(self, _key, value: str) -> str:
-        if value not in OrganizationAddressType._value2member_map_:
-            raise AppValidationError(f"Invalid address type {value}")
+    @validates("address_types")
+    def validate_address_types(self, _key, value: list[str]) -> list[str]:
+        if not value or len(value) == 0:
+            raise AppValidationError("address_types must contain at least one address type")
+        for addr_type in value:
+            if addr_type not in OrganizationAddressType._value2member_map_:
+                raise AppValidationError(f"Invalid address type {addr_type}")
         return value
 
     @validates("tax_number")

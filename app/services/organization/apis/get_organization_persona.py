@@ -13,5 +13,6 @@ router = OrganizationApiRouter()
 @router.get("/get_organization_persona", response_model=GetOrganizationPersonaResponseDto)
 async def get_organization_persona(request: Request, organization_persona_id: int = Query(...)):
     db_session = request.state.db_session
-    return await GetOrganizationPersona(organization_persona_id=organization_persona_id, db_session=db_session).execute()
+    tenant_entity_id = int(request.state.current_tenant_entity_id)
+    return await GetOrganizationPersona(organization_persona_id=organization_persona_id, db_session=db_session, tenant_entity_id=tenant_entity_id).execute()
 

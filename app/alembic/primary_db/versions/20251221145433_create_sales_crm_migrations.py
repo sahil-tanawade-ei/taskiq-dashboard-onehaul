@@ -25,7 +25,7 @@ def upgrade() -> None:
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('organization_persona_id', sa.Integer(), nullable=False),
     sa.Column('name', sa.String(), nullable=False),
-    sa.Column('address_type', sa.String(), nullable=False),
+    sa.Column('address_types', sa.ARRAY(sa.String()), nullable=False),
     sa.Column('is_sez', sa.Boolean(), nullable=False),
     sa.Column('tax_number', sa.String(), nullable=False),
     sa.Column('address_line_1', sa.String(), nullable=False),
@@ -42,7 +42,7 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['organization_persona_id'], ['organization_personas.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
-    op.create_index(op.f('ix_organization_addresses_address_type'), 'organization_addresses', ['address_type'], unique=False)
+    op.create_index(op.f('ix_organization_addresses_address_types'), 'organization_addresses', ['address_types'], unique=False)
     op.create_index(op.f('ix_organization_addresses_city'), 'organization_addresses', ['city'], unique=False)
     op.create_index(op.f('ix_organization_addresses_country'), 'organization_addresses', ['country'], unique=False)
     op.create_index(op.f('ix_organization_addresses_is_deleted'), 'organization_addresses', ['is_deleted'], unique=False)
@@ -223,6 +223,6 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_organization_addresses_is_deleted'), table_name='organization_addresses')
     op.drop_index(op.f('ix_organization_addresses_country'), table_name='organization_addresses')
     op.drop_index(op.f('ix_organization_addresses_city'), table_name='organization_addresses')
-    op.drop_index(op.f('ix_organization_addresses_address_type'), table_name='organization_addresses')
+    op.drop_index(op.f('ix_organization_addresses_address_types'), table_name='organization_addresses')
     op.drop_table('organization_addresses')
     # ### end Alembic commands ###

@@ -98,7 +98,7 @@ class ListOrganizationAddresses(AsyncBaseCommand):
                 "id": addr.id,
                 "organization_persona_id": addr.organization_persona_id,
                 "name": addr.name,
-                "address_type": addr.address_type,
+                "address_types": addr.address_types,
                 "is_sez": addr.is_sez,
                 "tax_number": addr.tax_number,
                 "address_line_1": addr.address_line_1,

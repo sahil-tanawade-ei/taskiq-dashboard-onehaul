@@ -3,7 +3,7 @@ from app.constants.enums.organization_enums import OrganizationAddressType
 
 class BaseOrganizationAddress(BaseSchema):
     name: str
-    address_type: OrganizationAddressType | None = None
+    address_types: list[OrganizationAddressType]
     is_sez: bool = False
     tax_number: str | None = None
     address_line_1: str
@@ -24,7 +24,7 @@ class OrganizationAddressRead(BaseSchema):
 class OrganizationAddressReadSummary(BaseSchema):
     id: int
     name: str
-    address_type: str
+    address_types: list[str]
     is_sez: bool
     tax_number: str
     address_line_1: str
