@@ -1,11 +1,9 @@
-from novu_py.utils import get_headers
 from sqlalchemy.ext.asyncio import AsyncSession
-from random import randint
 
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.margin_enums import ValueExpression, PercentageBase, ApplicableServices, DistributionMethod, \
-    MarginType, ValueStructure
+    MarginType
 from app.constants.enums.onefx_enums import TenantOnefxExchangeRateSourceTypes
 from app.core.request_context import get_context_headers
 from app.constants.enums.margin_enums import RateType
@@ -63,13 +61,14 @@ class MarginHelper:
                     primary_service_line_items_count += 1
                     primary_service_total_amount += charge.base_price
 
-        amount_calculation_data = dict()
-        amount_calculation_data["primary_service_total_amount"] = primary_service_total_amount
-        amount_calculation_data["primary_service_line_items_count"] = primary_service_line_items_count
-        amount_calculation_data["all_services_total_amount"] = all_services_total_amount
-        amount_calculation_data["all_services_line_items_count"] = all_services_line_items_count
+        amount_calculation_data = {
+            "primary_service_total_amount": primary_service_total_amount,
+            "primary_service_line_items_count": primary_service_line_items_count,
+            "all_services_total_amount": all_services_total_amount,
+            "all_services_line_items_count": all_services_line_items_count
+        }
 
-        margin_config = self.get_applicable_margin(amount_calculation_data, response)
+        margin_config = self.get_applicable_margin(amount_calculation_data, margin)
         slab = margin_config.get('slab')
 
         margin_amount = await self.get_margin_amount(amount_calculation_data,
@@ -150,9 +149,7 @@ class MarginHelper:
                 setattr(charge, self.margin_attr_key, unit_margin_amount)
                 setattr(charge, self.margin_attr_currency_key, slab.get('margin_currency'))
 
-    def get_applicable_margin(self, amount_calculation_data, response) -> dict:
-        margin = response.margin
-
+    def get_applicable_margin(self, amount_calculation_data, margin) -> dict:
         if not margin or not margin.margin_attributes:
             return None
 
@@ -162,17 +159,10 @@ class MarginHelper:
         if not margin_attribute_value or not margin_attribute.margin_slabs:
             return None
 
-        margin_slabs = margin_attribute.margin_slabs
-        if margin_attribute_value.value_structure == ValueStructure.FLAT.value:
-            slab = margin_slabs[0]
-        else:
-
-            slab = margin_slabs[0]
-
         return {
             "margin_value_expressions": margin_attribute_value.value_expression,
             "percentage_base": margin_attribute_value.percentage_base,
             "applicable_service": margin_attribute_value.applicable_services,
             "distribution": margin_attribute_value.distribution_method,
-            "slab": slab.model_dump()
+            "slab": margin_attribute.margin_slabs[0].model_dump()
         }
