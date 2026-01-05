@@ -66,7 +66,7 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
             ).where(
                 SeaFclFreightRate.container_id.in_(self.filters.container_id),
                 SeaFclFreightRate.current_rate_version.has(
-                    SeaFclFreightRateVersion.validity_start_date > max_date
+                    SeaFclFreightRateVersion.validity_end_date > max_date
                 ),
                 SeaFclFreightRate.rate_detail.has(
                     procuring_entity_id=self.filters.tenant_entity_id
