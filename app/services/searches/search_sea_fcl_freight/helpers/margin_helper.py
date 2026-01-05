@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from random import randint
 
 from app.constants.enums.margin_enums import ValueExpression, PercentageBase, ApplicableServices, DistributionMethod, \
-    MarginType
+    MarginType, MarginSlabUnit, MarginSlabType
 from app.constants.enums.onefx_enums import TenantOnefxExchangeRateSourceTypes
 from app.core.request_context import get_context_headers
 from app.services.margins.commands.fetch_apply_margins import FetchApplyMargins
@@ -11,6 +11,7 @@ from app.services.margins.schemas.fetch_apply_margin import FetchApplyMarginRequ
 from app.services.searches.search_sea_fcl_freight.helpers.exchange_rates_helper import ExchangeRatesHelper
 from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import \
     ServiceChargesMappings
+
 
 
 class MarginHelper:
@@ -135,6 +136,9 @@ class MarginHelper:
 
     def get_applicable_margin(self, amount_calculation_data, margins) -> dict:
         margin_attribute = margins.margin_attributes[0]
+        slabs = margin_attribute.margin_slabs
+
+
         margin_attribute_value = margin_attribute.margin_attribute_value
         return {
             "margin_value_expressions": margin_attribute_value.value_expression,

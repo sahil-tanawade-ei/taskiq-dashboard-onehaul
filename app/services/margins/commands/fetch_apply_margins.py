@@ -1,4 +1,4 @@
-from sqlalchemy import desc
+from sqlalchemy import desc, exists
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload, with_loader_criteria
@@ -7,7 +7,7 @@ from app.constants.enums.margin_enums import (
     MarginAttributeState,
     MarginAttributeValueState,
     MarginSlabState,
-    MarginState,
+    MarginState, ValueStructure,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -38,6 +38,19 @@ class FetchApplyMargins(AsyncBaseCommand):
             select(Margin)
             .where(Margin.state == MarginState.ACTIVE.value)
             .where(Margin.margin_type == self.request_dto.margin_type)
+            .where(
+                exists(
+                    select(1)
+                    .select_from(MarginAttributeValue)
+                    .join(MarginAttribute, MarginAttributeValue.margin_attribute_id == MarginAttribute.id)
+                    .where(
+                        MarginAttribute.margin_id == Margin.id,
+                        MarginAttribute.state != MarginAttributeState.INACTIVE.value,
+                        MarginAttributeValue.state == MarginAttributeValueState.ACTIVE.value,
+                        MarginAttributeValue.value_structure == ValueStructure.FLAT.value,
+                    )
+                )
+            )
             .options(
                 selectinload(Margin.margin_attributes)
                 .selectinload(MarginAttribute.margin_attribute_value),
@@ -54,13 +67,18 @@ class FetchApplyMargins(AsyncBaseCommand):
 
                 with_loader_criteria(
                     MarginAttributeValue,
-                    MarginAttributeValue.state != MarginAttributeValueState.INACTIVE.value,
+                    MarginAttributeValue.state == MarginAttributeValueState.ACTIVE.value,
                     include_aliases=True,
                 ),
 
                 with_loader_criteria(
                     MarginSlab,
-                    MarginSlab.state != MarginSlabState.INACTIVE.value,
+                    MarginSlab.state == MarginSlabState.ACTIVE.value,
+                    include_aliases=True,
+                ),
+                with_loader_criteria(
+                    MarginAttributeValue,
+                    MarginAttributeValue.value_structure == ValueStructure.FLAT.value,
                     include_aliases=True,
                 ),
             ).order_by(desc(Margin.created_at)).limit(1)
@@ -93,8 +111,11 @@ class FetchApplyMargins(AsyncBaseCommand):
                     "distribution_method": mav_obj.distribution_method,
                     "state": mav_obj.state,
                 }
-                # Validate via schema (handles enum conversions)
                 mav = MarginAttributeValueRead.model_validate(mav_dict)
+
+            # Skip attributes that don't have a qualifying (FLAT) margin_attribute_value
+            if mav is None:
+                continue
 
             # Build margin_slabs
             slabs: list[MarginSlabRead] = []
