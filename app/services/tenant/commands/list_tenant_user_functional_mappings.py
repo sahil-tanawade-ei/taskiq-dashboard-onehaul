@@ -29,13 +29,13 @@ from app.constants.enums.tenant_enums import (
 
 
 class ListTenantUserFunctionalMappings(AsyncBaseCommand):
-    def __init__(self, request_dto: ListTenantUserFunctionalMappingsRequestDto, db_session: AsyncSession):
+    def __init__(self, request_dto: ListTenantUserFunctionalMappingsRequestDto, db_session: AsyncSession, tenant_entity_id: int):
         super().__init__(db_session=db_session, with_transaction=False)
         self.request_dto = request_dto
         self.functional_mapping_repo = TenantUserFunctionalMappingRepository(db_session=db_session)
         self.tenant_user_repo = TenantUserRepository(db_session=db_session)
         self.product_seat_repo = TenantProductSeatRepository(db_session=db_session)
-
+        self.tenant_entity_id = tenant_entity_id
     async def execute(self) -> ListTenantUserFunctionalMappingsResponseDto:
         filters = self.request_dto.filters or {}
         page = max(self.request_dto.page, 1)
@@ -80,6 +80,7 @@ class ListTenantUserFunctionalMappings(AsyncBaseCommand):
                 TenantUserRole.role_function == role_function,
                 TenantUserRole.state == TenantUserRoleState.ACTIVE.value,
                 TenantUserFunctionalMapping.state == TenantUserFunctionalMappingState.ACTIVE.value,
+                TenantUserFunctionalMapping.tenant_entity_id == self.tenant_entity_id
             )
         )
 
