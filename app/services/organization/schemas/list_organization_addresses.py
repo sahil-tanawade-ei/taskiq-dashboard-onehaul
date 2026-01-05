@@ -40,7 +40,7 @@ class OrganizationAddressReadFull(BaseSchema):
     id: int
     organization_persona_id: int
     name: str
-    address_type: str
+    address_types: list[str]
     is_sez: bool
     tax_number: str
     address_line_1: str
@@ -63,7 +63,7 @@ class OrganizationAddressReadFull(BaseSchema):
 class DirectFilterFields(BaseSchema):
     state: OrganizationAddressState | list[OrganizationAddressState] | None = None
     id: int | list[int] | None = None
-    address_type: OrganizationAddressType | list[OrganizationAddressType] | None = None
+    address_types: list[OrganizationAddressType] | None = None
     country_id: int | list[int] | None = None
     address_state_id: int | list[int] | None = None
     city_id: int | list[int] | None = None

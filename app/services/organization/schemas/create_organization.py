@@ -24,7 +24,7 @@ class CreateDocumentRequestDto(BaseSchema):
 
 class CreateOrganizationAddressDto(BaseSchema):
     name: str
-    address_type: OrganizationAddressType | None = None
+    address_types: list[OrganizationAddressType]
     is_sez: bool = False
     tax_number: str
     address_line_1: str
