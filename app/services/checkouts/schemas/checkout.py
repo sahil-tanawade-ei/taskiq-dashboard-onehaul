@@ -33,7 +33,7 @@ class BaseCheckout(BaseSchema):
     primary_service: ServiceType
     additional_services: list[ServiceType] | None = None
     transit_time_days: int = 0
-    expire_at: str | date | None = Field(default_factory=get_default_expire_at)
+    expire_at: date | None = Field(default_factory=get_default_expire_at)
     currency: str = CheckoutDefaultCurrency.USD
     is_shared: bool = False
 
