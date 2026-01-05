@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.request_context import get_context_headers
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.rms.sea_fcl_freight.commands.search_sea_fcl_freight_rates import (
     SearchSeaFclFreightRates,
@@ -40,8 +41,15 @@ class FetchSearchSeaFclFreightRates(AsyncBaseCommand):
         tenant_entity_id: int
 
         container_ids = [ca.id for ca in containers_attributes]
-        filters = SearchSeaFclFreightRatesFilters(commodity_id=self.requirement_read.commodity_id,container_id= container_ids
-                                                  )
+
+        headers = get_context_headers()
+
+        tenant_entity_id = headers.get("tenant_entity_id")
+
+        filters = SearchSeaFclFreightRatesFilters(commodity_id=self.requirement_read.commodity_id,
+                                                  container_id=container_ids,tenant_entity_id=tenant_entity_id
+                                                )
+
         dto = SearchSeaFclFreightRatesDtoSchema(filters=filters, plan={})
 
         for plan in sub_plans:
@@ -52,9 +60,8 @@ class FetchSearchSeaFclFreightRates(AsyncBaseCommand):
             rates_data = await SearchSeaFclFreightRates(dto=dto, db_session=self.db_session).run()
 
             if rates_data and rates_data.rates:
-                search_routes_plans_data = SearchRoutesPlans(routes_plans = sub_plans,
+                search_routes_plans_data = SearchRoutesPlans(routes_plans=sub_plans,
                                                              applied_routes_plans=plan)
-
 
                 return {"rates_data": rates_data, "search_routes_plans_data": search_routes_plans_data, }
 

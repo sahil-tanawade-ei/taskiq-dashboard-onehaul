@@ -1,6 +1,7 @@
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload, with_loader_criteria
+from datetime import datetime, UTC
 
 from app.constants.enums.rms_enums import SeaFclFreightRateServiceRateSourceType
 from app.extensions.base_command import AsyncBaseCommand
@@ -40,6 +41,7 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
     async def execute(self) -> SearchSeaFclFreightRateResponseDto:
         await self.enrich_plan()
 
+        today = datetime.now(UTC)
         query = (
             select(SeaFclFreightRate)
             .options(
@@ -52,7 +54,6 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
                 with_loader_criteria(
                     SeaFclFreightRateService,
                     or_(
-
                         SeaFclFreightRateService.sea_fcl_freight_rate_charges.any(),
                         SeaFclFreightRateService.rate_source_type
                         == SeaFclFreightRateServiceRateSourceType.INCLUDED_IN_FREIGHT.value,
@@ -60,7 +61,15 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
                     include_aliases=True
                 ),
 
-            ).where(SeaFclFreightRate.container_id.in_(self.filters.container_id))
+            ).where(
+                SeaFclFreightRate.container_id.in_(self.filters.container_id),
+                SeaFclFreightRate.current_rate_version.has(
+                    SeaFclFreightRateVersion.validity_end_date > today
+                ),
+                SeaFclFreightRate.rate_detail.has(
+                    procuring_entity_id=self.filters.tenant_entity_id
+                )
+            )
         )
 
         query = self.apply_route_filters(query)
