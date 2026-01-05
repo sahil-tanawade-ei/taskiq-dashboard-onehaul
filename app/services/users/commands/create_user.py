@@ -37,5 +37,6 @@ class CreateUser(BaseCommand):
             "primary_mobile_country_code": user.primary_mobile_country_code,
             "primary_mobile_number": user.primary_mobile_number,
             "alternate_mobile_country_code": user.alternate_mobile_country_code,
-            "alternate_mobile_number": user.alternate_mobile_number
+            "alternate_mobile_number": user.alternate_mobile_number,
+            "reference_id": user.reference_id
         }
