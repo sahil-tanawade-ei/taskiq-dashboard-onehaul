@@ -67,3 +67,4 @@ class GetSeaFclFreightCheckoutResponse(BaseSchema):
     remarks: str | None = None
     container_commodity_mappings: list[CheckoutSeaFclFreightServiceCommodityRead] = Field(default_factory=list)
     is_bookable: bool = True
+    latest_sea_fcl_freight_checkout_id: int | None = None
