@@ -15,12 +15,13 @@ from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_r
 
 
 class MarginHelper:
-    def __init__(self, db_session: AsyncSession, base_currency: str):
+    def __init__(self, db_session: AsyncSession, base_currency: str, procuring_entity_id: int):
         self.db_session = db_session
         self.margin_attr_key = None
         self.margin_attr_currency_key = None
         self.base_currency = base_currency
         self.service_type = ServiceType.SEA_FCL_FREIGHT
+        self.procuring_entity_id = procuring_entity_id
         self.exchange_rate_helper = ExchangeRatesHelper(db_session=db_session, base_currency=base_currency)
 
     async def apply_margin(self, margin_type: MarginType, service_charges_mappings: list[ServiceChargesMappings],
@@ -35,7 +36,7 @@ class MarginHelper:
             service_type=self.service_type,
             rate_type=RateType.GENERAL,
             margin_type=margin_type,
-            tenant_entity_id=procuring_entity_id
+            tenant_entity_id= self.procuring_entity_id
         )
         response = await GetApplicableMargins(
             request_dto=margin_dto,
