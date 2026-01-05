@@ -29,14 +29,15 @@ from app.constants.enums.oh_admin_enums import ResourceFunction
 
 # Only made for Sales Agent now, will change later it to list api with filtering by stakeholder type
 class GetOrganizationStakeholders(AsyncBaseCommand):
-    def __init__(self, organization_persona_id: int, db_session: AsyncSession):
+    def __init__(self, organization_persona_id: int, db_session: AsyncSession, tenant_entity_id: int):
         super().__init__(db_session, False)
         self.organization_persona_id = organization_persona_id
         self.organization_persona_repo = OrganizationPersonaRepository(db_session=db_session)
-
+        self.tenant_entity_id = tenant_entity_id
     async def execute(self) -> GetOrganizationStakeholdersResponseDto:
         query = select(OrganizationPersona).where(
-            OrganizationPersona.id == self.organization_persona_id
+            OrganizationPersona.id == self.organization_persona_id,
+            OrganizationPersona.tenant_entity_id == self.tenant_entity_id
         ).options(
             selectinload(OrganizationPersona.organization_stakeholders).selectinload(
                 OrganizationStakeholder.stakeholder

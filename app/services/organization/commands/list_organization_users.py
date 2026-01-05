@@ -22,12 +22,12 @@ from app.services.organization.schemas.organization_user import (
 
 
 class ListOrganizationUsers(AsyncBaseCommand):
-    def __init__(self, request_dto: ListOrganizationUsersRequestDto, db_session: AsyncSession):
+    def __init__(self, request_dto: ListOrganizationUsersRequestDto, db_session: AsyncSession, tenant_entity_id: int):
         super().__init__(db_session, False)
         self.request_dto = request_dto
         self.db_session = db_session
         self.organization_user_repo = OrganizationUserRepository(self.db_session)
-
+        self.tenant_entity_id = tenant_entity_id
     async def execute(self) -> ListOrganizationUsersResponseDto:
         filters = self.request_dto.filters or {}
         page = max(self.request_dto.page, 1)
@@ -37,7 +37,8 @@ class ListOrganizationUsers(AsyncBaseCommand):
         organization_persona_id = self.request_dto.organization_persona_id
 
         persona_query = select(OrganizationPersona).where(
-            OrganizationPersona.id == organization_persona_id
+            OrganizationPersona.id == organization_persona_id,
+            OrganizationPersona.tenant_entity_id == self.tenant_entity_id
         )
         persona_result = await self.db_session.execute(persona_query)
         persona = persona_result.scalar_one_or_none()
