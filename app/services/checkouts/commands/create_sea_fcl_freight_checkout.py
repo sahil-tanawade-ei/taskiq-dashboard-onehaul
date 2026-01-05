@@ -93,7 +93,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
             raise AppValidationError(details={"rate_card_id": "Rate card not found"})
 
         checkout = await self._create_checkout(rate_card)
-        return CreateSeaFclFreightCheckoutResponse(checkout_id=checkout.id)
+        return CreateSeaFclFreightCheckoutResponse(checkout_id=checkout.id, reference_id=str(checkout.reference_id))
 
     async def _fetch_rate_card(self, rate_card_id: int):
         stmt = (
