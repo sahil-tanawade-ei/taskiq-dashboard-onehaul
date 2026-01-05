@@ -77,7 +77,9 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
         communication_request_dto = SendCommunicationRequest.model_validate({
             "workflow_id": self.WORKFLOW_ID,
             "subscriber_id": subscriber_id,
-            "payload": communication_payload
+            "payload": communication_payload,
+            "cc": self.request_dto.mail_attributes.cc_emails,
+            "bcc": self.request_dto.mail_attributes.bcc_emails,
         })
 
         await SendCommunication(request_dto=communication_request_dto).execute()
