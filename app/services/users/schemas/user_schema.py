@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import EmailStr, computed_field
 
@@ -72,4 +73,4 @@ class UserReadSummary(BaseSchema):
     alternate_mobile_country_code: str | None = None
     work_scope: str | None = None
     tags: list[str] | None = None
-    reference_id: str | None = None
+    reference_id: UUID | str | None = None
