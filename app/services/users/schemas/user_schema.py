@@ -23,8 +23,11 @@ class UserUpdate(BaseSchema):
     id: int
     name: str | None = None
     email: EmailStr | None = None
+    alternate_email: EmailStr | None = None
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
+    alternate_mobile_number: str | None = None
+    alternate_mobile_country_code: str | None = None
 
 
 class UserRead(BaseSchema):
