@@ -13,6 +13,7 @@ from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
 
 class GetCheckoutRequest(BaseSchema):
     reference_id: str
+    service_checkout_id: int | None = None
 
 
 class GetCheckoutResponse(CheckoutReadWithOrganization):

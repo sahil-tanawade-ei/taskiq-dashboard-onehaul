@@ -50,7 +50,9 @@ class GetCheckout(AsyncBaseCommand):
         command_cls, request_cls = self._resolve_service(checkout.primary_service)
 
         service_details = await command_cls(
-            db_session=self.db_session, request_dto=request_cls(checkout_id=checkout.id)
+            db_session=self.db_session, request_dto=request_cls(
+                checkout_id=checkout.id, service_checkout_id=self.request_dto.service_checkout_id
+            )
         ).run()
 
         return GetCheckoutResponse.model_validate(

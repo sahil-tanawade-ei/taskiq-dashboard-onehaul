@@ -96,7 +96,7 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 ),
                 selectinload(CheckoutSeaFclFreightService.checkout).options(
                     selectinload(Checkout.routes),
-                    selectinload(Checkout.latest_sea_fcl_freight_checkout)
+                    selectinload(Checkout.sea_fcl_freight_checkouts)
                     .selectinload(SeaFclFreightCheckout.container_commodity_mappings)
                 ),
             )
@@ -143,7 +143,17 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 self._get_routes_details(primary_service.checkout.routes, primary_service)
             )
 
-        latest_booking = primary_service.checkout.latest_sea_fcl_freight_checkout
+        if self.request_dto.service_checkout_id:
+            latest_booking = next(
+                (
+                    b for b in primary_service.checkout.sea_fcl_freight_checkouts
+                    if b.id == self.request_dto.service_checkout_id
+                ),
+                None
+            )
+        else:
+            latest_booking = primary_service.checkout.sea_fcl_freight_checkouts[
+                0] if primary_service.checkout.sea_fcl_freight_checkouts else None
 
         booking_details = {
             "preferred_sailing_date": getattr(latest_booking, "preferred_sailing_date", None),
