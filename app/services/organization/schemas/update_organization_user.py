@@ -2,7 +2,6 @@ from pydantic import EmailStr
 
 from app.constants.enums.organization_enums import WorkScope
 from app.extensions.base_schema import BaseSchema
-from app.services.users.schemas.user_schema import UserReadSummary
 
 
 class UpdateOrganizationUserRequest(BaseSchema):

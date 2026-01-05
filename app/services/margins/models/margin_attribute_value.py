@@ -1,17 +1,18 @@
-from sqlalchemy import ForeignKey, Integer, String
+from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.margin_enums import (
-    MarginAttributeValueState,
-    ValueStructure,
-    ValueExpression,
-    TierBasis,
-    PercentageBase,
     ApplicableServices,
-    DistributionMethod
+    DistributionMethod,
+    MarginAttributeValueState,
+    PercentageBase,
+    TierBasis,
+    ValueExpression,
+    ValueStructure,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
+
 
 class MarginAttributeValue(PrimaryDbBaseModel):
     __tablename__ = "margin_attribute_values"

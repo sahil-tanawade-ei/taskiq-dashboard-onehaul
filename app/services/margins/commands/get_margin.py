@@ -1,21 +1,28 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload, with_loader_criteria
 from sqlalchemy.future import select
+from sqlalchemy.orm import selectinload, with_loader_criteria
 
-from app.constants.enums.margin_enums import MarginAttributeState, MarginAttributeValueState, MarginSlabState
+from app.constants.enums.margin_enums import (
+    MarginAttributeState,
+    MarginAttributeValueState,
+    MarginSlabState,
+)
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.currencies.schemas.tenant_currency import TenantCurrencyRead
 from app.services.margins.models.margin import Margin
 from app.services.margins.models.margin_attribute import MarginAttribute
 from app.services.margins.models.margin_attribute_value import MarginAttributeValue
 from app.services.margins.models.margin_slab import MarginSlab
-from app.services.margins.schemas.get_margin import GetMarginRequest, GetMarginResponse, MarginAttributeWithDetails
-from app.services.margins.schemas.margin import MarginRead
+from app.services.margins.schemas.get_margin import (
+    GetMarginRequest,
+    GetMarginResponse,
+    MarginAttributeWithDetails,
+)
 from app.services.margins.schemas.margin_attribute_value import MarginAttributeValueRead
 from app.services.margins.schemas.margin_slab import MarginSlabRead
 from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.users.schemas.user_schema import UserReadSummary
-from app.services.currencies.schemas.tenant_currency import TenantCurrencyRead
 
 
 class GetMargin(AsyncBaseCommand):

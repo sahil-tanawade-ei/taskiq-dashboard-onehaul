@@ -1,23 +1,20 @@
-from app.services.tenant.models import tenant_entity
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
-from app.core.error_handler import AppValidationError
+from app.constants.enums.organization_enums import OrganizationAction
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.locations.models.tenant_location import TenantLocation
 from app.services.organization.models.organization import Organization
-from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.organization.models.organization_persona import OrganizationPersona
 from app.services.organization.models.organization_user import OrganizationUser
-from app.services.organization.schemas.organization_persona import OrganizationPersonaReadSummary
+from app.services.organization.schemas.organization import OrganizationReadSummary
+from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
 from app.services.organization.schemas.validate_organization_uniqueness import (
     ValidateOrganizationUniquenessRequestDto,
     ValidateOrganizationUniquenessResponseDto,
 )
-from app.services.organization.schemas.organization import OrganizationReadSummary
-from app.services.locations.models.tenant_location import TenantLocation
-from app.constants.enums.organization_enums import OrganizationAction
+from app.services.tenant.models.tenant_entity import TenantEntity
 from app.services.tenant.schemas.tenant_entity import TenantEntityReadSummary
-from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
 
 
 class ValidateOrganizationUniqueness(AsyncBaseCommand):

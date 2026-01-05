@@ -1,5 +1,5 @@
 from sqlalchemy import ARRAY, Float, Integer, String, and_
-from sqlalchemy.orm import Mapped, mapped_column, validates, relationship, foreign
+from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship, validates
 
 from app.constants.enums.searches_enums import SearchState
 from app.core.error_handler import AppValidationError

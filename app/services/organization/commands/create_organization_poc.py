@@ -1,11 +1,7 @@
-from app.services.organization.schemas.create_organization_poc import OrganizationPocCreate
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
-from sqlalchemy.orm import selectinload
 
 from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.organization.models.organization_user import OrganizationUser
 from app.services.organization.repositories.organization_poc_repository import (
     OrganizationPocRepository,
 )
@@ -15,6 +11,7 @@ from app.services.organization.repositories.organization_user_repository import 
 from app.services.organization.schemas.create_organization_poc import (
     CreateOrganizationPocRequestDto,
     CreateOrganizationPocResponseDto,
+    OrganizationPocCreate,
 )
 
 

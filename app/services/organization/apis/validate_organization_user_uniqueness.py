@@ -9,7 +9,6 @@ from app.services.organization.schemas.validate_organization_user_uniqueness imp
     ValidateOrganizationUserUniquenessResponseDto,
 )
 
-
 router = OrganizationApiRouter()
 
 

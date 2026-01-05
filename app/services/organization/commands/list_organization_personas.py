@@ -2,9 +2,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
+from app.constants.enums.organization_enums import OrganizationStakeholderType
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization import Organization
 from app.services.organization.models.organization_persona import OrganizationPersona
+from app.services.organization.models.organization_stakeholder import OrganizationStakeholder
+from app.services.organization.models.organization_user import OrganizationUser
 from app.services.organization.repositories.organization_persona_repository import (
     OrganizationPersonaRepository,
 )
@@ -15,10 +18,6 @@ from app.services.organization.schemas.list_organization_personas import (
     ListOrganizationPersonasResponseDto,
 )
 from app.services.organization.schemas.organization_persona import OrganizationPersonaReadSummary
-from app.services.organization.models.organization_user import OrganizationUser
-from app.services.organization.models.organization_stakeholder import OrganizationStakeholder
-from app.services.users.models.user import User
-from app.constants.enums.organization_enums import OrganizationStakeholderType
 
 
 class ListOrganizationPersonas(AsyncBaseCommand):

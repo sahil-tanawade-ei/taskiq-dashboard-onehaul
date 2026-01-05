@@ -1,9 +1,7 @@
 from starlette.requests import Request
-from fastapi import Query
 
-from app.db.transaction import transaction
-from app.services.margins.margin_api_router import MarginAPIRouter
 from app.services.margins.commands.get_margin_types_count import GetMarginTypesCount
+from app.services.margins.margin_api_router import MarginAPIRouter
 from app.services.margins.schemas.get_margin_types_count import GetMarginTypesCountResponse
 
 router = MarginAPIRouter()

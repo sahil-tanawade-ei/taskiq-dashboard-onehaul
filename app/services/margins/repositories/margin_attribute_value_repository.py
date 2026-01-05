@@ -10,6 +10,7 @@ from app.services.margins.schemas.margin_attribute_value import (
     MarginAttributeValueUpdate,
 )
 
+
 class MarginAttributeValueRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
         super().__init__(db_session, model=MarginAttributeValue)

@@ -7,7 +7,6 @@ from app.services.organization.schemas.list_organization_personas import (
     ListOrganizationPersonasResponseDto,
 )
 
-
 router = OrganizationApiRouter()
 
 

@@ -1,4 +1,4 @@
-from datetime import datetime, date, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 
 from pydantic import Field, field_validator
@@ -6,13 +6,13 @@ from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import (
     CheckoutDefaultCurrency,
-    CheckoutExpireAt,
     CheckoutSourceType,
     CheckoutState,
     CheckoutType,
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization import OrganizationRead
+
 
 def get_default_expire_at() -> date:
     # .date() strips the HH:MM:SS:MS and timezone info

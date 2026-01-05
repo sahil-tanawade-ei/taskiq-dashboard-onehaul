@@ -1,17 +1,24 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from utility_app.constants.enums.global_enums import ServiceType
 
-from app.constants.enums.margin_enums import ValueExpression, PercentageBase, ApplicableServices, DistributionMethod, \
-    MarginType
+from app.constants.enums.margin_enums import (
+    ApplicableServices,
+    DistributionMethod,
+    MarginType,
+    PercentageBase,
+    RateType,
+    ValueExpression,
+)
 from app.constants.enums.onefx_enums import TenantOnefxExchangeRateSourceTypes
 from app.core.request_context import get_context_headers
-from app.constants.enums.margin_enums import RateType
 from app.services.margins.commands.get_applicable_margins import GetApplicableMargins
 from app.services.margins.schemas.get_applicable_margins import GetApplicableMarginsRequest
-from app.services.searches.search_sea_fcl_freight.helpers.exchange_rates_helper import ExchangeRatesHelper
-from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import \
-    ServiceChargesMappings
+from app.services.searches.search_sea_fcl_freight.helpers.exchange_rates_helper import (
+    ExchangeRatesHelper,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_rate_cards_schema import (
+    ServiceChargesMappings,
+)
 
 
 class MarginHelper:

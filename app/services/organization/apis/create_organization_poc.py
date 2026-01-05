@@ -7,7 +7,6 @@ from app.services.organization.schemas.create_organization_poc import (
     CreateOrganizationPocResponseDto,
 )
 
-
 router = OrganizationApiRouter()
 
 

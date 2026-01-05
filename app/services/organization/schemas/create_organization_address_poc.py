@@ -1,6 +1,5 @@
-from app.extensions.base_schema import BaseSchema
-from app.services.organization.schemas.organization_address_poc import BaseOrganizationAddressPoc
 from app.constants.enums.organization_enums import OrganizationAddressPocState
+from app.services.organization.schemas.organization_address_poc import BaseOrganizationAddressPoc
 
 
 class OrganizationAddressPocCreateRequestDto(BaseOrganizationAddressPoc):

@@ -1,4 +1,3 @@
-from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository

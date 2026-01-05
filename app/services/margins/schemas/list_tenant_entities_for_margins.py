@@ -1,7 +1,7 @@
-from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
-from app.constants.enums.margin_enums import MarginType, MarginApplicability
 from utility_app.constants.enums.global_enums import ServiceType
-from app.constants.enums.margin_enums import RateType
+
+from app.constants.enums.margin_enums import MarginApplicability, MarginType, RateType
+from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 
 
 class DirectFilterFields(BaseSchema):

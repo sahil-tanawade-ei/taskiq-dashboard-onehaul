@@ -1,4 +1,5 @@
-from app.extensions.base_schema import BaseSchema
+from pydantic import Field
+
 from app.constants.enums.margin_enums import (
     ApplicableServices,
     DistributionMethod,
@@ -8,9 +9,11 @@ from app.constants.enums.margin_enums import (
     ValueExpression,
     ValueStructure,
 )
-from app.services.margins.schemas.margin_slab import CreateMarginSlabRequest
-from app.services.margins.schemas.margin_slab import UpdateMarginSlabRequest
-from pydantic import Field
+from app.extensions.base_schema import BaseSchema
+from app.services.margins.schemas.margin_slab import (
+    CreateMarginSlabRequest,
+    UpdateMarginSlabRequest,
+)
 
 
 class BaseMarginAttributeValue(BaseSchema):

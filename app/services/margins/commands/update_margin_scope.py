@@ -1,12 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy.orm import selectinload
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.margins.models.margin import Margin
 from app.services.margins.repositories.margin_repository import MarginRepository
-from app.services.margins.schemas.update_margin_scope import UpdateMarginScopeRequest, UpdateMarginScopeResponse
+from app.services.margins.schemas.update_margin_scope import (
+    UpdateMarginScopeRequest,
+    UpdateMarginScopeResponse,
+)
 
 
 class UpdateMarginScope(AsyncBaseCommand):

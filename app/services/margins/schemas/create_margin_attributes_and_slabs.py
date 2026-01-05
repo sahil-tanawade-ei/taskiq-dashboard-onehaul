@@ -1,7 +1,8 @@
+from pydantic import Field
+
 from app.extensions.base_schema import BaseSchema
 from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
 from app.services.margins.schemas.margin_attribute import CreateMarginAttributeRequest
-from pydantic import Field
 
 
 class CreateMarginAttributesAndSlabsRequest(BaseSchema):

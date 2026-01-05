@@ -1,9 +1,5 @@
-from datetime import date
 
 from app.extensions.base_schema import BaseSchema
-from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import (
-    CheckoutSeaFclFreightServiceCommodityCreate,
-)
 from app.services.checkouts.schemas.share_checkout import CheckoutSharePriceBreakdownViews
 
 

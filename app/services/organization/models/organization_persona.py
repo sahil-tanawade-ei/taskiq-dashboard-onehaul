@@ -1,7 +1,12 @@
 from sqlalchemy import ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
-from app.constants.enums.organization_enums import OrganizationPersonaState, OrganizationPersonaType, OrganizationKycState, OrganizationActivationState
+from app.constants.enums.organization_enums import (
+    OrganizationActivationState,
+    OrganizationKycState,
+    OrganizationPersonaState,
+    OrganizationPersonaType,
+)
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 

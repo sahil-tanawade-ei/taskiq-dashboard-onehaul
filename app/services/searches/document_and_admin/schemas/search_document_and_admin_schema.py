@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from datetime import datetime
-
 from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
 
-from app.constants.enums.search_documention_and_admin_charges import SearchDocumentationAndAdminChargesState
+from app.constants.enums.search_documention_and_admin_charges import (
+    SearchDocumentationAndAdminChargesState,
+)
 from app.extensions.base_schema import BaseSchema
 from app.services.searches.schemas.search_service_charge_schema import SearchServicesChargeRead
 

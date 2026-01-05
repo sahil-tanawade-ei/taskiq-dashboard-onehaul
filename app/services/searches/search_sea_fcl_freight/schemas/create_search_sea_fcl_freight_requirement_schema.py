@@ -7,7 +7,8 @@ from app.constants.enums.searches_enums import SearchSeaFclFreightRequirementSta
 from app.extensions.base_schema import BaseSchema
 from app.services.searches.schemas.search_schema import SearchCreate
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_requirement_schema import (
-    SearchSeaFclFreightRequirementRead, RequirementContainerObject,
+    RequirementContainerObject,
+    SearchSeaFclFreightRequirementRead,
 )
 
 

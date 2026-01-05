@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class ServiceType(Enum):
     SEA_FCL_FREIGHT = "sea_fcl_freight"
     HAULAGE_FREIGHT = "haulage_freight"

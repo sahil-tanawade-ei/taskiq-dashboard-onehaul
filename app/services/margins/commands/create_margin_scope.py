@@ -1,13 +1,11 @@
-from sre_parse import State
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
+from starlette.requests import Request
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.margins.repositories.margin_repository import MarginRepository
-from app.services.margins.schemas.margin import MarginCreate
 from app.services.margins.schemas.create_margin_scope import CreateMarginScopeResponse
-from starlette.requests import Request
+from app.services.margins.schemas.margin import MarginCreate
 
 
 class CreateMarginScope(AsyncBaseCommand):

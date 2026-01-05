@@ -1,30 +1,28 @@
+import random
 from datetime import datetime
 from typing import Any
 
-from app.services.organization.schemas.update_organization_persona import UpdateOrganizationPersonaRequestDto
-from sqlalchemy.future import select
+from sqlalchemy import Date, and_, cast, or_
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import or_, and_, cast, Date
-
-import random
+from sqlalchemy.future import select
+from sqlalchemy.sql.selectable import Select
 
 from app.constants.enums.organization_enums import (
     OrganizationPersonaType,
-    OrganizationKycState,
-    OrganizationActivationState,
+    OrganizationStakeholderType,
 )
-from app.core.error_handler import AppDatabaseError
+from app.core.error_handler import AppDatabaseError, AppValidationError
 from app.extensions.base_repository import BaseRepository
-from app.services.organization.models.organization_persona import OrganizationPersona
 from app.services.organization.models.organization import Organization
+from app.services.organization.models.organization_persona import OrganizationPersona
 from app.services.organization.models.organization_stakeholder import OrganizationStakeholder
+from app.services.organization.schemas.create_organization_persona import OrganizationPersonaCreate
 from app.services.organization.schemas.organization_persona import (
     OrganizationPersonaRead,
 )
-from app.services.organization.schemas.create_organization_persona import OrganizationPersonaCreate
-from sqlalchemy.sql.selectable import Select
-from app.constants.enums.organization_enums import OrganizationStakeholderType
-from app.core.error_handler import AppValidationError
+from app.services.organization.schemas.update_organization_persona import (
+    UpdateOrganizationPersonaRequestDto,
+)
 
 
 class OrganizationPersonaRepository(BaseRepository):

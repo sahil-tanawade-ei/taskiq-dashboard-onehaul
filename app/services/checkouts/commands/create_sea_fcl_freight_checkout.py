@@ -32,7 +32,9 @@ from app.services.checkouts.commands.create_checkout_sea_fcl_freight_service imp
     CreateCheckoutSeaFclFreightService,
 )
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
-from app.services.checkouts.repositories.sea_fcl_freight_checkout_repository import SeaFclFreightCheckoutRepository
+from app.services.checkouts.repositories.sea_fcl_freight_checkout_repository import (
+    SeaFclFreightCheckoutRepository,
+)
 from app.services.checkouts.schemas.checkout import CheckoutCreate, CheckoutRead
 from app.services.checkouts.schemas.create_checkout_document_and_admin_service import (
     CreateCheckoutDocumentAndAdminServiceRequest,
@@ -54,8 +56,10 @@ from app.services.checkouts.schemas.create_sea_fcl_freight_checkout import (
     CreateSeaFCLFreightCheckoutRequest,
     CreateSeaFclFreightCheckoutResponse,
 )
-from app.services.checkouts.schemas.sea_fcl_freight_checkout import SeaFclFreightCheckoutCreate, \
-    SeaFclFreightCheckoutRead
+from app.services.checkouts.schemas.sea_fcl_freight_checkout import (
+    SeaFclFreightCheckoutCreate,
+    SeaFclFreightCheckoutRead,
+)
 from app.services.searches.document_and_admin.models.search_document_and_admin_service import (
     SearchDocumentAndAdminService,
 )

@@ -5,7 +5,6 @@ from sqlalchemy.orm import selectinload
 from app.constants.enums.organization_enums import (
     OrganizationDocumentCategory,
     OrganizationDocumentSourceType,
-    OrganizationPersonaState,
 )
 from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand
@@ -20,13 +19,12 @@ from app.services.organization.repositories.organization_persona_repository impo
     OrganizationPersonaRepository,
 )
 from app.services.organization.schemas.list_organization_addresses import (
+    DirectFilterFields,
+    IndirectFilterFields,
     ListOrganizationAddressesRequestDto,
     ListOrganizationAddressesResponseDto,
     OrganizationAddressReadFull,
     OrganizationPocReadSummary,
-    SezProofReadSummary,
-    DirectFilterFields,
-    IndirectFilterFields,
 )
 
 

@@ -1,12 +1,13 @@
 from fastapi import Request
 
-from app.services.organization.commands.discontinue_organization_persona import DiscontinueOrganizationPersona
+from app.services.organization.commands.discontinue_organization_persona import (
+    DiscontinueOrganizationPersona,
+)
 from app.services.organization.organization_api_router import OrganizationApiRouter
 from app.services.organization.schemas.discontinue_organization_persona import (
     DiscontinueOrganizationPersonaRequestDto,
     DiscontinueOrganizationPersonaResponseDto,
 )
-
 
 router = OrganizationApiRouter()
 

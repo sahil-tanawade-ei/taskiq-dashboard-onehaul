@@ -3,7 +3,10 @@ from starlette.requests import Request
 from app.db.transaction import transaction
 from app.services.searches.commands.create_search import CreateSearch
 from app.services.searches.commands.create_search_document import CreateSearchDocument
-from app.services.searches.schemas.create_search_schema import CreateSearchResponse, CreateSearchRequest
+from app.services.searches.schemas.create_search_schema import (
+    CreateSearchRequest,
+    CreateSearchResponse,
+)
 from app.services.searches.search_api_router import SearchApiRouter
 
 router = SearchApiRouter()

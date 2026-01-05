@@ -1,16 +1,13 @@
-from atexit import register
-from datetime import datetime
-from typing import Any
 
+from app.constants.enums.organization_enums import (
+    OrganizationActivationState,
+    OrganizationBusinessType,
+    OrganizationKycState,
+    OrganizationPersonaState,
+    OrganizationPersonaType,
+)
 from app.extensions.base_schema import BaseListRequestDto, BaseListResponseDto, BaseSchema
 from app.services.organization.schemas.organization_persona import OrganizationPersonaReadSummary
-from app.constants.enums.organization_enums import (
-    OrganizationPersonaType,
-    OrganizationKycState,
-    OrganizationActivationState,
-    OrganizationPersonaState,
-    OrganizationBusinessType,
-)
 
 
 class AdditionOverlapFilter(BaseSchema):

@@ -1,12 +1,10 @@
-from app.constants.enums.margin_enums import (
-    MarginApplicability,
-    MarginState,
-    MarginType
-)
+from datetime import datetime
+
 from utility_app.constants.enums.global_enums import ServiceType
+
+from app.constants.enums.margin_enums import MarginApplicability, MarginState, MarginType
 from app.extensions.base_schema import BaseSchema
 from app.services.users.schemas.user_schema import UserReadSummary
-from datetime import datetime
 
 
 class RateOwningEntity(BaseSchema):

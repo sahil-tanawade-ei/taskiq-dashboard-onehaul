@@ -1,13 +1,13 @@
 from datetime import datetime
 
-from app.constants.enums.organization_enums import OrganizationPersonaType, OrganizationState
+from app.constants.enums.organization_enums import (
+    OrganizationActivationState,
+    OrganizationKycState,
+    OrganizationPersonaType,
+    OrganizationState,
+)
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization import OrganizationReadSummary
-from app.services.tenant.schemas.tenant_entity import TenantEntityReadSummary   
-from app.services.users.schemas.user_schema import UserReadSummary
-from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
-from app.services.organization.schemas.organization_stakeholder import OrganizationStakeholderReadSummary
-from app.constants.enums.organization_enums import OrganizationKycState, OrganizationActivationState
 
 
 class BaseOrganizationPersona(BaseSchema):

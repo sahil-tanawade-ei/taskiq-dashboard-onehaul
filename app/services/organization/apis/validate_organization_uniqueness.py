@@ -1,12 +1,13 @@
 from fastapi import Request
 
-from app.services.organization.commands.validate_organization_uniqueness import ValidateOrganizationUniqueness
+from app.services.organization.commands.validate_organization_uniqueness import (
+    ValidateOrganizationUniqueness,
+)
 from app.services.organization.organization_api_router import OrganizationApiRouter
 from app.services.organization.schemas.validate_organization_uniqueness import (
     ValidateOrganizationUniquenessRequestDto,
     ValidateOrganizationUniquenessResponseDto,
 )
-
 
 router = OrganizationApiRouter()
 

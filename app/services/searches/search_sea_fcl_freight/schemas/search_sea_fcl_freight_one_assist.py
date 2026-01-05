@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Union
 
 from utility_app.constants.enums.global_enums import ServiceTerm
 

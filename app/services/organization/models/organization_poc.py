@@ -1,8 +1,8 @@
 from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.extensions.base_model_mixin import PrimaryDbBaseModel
 from app.constants.enums.organization_enums import OrganizationPocState
+from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
 
 class OrganizationPoc(PrimaryDbBaseModel):

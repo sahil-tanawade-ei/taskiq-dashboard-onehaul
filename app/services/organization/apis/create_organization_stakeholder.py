@@ -1,12 +1,13 @@
 from starlette.requests import Request
 
-from app.services.organization.commands.create_organization_stakeholder import CreateOrganizationStakeholder
+from app.services.organization.commands.create_organization_stakeholder import (
+    CreateOrganizationStakeholder,
+)
 from app.services.organization.organization_api_router import OrganizationApiRouter
 from app.services.organization.schemas.create_organization_stakeholder import (
     CreateOrganizationStakeholderRequestDto,
     CreateOrganizationStakeholderResponseDto,
 )
-
 
 router = OrganizationApiRouter()
 

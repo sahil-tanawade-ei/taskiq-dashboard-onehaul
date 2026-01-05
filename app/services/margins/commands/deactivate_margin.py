@@ -1,21 +1,29 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy.orm import selectinload
 
-from app.constants.enums.margin_enums import MarginState
-from app.core.error_handler import AppDatabaseError
+from app.constants.enums.margin_enums import (
+    MarginAttributeState,
+    MarginAttributeValueState,
+    MarginSlabState,
+    MarginState,
+)
+from app.core.error_handler import AppDatabaseError, AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.margins.models.margin import Margin
 from app.services.margins.models.margin_attribute import MarginAttribute
 from app.services.margins.models.margin_attribute_value import MarginAttributeValue
 from app.services.margins.models.margin_slab import MarginSlab
-from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.repositories.margin_attribute_repository import MarginAttributeRepository
-from app.services.margins.repositories.margin_attribute_value_repository import MarginAttributeValueRepository
+from app.services.margins.repositories.margin_attribute_value_repository import (
+    MarginAttributeValueRepository,
+)
+from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.repositories.margin_slab_repository import MarginSlabRepository
-from app.services.margins.schemas.deactivate_margin import DeactivateMarginRequest, DeactivateMarginResponse
-from app.constants.enums.margin_enums import MarginAttributeState, MarginAttributeValueState, MarginSlabState
-from app.core.error_handler import AppValidationError
+from app.services.margins.schemas.deactivate_margin import (
+    DeactivateMarginRequest,
+    DeactivateMarginResponse,
+)
+
 
 class DeactivateMargin(AsyncBaseCommand):
     def __init__(self, request_dto: DeactivateMarginRequest, db_session: AsyncSession):

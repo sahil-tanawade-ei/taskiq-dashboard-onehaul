@@ -1,13 +1,10 @@
-from app.extensions.base_schema import BaseSchema
+from datetime import datetime
+
 from app.constants.enums.organization_enums import OrganizationStakeholderState
-from app.services.organization.models import organization
-from app.services.users.schemas.user_schema import UserReadSummary
-from app.services.tenant.schemas.tenant_user_functional_mapping import TenantUserFunctionalMappingRead
+from app.extensions.base_schema import BaseSchema
 from app.services.tenant.schemas.tenant_entity_branch import TenantEntityBranchReadSummary
 from app.services.tenant.schemas.tenant_product_units_schema import TenantProductUnitsRead
-from pydantic import model_serializer
-from typing import Any
-from datetime import datetime
+from app.services.users.schemas.user_schema import UserReadSummary
 
 
 class ReportingManagerSummary(BaseSchema):

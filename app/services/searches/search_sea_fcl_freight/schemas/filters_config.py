@@ -1,6 +1,8 @@
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.extensions.base_schema import BaseSchema
-from app.services.searches.search_sea_fcl_freight.schemas.list_rate_cards_schema import ListRateCardsResponseObject
+from app.services.searches.search_sea_fcl_freight.schemas.list_rate_cards_schema import (
+    ListRateCardsResponseObject,
+)
 
 
 class WeekRange(BaseSchema):

@@ -1,11 +1,12 @@
+from sqlalchemy import Select, String, and_, cast, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import or_, and_, Select, cast, Integer, String
 
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.margins.models.margin import Margin
 from app.services.margins.schemas.margin import MarginCreate, MarginRead, MarginState
+
 
 class MarginRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):

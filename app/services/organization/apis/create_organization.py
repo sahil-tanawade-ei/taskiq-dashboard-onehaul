@@ -1,12 +1,12 @@
 from fastapi import Request
 
+from app.db.transaction import transaction
 from app.services.organization.commands.create_organization import CreateOrganization
 from app.services.organization.organization_api_router import OrganizationApiRouter
 from app.services.organization.schemas.create_organization import (
     CreateOrganizationRequestDto,
     CreateOrganizationResponseDto,
 )
-from app.db.transaction import transaction
 
 router = OrganizationApiRouter()
 

@@ -1,15 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.repositories.organization_persona_repository import (
     OrganizationPersonaRepository,
 )
+from app.services.organization.schemas.organization_persona import OrganizationPersonaRead
 from app.services.organization.schemas.update_organization_persona import (
     UpdateOrganizationPersonaRequestDto,
     UpdateOrganizationPersonaResponseDto,
 )
-from app.services.organization.schemas.organization_persona import OrganizationPersonaRead
 
 
 class UpdateOrganizationPersona(AsyncBaseCommand):

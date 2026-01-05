@@ -1,7 +1,8 @@
+from datetime import UTC, datetime
+
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload, with_loader_criteria
-from datetime import datetime, UTC
 
 from app.constants.enums.rms_enums import SeaFclFreightRateServiceRateSourceType
 from app.extensions.base_command import AsyncBaseCommand
@@ -17,7 +18,9 @@ from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_service import
 from app.services.rms.sea_fcl_freight.models.sea_fcl_freight_rate_version import (
     SeaFclFreightRateVersion,
 )
-from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import SeaFclFreightRateRepository
+from app.services.rms.sea_fcl_freight.repositories.sea_fcl_freight_rate_repository import (
+    SeaFclFreightRateRepository,
+)
 from app.services.rms.sea_fcl_freight.schemas.sea_fcl_freight_rate_service import (
     SeaFclFreightRateServiceReadSummaryWithChargesSummary,
 )

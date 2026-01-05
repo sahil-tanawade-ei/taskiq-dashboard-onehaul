@@ -1,10 +1,10 @@
 from sqlalchemy import select
-from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.error_handler import AppDatabaseError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.organization.models.organization_user_persona_tag import OrganizationUserPersonaTag
+from app.services.organization.models.organization_user_persona_tag import (
+    OrganizationUserPersonaTag,
+)
 from app.services.organization.repositories.organization_user_persona_tag_repository import (
     OrganizationUserPersonaTagRepository,
 )
@@ -12,7 +12,9 @@ from app.services.organization.schemas.list_organization_user_persona_tags impor
     ListOrganizationUserPersonaTagsRequestDto,
     ListOrganizationUserPersonaTagsResponseDto,
 )
-from app.services.organization.schemas.organization_user_persona_tag import OrganizationUserPersonaTagReadSummary
+from app.services.organization.schemas.organization_user_persona_tag import (
+    OrganizationUserPersonaTagReadSummary,
+)
 
 
 class ListOrganizationUserPersonaTags(AsyncBaseCommand):

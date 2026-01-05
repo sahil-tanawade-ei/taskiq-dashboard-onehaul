@@ -1,8 +1,10 @@
 from sqlalchemy import or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
 from sqlalchemy.sql.selectable import Select
 
+from app.constants.enums.organization_enums import OrganizationUserState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.organization.models.organization_user import OrganizationUser
@@ -11,8 +13,6 @@ from app.services.organization.schemas.organization_user import (
     OrganizationUserRead,
 )
 from app.services.users.models.user import User
-from sqlalchemy.future import select
-from app.constants.enums.organization_enums import OrganizationUserState
 
 
 class OrganizationUserRepository(BaseRepository):

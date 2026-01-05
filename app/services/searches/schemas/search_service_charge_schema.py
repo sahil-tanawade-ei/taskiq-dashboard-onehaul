@@ -2,11 +2,10 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import computed_field, Field
+from pydantic import Field, computed_field
 
 from app.constants.enums.searches_enums import SearchState
 from app.extensions.base_schema import BaseSchema
-from app.services.charge_codes.models.tenant_charge_code import TenantChargeCode
 from app.services.charge_codes.schemas.tenant_charge_code import TenantChargeCodeRead
 
 

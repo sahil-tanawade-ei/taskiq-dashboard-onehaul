@@ -1,22 +1,27 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
-from app.core.error_handler import AppDatabaseError
+from app.constants.enums.margin_enums import (
+    MarginSlabMarginType,
+    MarginSlabType,
+    TierBasis,
+    ValueExpression,
+    ValueStructure,
+)
+from app.core.error_handler import AppDatabaseError, AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.margins.models.margin_attribute import MarginAttribute
 from app.services.margins.models.margin_attribute_value import MarginAttributeValue
-from app.services.margins.models.margin_slab import MarginSlab
 from app.services.margins.repositories.margin_attribute_repository import MarginAttributeRepository
-from app.services.margins.repositories.margin_attribute_value_repository import MarginAttributeValueRepository
+from app.services.margins.repositories.margin_attribute_value_repository import (
+    MarginAttributeValueRepository,
+)
 from app.services.margins.repositories.margin_slab_repository import MarginSlabRepository
+from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
 from app.services.margins.schemas.margin_attribute_value import MarginAttributeValueUpdate
 from app.services.margins.schemas.margin_slab import MarginSlabCreate
-from app.services.margins.schemas.get_margin import MarginAttributeWithDetails
-from app.services.margins.schemas.update_margin_attributes_and_slabs import UpdateMarginAttributesAndSlabsRequest
-from app.core.error_handler import AppValidationError
-from app.constants.enums.margin_enums import ValueStructure, MarginSlabType, MarginSlabMarginType
-from app.constants.enums.margin_enums import ValueExpression
-from app.constants.enums.margin_enums import TierBasis
+from app.services.margins.schemas.update_margin_attributes_and_slabs import (
+    UpdateMarginAttributesAndSlabsRequest,
+)
 
 
 class UpdateMarginAttributesAndSlabs(AsyncBaseCommand):

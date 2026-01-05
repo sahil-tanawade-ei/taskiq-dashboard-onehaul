@@ -2,17 +2,16 @@ from sqlalchemy import func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
+from app.constants.enums.organization_enums import OrganizationAction
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.users.models.user import User
 from app.services.organization.models.organization_user import OrganizationUser
 from app.services.organization.schemas.validate_organization_user_uniqueness import (
     ValidateOrganizationUserUniquenessRequestDto,
     ValidateOrganizationUserUniquenessResponseDto,
 )
-from app.services.users.schemas.user_schema import UserReadSummary
-from app.constants.enums.organization_enums import OrganizationAction
-from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
 from app.services.tenant.models.tenant_user import TenantUser
+from app.services.users.models.user import User
+from app.services.users.schemas.user_schema import UserReadSummary
 
 
 class ValidateOrganizationUserUniqueness(AsyncBaseCommand):

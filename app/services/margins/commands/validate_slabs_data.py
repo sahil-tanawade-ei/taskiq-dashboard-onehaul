@@ -1,13 +1,18 @@
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
-from app.core.error_handler import AppValidationError
-from app.extensions.base_command import AsyncBaseCommand
-from app.services.margins.schemas.validate_slabs_data import SlabInputField, ValidateSlabsDataRequest, ValidateSlabsDataResponse
-from app.services.currencies.models.tenant_currency import TenantCurrency
 from app.constants.enums.margin_enums import MarginSlabUnit
-from app.services.margins.schemas.validate_slabs_data import SlabInputData, SlabPayloadData
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.currencies.models.tenant_currency import TenantCurrency
+from app.services.margins.schemas.validate_slabs_data import (
+    SlabInputData,
+    SlabInputField,
+    SlabPayloadData,
+    ValidateSlabsDataRequest,
+    ValidateSlabsDataResponse,
+)
 
 
 def _extract_field_value(slab_data: SlabInputData, key: str) -> Any:
@@ -158,13 +163,13 @@ async def ValidateSlabsDataTiered(slabs_data: list[SlabInputData], db_session: A
         if currency is None or currency == "":
             currency_error_message = "Currency is required."
         elif currency is not None:
-            if currency not in tenant_currencies_codes.keys():
+            if currency not in tenant_currencies_codes:
                 currency_error_message = f"Currency ({currency}) is not valid."
 
         if currency_error_message is not None:
             margin_currency_id = None
         else:
-            margin_currency_id = tenant_currencies_codes.get(currency, None)
+            margin_currency_id = tenant_currencies_codes.get(currency)
 
         if unit is None or unit == "":
             unit_error_message = "Unit is required."

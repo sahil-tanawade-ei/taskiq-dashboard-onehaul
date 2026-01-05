@@ -1,14 +1,13 @@
-from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.tenant.commands.list_tenant_entities import ListTenantEntities
-from app.services.tenant.schemas.list_tenant_entities import ListTenantEntitiesRequestDto
 from app.services.margins.repositories.margin_repository import MarginRepository
 from app.services.margins.schemas.list_tenant_entities_for_margins import (
     ListTenantEntitiesForMarginsRequestDto,
     ListTenantEntitiesForMarginsResponseDto,
 )
+from app.services.tenant.commands.list_tenant_entities import ListTenantEntities
+from app.services.tenant.schemas.list_tenant_entities import ListTenantEntitiesRequestDto
 
 
 class ListTenantEntitiesForMargins(AsyncBaseCommand):

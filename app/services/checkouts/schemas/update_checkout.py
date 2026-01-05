@@ -1,9 +1,9 @@
-from datetime import datetime
 
 from app.extensions.base_schema import BaseSchema
 from app.services.checkouts.schemas.checkout import CheckoutUpdate
-from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import \
-    CheckoutSeaFclFreightServiceCommodityCreate
+from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import (
+    CheckoutSeaFclFreightServiceCommodityCreate,
+)
 
 
 class RequestFclFreightAttributes(BaseSchema):

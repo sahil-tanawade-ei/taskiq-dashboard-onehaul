@@ -1,8 +1,13 @@
 from starlette.requests import Request
 
-from app.services.margins.commands.list_tenant_entities_for_margins import ListTenantEntitiesForMargins
-from app.services.margins.schemas.list_tenant_entities_for_margins import ListTenantEntitiesForMarginsRequestDto, ListTenantEntitiesForMarginsResponseDto
+from app.services.margins.commands.list_tenant_entities_for_margins import (
+    ListTenantEntitiesForMargins,
+)
 from app.services.margins.margin_api_router import MarginAPIRouter
+from app.services.margins.schemas.list_tenant_entities_for_margins import (
+    ListTenantEntitiesForMarginsRequestDto,
+    ListTenantEntitiesForMarginsResponseDto,
+)
 
 router = MarginAPIRouter()
 

@@ -1,13 +1,16 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.organization_enums import OrganizationPersonaType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.organization.repositories.organization_persona_repository import (
+    OrganizationPersonaRepository,
+)
 from app.services.organization.repositories.organization_user_persona_tag_repository import (
     OrganizationUserPersonaTagRepository,
 )
-from app.services.organization.schemas.organization_user_persona_tag import OrganizationUserPersonaTagCreate
-from app.services.organization.repositories.organization_persona_repository import OrganizationPersonaRepository
+from app.services.organization.schemas.organization_user_persona_tag import (
+    OrganizationUserPersonaTagCreate,
+)
 
 
 class CreateOrganizationUserPersonaTags(AsyncBaseCommand):

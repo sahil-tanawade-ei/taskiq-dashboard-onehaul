@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.oh_admin_enums import ResourceFunction
 from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.repositories.organization_stakeholder_repository import (
@@ -9,9 +10,12 @@ from app.services.organization.schemas.update_organization_stakeholder import (
     UpdateOrganizationStakeholderRequest,
     UpdateOrganizationStakeholderResponse,
 )
-from app.services.tenant.commands.get_tenant_user_reporting_manager_ids import GetTenantUserReportingManagerIds
-from app.services.tenant.schemas.get_tenant_user_reporting_manager_ids import GetTenantUserReportingManagerIdsRequest
-from app.constants.enums.oh_admin_enums import ResourceFunction
+from app.services.tenant.commands.get_tenant_user_reporting_manager_ids import (
+    GetTenantUserReportingManagerIds,
+)
+from app.services.tenant.schemas.get_tenant_user_reporting_manager_ids import (
+    GetTenantUserReportingManagerIdsRequest,
+)
 
 
 class UpdateOrganizationStakeholder(AsyncBaseCommand):
