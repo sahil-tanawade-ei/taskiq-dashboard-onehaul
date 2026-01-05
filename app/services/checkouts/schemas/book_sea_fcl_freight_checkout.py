@@ -17,7 +17,6 @@ class RequestSeaFclFreightCheckoutMailAttributes(BaseSchema):
 
 
 class BookSeaFclFreightCheckoutRequest(BaseSchema):
-    service_checkout_id: int
     mail_attributes: RequestSeaFclFreightCheckoutMailAttributes
 
 
