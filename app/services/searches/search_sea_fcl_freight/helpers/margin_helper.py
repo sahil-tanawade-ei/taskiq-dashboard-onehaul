@@ -163,11 +163,10 @@ class MarginHelper:
             return None
 
         margin_slabs = margin_attribute.margin_slabs
-        breakpoint()
         if margin_attribute_value.value_structure == ValueStructure.FLAT.value:
             slab = margin_slabs[0]
         else:
-            if margin_attribute_value.
+
             slab = margin_slabs[0]
 
         return {
