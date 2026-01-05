@@ -102,6 +102,7 @@ def merge_rates(rates):
     for rate in rates:
         key = set_merging_keys(rate)
         merged[key].append(rate)
+
     return dict(merged)
 
 
@@ -120,8 +121,11 @@ def set_merging_keys(rate):
 
     operator_id = rate.operator_id
     commodity_id = rate.commodity_id
+    trade_type = rate.trade_type
 
-    return f"{validity_start_date}|{validity_end_date}|{operator_id}|{commodity_id}"
+    movement_type = rate.movement_type
+
+    return f"{validity_start_date}|{validity_end_date}|{operator_id}|{commodity_id}|{movement_type}|{trade_type}"
 
 
 async def deactivate_existing_cards(search_id: int, db_session: AsyncSession):
