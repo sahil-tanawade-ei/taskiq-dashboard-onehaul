@@ -32,7 +32,7 @@ class UpdateOrganizationAddress(AsyncBaseCommand):
 
         if self.request_dto.is_sez == True and self.request_dto.sez_proof is not None:
             await self._mark_existing_sez_documents_inactive(updated_address.id)
-            await self._create_sez_proof_document(self.request_dto.organization_persona_id, updated_address)
+            await self._create_sez_proof_document(updated_address.organization_persona_id, updated_address)
 
         if self.request_dto.is_sez == False and self.request_dto.sez_proof is None:
             await self._mark_existing_sez_documents_inactive(updated_address.id)
