@@ -139,14 +139,18 @@ class MarginHelper:
         unit_margin_amount = 0
 
         if margin_config['distribution'] == DistributionMethod.EQUAL.value:
-            line_item_counts = stats.get('primary_service_line_items_count')
+            if margin_config['applicable_service'] == ApplicableServices.ALL_SERVICES.value:
+                line_item_counts = stats.get('all_services_line_items_count')
+            else:
+                line_item_counts = stats.get('primary_service_line_items_count')
+
             unit_margin_amount = (margin_amount / line_item_counts)
 
         for service in services:
             for charge in service.charges:
-
                 if margin_config['distribution'] == DistributionMethod.WEIGHTED.value:
                     unit_margin_amount = (charge.base_price / total_amount) * margin_amount
+
                 setattr(charge, self.margin_attr_key, unit_margin_amount)
                 setattr(charge, self.margin_attr_currency_key, slab.get('margin_currency'))
 
