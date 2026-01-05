@@ -47,7 +47,7 @@ class FetchSearchSeaFclFreightRates(AsyncBaseCommand):
         tenant_entity_id = headers.get("tenant_entity_id")
 
         filters = SearchSeaFclFreightRatesFilters(commodity_id=self.requirement_read.commodity_id,
-                                                  container_id=container_ids,tenant_entity_id=tenant_entity_id
+                                                  container_id=container_ids,tenant_entity_id=tenant_entity_id, validity_start = self.requirement_read.validity_start
                                                 )
 
         dto = SearchSeaFclFreightRatesDtoSchema(filters=filters, plan={})
