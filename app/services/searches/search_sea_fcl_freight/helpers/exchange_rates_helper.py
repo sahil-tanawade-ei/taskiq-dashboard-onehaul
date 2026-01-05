@@ -74,9 +74,9 @@ class ExchangeRatesHelper:
                                             TenantOnefxExchangeRateSourceTypes.MARKETPLACE.value
                                             )
                 charge.unit_price = (
-                            (charge.base_price or 0.0) + (charge.base_margin or 0.0) + (charge.general_margin or 0.0))
+                        (charge.base_price or 0.0) + (charge.base_margin or 0.0) + (charge.general_margin or 0.0))
                 charge.amount_in_buy_currency_rate = charge.unit_price * rate
-                charge.standard_sell_price = charge.amount_in_buy_currency_rate * (charge.quantity or 1)
+                charge.standard_sell_price = charge.amount_in_buy_currency_rate
 
     async def apply_exchange_rate_delta(self, service_charges_mappings, exchange_rates, base_currency, delta):
         for service in service_charges_mappings:
@@ -90,11 +90,11 @@ class ExchangeRatesHelper:
                 if delta > 0.0:
                     rate = market_rate * (1 + delta)
                     diff = rate - market_rate
-                    charge.exchange_rate_delta_amount = (charge.unit_price * (rate - market_rate))
+                    charge.exchange_rate_delta_amount = (charge.unit_price * diff)
 
                 charge.unit_price = (
-                            (charge.base_price or 0.0) + (charge.base_margin or 0.0) + (charge.general_margin or 0.0) +
-                            (charge.exchange_rate_delta_amount or 0.0))
+                        (charge.base_price or 0.0) + (charge.base_margin or 0.0) + (charge.general_margin or 0.0) +
+                        (charge.exchange_rate_delta_amount or 0.0))
 
     async def get_price(self, exchange_rates, from_currency: str, to_currency: str, source):
         if from_currency == to_currency:
