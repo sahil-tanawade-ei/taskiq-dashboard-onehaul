@@ -15,7 +15,7 @@ async def list_organization_user_persona_tags(
     request: Request, request_dto: ListOrganizationUserPersonaTagsRequestDto
 ) -> ListOrganizationUserPersonaTagsResponseDto:
     db_session = request.state.db_session
-    tenant_entity_id = int(request.state.current_tenant.id)
+    tenant_entity_id = int(request.state.current_tenant_entity_id)
     command = ListOrganizationUserPersonaTags(request_dto=request_dto, tenant_entity_id=tenant_entity_id, db_session=db_session)
     return await command.execute()
 
