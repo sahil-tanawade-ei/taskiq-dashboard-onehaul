@@ -14,7 +14,7 @@ router = OrganizationApiRouter()
 @router.post("/create_organization", response_model=CreateOrganizationResponseDto)
 async def create_organization(request: Request, request_dto: CreateOrganizationRequestDto):
     db_session = request.state.db_session
-    tenant_entity_id = int(request.state.current_tenant.id)
+    tenant_entity_id = int(request.state.current_tenant_entity_id)
     current_user_id = int(request.state.user_id)
 
     async with transaction(db_session):

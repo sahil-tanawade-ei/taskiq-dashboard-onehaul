@@ -8,3 +8,4 @@ class CreateSeaFCLFreightCheckoutRequest(BaseSchema):
 class CreateSeaFclFreightCheckoutResponse(BaseSchema):
     checkout_id: int
     reference_id: str
+    service_checkout_id: int

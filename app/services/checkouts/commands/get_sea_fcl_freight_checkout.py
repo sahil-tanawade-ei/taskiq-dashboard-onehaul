@@ -143,7 +143,17 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 self._get_routes_details(primary_service.checkout.routes, primary_service)
             )
 
-        latest_booking = next(iter(primary_service.checkout.sea_fcl_freight_checkouts or []), None)
+        if self.request_dto.service_checkout_id:
+            latest_booking = next(
+                (
+                    b for b in primary_service.checkout.sea_fcl_freight_checkouts
+                    if b.id == self.request_dto.service_checkout_id
+                ),
+                None
+            )
+        else:
+            latest_booking = primary_service.checkout.sea_fcl_freight_checkouts[
+                0] if primary_service.checkout.sea_fcl_freight_checkouts else None
 
         booking_details = {
             "preferred_sailing_date": getattr(latest_booking, "preferred_sailing_date", None),
@@ -173,6 +183,7 @@ class GetSeaFclFreightCheckout(AsyncBaseCommand):
                 "port_and_terminal": port_task.result(),
                 "document_and_admin": doc_task.result(),
             },
+            "latest_sea_fcl_freight_checkout_id": getattr(latest_booking, "id", None),
             **booking_details
         })
 
