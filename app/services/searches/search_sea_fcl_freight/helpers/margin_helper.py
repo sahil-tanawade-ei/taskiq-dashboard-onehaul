@@ -2,6 +2,8 @@ from novu_py.utils import get_headers
 from sqlalchemy.ext.asyncio import AsyncSession
 from random import randint
 
+from utility_app.constants.enums.global_enums import ServiceType
+
 from app.constants.enums.margin_enums import ValueExpression, PercentageBase, ApplicableServices, DistributionMethod, \
     MarginType
 from app.constants.enums.onefx_enums import TenantOnefxExchangeRateSourceTypes
@@ -15,13 +17,12 @@ from app.services.searches.search_sea_fcl_freight.schemas.save_sea_fcl_freight_r
 
 
 class MarginHelper:
-    def __init__(self, db_session: AsyncSession, base_currency: str, procuring_entity_id: int, service_type: str):
+    def __init__(self, db_session: AsyncSession, base_currency: str):
         self.db_session = db_session
         self.margin_attr_key = None
         self.margin_attr_currency_key = None
         self.base_currency = base_currency
-        self.procuring_entity_id = procuring_entity_id
-        self.service_type = service_type
+        self.service_type = ServiceType.SEA_FCL_FREIGHT
         self.exchange_rate_helper = ExchangeRatesHelper(db_session=db_session, base_currency=base_currency)
 
     async def apply_margin(self, margin_type: MarginType, service_charges_mappings: list[ServiceChargesMappings],
@@ -29,15 +30,17 @@ class MarginHelper:
 
         self.margin_attr_key = f"{margin_type.value}_margin"
         self.margin_attr_currency_key = f"{margin_type.value}_margin_currency"
-        # Fetch the requested margin type
+
+        headers = get_context_headers()
+        procuring_entity_id = headers.get("tenant_entity_id")
         margin_dto = GetApplicableMarginsRequest(
             service_type=self.service_type,
             rate_type=RateType.GENERAL,
             margin_type=margin_type,
-            tenant_entity_id=self.procuring_entity_id
+            tenant_entity_id=procuring_entity_id
         )
         response = await GetApplicableMargins(
-            request_dto=margin_dto, 
+            request_dto=margin_dto,
             db_session=self.db_session
         ).execute()
 
@@ -151,7 +154,7 @@ class MarginHelper:
     def get_applicable_margin(self, amount_calculation_data, margin) -> dict:
         if not margin or not margin.margin_attributes:
             return None
-        
+
         margin_attribute = margin.margin_attributes[0]
         margin_attribute_value = margin_attribute.margin_attribute_value
 
