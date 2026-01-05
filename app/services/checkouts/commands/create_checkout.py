@@ -22,7 +22,11 @@ class CreateCheckout(AsyncBaseCommand):
         command = self._resolve_checkout_command()
         response = await command.run()
 
-        return CreateCheckoutResponse(checkout_id=response.checkout_id)
+        return CreateCheckoutResponse(
+            checkout_id=response.checkout_id,
+            reference_id=response.reference_id,
+            service_checkout_id=response.service_checkout_id
+        )
 
     def _resolve_checkout_command(self):
         service_command_map = {
