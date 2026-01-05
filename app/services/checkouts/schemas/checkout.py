@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone, date
+from datetime import datetime, date
 from uuid import UUID
 
 from pydantic import Field, field_validator
@@ -29,7 +29,7 @@ class BaseCheckout(BaseSchema):
     primary_service: ServiceType
     additional_services: list[ServiceType] | None = None
     transit_time_days: int = 0
-    expire_at: datetime = datetime.now(timezone.utc) + timedelta(days=CheckoutExpireAt.expire_at_in_days.value)
+    expire_at: str | date | None = None
     currency: str = CheckoutDefaultCurrency.USD
     is_shared: bool = False
 

@@ -1,7 +1,7 @@
 import datetime
 import uuid
 
-from sqlalchemy import UUID, DateTime, ForeignKey, Integer, Sequence, String, desc
+from sqlalchemy import UUID, DateTime, ForeignKey, Integer, Sequence, String, desc, Date
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import ServiceType
@@ -55,8 +55,8 @@ class Checkout(PrimaryDbBaseModel):
     )
 
     transit_time_days: Mapped[int] = mapped_column(Integer, nullable=False)
-    expire_at: Mapped[datetime.datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False
+    expire_at: Mapped[datetime.date] = mapped_column(
+        Date, nullable=True
     )
 
     currency: Mapped[str] = mapped_column(String, nullable=False, index=True)
@@ -109,9 +109,13 @@ class Checkout(PrimaryDbBaseModel):
         return value
 
     @validates("expire_at")
-    def validate_expire_at(self, _, value):
-        if value <= datetime.datetime.now(datetime.timezone.utc):
-            raise AppValidationError(details={"expire_at": "Invalid expiration date"})
+    def validate_expire_at(self, key, value):
+        if value:
+            if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
+                value = datetime.datetime.combine(value, datetime.time.max, tzinfo=datetime.timezone.utc)
+            now = datetime.datetime.now(datetime.timezone.utc)
+            if value <= now:
+                raise AppValidationError(details={"expire_at": "Expiration date must be in the future"})
         return value
 
     @validates("state")

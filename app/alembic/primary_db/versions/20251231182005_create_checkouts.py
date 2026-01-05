@@ -40,7 +40,6 @@ def upgrade() -> None:
     sa.Column('primary_service', sa.String(), nullable=False),
     sa.Column('additional_services', postgresql.ARRAY(sa.String()), nullable=True),
     sa.Column('transit_time_days', sa.Integer(), nullable=False),
-    sa.Column('expire_at', sa.DateTime(timezone=True), nullable=False),
     sa.Column('remarks', sa.String(), nullable=True),
     sa.Column('reference_id', sa.UUID(), nullable=False),
     sa.Column('preferred_sailing_date', sa.Date(), nullable=True),
