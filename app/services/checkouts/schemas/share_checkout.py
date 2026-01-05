@@ -19,13 +19,14 @@ class CheckoutShareDisplayCostAs(enum.Enum):
 class ShareCheckoutRequest(BaseSchema):
     reference_id: str
     checkout_type: CheckoutType
-    expire_at: date | None = None
+    expire_at: date | str | None = None
     price_breakdown_view: CheckoutSharePriceBreakdownViews = CheckoutSharePriceBreakdownViews.LINE_ITEM_BREAKDOWN
     to_email: str
     cc_emails: list[str] | None = None
     bcc_emails: list[str] | None = None
     mail_subject: str | None = None
     display_cost_as: CheckoutShareDisplayCostAs = CheckoutShareDisplayCostAs.FREIGHT_PER_CONTAINER
+    notes: str | None = None
 
 
 class ShareCheckoutResponse(BaseSchema):

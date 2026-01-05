@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, date
 from uuid import UUID
 
 from pydantic import Field, field_validator
@@ -41,7 +41,7 @@ class CheckoutCreate(BaseCheckout):
 class CheckoutUpdate(BaseSchema):
     checkout_type: CheckoutType | None = None
     transit_time_days: int | None = None
-    expire_at: datetime | None = None
+    expire_at: str | date | None = None
     currency: str | None = None
     state: CheckoutState | None = None
 
@@ -51,6 +51,16 @@ class CheckoutUpdate(BaseSchema):
         if value is None:
             return value
         return value.upper()
+
+    @field_validator("expire_at", mode="before")
+    @classmethod
+    def parse_expire_at(cls, v):
+        if isinstance(v, str):
+            try:
+                return date.fromisoformat(v)
+            except ValueError:
+                raise ValueError("expire_at must be in YYYY-MM-DD format")
+        return v
 
 
 class CheckoutRead(BaseCheckout):

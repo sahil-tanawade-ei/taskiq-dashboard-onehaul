@@ -13,13 +13,11 @@ class RequestSeaFclFreightCheckoutMailAttributes(BaseSchema):
     bcc_emails: list[str] | None = None
     mail_subject: str | None = None
     price_breakdown_view: CheckoutSharePriceBreakdownViews = CheckoutSharePriceBreakdownViews.LINE_ITEM_BREAKDOWN
+    notes: str | None = None
 
 
 class BookSeaFclFreightCheckoutRequest(BaseSchema):
     service_checkout_id: int
-    remarks: str | None = None
-    preferred_sailing_date: date | None = None
-    container_commodity_mappings: list[CheckoutSeaFclFreightServiceCommodityCreate] | None = None
     mail_attributes: RequestSeaFclFreightCheckoutMailAttributes
 
 
