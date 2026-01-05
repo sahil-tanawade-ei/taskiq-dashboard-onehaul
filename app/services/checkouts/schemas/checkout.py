@@ -1,4 +1,4 @@
-from datetime import datetime, date
+from datetime import datetime, date, timedelta, timezone
 from uuid import UUID
 
 from pydantic import Field, field_validator
@@ -13,6 +13,10 @@ from app.constants.enums.checkout_enums import (
 )
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization import OrganizationRead
+
+def get_default_expire_at() -> date:
+    # .date() strips the HH:MM:SS:MS and timezone info
+    return datetime.now(timezone.utc).date() + timedelta(days=7)
 
 
 class BaseCheckout(BaseSchema):
@@ -29,9 +33,16 @@ class BaseCheckout(BaseSchema):
     primary_service: ServiceType
     additional_services: list[ServiceType] | None = None
     transit_time_days: int = 0
-    expire_at: str | date | None = None
+    expire_at: date | None = Field(default_factory=get_default_expire_at)
     currency: str = CheckoutDefaultCurrency.USD
     is_shared: bool = False
+
+    @field_validator("expire_at", mode="before")
+    @classmethod
+    def allow_datetime_to_date(cls, v):
+        if isinstance(v, datetime):
+            return v.date()
+        return v
 
 
 class CheckoutCreate(BaseCheckout):

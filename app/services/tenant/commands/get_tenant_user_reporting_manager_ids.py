@@ -61,10 +61,13 @@ class GetTenantUserReportingManagerIds(AsyncBaseCommand):
         async def _recursive_get_managers(current_user_id: int, roles: list[dict]):
             current_user_roles = [role for role in roles if role["user_id"] == current_user_id]
 
+            if not current_user_roles:
+                return []
+
             current_user_role = current_user_roles[0]
             reporting_manager_id = current_user_role.get("reporting_manager_id")
 
-            if reporting_manager_id == current_user_id:
+            if not reporting_manager_id or reporting_manager_id == current_user_id:
                 return []
             else:
                 rm_ids = await _recursive_get_managers(reporting_manager_id, roles)
