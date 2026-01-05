@@ -87,6 +87,13 @@ class Checkout(PrimaryDbBaseModel):
         primaryjoin="and_(Checkout.id == SeaFclFreightCheckout.checkout_id)"
     )
 
+    latest_sea_fcl_freight_checkout: Mapped[SeaFclFreightCheckout] = relationship(
+        "SeaFclFreightCheckout",
+        uselist=False,
+        primaryjoin="and_(Checkout.id == SeaFclFreightCheckout.checkout_id)",
+        order_by=lambda: desc(SeaFclFreightCheckout.created_at),
+    )
+
     # =============================== Validations =============================== #
 
     @validates("checkout_type")
