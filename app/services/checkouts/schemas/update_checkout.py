@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import datetime
 
 from app.extensions.base_schema import BaseSchema
 from app.services.checkouts.schemas.checkout import CheckoutUpdate
@@ -8,7 +8,7 @@ from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity i
 
 class RequestFclFreightAttributes(BaseSchema):
     remarks: str | None = None
-    preferred_sailing_date: date | None = None
+    preferred_sailing_date: str | None = None
     container_commodity_mappings: list[CheckoutSeaFclFreightServiceCommodityCreate] | None = None
 
 
