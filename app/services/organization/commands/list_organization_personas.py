@@ -34,9 +34,9 @@ class ListOrganizationPersonas(AsyncBaseCommand):
         page_limit = self.request_dto.page_limit
         sort_by = self.request_dto.sort_by
         sort_order = self.request_dto.sort_order
-        persona_type = filters.persona_type
 
-        query = select(OrganizationPersona).where(OrganizationPersona.tenant_entity_id == self.tenant_entity_id, OrganizationPersona.persona_type == persona_type).options(
+        query = select(OrganizationPersona).where(OrganizationPersona.tenant_entity_id == self.tenant_entity_id)
+        query = query.options(
             selectinload(OrganizationPersona.organization).selectinload(Organization.country),
             selectinload(OrganizationPersona.tenant_entity),
             selectinload(OrganizationPersona.organization_users).selectinload(OrganizationUser.user),
