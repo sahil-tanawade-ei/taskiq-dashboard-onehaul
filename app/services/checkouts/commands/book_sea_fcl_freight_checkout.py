@@ -136,6 +136,7 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
                 "quote_id": f"Q-{checkout_data.serial_id}",
                 "quote_validity": checkout_data.expire_at.isoformat(),
                 "quote_type": checkout_data.checkout_type,
+                
                 "origin_leg": origin_location.name if origin_location else "N/A",
                 "destination_leg": destination_location.name if destination_location else "N/A",
                 "commodity": checkout_data.service_details.commodity.description,
