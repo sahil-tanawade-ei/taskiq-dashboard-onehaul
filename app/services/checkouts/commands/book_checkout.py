@@ -42,7 +42,7 @@ class BookCheckout(AsyncBaseCommand):
 
             return await BookSeaFclFreightCheckout(
                 db_session=self.db_session, request_dto=request_dto, request=self.request,
-                reference_id=str(checkout.reference_id)
+                reference_id=str(checkout.reference_id), service_checkout_id=self.request_dto.service_checkout_id
             ).run()
 
         raise AppValidationError(details={'service_type': "Unsupported service type for booking."})

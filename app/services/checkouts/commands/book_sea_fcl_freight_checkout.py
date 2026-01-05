@@ -34,13 +34,15 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
             request: Request,
             db_session: AsyncSession,
             request_dto: BookSeaFclFreightCheckoutRequest,
-            reference_id: str
+            reference_id: str,
+            service_checkout_id: int
     ):
         super().__init__(db_session=db_session, request_dto=request_dto)
         self.request = request
         self.current_tenant = request.state.current_tenant
         self.current_entity_id = request.state.current_tenant_entity_id
         self.reference_id = reference_id
+        self.service_checkout_id = service_checkout_id
         self.tenant_entity_repo = TenantEntityRepository(db_session=db_session)
         self.user_repo = UserRepository(db_session=db_session)
         self.sea_fcl_checkout_repo = SeaFclFreightCheckoutRepository(db_session=db_session)
@@ -51,9 +53,7 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
 
         await self._send_booking_request_email(checkout_data)
 
-        await self.sea_fcl_checkout_repo.mark_as_booked(
-            sea_fcl_freight_checkout_id=self.request_dto.service_checkout_id
-        )
+        await self.sea_fcl_checkout_repo.mark_as_booked(sea_fcl_freight_checkout_id=self.service_checkout_id)
 
         return BookSeaFclFreightCheckoutResponse(
             reference_id=self.reference_id,

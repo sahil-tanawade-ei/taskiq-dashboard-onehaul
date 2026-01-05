@@ -49,6 +49,15 @@ class UpdateCheckout(AsyncBaseCommand):
             raise AppValidationError(
                 details={"service_checkout_id": "Sea FCL Freight Checkout with given ID does not exist."})
 
+        sea_fcl_update_dto = SeaFclFreightCheckoutUpdate.model_validate(
+            self.request_dto.sea_fcl_freight_attribute
+        )
+
+        await self.sea_fcl_checkout_repo.update_sea_fcl_freight_checkout(
+            instance=sea_fcl_freight_checkout,
+            update_dto=sea_fcl_update_dto
+        )
+
         sea_fcl_attribute = self.request_dto.sea_fcl_freight_attribute
 
         await self._update_container_commodity_mapping(

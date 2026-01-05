@@ -8,6 +8,7 @@ from app.services.checkouts.commands.share_sea_fcl_freight_checkout import (
     ShareSeaFclFreightCheckout,
 )
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
+from app.services.checkouts.schemas.checkout import CheckoutUpdate
 from app.services.checkouts.schemas.share_checkout import (
     ShareCheckoutRequest,
     ShareCheckoutResponse,
@@ -29,6 +30,8 @@ class ShareCheckout(AsyncBaseCommand):
         if checkout.is_expired():
             raise AppValidationError(details={"reference_id": "The checkout has expired and cannot be shared."})
 
+        await self._update_checkout(checkout)
+
         if checkout.primary_service == ServiceType.SEA_FCL_FREIGHT.value:
             share_command = ShareSeaFclFreightCheckout(
                 db_session=self.db_session,
@@ -42,3 +45,10 @@ class ShareCheckout(AsyncBaseCommand):
             return ShareCheckoutResponse(message="Checkout shared successfully.", success=True)
         else:
             raise AppValidationError(details={"primary_service": "Sharing not implemented for this service type."})
+
+    async def _update_checkout(self, checkout):
+        update_dto = CheckoutUpdate.model_validate(self.request_dto)
+
+        checkout = await self.checkout_repo.update_checkout(instance=checkout, update_dto=update_dto)
+
+        return checkout
