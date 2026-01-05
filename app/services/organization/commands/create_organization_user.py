@@ -129,7 +129,7 @@ class CreateOrganizationUser(AsyncBaseCommand):
         current_tenant = self.request.state.current_tenant
 
         subscriber_info = {
-            "subscriber_id": get_novu_subscriber_id(current_tenant.oh_tenant_id, user_data['reference_id']),
+            "subscriber_id": get_novu_subscriber_id(current_tenant.oh_tenant_id, str(user_data['reference_id'])),
             "first_name": user_data["name"],
             "email": user_data["email"],
             "phone": f"{user_data['primary_mobile_country_code']}{user_data['primary_mobile_number']}"
