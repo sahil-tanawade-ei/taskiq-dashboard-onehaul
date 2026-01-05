@@ -15,14 +15,16 @@ from app.services.organization.schemas.get_organization_persona import (
 
 
 class GetOrganizationPersona(AsyncBaseCommand):
-    def __init__(self, organization_persona_id: int, db_session: AsyncSession):
+    def __init__(self, organization_persona_id: int, db_session: AsyncSession, tenant_entity_id: int):
         super().__init__(db_session, False)
         self.organization_persona_id = organization_persona_id
+        self.tenant_entity_id = tenant_entity_id
         self.organization_persona_repo = OrganizationPersonaRepository(db_session=db_session)
 
     async def execute(self) -> GetOrganizationPersonaResponseDto:
         query = select(OrganizationPersona).where(
-            OrganizationPersona.id == self.organization_persona_id
+            OrganizationPersona.id == self.organization_persona_id,
+            OrganizationPersona.tenant_entity_id == self.tenant_entity_id
         ).options(
             selectinload(OrganizationPersona.organization).selectinload(Organization.country),
             selectinload(OrganizationPersona.tenant_entity),

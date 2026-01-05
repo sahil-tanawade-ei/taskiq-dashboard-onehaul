@@ -16,6 +16,7 @@ class RequestSeaFclFreightCheckoutMailAttributes(BaseSchema):
 
 
 class BookSeaFclFreightCheckoutRequest(BaseSchema):
+    service_checkout_id: int
     remarks: str | None = None
     preferred_sailing_date: date | None = None
     container_commodity_mappings: list[CheckoutSeaFclFreightServiceCommodityCreate] | None = None
