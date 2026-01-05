@@ -44,22 +44,16 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
         self.tenant_entity_repo = TenantEntityRepository(db_session=db_session)
         self.user_repo = UserRepository(db_session=db_session)
         self.sea_fcl_checkout_repo = SeaFclFreightCheckoutRepository(db_session=db_session)
-        self.commodity_repo = CheckoutSeaFclFreightServiceCommodityRepository(db_session=db_session)
 
     async def execute(self) -> BookSeaFclFreightCheckoutResponse:
         get_checkout_request_dto = GetCheckoutRequest(reference_id=self.reference_id)
         checkout_data = await GetCheckout(db_session=self.db_session, request_dto=get_checkout_request_dto).run()
 
-        sea_fcl_checkout = await self._create_sea_fcl_freight_checkout(checkout_data=checkout_data)
-
-        await self._update_container_commodity_mapping(
-            checkout_id=checkout_data.id,
-            sea_fcl_checkout_id=sea_fcl_checkout.id
-        )
-
         await self._send_booking_request_email(checkout_data)
 
-        await self.sea_fcl_checkout_repo.mark_as_booked(sea_fcl_freight_checkout_id=sea_fcl_checkout.id)
+        await self.sea_fcl_checkout_repo.mark_as_booked(
+            sea_fcl_freight_checkout_id=self.request_dto.service_checkout_id
+        )
 
         return BookSeaFclFreightCheckoutResponse(
             reference_id=self.reference_id,
@@ -75,16 +69,6 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
             }
         )
         return await self.sea_fcl_checkout_repo.create(create_dto=create_dto)
-
-    async def _update_container_commodity_mapping(self, checkout_id: int, sea_fcl_checkout_id: int):
-        for commodity_mapping in self.request_dto.container_commodity_mappings:
-            create_commodity_dto = commodity_mapping.model_copy(
-                update={
-                    'checkout_id': checkout_id,
-                    'sea_fcl_freight_checkout_id': sea_fcl_checkout_id
-                }
-            )
-            await self.commodity_repo.create(create_dto=create_commodity_dto)
 
     async def _send_booking_request_email(self, checkout_data):
         current_entity = await self.tenant_entity_repo.find_by_id(int(self.current_entity_id))

@@ -9,6 +9,7 @@ from app.services.checkouts.models.checkout import Checkout
 from app.services.checkouts.models.checkout_sea_fcl_freight_service_commodity import (
     CheckoutSeaFclFreightServiceCommodity,
 )
+from app.services.checkouts.models.sea_fcl_freight_checkout import SeaFclFreightCheckout
 from app.services.checkouts.schemas.checkout_sea_fcl_freight_service_commodity import (
     CheckoutSeaFclFreightServiceCommodityCreate,
     CheckoutSeaFclFreightServiceCommodityRead,
@@ -31,13 +32,18 @@ class CheckoutSeaFclFreightServiceCommodityRepository(BaseRepository):
         except SQLAlchemyError as e:
             raise AppValidationError(details={"error": "Database integrity error during creation."}) from e
 
-    async def deactivate_all_checkout_commodities(self, checkout_instance: Checkout) -> None:
+    async def deactivate_all_checkout_commodities(
+            self,
+            checkout_instance: Checkout,
+            sea_fcl_freight_instance: SeaFclFreightCheckout
+    ) -> None:
         try:
             query = (
                 update(CheckoutSeaFclFreightServiceCommodity)
                 .where(
                     CheckoutSeaFclFreightServiceCommodity.checkout_id == checkout_instance.id,
                     CheckoutSeaFclFreightServiceCommodity.state == CheckoutSeaFclFreightServiceCommodityState.ACTIVE.value,
+                    CheckoutSeaFclFreightServiceCommodity.sea_fcl_freight_checkout_id == sea_fcl_freight_instance.id,
                 )
                 .values(state=CheckoutSeaFclFreightServiceCommodityState.INACTIVE.value)
             )
