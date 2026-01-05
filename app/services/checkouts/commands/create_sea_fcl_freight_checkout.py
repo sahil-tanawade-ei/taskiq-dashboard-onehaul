@@ -32,6 +32,7 @@ from app.services.checkouts.commands.create_checkout_sea_fcl_freight_service imp
     CreateCheckoutSeaFclFreightService,
 )
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
+from app.services.checkouts.repositories.sea_fcl_freight_checkout_repository import SeaFclFreightCheckoutRepository
 from app.services.checkouts.schemas.checkout import CheckoutCreate, CheckoutRead
 from app.services.checkouts.schemas.create_checkout_document_and_admin_service import (
     CreateCheckoutDocumentAndAdminServiceRequest,
@@ -53,6 +54,8 @@ from app.services.checkouts.schemas.create_sea_fcl_freight_checkout import (
     CreateSeaFCLFreightCheckoutRequest,
     CreateSeaFclFreightCheckoutResponse,
 )
+from app.services.checkouts.schemas.sea_fcl_freight_checkout import SeaFclFreightCheckoutCreate, \
+    SeaFclFreightCheckoutRead
 from app.services.searches.document_and_admin.models.search_document_and_admin_service import (
     SearchDocumentAndAdminService,
 )
@@ -84,6 +87,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
         self.request = request
         self.fcl_rate_card_repo = SearchSeaFclFreightRateCardRepository(db_session=db_session)
         self.checkout_repo = CheckoutRepository(db_session=db_session)
+        self.sea_fcl_checkout_repo = SeaFclFreightCheckoutRepository(db_session=db_session)
         self.current_entity_id = 1
 
     async def execute(self) -> CreateSeaFclFreightCheckoutResponse:
@@ -93,7 +97,10 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
             raise AppValidationError(details={"rate_card_id": "Rate card not found"})
 
         checkout = await self._create_checkout(rate_card)
-        return CreateSeaFclFreightCheckoutResponse(checkout_id=checkout.id, reference_id=str(checkout.reference_id))
+        sea_fcl_checkout = await self._create_sea_fcl_freight_checkout(checkout=checkout)
+        return CreateSeaFclFreightCheckoutResponse(
+            checkout_id=checkout.id, reference_id=str(checkout.reference_id), service_checkout_id=sea_fcl_checkout.id
+        )
 
     async def _fetch_rate_card(self, rate_card_id: int):
         stmt = (
@@ -143,6 +150,10 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
 
         await self._create_services(checkout, rate_card)
         return checkout
+
+    async def _create_sea_fcl_freight_checkout(self, checkout) -> SeaFclFreightCheckoutRead:
+        create_dto = SeaFclFreightCheckoutCreate.model_validate({"checkout_id": checkout.id})
+        return await self.sea_fcl_checkout_repo.create(create_dto=create_dto)
 
     async def _create_services(self, checkout: CheckoutRead, rate_card):
         await self._create_sea_fcl_freight_services(checkout, rate_card)

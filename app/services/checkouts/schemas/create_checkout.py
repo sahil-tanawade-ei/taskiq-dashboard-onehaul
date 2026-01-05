@@ -11,3 +11,4 @@ class CreateCheckoutRequest(BaseSchema):
 class CreateCheckoutResponse(BaseSchema):
     checkout_id: int
     reference_id: str
+    service_checkout_id: int
