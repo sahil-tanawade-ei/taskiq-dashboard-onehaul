@@ -1,3 +1,4 @@
+from sqlalchemy import func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
@@ -11,16 +12,10 @@ from app.services.organization.schemas.validate_organization_user_uniqueness imp
 from app.services.users.schemas.user_schema import UserReadSummary
 from app.constants.enums.organization_enums import OrganizationAction
 from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
+from app.services.tenant.models.tenant_user import TenantUser
 
 
 class ValidateOrganizationUserUniqueness(AsyncBaseCommand):
-    """
-    UI behavior (per screenshot):
-    - If no user exists with same email -> allow creation (email unique)
-    - If user exists and NOT linked to any organization -> allow linking to this org
-    - If user exists and linked to any organization already -> block (duplicates not allowed)
-    """
-
     def __init__(
         self,
         request_dto: ValidateOrganizationUserUniquenessRequestDto,
@@ -29,7 +24,12 @@ class ValidateOrganizationUserUniqueness(AsyncBaseCommand):
         super().__init__(db_session=db_session, with_transaction=False, request_dto=request_dto)
 
     async def execute(self) -> ValidateOrganizationUserUniquenessResponseDto:
-        user = await self.db_session.execute(select(User).where(User.email == self.request_dto.email))
+        normalized_email = self.request_dto.email.lower().replace(" ", "")
+        user = await self.db_session.execute(
+            select(User).where(
+                func.replace(func.lower(User.email), " ", "") == normalized_email
+            )
+        )
         user = user.scalar_one_or_none()
         if user is None:
             return ValidateOrganizationUserUniquenessResponseDto(
@@ -37,12 +37,24 @@ class ValidateOrganizationUserUniqueness(AsyncBaseCommand):
                 message="Email ID is unique",
                 description="",
                 existing_user=None,
-                action=OrganizationAction.CREATE_USER.value,
-                # existing_organization_user=None,
+                action=OrganizationAction.CREATE_USER.value
+            )
+
+        tenant_user_query = select(TenantUser).where(
+            TenantUser.user_id == user.id
+        )
+        tenant_user_result = await self.db_session.execute(tenant_user_query)
+        tenant_user = tenant_user_result.scalar_one_or_none()
+        if tenant_user is not None:
+            return ValidateOrganizationUserUniquenessResponseDto(
+                is_valid=False,
+                message="Tenant User cannot be added as a contact",
+                description="A tenant user with the same Email ID already exists. It is already linked to a tenant user. Edit email to add different user to customer organisation.",
+                existing_user=None,
+                action=None,
             )
 
         organization_user = None
-        # Any existing organization_user row means the contact is already linked somewhere.
         if self.request_dto.organization_id is not None and self.request_dto.organization_persona_id is not None:
             organization_user_query = select(OrganizationUser).where(
                 OrganizationUser.user_id == user.id,
@@ -58,7 +70,6 @@ class ValidateOrganizationUserUniqueness(AsyncBaseCommand):
                 message="Contact exists and will be linked to customer org",
                 description="A contact with the same Email ID already exists. It will be linked to customer organisation since duplicates are not allowed. Edit email to add different contact or continue to link existing contact to customer organisation",
                 existing_user=UserReadSummary.model_validate(user),
-                # existing_organization_user=None,
                 action=OrganizationAction.CREATE_ORGANIZATION_USER.value,
             )
         if organization_user is not None:
@@ -67,7 +78,6 @@ class ValidateOrganizationUserUniqueness(AsyncBaseCommand):
                 message="Contact exists: Already linked to customer org.",
                 description="A contact with the same Email ID already exists. It is already linked to customer organisation. Edit email to add different contact or continue to link existing contact to customer organisation",
                 existing_user=UserReadSummary.model_validate(user),
-                # existing_organization_user=OrganizationUserReadSummary.model_validate(organization_user),
                 action=None,
             )
 
@@ -76,6 +86,5 @@ class ValidateOrganizationUserUniqueness(AsyncBaseCommand):
             message="",
             description="",
             existing_user=None,
-            # existing_organization_user=None,
             action=None,
         )
