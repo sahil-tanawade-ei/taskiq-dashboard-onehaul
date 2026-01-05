@@ -1,49 +1,275 @@
 {
-  "create_organization": {
-    "method": "POST",
-    "description": "Create Organization",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
+    "create_organization": {
+        "method": "POST",
+        "description": "Create Tenant Entity Organization",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "create_organization_user": {
+        "method": "POST",
+        "description": "Create Organization User",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "list_organization_personas": {
+        "method": "POST",
+        "description": "List Tenant Entity Organizations",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "list_organization_users": {
+        "method": "POST",
+        "description": "List Organization Users",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "validate_organization_uniqueness": {
+        "method": "POST",
+        "description": "Validate Organization Uniqueness",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "validate_organization_user_uniqueness": {
+        "method": "POST",
+        "description": "Validate Organization User Uniqueness",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "create_organization_address": {
+        "method": "POST",
+        "description": "Create Organization Address",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "create_organization_stakeholder": {
+        "method": "POST",
+        "description": "Create Organization Stakeholder",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "create_organization_persona": {
+        "method": "POST",
+        "description": "Create Organization Persona",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "list_organization_addresses": {
+        "method": "POST",
+        "description": "List Organization Addresses",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "get_organization_persona": {
+        "method": "GET",
+        "description": "Get Organization Persona",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "list_organization_documents": {
+        "method": "POST",
+        "description": "List Organization Documents",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "get_organization_stakeholders": {
+        "method": "GET",
+        "description": "Get Organization Stakeholders",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "create_organization_document": {
+        "method": "POST",
+        "description": "Create Organization Document",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "discontinue_organization_persona": {
+        "method": "POST",
+        "description": "Discontinue Organization Persona",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "update_organization_persona": {
+        "method": "POST",
+        "description": "Update Organization Persona",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "list_organization_user_persona_tags": {
+        "method": "POST",
+        "description": "List Organization User Persona Tags",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "update_organization_user": {
+        "method": "PUT",
+        "description": "Update Organization User",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "deactivate_organization_user": {
+        "method": "POST",
+        "description": "Deactivate Organization User",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "update_organization_stakeholder": {
+        "method": "PUT",
+        "description": "Update Organization Stakeholder",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "update_organization_address": {
+        "method": "PUT",
+        "description": "Update Organization Address",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
     }
-  },
-  "create_organization_user": {
-    "method": "POST",
-    "description": "Create Organization User",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "list_organizations": {
-    "method": "POST",
-    "description": "List Organizations",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
-  },
-  "list_organization_users": {
-    "method": "POST",
-    "description": "List Organization Users",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    }
-  }
 }
-

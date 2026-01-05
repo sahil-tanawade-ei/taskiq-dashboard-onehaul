@@ -1,386 +1,410 @@
 {
-  "list_tenant_users": {
-    "method": "POST",
-    "description": "List all users in the tenant",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      },
-      "logistics": {
-        "allowed": true
-      }
-    },
-    "permissions": {
-      "any": [
-        {
-          "all": [
-            "user_management/tenant_users.view.default"
-          ]
+    "list_tenant_users": {
+        "method": "POST",
+        "description": "List all users in the tenant",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
         },
-        {
-          "all": [
-            "charge_codes/tenant_charge_code.view.default",
-            "org_management/manage_org_2fa.edit.default"
-          ]
+        "permissions": {
+            "any": [
+                {
+                    "all": ["user_management/tenant_users.view.default"]
+                },
+                {
+                    "all": [
+                        "charge_codes/tenant_charge_code.view.default",
+                        "org_management/manage_org_2fa.edit.default"
+                    ]
+                }
+            ]
         }
-      ]
+    },
+    "list_tenant_totp_users": {
+        "method": "POST",
+        "description": "List tenant TOTP users with pagination and search functionality",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "create_tenant_user": {
+        "method": "POST",
+        "description": "Create a new user in the tenant",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "list_tenant_entities": {
+        "method": "POST",
+        "description": "List all entities in the tenant",
+        "access_type": "private",
+        "allowed_all_platform_modes": true
+    },
+    "update_tenant_user": {
+        "method": "PUT",
+        "description": "update existing users in the tenant",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "get_tenant_user": {
+        "method": "GET",
+        "description": "Get a specific user in the tenant",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "deactivate_tenant_user": {
+        "method": "PATCH",
+        "description": "Deactivate a user in the tenant",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "create_tenant_user_functional_mapping": {
+        "method": "POST",
+        "description": "Create Tenant User Functional Mapping",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "deactivate_tenant_entity_user": {
+        "method": "PATCH",
+        "description": "Deactivate Tenant Entity User",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "update_tenant_user_functional_mapping": {
+        "method": "PATCH",
+        "description": "Update Tenant User Functional Mapping",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "get_tenant_user_functional_mapping": {
+        "method": "GET",
+        "description": "GET Tenant User Functional Mapping",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "update_tenant_user_navigation_preferences": {
+        "method": "POST",
+        "description": "Update Tenant User Navigation Preferences",
+        "access_type": "private",
+        "allowed_all_platform_modes": true
+    },
+    "get_tenant_user_navigation_preferences": {
+        "method": "GET",
+        "description": "Get Tenant User Navigation Preferences",
+        "access_type": "private",
+        "allowed_all_platform_modes": true
+    },
+    "create_tenant": {
+        "method": "POST",
+        "description": "Create a new  tenant",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "update_tenant": {
+        "method": "PUT",
+        "description": "Update a tenant",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "get_tenant": {
+        "method": "GET",
+        "description": "Get a tenant details",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "upsert_tenant_preference": {
+        "method": "POST",
+        "description": "Update or Create  a tenant preferences",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "create_tenant_user_auth_setting": {
+        "method": "POST",
+        "description": "Create Tenant User Auth Setting",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "update_tenant_user_auth_setting": {
+        "method": "PUT",
+        "description": "Update Tenant User Auth Setting",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "set_tenant_totp_configs": {
+        "method": "POST",
+        "description": "Set Tenant Totp Configs",
+        "access_type": "private",
+        "allowed_all_platform_modes": true
+    },
+    "get_tenant_user_profile_details": {
+        "method": "GET",
+        "description": "Get Tenant User Profile Details",
+        "access_type": "private",
+        "allowed_all_platform_modes": true
+    },
+    "get_tenant_preference_details": {
+        "method": "GET",
+        "description": "Get Tenant Preference Details",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "onboard_tenant_backend": {
+        "method": "POST",
+        "description": "Onboard Entity",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "get_tenant_details": {
+        "method": "GET",
+        "description": "Get Tenant Details",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "create_tenant_entity": {
+        "method": "POST",
+        "description": "Create a new entity in the tenant",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "update_tenant_entity": {
+        "method": "PUT",
+        "description": "Update an existing tenant entity",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "update_tenant_product_seat_mapping": {
+        "method": "PUT",
+        "description": "Update a tenant product seat mapping",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "create_tenant_product_seat_mapping": {
+        "method": "POST",
+        "description": "Create a tenant product seat mapping",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "list_tenant_product_mappings": {
+        "method": "POST",
+        "description": "List tenant product seat mappings",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "create_tenant_product_unit": {
+        "method": "POST",
+        "description": "Create a tenant product seat units",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "update_tenant_product_unit": {
+        "method": "PUT",
+        "description": "Update a tenant product seat unit",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "list_tenant_product_units": {
+        "method": "POST",
+        "description": "List tenant product seat units",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "list_tenant_entity_branches": {
+        "method": "POST",
+        "description": "List tenant entity branches with pagination and filtering",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "create_tenant_entity_branch": {
+        "method": "POST",
+        "description": "Create a new branch for a tenant entity",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "update_tenant_entity_branch": {
+        "method": "PUT",
+        "description": "Update a branch for a tenant entity",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "get_tenant_user_auth_configs": {
+        "method": "GET",
+        "description": "Get tenant user authentication configurations",
+        "access_type": "private",
+        "allowed_all_platform_modes": true
+    },
+    "assign_tenant_user_roles": {
+        "method": "POST",
+        "description": "Assign Tenant User Roles",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "get_tenant_user_roles": {
+        "method": "GET",
+        "description": "Get Tenant User Roles",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "check_tenant_user_functional_mapping": {
+        "method": "GET",
+        "description": "Check Tenant User Functional Mapping",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
+    },
+    "list_tenant_user_functional_mappings": {
+        "method": "POST",
+        "description": "List Tenant User Functional Mappings",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "get_tenant_user_reporting_manager_ids": {
+        "method": "GET",
+        "description": "Get Tenant User Reporting Manager IDs",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
     }
-  },
-  "list_tenant_totp_users": {
-    "method": "POST",
-    "description": "List tenant TOTP users with pagination and search functionality",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "create_tenant_user": {
-    "method": "POST",
-    "description": "Create a new user in the tenant",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "list_tenant_entities": {
-    "method": "POST",
-    "description": "List all entities in the tenant",
-    "access_type": "private",
-    "allowed_all_platform_modes": true
-  },
-  "update_tenant_user": {
-    "method": "PUT",
-    "description": "update existing users in the tenant",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "get_tenant_user": {
-    "method": "GET",
-    "description": "Get a specific user in the tenant",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "deactivate_tenant_user": {
-    "method": "PATCH",
-    "description": "Deactivate a user in the tenant",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "create_tenant_user_functional_mapping": {
-    "method": "POST",
-    "description": "Create Tenant User Functional Mapping",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "deactivate_tenant_entity_user": {
-    "method": "PATCH",
-    "description": "Deactivate Tenant Entity User",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "update_tenant_user_functional_mapping": {
-    "method": "PATCH",
-    "description": "Update Tenant User Functional Mapping",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "get_tenant_user_functional_mapping": {
-    "method": "GET",
-    "description": "GET Tenant User Functional Mapping",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "update_tenant_user_navigation_preferences": {
-    "method": "POST",
-    "description": "Update Tenant User Navigation Preferences",
-    "access_type": "private",
-    "allowed_all_platform_modes": true
-  },
-  "get_tenant_user_navigation_preferences": {
-    "method": "GET",
-    "description": "Get Tenant User Navigation Preferences",
-    "access_type": "private",
-    "allowed_all_platform_modes": true
-  },
-  "create_tenant": {
-    "method": "POST",
-    "description": "Create a new  tenant",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "update_tenant": {
-    "method": "PUT",
-    "description": "Update a tenant",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "get_tenant": {
-    "method": "GET",
-    "description": "Get a tenant details",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "upsert_tenant_preference": {
-    "method": "POST",
-    "description": "Update or Create  a tenant preferences",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "create_tenant_user_auth_setting": {
-    "method": "POST",
-    "description": "Create Tenant User Auth Setting",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "update_tenant_user_auth_setting": {
-    "method": "PUT",
-    "description": "Update Tenant User Auth Setting",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "set_tenant_totp_configs": {
-    "method": "POST",
-    "description": "Set Tenant Totp Configs",
-    "access_type": "private",
-    "allowed_all_platform_modes": true
-  },
-  "get_tenant_user_profile_details": {
-    "method": "GET",
-    "description": "Get Tenant User Profile Details",
-    "access_type": "private",
-    "allowed_all_platform_modes": true
-  },
-  "get_tenant_preference_details": {
-    "method": "GET",
-    "description": "Get Tenant Preference Details",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "onboard_tenant_backend": {
-    "method": "POST",
-    "description": "Onboard Entity",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "get_tenant_details": {
-    "method": "GET",
-    "description": "Get Tenant Details",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "create_tenant_entity": {
-    "method": "POST",
-    "description": "Create a new entity in the tenant",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "update_tenant_entity": {
-    "method": "PUT",
-    "description": "Update an existing tenant entity",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "update_tenant_product_seat_mapping": {
-    "method": "PUT",
-    "description": "Update a tenant product seat mapping",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "create_tenant_product_seat_mapping": {
-    "method": "POST",
-    "description": "Create a tenant product seat mapping",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "list_tenant_product_mappings": {
-    "method": "POST",
-    "description": "List tenant product seat mappings",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "create_tenant_product_unit": {
-    "method": "POST",
-    "description": "Create a tenant product seat units",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "update_tenant_product_unit": {
-    "method": "PUT",
-    "description": "Update a tenant product seat unit",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "list_tenant_product_units": {
-    "method": "POST",
-    "description": "List tenant product seat units",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "list_tenant_entity_branches": {
-    "method": "POST",
-    "description": "List tenant entity branches with pagination and filtering",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "create_tenant_entity_branch": {
-    "method": "POST",
-    "description": "Create a new branch for a tenant entity",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "update_tenant_entity_branch": {
-    "method": "PUT",
-    "description": "Update a branch for a tenant entity",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "get_tenant_user_auth_configs": {
-    "method": "GET",
-    "description": "Get tenant user authentication configurations",
-    "access_type": "private",
-    "allowed_all_platform_modes": true
-  },
-  "assign_tenant_user_roles": {
-    "method": "POST",
-    "description": "Assign Tenant User Roles",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "get_tenant_user_roles": {
-    "method": "GET",
-    "description": "Get Tenant User Roles",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  },
-  "check_tenant_user_functional_mapping": {
-    "method": "GET",
-    "description": "Check Tenant User Functional Mapping",
-    "access_type": "private",
-    "platform_modes": {
-      "admin_center": {
-        "allowed": true
-      }
-    }
-  }
 }

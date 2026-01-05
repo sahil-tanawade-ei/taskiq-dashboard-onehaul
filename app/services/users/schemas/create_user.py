@@ -6,6 +6,7 @@ from app.extensions.base_schema import BaseSchema
 class CreateUserRequest(BaseSchema):
     name: str
     email: EmailStr
+    alternate_email: EmailStr | None = None
     primary_mobile_number: str
     primary_mobile_country_code: str
     alternate_mobile_number: str | None = None

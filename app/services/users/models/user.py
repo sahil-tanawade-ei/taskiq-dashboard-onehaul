@@ -15,6 +15,7 @@ class User(PrimaryDbBaseModel):
     id = Column(Integer, primary_key=True)
     name = Column(String(100), nullable=False)
     email = Column(String(120), unique=True, index=True, nullable=False)
+    alternate_email = Column(String(120), unique=True, index=True, nullable=True)
     hashed_password = Column(String(255), nullable=True)
     primary_mobile_number = Column(String(15), nullable=True)
     primary_mobile_country_code = Column(String(5), nullable=True)

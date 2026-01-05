@@ -1,0 +1,74 @@
+{
+  "create_requirement": {
+    "method": "POST",
+    "description": "Create Requirement",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "get_filters_config": {
+    "method": "GET",
+    "description": "Get Filters Config",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "get_rate_card": {
+    "method": "GET",
+    "description": "Get Rate Card",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "list_rate_cards": {
+    "method": "POST",
+    "description": "List Rate Cards",
+    "access_type": "private",
+    "platform_modes": {
+      "admin_center": {
+        "allowed": true
+      },
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "get_requirement": {
+    "method": "GET",
+    "description": "Get Requirement",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "create_one_assist": {
+    "method": "POST",
+    "description": "Create One Assist",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  }
+}

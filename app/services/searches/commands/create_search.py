@@ -1,0 +1,25 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.extensions.base_command import AsyncBaseCommand
+from app.services.searches.repositories.search_repository import SearchRepository
+from app.services.searches.schemas.create_search_schema import (
+    CreateSearchRequest,
+    CreateSearchResponse,
+)
+from app.services.searches.schemas.search_schema import SearchCreate
+
+
+class CreateSearch(AsyncBaseCommand):
+    def __init__(self, request_dto: CreateSearchRequest, db_session: AsyncSession):
+        super().__init__(db_session=db_session)
+        self.request_dto = request_dto
+        self.search_repo = SearchRepository(db_session=db_session)
+
+    async def execute(self) -> CreateSearchResponse:
+
+        search_create_dto = SearchCreate.model_validate(self.request_dto.to_dict())
+
+        search = await self.search_repo.create_search(search_create_dto)
+
+        return CreateSearchResponse.model_validate(search.to_dict())
+

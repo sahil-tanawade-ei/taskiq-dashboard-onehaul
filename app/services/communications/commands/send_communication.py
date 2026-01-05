@@ -11,12 +11,21 @@ class SendCommunication(BaseCommand):
         self.request_dto = request_dto
 
     async def execute(self) -> SendCommunicationResponse:
+        overrides = {
+            "email": {
+                "cc": self.request_dto.cc or [],
+                "bcc": self.request_dto.bcc or [],
+            }
+        }
+
         response = await trigger(
             workflow_id=self.request_dto.workflow_id,
             subscriber_id=self.request_dto.subscriber_id,
             payload=self.request_dto.payload,
+            overrides=overrides,
         )
+
         return SendCommunicationResponse(
             status=response.get('status'),
             transaction_id=response.get('transaction_id'),
-        ) 
+        )

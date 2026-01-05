@@ -1,6 +1,8 @@
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import EmailStr, computed_field
+from uuid import UUID
 
 from app.constants.enums.global_enums import Platform
 from app.constants.enums.user_session_enums import UserSessionAuthMode
@@ -10,6 +12,7 @@ from app.extensions.base_schema import BaseSchema
 class UserCreate(BaseSchema):
     name: str
     email: EmailStr
+    alternate_email: EmailStr | None = None
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
     alternate_mobile_number: str | None = None
@@ -22,16 +25,22 @@ class UserUpdate(BaseSchema):
     id: int
     name: str | None = None
     email: EmailStr | None = None
+    alternate_email: EmailStr | None = None
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
+    alternate_mobile_number: str | None = None
+    alternate_mobile_country_code: str | None = None
 
 
 class UserRead(BaseSchema):
     id: int
     name: str | None = None
     email: EmailStr | None = None
+    alternate_email: EmailStr | None = None
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
+    alternate_mobile_number: str | None = None
+    alternate_mobile_country_code: str | None = None
 
     @computed_field
     @property
@@ -58,3 +67,11 @@ class UserReadSummary(BaseSchema):
     id: int
     name: str | None = None
     email: EmailStr | None = None
+    alternate_email: EmailStr | None = None
+    primary_mobile_number: str | None = None
+    primary_mobile_country_code: str | None = None
+    alternate_mobile_number: str | None = None
+    alternate_mobile_country_code: str | None = None
+    work_scope: str | None = None
+    tags: list[str] | None = None
+    reference_id: UUID | str | None = None

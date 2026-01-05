@@ -98,5 +98,15 @@
                 "allowed": true
             }
         }
+    },
+    "get_applicable_margins": {
+        "method": "POST",
+        "description": "Get applicable margins",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            }
+        }
     }
 }

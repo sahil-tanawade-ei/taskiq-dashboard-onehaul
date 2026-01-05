@@ -1,0 +1,92 @@
+{
+  "create_checkout": {
+    "method": "POST",
+    "description": "Create a new Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "get_checkout": {
+    "method": "GET",
+    "description": "Retrieve Checkout details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "add_charges_to_checkout": {
+    "method": "POST",
+    "description": "Add charges to an existing Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "remove_charges_from_checkout": {
+    "method": "POST",
+    "description": "Remove charges from an existing Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "update_checkout": {
+    "method": "PUT",
+    "description": "Update an existing Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "update_checkout_margin": {
+    "method": "PUT",
+    "description": "Update margins for an existing Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "update_checkout_service_charge": {
+    "method": "PUT",
+    "description": "Update service charges for an existing Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "share_checkout": {
+    "method": "POST",
+    "description": "Share Checkout details",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  },
+  "book_checkout": {
+    "method": "POST",
+    "description": "Book a Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
+  }
+}

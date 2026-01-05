@@ -138,3 +138,4 @@ class TenantUserAnalyticsMode(enum.Enum):
 class TenantUserRoleState(enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+

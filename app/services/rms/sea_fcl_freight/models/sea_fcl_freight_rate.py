@@ -58,6 +58,7 @@ class SeaFclFreightRate(PrimaryDbBaseModel):
     operator_id: Mapped[int] = mapped_column(ForeignKey("tenant_operators.id"), nullable=False, index=True)
     commodity_id: Mapped[int] = mapped_column(ForeignKey("tenant_commodities.id"), nullable=False, index=True)
     container_id: Mapped[int] = mapped_column(ForeignKey("tenant_containers.id"), nullable=False, index=True)
+    container_type: Mapped[str] = mapped_column(String, nullable=False, index=False)
     trade_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
     current_version_id: Mapped[int | None] = mapped_column(
         ForeignKey("sea_fcl_freight_rate_versions.id"),

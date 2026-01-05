@@ -1,12 +1,13 @@
 from sqlalchemy import or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, aliased
 
 from app.constants.enums.tenant_enums import TenantUserFunctionalMappingState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.tenant.models.tenant_user_functional_mapping import TenantUserFunctionalMapping
+from app.services.tenant.models.tenant_user import TenantUser
 from app.services.tenant.schemas.get_tenant_user_functional_mapping import (
     GetTenantUserFunctionalMappingRequest,
 )
@@ -17,6 +18,8 @@ from app.services.tenant.schemas.tenant_user_functional_mapping import (
     TenantUserFunctionalMappingWithEntity,
     TenantUserFunctionalMappingWithEntityRead,
 )
+from app.services.users.models.user import User
+from app.services.tenant.models.tenant_user import TenantUser
 
 
 class TenantUserFunctionalMappingRepository(BaseRepository):
@@ -66,6 +69,8 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
             stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_entity_branch))
 
             stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_product_unit))
+
+            stmt = stmt.options(joinedload(TenantUserFunctionalMapping.tenant_user).joinedload(TenantUser.user))
 
             stmt = stmt.where(TenantUserFunctionalMapping.tenant_user_id == dto.tenant_user_id)
 
@@ -163,3 +168,23 @@ class TenantUserFunctionalMappingRepository(BaseRepository):
             raise AppDatabaseError(
                 "Database error occurred while checking duplicate tenant user functional mapping"
             ) from e
+
+    @staticmethod
+    def apply_search_query_filter(query, search_query: str):
+        if not search_query:
+            return query
+        
+        user_alias = aliased(User)
+        tenant_user_alias = aliased(TenantUser)
+        
+        query = query.outerjoin(
+            tenant_user_alias, TenantUserFunctionalMapping.tenant_user_id == tenant_user_alias.id
+        ).outerjoin(
+            user_alias, tenant_user_alias.user_id == user_alias.id
+        )
+
+        return query.where(
+            or_(
+                user_alias.name.ilike(f"%{search_query}%")
+            )
+        )

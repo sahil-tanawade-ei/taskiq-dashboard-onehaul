@@ -73,13 +73,11 @@ class GetMargin(AsyncBaseCommand):
         margin_attributes_with_details = []
 
         for attribute in margin.margin_attributes:
-            attribute_value = None
             attribute_value_dict = None
             if attribute.margin_attribute_value:
                 attribute_value = MarginAttributeValueRead.model_validate(attribute.margin_attribute_value)
                 attribute_value_dict = attribute_value.to_dict()
                 
-                # Get slab_currency_detail from the first slab (all slabs share the same slab_currency)
                 if attribute.margin_slabs:
                     first_slab = attribute.margin_slabs[0]
                     if first_slab.slab_currency_obj:

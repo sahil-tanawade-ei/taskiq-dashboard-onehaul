@@ -84,10 +84,13 @@ class GetTenantUserRoles(AsyncBaseCommand):
             group = grouped[tur.oh_role_id]
 
             if group["role_detail"] is None:
+                # Handle case where functions might be None or missing
+                functions = role_detail.get("functions") or []
                 group["role_detail"] = ResponseRole(
                     id=role_detail["id"],
                     display_name=role_detail["display_name"],
-                    functions=role_detail["functions"],
+                    data_scope=tur.data_scope,
+                    functions=functions,
                 )
 
             entity = entity_map.get(tur.tenant_entity_id)

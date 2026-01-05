@@ -1,0 +1,36 @@
+from utility_app.constants.enums.global_enums import ServiceType
+
+from app.constants.enums.checkout_enums import CheckoutPortAndTerminalServiceState
+from app.constants.enums.rms_enums import SeaFclFreightRateServiceApplicableAt
+from app.extensions.base_schema import BaseSchema
+from app.services.checkouts.schemas.checkout_service_charge import (
+    CheckoutServiceChargeReadWithChargeDetail,
+)
+
+
+class BaseCheckoutPortAndTerminalService(BaseSchema):
+    checkout_id: int
+    location_id: int
+    container_type: str
+    container_count: int
+    container_size: str
+    operator_id: int
+    service_provider_id: int
+    is_primary: bool = False
+    primary_service_type: ServiceType | None = None
+    primary_service_id: int | None = None
+    applicability: SeaFclFreightRateServiceApplicableAt | None = None
+
+
+class CheckoutPortAndTerminalServiceCreate(BaseCheckoutPortAndTerminalService):
+    state: CheckoutPortAndTerminalServiceState = CheckoutPortAndTerminalServiceState.ACTIVE
+
+
+class CheckoutPortAndTerminalServiceRead(BaseCheckoutPortAndTerminalService):
+    id: int
+    state: CheckoutPortAndTerminalServiceState
+
+
+class CheckoutPortAndTerminalServiceWithChargesRead(CheckoutPortAndTerminalServiceRead):
+    applicability: SeaFclFreightRateServiceApplicableAt | None = None
+    charges: list[CheckoutServiceChargeReadWithChargeDetail] = []

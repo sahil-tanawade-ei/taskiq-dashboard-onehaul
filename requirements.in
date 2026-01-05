@@ -25,4 +25,4 @@ pillow
 pandas
 rapidfuzz
 python-dateutil
-git+ssh://git@github.com/Eagle-Inbrit/onehaul-back-utility.git@main#egg=onehaul-back-utility
+git+ssh://git@github.com/Eagle-Inbrit/onehaul-back-utility.git@dev#egg=onehaul-back-utility

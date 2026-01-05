@@ -1,0 +1,79 @@
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import update
+
+from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightCardsState
+from app.core.error_handler import AppDatabaseError
+from app.extensions.base_repository import BaseRepository
+from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_rate_cards import (
+    SearchSeaFclFreightRateCard,
+)
+from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_rate_card_schema import (
+    SearchSeaFclFreightRateCardCreate,
+    SearchSeaFclFreightRateCardRead,
+    SearchSeaFclFreightRateCardUpdate,
+)
+
+
+class SearchSeaFclFreightRateCardRepository(BaseRepository):
+    def __init__(self, db_session: AsyncSession):
+        super().__init__(db_session=db_session, model=SearchSeaFclFreightRateCard)
+        self.db_session = db_session
+
+    async def create_rate_card(self, payload: SearchSeaFclFreightRateCardCreate) -> SearchSeaFclFreightRateCardRead:
+        try:
+            payload = payload.model_dump(mode="python")
+
+            rate_card = SearchSeaFclFreightRateCard(**payload)
+
+            await self.add_and_flush(rate_card)
+
+            return SearchSeaFclFreightRateCardRead.model_validate(rate_card)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Database error occurred while creating rate card: {e!s}") from e
+        except Exception as e:
+            raise AppDatabaseError(f"Unexpected error during rate card creation: {e!s}") from e
+
+    async def update_rate_card(self, payload: SearchSeaFclFreightRateCardUpdate) -> SearchSeaFclFreightRateCardRead:
+        try:
+            rate_card = await self.find_by_id(payload.id)
+            if rate_card is None:
+                raise AppDatabaseError(f"SearchSeaFclFreightRateCard with id {payload.id} not found")
+
+            update_data = payload.model_dump() if hasattr(payload, 'model_dump') else payload.dict()
+            update_data.pop('id', None)
+
+            for key, value in update_data.items():
+                if value is not None and hasattr(rate_card, key):
+                    setattr(rate_card, key, value)
+
+            await self.update_and_flush(rate_card)
+
+            return SearchSeaFclFreightRateCardRead.model_validate(rate_card)
+
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Database error occurred while updating rate card: {e!s}") from e
+        except AppDatabaseError:
+            raise
+        except Exception as e:
+            raise AppDatabaseError(f"Unexpected error during rate card update: {e!s}") from e
+
+    async def deactivate_rate_cards_by_search_id(self, search_id: int) -> None:
+        try:
+            query = (
+                update(SearchSeaFclFreightRateCard)
+                .where(
+                    SearchSeaFclFreightRateCard.search_id == search_id,
+                    SearchSeaFclFreightRateCard.state == SearchSeaFclFreightCardsState.ACTIVE.value,
+                )
+                .values(state=SearchSeaFclFreightCardsState.INACTIVE.value)
+            )
+
+            await self.db_session.execute(query)
+
+
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(f"Database error occurred while deactivating rate cards: {e!s}") from e
+        except Exception as e:
+            raise AppDatabaseError(f"Unexpected error during rate card deactivation: {e!s}") from e
+
