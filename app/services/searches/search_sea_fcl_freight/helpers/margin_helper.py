@@ -26,13 +26,13 @@ class MarginHelper:
 
     async def apply_margin(self, margin_type: MarginType, service_charges_mappings: list[ServiceChargesMappings],
                            exchange_rates: dict):
+
         self.margin_attr_key = f"{margin_type.value}_margin"
         self.margin_attr_currency_key = f"{margin_type.value}_margin_currency"
-
         # Fetch the requested margin type
         margin_dto = GetApplicableMarginsRequest(
             service_type=self.service_type,
-            rate_type=RateType.GENERAL.value,
+            rate_type=RateType.GENERAL,
             margin_type=margin_type,
             tenant_entity_id=self.procuring_entity_id
         )
