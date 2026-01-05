@@ -1,6 +1,6 @@
 import datetime
 
-from sqlalchemy import Integer, ForeignKey, Date, String
+from sqlalchemy import Date, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.checkout_enums import SeaFclFreightCheckoutState
@@ -24,9 +24,9 @@ class SeaFclFreightCheckout(PrimaryDbBaseModel):
                 f"preferred_sailing_date={self.preferred_sailing_date}, state={self.state})>")
 
     # ============================= Relationships ============================= #
-    checkout = relationship("Checkout", lazy="selectin")
+    checkout = relationship("Checkout")
     container_commodity_mappings = relationship(
-        "CheckoutSeaFclFreightServiceCommodity", back_populates="sea_fcl_freight_checkout", lazy="selectin"
+        "CheckoutSeaFclFreightServiceCommodity", back_populates="sea_fcl_freight_checkout"
     )
 
     # ============================= Validations ============================= #

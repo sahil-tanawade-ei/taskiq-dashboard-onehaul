@@ -4,45 +4,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from starlette.requests import Request
-
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import (
-    CheckoutType,
-    CheckoutSourceType,
     CheckoutExpireAt,
     CheckoutRouteServiceScope,
+    CheckoutSourceType,
+    CheckoutType,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.charge_codes.commands.list_tenant_charge_codes import ListTenantChargeCodes
-from app.services.charge_codes.schemas.list_tenant_charge_codes import ListTenantChargeCodesRequestDto
-from app.services.checkouts.commands.create_checkout_route import CreateCheckoutRoute
-
-from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
-
-from app.services.checkouts.schemas.checkout import CheckoutCreate, CheckoutRead
-from app.services.checkouts.schemas.create_checkout_route import CreateCheckoutRouteRequest
-from app.services.checkouts.schemas.create_checkout_service_charge import CreateCheckoutServiceChargeRequest
-from app.services.checkouts.schemas.create_checkout_sea_fcl_freight_service import (
-    CreateCheckoutSeaFclFreightServiceRequest,
+from app.services.charge_codes.schemas.list_tenant_charge_codes import (
+    ListTenantChargeCodesRequestDto,
 )
-from app.services.checkouts.schemas.create_checkout_haulage_fcl_freight_service import (
-    CreateCheckoutHaulageFclFreightServiceRequest,
-)
-from app.services.checkouts.schemas.create_checkout_port_and_terminal_service import (
-    CreateCheckoutPortAndTerminalServiceRequest,
-)
-from app.services.checkouts.schemas.create_checkout_document_and_admin_service import (
-    CreateCheckoutDocumentAndAdminServiceRequest,
-)
-from app.services.checkouts.schemas.create_sea_fcl_freight_checkout import (
-    CreateSeaFCLFreightCheckoutRequest,
-    CreateSeaFclFreightCheckoutResponse,
-)
-
-from app.services.checkouts.commands.create_checkout_sea_fcl_freight_service import (
-    CreateCheckoutSeaFclFreightService,
+from app.services.checkouts.commands.create_checkout_document_and_admin_service import (
+    CreateCheckoutDocumentAndAdminService,
 )
 from app.services.checkouts.commands.create_checkout_haulage_fcl_freight_service import (
     CreateCheckoutHaulageFclFreightService,
@@ -50,10 +27,32 @@ from app.services.checkouts.commands.create_checkout_haulage_fcl_freight_service
 from app.services.checkouts.commands.create_checkout_port_and_terminal_service import (
     CreateCheckoutPortAndTerminalService,
 )
-from app.services.checkouts.commands.create_checkout_document_and_admin_service import (
-    CreateCheckoutDocumentAndAdminService,
+from app.services.checkouts.commands.create_checkout_route import CreateCheckoutRoute
+from app.services.checkouts.commands.create_checkout_sea_fcl_freight_service import (
+    CreateCheckoutSeaFclFreightService,
 )
-
+from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
+from app.services.checkouts.schemas.checkout import CheckoutCreate, CheckoutRead
+from app.services.checkouts.schemas.create_checkout_document_and_admin_service import (
+    CreateCheckoutDocumentAndAdminServiceRequest,
+)
+from app.services.checkouts.schemas.create_checkout_haulage_fcl_freight_service import (
+    CreateCheckoutHaulageFclFreightServiceRequest,
+)
+from app.services.checkouts.schemas.create_checkout_port_and_terminal_service import (
+    CreateCheckoutPortAndTerminalServiceRequest,
+)
+from app.services.checkouts.schemas.create_checkout_route import CreateCheckoutRouteRequest
+from app.services.checkouts.schemas.create_checkout_sea_fcl_freight_service import (
+    CreateCheckoutSeaFclFreightServiceRequest,
+)
+from app.services.checkouts.schemas.create_checkout_service_charge import (
+    CreateCheckoutServiceChargeRequest,
+)
+from app.services.checkouts.schemas.create_sea_fcl_freight_checkout import (
+    CreateSeaFCLFreightCheckoutRequest,
+    CreateSeaFclFreightCheckoutResponse,
+)
 from app.services.searches.document_and_admin.models.search_document_and_admin_service import (
     SearchDocumentAndAdminService,
 )
@@ -63,11 +62,11 @@ from app.services.searches.haulage_fcl_freight.models.search_haulage_fcl_freight
 from app.services.searches.port_and_terminal.models.search_port_and_terminal_service import (
     SearchPortAndTerminalService,
 )
-from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import (
-    SearchSeaFclFreightService,
-)
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_rate_cards import (
     SearchSeaFclFreightRateCard,
+)
+from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import (
+    SearchSeaFclFreightService,
 )
 from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import (
     SearchSeaFclFreightRateCardRepository,
@@ -333,7 +332,6 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
 
     @staticmethod
     def _get_service_sequence(rate_card, rate_service_id, service_type) -> int:
-        return 0
         for route in rate_card.routes:
             if route.service_id == rate_service_id and route.service_type == service_type:
                 return route.sequence

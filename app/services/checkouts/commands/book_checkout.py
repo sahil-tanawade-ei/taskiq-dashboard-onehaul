@@ -8,8 +8,9 @@ from app.services.checkouts.commands.book_sea_fcl_freight_checkout import BookSe
 from app.services.checkouts.models.checkout import Checkout
 from app.services.checkouts.repositories.checkout_repository import CheckoutRepository
 from app.services.checkouts.schemas.book_checkout import BookCheckoutRequest, BookCheckoutResponse
-from app.services.checkouts.schemas.book_sea_fcl_freight_checkout import BookSeaFclFreightCheckoutRequest
-from app.services.checkouts.schemas.checkout import CheckoutUpdate
+from app.services.checkouts.schemas.book_sea_fcl_freight_checkout import (
+    BookSeaFclFreightCheckoutRequest,
+)
 
 
 class BookCheckout(AsyncBaseCommand):

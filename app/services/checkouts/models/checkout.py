@@ -1,12 +1,12 @@
 import datetime
 import uuid
 
-from sqlalchemy import Integer, String, ForeignKey, DateTime, Sequence, UUID, Date, desc
+from sqlalchemy import UUID, DateTime, ForeignKey, Integer, Sequence, String, desc
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-
 from utility_app.constants.enums.global_enums import ServiceType
-from app.constants.enums.checkout_enums import CheckoutType, CheckoutSourceType, CheckoutState
+
+from app.constants.enums.checkout_enums import CheckoutSourceType, CheckoutState, CheckoutType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 from app.services.checkouts.models.sea_fcl_freight_checkout import SeaFclFreightCheckout
@@ -66,25 +66,23 @@ class Checkout(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
 
-    organization = relationship("Organization", lazy="selectin")
-    organization_user = relationship("OrganizationUser", lazy="selectin")
+    organization = relationship("Organization")
+    organization_user = relationship("OrganizationUser")
     origin_location = relationship(
-        "TenantLocation", foreign_keys=[origin_location_id], lazy="selectin"
+        "TenantLocation", foreign_keys=[origin_location_id]
     )
     destination_location = relationship(
-        "TenantLocation", foreign_keys=[destination_location_id], lazy="selectin"
+        "TenantLocation", foreign_keys=[destination_location_id]
     )
-    commodity = relationship("TenantCommodity", lazy="selectin")
-    charges = relationship("CheckoutServiceCharge", back_populates="checkout", lazy="selectin")
-    routes = relationship("CheckoutRoute", back_populates="checkout", lazy="selectin")
+    commodity = relationship("TenantCommodity")
+    charges = relationship("CheckoutServiceCharge", back_populates="checkout")
+    routes = relationship("CheckoutRoute", back_populates="checkout")
     sea_fcl_freight_commodities = relationship(
-        "CheckoutSeaFclFreightServiceCommodity", back_populates="checkout",
-        lazy="selectin"
+        "CheckoutSeaFclFreightServiceCommodity", back_populates="checkout"
     )
     sea_fcl_freight_checkouts = relationship(
         "SeaFclFreightCheckout",
         back_populates="checkout",
-        lazy="selectin",
         order_by=lambda: desc(SeaFclFreightCheckout.created_at),
         primaryjoin="and_(Checkout.id == SeaFclFreightCheckout.checkout_id)"
     )

@@ -1,14 +1,14 @@
 from typing import Any
 
-from pydantic import model_validator, Field
-from utility_app.constants.enums.charge_code_enums import ChargeCodeApplicability
+from pydantic import Field, model_validator
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_schema import BaseSchema
 from app.services.checkouts.schemas.checkout import CheckoutReadWithOrganization
-
-from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import GetSeaFclFreightCheckoutResponse
+from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
+    GetSeaFclFreightCheckoutResponse,
+)
 
 
 class GetCheckoutRequest(BaseSchema):

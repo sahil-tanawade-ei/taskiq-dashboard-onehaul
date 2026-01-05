@@ -1,10 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.extensions.base_command import AsyncBaseCommand
-from app.services.checkouts.repositories.checkout_service_charge_repository import CheckoutServiceChargeRepository
+from app.services.checkouts.repositories.checkout_service_charge_repository import (
+    CheckoutServiceChargeRepository,
+)
 from app.services.checkouts.schemas.checkout_service_charge import CheckoutServiceChargeCreate
-from app.services.checkouts.schemas.create_checkout_service_charge import CreateCheckoutServiceChargeRequest, \
-    CreateCheckoutServiceChargeResponse
+from app.services.checkouts.schemas.create_checkout_service_charge import (
+    CreateCheckoutServiceChargeRequest,
+    CreateCheckoutServiceChargeResponse,
+)
 
 
 class CreateCheckoutServiceCharge(AsyncBaseCommand):

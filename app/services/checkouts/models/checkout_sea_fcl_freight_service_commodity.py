@@ -31,10 +31,10 @@ class CheckoutSeaFclFreightServiceCommodity(PrimaryDbBaseModel):
 
     # ============================= Relationships ============================= #
 
-    checkout = relationship("Checkout", lazy="selectin")
-    checkout_sea_fcl_freight_service = relationship("CheckoutSeaFclFreightService", lazy="selectin")
-    commodity = relationship("TenantCommodity", lazy="selectin")
-    sea_fcl_freight_checkout = relationship("SeaFclFreightCheckout", lazy="selectin")
+    checkout = relationship("Checkout")
+    checkout_sea_fcl_freight_service = relationship("CheckoutSeaFclFreightService")
+    commodity = relationship("TenantCommodity")
+    sea_fcl_freight_checkout = relationship("SeaFclFreightCheckout")
 
     # ============================= Validations ============================= #
 

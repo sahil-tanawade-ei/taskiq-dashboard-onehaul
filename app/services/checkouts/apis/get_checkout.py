@@ -3,7 +3,7 @@ from starlette.requests import Request
 
 from app.services.checkouts.checkout_api_router import CheckoutApiRouter
 from app.services.checkouts.commands.get_checkout import GetCheckout
-from app.services.checkouts.schemas.get_checkout import GetCheckoutResponse, GetCheckoutRequest
+from app.services.checkouts.schemas.get_checkout import GetCheckoutRequest, GetCheckoutResponse
 
 router = CheckoutApiRouter()
 

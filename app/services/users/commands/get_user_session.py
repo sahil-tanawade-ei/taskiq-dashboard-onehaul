@@ -44,10 +44,10 @@ class GetUserSession(BaseCommand):
         if cached_session:
             current_platform_mode = cached_session.get("current_platform_mode") if cached_session else None
 
-            tenant_user_permissions = await self._get_user_permissions(
-                user_id=self.payload.user_id, current_platform_mode=current_platform_mode)
-            cached_session["permissions"] = tenant_user_permissions
-            return cached_session
+            # tenant_user_permissions = await self._get_user_permissions(
+            #     user_id=self.payload.user_id, current_platform_mode=current_platform_mode)
+            # cached_session["permissions"] = tenant_user_permissions
+            # return cached_session
 
         session = await self.__find_session_or_raise()
 
