@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
+from app.constants.enums.rms_enums import SeaFclFreightRateFreeDaysType
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.checkouts.commands.get_checkout import GetCheckout
@@ -68,6 +69,10 @@ class ShareSeaFclFreightCheckout(AsyncBaseCommand):
         destination_location = next((r.destination_location for r in routes if
                                      r.destination_location.id == checkout_data.destination_location_id), None)
 
+        source_details = checkout_data.source_details
+        commodity = checkout_data.service_details.commodity
+        operator = checkout_data.service_details.operator
+
         equipment_details = []
         grand_total_landed = 0.0
 
@@ -90,10 +95,12 @@ class ShareSeaFclFreightCheckout(AsyncBaseCommand):
                 "equipment_size": primary.container_size,
                 "count": primary.container_count,
                 "freight_per_container": f"{checkout_data.currency} {unit_freight_sum:.2f}",
-                "free_days": str(primary.destination_free_days.get("total_free_days", 0))
+                "origin_free_days": self._get_free_days_str(primary.origin_free_days),
+                "destination_free_days": self._get_free_days_str(primary.destination_free_days),
             })
 
         payload = {
+            "email_subject": self.request_dto.mail_subject or "Your Sea FCL Freight Quotation",
             "rfq_details": {
                 "rfq_id": str(checkout_data.source_details.search_id),
                 "rfq_name": f"RFQ - {checkout_data.organization.legal_name.strip()}",
@@ -116,18 +123,30 @@ class ShareSeaFclFreightCheckout(AsyncBaseCommand):
                 {
                     "quote_details": {
                         "quote_id": f"Q-{checkout_data.serial_id}",
-                        "quote_validity": checkout_data.expire_at.isoformat(),
+                        "quote_validity": checkout_data.expire_at.date().isoformat(),
                         "quote_type": checkout_data.checkout_type,
                     },
                     "origin_leg": origin_location.name if origin_location else "N/A",
                     "destination_leg": destination_location.name if destination_location else "N/A",
-                    "commodity": checkout_data.service_details.commodity.description,
                     "equipment_details": equipment_details,
                     "total_landed": f"{checkout_data.currency} {grand_total_landed:,.2f}",
-                    "operator": checkout_data.service_details.operator.name,
+                    "commodity": (
+                        f"HS Code: {commodity.code}"
+                        if getattr(commodity, "code", None)
+                        else getattr(commodity, "description", "N/A")
+                    ),
+                    "operator": (
+                        operator.abbreviation
+                        if getattr(operator, "abbreviation", None)
+                        else getattr(operator, "name", "N/A")
+                    ),
                     "schedule_type": "standard",
-                    "rate_validity": checkout_data.expire_at.isoformat(),
-                    "rate_validity_basis": "per container",
+                    "rate_validity": source_details.validity_end_date.date().isoformat() if source_details.validity_end_date else "N/A",
+                    "rate_validity_basis": (
+                        source_details.validity_basis.replace("_", " ").title()
+                        if source_details.validity_basis
+                        else "N/A"
+                    )
                 }
             ],
             "display_cost_as": self.request_dto.display_cost_as,
@@ -136,3 +155,16 @@ class ShareSeaFclFreightCheckout(AsyncBaseCommand):
         }
 
         return payload
+
+    @staticmethod
+    def _get_free_days_str(free_days: dict) -> str:
+        if not free_days:
+            return "0"
+        if free_days.get("type") == SeaFclFreightRateFreeDaysType.COMBINED.value:
+            total_free_days = free_days.get("total_free_days") or 0
+            return str(total_free_days)
+        elif free_days.get("type") == SeaFclFreightRateFreeDaysType.SPLIT.value:
+            detention = free_days.get("detention_free_days") or 0
+            demurrage = free_days.get("demurrage_free_days") or 0
+            return f"{detention} + {demurrage}"
+        return "0"
