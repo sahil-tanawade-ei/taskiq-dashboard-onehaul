@@ -42,6 +42,8 @@ class SearchSeaFclFreightRequirement(PrimaryDbBaseModel):
     validity_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     validity_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
+    base_currency: Mapped[str] = mapped_column(String, nullable=False, index=False)
+
     # relationships
     search: Mapped['Search'] = relationship('Search', foreign_keys=[search_id])
     origin_location: Mapped['TenantLocation'] = relationship('TenantLocation', foreign_keys=[origin_location_id])
