@@ -67,7 +67,10 @@ class SearchSeaFclFreightService(PrimaryDbBaseModel):
     base_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())
     general_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())
 
-    included_services: Mapped[str] = mapped_column(String, nullable=False)
+    included_services: Mapped[list[str]] = mapped_column(ARRAY(String),
+                                                         nullable=False,
+                                                         server_default="{}"
+                                                         )
 
     # Relationships
     container: Mapped["TenantContainer"] = relationship(foreign_keys=[container_id])
