@@ -1,6 +1,3 @@
-
-
-
 from fastapi import Query
 from starlette.requests import Request
 

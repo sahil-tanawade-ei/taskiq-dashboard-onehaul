@@ -20,6 +20,7 @@ from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight
 
 class DirectFilterFields(BaseSchema):
     search_id: int
+    requirement_id: int | None = None
 
 
 class IndirectFilterFields(BaseSchema):
