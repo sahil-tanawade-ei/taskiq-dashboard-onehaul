@@ -13,7 +13,7 @@ from app.services.checkouts.repositories.checkout_repository import CheckoutRepo
 from app.services.checkouts.schemas.checkout import CheckoutReadWithOrganization
 from app.services.checkouts.schemas.get_checkout import (
     GetCheckoutRequest,
-    GetCheckoutResponse,
+    GetCheckoutResponse, ResponseSourceDetails,
 )
 from app.services.checkouts.schemas.get_sea_fcl_freight_checkout import (
     GetSeaFclFreightCheckoutRequest,
@@ -35,7 +35,6 @@ class GetCheckout(AsyncBaseCommand):
             Checkout.reference_id == self.request_dto.reference_id
         ).options(
             selectinload(Checkout.organization),
-
             selectinload(Checkout.organization_user)
             .selectinload(OrganizationUser.user),
         )
@@ -65,20 +64,18 @@ class GetCheckout(AsyncBaseCommand):
             }
         )
 
-    async def _get_source_details(self, checkout: Checkout) -> dict:
+    async def _get_source_details(self, checkout: Checkout) -> ResponseSourceDetails:
         service_repo_cls = self._service_repository_map(ServiceType(checkout.primary_service))
         service_repo = service_repo_cls(db_session=self.db_session)
 
         rate_card = await service_repo.find_by_id(checkout.source_id)
 
         if not rate_card:
-            return {}
+            raise AppValidationError(
+                details={"source_id": "Source rate card not found"}
+            )
 
-        return {
-            "rate_card_id": rate_card.id,
-            "search_id": rate_card.search_id,
-            "requirement_id": rate_card.requirement_id,
-        }
+        return ResponseSourceDetails.model_validate(rate_card)
 
     @classmethod
     def _resolve_service(cls, service_type: ServiceType):
