@@ -55,7 +55,7 @@ class Checkout(PrimaryDbBaseModel):
     )
 
     transit_time_days: Mapped[int] = mapped_column(Integer, nullable=False)
-    expire_at: Mapped[datetime.datetime | None] = mapped_column(DateTime, nullable=True)
+    expire_at: Mapped[datetime.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     currency: Mapped[str] = mapped_column(String, nullable=False, index=True)
     is_shared: Mapped[bool] = mapped_column(nullable=False, default=False)
