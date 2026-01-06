@@ -95,7 +95,7 @@ class ShareSeaFclFreightCheckout(AsyncBaseCommand):
 
         payload = {
             "rfq_details": {
-                "rfq_id": str(checkout_data.source_details.get("search_id")),
+                "rfq_id": str(checkout_data.source_details.search_id),
                 "rfq_name": f"RFQ - {checkout_data.organization.legal_name.strip()}",
                 "total_requirements": sum(e["count"] for e in equipment_details),
                 "service": checkout_data.primary_service.replace("_", " ").title(),
