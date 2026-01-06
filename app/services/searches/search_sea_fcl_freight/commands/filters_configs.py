@@ -64,7 +64,7 @@ class FiltersConfigs(AsyncBaseCommand):
 
         return FiltersConfigResponse(week_ranges=week_ranges, movement_types=movement_types,
                                      operators=operators, date_range=applicable_data.get("date_range"),
-                                     price_range=applicable_data.get("price_range"))
+                                     price_range=applicable_data.get("price_range"), included_services=applicable_data.get("included_services"),)
 
     def _fetch_applicable_data(self, result):
         max_validity_end_date = date.today()
@@ -72,6 +72,8 @@ class FiltersConfigs(AsyncBaseCommand):
         min_primary_service_amount = float('inf')
         max_primary_service_amount = float('-inf')
         operator_ids = set()
+
+        included_services = set()
 
         for rate in result:
             if rate.validity_end_date and rate.validity_end_date.date() > max_validity_end_date:
@@ -91,6 +93,9 @@ class FiltersConfigs(AsyncBaseCommand):
                 if total_amount > max_primary_service_amount:
                     max_primary_service_amount = total_amount
 
+                for included_service in service.included_services or []:
+                    included_services.add(included_service)
+
         if (max_validity_end_date - min_validity_end_date).days > 28:
             max_validity_end_date = min_validity_end_date + timedelta(days=28)
         price_range = PriceRange(max_price=max_primary_service_amount, min_price=min_primary_service_amount)
@@ -101,7 +106,8 @@ class FiltersConfigs(AsyncBaseCommand):
             "operator_ids": list(operator_ids),
             "min_validity_end_date": min_validity_end_date,
             "date_range": date_range,
-            "price_range": price_range
+            "price_range": price_range,
+            "included_services": list(included_services),
 
         }
 
