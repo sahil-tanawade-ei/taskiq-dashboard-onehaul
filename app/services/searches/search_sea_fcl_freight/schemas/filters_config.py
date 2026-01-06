@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.extensions.base_schema import BaseSchema
 from app.services.operators.schemas.tenant_operator import TenantOperatorRead
@@ -16,8 +18,17 @@ class FiltersConfigRequest(BaseSchema):
     requirement_id: int
 
 
+class ValidityDateRange(BaseSchema):
+    max_validity_date: datetime
+    min_validity_date: datetime
+
+class PriceRange(BaseSchema):
+    min_price: float
+    max_price: float
+
 class FiltersConfigResponse(BaseSchema):
     week_ranges: list[WeekRange] | None = None
     movement_types: list[SeaFclFreightRateMovementType] | None = None
-    operator_ids: list[int] | None = None
     operators: list[TenantOperatorRead] | None = []
+    date_range: ValidityDateRange | None = None
+    price_range: PriceRange | None = None

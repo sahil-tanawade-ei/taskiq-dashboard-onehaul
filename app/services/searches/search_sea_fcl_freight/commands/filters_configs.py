@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -8,7 +8,6 @@ from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightCardsState, SearchSeaFclFreightServiceState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.operators.commands.list_tenant_operators import ListTenantOperators
-from app.services.operators.schemas.list_tenant_operators import ListTenantOperatorsRequestDto
 from app.services.searches.helper.fetch_week_days import fetch_week_ranges
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_rate_cards import \
     SearchSeaFclFreightRateCard
@@ -19,7 +18,7 @@ from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_fr
 from app.services.searches.search_sea_fcl_freight.schemas.filters_config import (
     FiltersConfigRequest,
     FiltersConfigResponse,
-    WeekRange,
+    WeekRange, ValidityDateRange, PriceRange,
 )
 from app.services.operators.schemas.list_tenant_operators import ListTenantOperatorsRequestDto, \
     AllowedFilterFields as OperatorAllowedFilterFields
@@ -59,12 +58,16 @@ class FiltersConfigs(AsyncBaseCommand):
         week_ranges = self._fetch_week_ranges(applicable_data)
 
         return FiltersConfigResponse(week_ranges=week_ranges, movement_types=movement_types,
-                                     operators=operators)
+                                     operators=operators, date_range=applicable_data.get("date_range"),
+                                     price_range=applicable_data.get("price_range"))
 
     def _fetch_applicable_data(self, result):
         max_validity_end_date = date.today()
         min_validity_end_date = date.today()
+        min_primary_service_amount = float('inf')
+        max_primary_service_amount = float('-inf')
         operator_ids = set()
+
         for rate in result:
             if rate.validity_end_date and rate.validity_end_date.date() > max_validity_end_date:
                 max_validity_end_date = rate.validity_end_date.date()
@@ -74,17 +77,35 @@ class FiltersConfigs(AsyncBaseCommand):
             if rate.operator_id:
                 operator_ids.add(rate.operator_id)
 
+            sea_fcl_freight_services = rate.sea_fcl_freight_services
+
+            for service in sea_fcl_freight_services:
+                total_amount = service.total_amount or 0
+                if total_amount < min_primary_service_amount:
+                    min_primary_service_amount = total_amount
+                if total_amount > max_primary_service_amount:
+                    max_primary_service_amount = total_amount
+
+        if (max_validity_end_date - min_validity_end_date).days > 28:
+            max_validity_end_date = min_validity_end_date + timedelta(days=28)
+        price_range = PriceRange(max_price=max_primary_service_amount, min_price=min_primary_service_amount)
+        date_range = ValidityDateRange(max_validity_date=max_validity_end_date, min_validity_date=min_validity_end_date)
+
         return {
             "max_validity_end_date": max_validity_end_date,
             "operator_ids": list(operator_ids),
             "min_validity_end_date": min_validity_end_date,
+            "date_range": date_range,
+            "price_range": price_range
 
         }
 
     def _fetch_week_ranges(self, applicable_data: dict):
-        max_validity_end_date = applicable_data.get("max_validity_end_date", date.today())
         min_validity_start_date = applicable_data.get("min_validity_end_date", date.today())
+        max_validity_end_date = applicable_data.get("max_validity_end_date", date.today())
+
         week_ranges = fetch_week_ranges(min_validity_start_date, max_validity_end_date)
+
         week_ranges = [WeekRange(**w) for w in week_ranges]
         return week_ranges
 
