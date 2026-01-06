@@ -108,15 +108,16 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                 rate_card_services_mappings = exchange_response.get('service_charges_mappings')
 
                 margin_helper = MarginHelper(
-                    db_session=self.db_session, base_currency=self.base_currency, procuring_entity_id=procuring_entity_id)
+                    db_session=self.db_session, base_currency=self.base_currency,
+                    procuring_entity_id=procuring_entity_id)
 
                 base_margin_attr = await margin_helper.apply_margin(margin_type=MarginType.BASE,
-                                                 service_charges_mappings=service_charges_mappings,
-                                                 exchange_rates=applicable_exchange_rates)
+                                                                    service_charges_mappings=service_charges_mappings,
+                                                                    exchange_rates=applicable_exchange_rates)
 
                 general_margin_attr = await margin_helper.apply_margin(margin_type=MarginType.GENERAL,
-                                                 service_charges_mappings=service_charges_mappings,
-                                                 exchange_rates=applicable_exchange_rates)
+                                                                       service_charges_mappings=service_charges_mappings,
+                                                                       exchange_rates=applicable_exchange_rates)
 
                 await exchange_rate_helper.reset_amount_to_buy_currency(service_charges_mappings,
                                                                         applicable_exchange_rates,
@@ -369,7 +370,8 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             (plan for plan in self.request_dto.search_routes_plans.routes_plans if plan["priority"] == 1),
             None
         )
-        services_mappings = build_routes_and_point_services(priority_1_plan,  self.request_dto.search_routes_plans.applied_routes_plans)
+        services_mappings = build_routes_and_point_services(priority_1_plan,
+                                                            self.request_dto.search_routes_plans.applied_routes_plans)
         routes_services = services_mappings['routes']
 
         point_sequence_mappings = {
@@ -397,6 +399,8 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             except Exception:
                 pass
             point_sequence_mappings[route_service["from_point"]] = route_service["sequence"]
+            point_sequence_mappings[route_service["to_point"]] = route_service["sequence"] + 1
+
             await CreateSearchSeaFclFreightRoutes(request_dto=dto, db_session=self.db_session).run()
 
         point_services = services_mappings['point_services']
