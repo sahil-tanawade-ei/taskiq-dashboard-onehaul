@@ -4,6 +4,7 @@ from sqlalchemy import update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.margin_enums import ServiceType
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightCardsState
 from app.core.error_handler import AppDatabaseError
@@ -100,13 +101,19 @@ class SearchSeaFclFreightRateCardRepository(BaseRepository):
 
     @staticmethod
     def apply_validity_end_date_filter(query, validity_end_date: datetime):
+        if isinstance(validity_end_date, str):
+            validity_end_date = datetime.fromisoformat(validity_end_date.replace('Z', '+00:00'))
+
         query = query.where(
             SearchSeaFclFreightRateCard.validity_end_date <= validity_end_date
         )
         return query
 
     @staticmethod
-    def apply_validity_start_date_filter(query, validity_start_date: datetime):
+    def apply_validity_start_date_filter(query, validity_start_date: datetime | str):
+        if isinstance(validity_start_date, str):
+            validity_start_date = datetime.fromisoformat(validity_start_date.replace('Z', '+00:00'))
+
         query = query.where(
             SearchSeaFclFreightRateCard.validity_start_date >= validity_start_date
         )
@@ -126,11 +133,13 @@ class SearchSeaFclFreightRateCardRepository(BaseRepository):
         )
 
     @staticmethod
-    def apply_included_services_filter(
-            query,
-            included_services: list[str]
-    ):
+    def apply_included_services_filter(query, included_services: list[ServiceType] | ServiceType):
+        if not isinstance(included_services, list):
+            included_services = [included_services]
+
+        clean_values = [v.value if hasattr(v, 'value') else v for v in included_services]
+
         query = query.join(SearchSeaFclFreightRateCard.sea_fcl_freight_services).where(
-            SearchSeaFclFreightService.included_services.overlap(included_services)
+            SearchSeaFclFreightService.included_services.op("&&")(clean_values)
         )
         return query
