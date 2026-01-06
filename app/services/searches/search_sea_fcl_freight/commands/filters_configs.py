@@ -71,6 +71,11 @@ class FiltersConfigs(AsyncBaseCommand):
         min_validity_end_date = date.today()
         min_primary_service_amount = float('inf')
         max_primary_service_amount = float('-inf')
+
+        min_primary_service_amount = float('inf')
+
+        max_primary_service_amount = float('-inf')
+
         operator_ids = set()
 
         included_services = set()

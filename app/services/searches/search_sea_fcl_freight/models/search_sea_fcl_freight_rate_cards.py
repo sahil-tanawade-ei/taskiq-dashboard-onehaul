@@ -36,6 +36,8 @@ class SearchSeaFclFreightRateCard(PrimaryDbBaseModel):
     exchange_rates: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())
     operator_id: Mapped[int | None] = mapped_column(ForeignKey('tenant_operators.id'), nullable=True, index=True)
 
+    total_landed_cost: Mapped[float | None] = mapped_column(Integer, nullable=False, default=0)
+
     # relationships: reference actual class objects for robust resolution
     search: Mapped["Search"] = relationship(
         Search,

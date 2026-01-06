@@ -20,6 +20,8 @@ class SearchSeaFclFreightRateCardBase(BaseSchema):
     validity_basis: SeaFclFreightRateValidityBasis
     exchange_rates: dict | None = {}
     operator_id: int | None = None
+    total_landed_cost: float | None = 0
+
 
 class SearchSeaFclFreightRateCardCreate(SearchSeaFclFreightRateCardBase):
     state: SearchSeaFclFreightCardsState | None = SearchSeaFclFreightCardsState.ACTIVE

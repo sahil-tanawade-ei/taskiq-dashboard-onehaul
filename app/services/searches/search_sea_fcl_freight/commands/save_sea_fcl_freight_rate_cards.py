@@ -80,6 +80,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
         self.base_currency = self.get_base_currency()
         self.exchange_rate_delta = 0.01
         self.routes_service_mappings = dict()
+        self.total_landed_cost = 0.0
 
     async def execute(self):
         rates = self.request_dto.rates
@@ -128,8 +129,9 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                                                                      self.base_currency, self.exchange_rate_delta)
             applicable_exchange_rates = exchange_rate_helper.get_rate_card_exchange_rates()
 
-            await self.update_rate_card(rate_card.id, applicable_exchange_rates)
             await self.create_services(rate_card_services_mappings)
+
+            await self.update_rate_card(rate_card.id, applicable_exchange_rates)
             await self.create_route()
 
     async def _create_rate_card(self, rates: list[SearchSeaFclFreightRatesResponse]):
@@ -467,13 +469,14 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                 "demand_margin_currency": None,
 
             }
+            self.total_landed_cost += dto.get('total_price', 0.0)
 
             dto = CreateSearchServicesChargeRequest(**dto)
 
             await CreateSearchServicesCharge(request_dto=dto, db_session=self.db_session).run()
 
     async def update_rate_card(self, rate_card_id, exchange_rates):
-        dto = UpdateSearchSeaFclFreightRateCardRequest(exchange_rates=exchange_rates, id=rate_card_id)
+        dto = UpdateSearchSeaFclFreightRateCardRequest(exchange_rates=exchange_rates, id=rate_card_id, total_landed_cost=self.total_landed_cost)
 
         await UpdateSearchSeaFclFreightRateCard(request_dto=dto, db_session=self.db_session).run()
 
