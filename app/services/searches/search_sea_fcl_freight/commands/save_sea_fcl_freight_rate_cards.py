@@ -469,7 +469,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                 "demand_margin_currency": None,
 
             }
-            self.total_landed_cost += dto.get('total_price', 0.0)
+            self.total_landed_cost += dto.get('total_price') or 0.0
 
             dto = CreateSearchServicesChargeRequest(**dto)
 
