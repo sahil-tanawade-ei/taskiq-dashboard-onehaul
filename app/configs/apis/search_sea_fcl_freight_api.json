@@ -70,5 +70,15 @@
         "allowed": true
       }
     }
+  },
+  "list_requirements": {
+    "method": "POST",
+    "description": "List Requirements",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
