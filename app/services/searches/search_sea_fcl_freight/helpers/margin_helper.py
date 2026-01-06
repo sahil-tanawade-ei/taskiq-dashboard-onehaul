@@ -53,10 +53,11 @@ class MarginHelper:
         primary_service_unit_amount = 0
         all_services_line_items_count = 0
         containers_count = 1
-
+        rate_primary_service_id = None
         for services_data in service_charges_mappings:
             if services_data.is_primary_service:
                 containers_count = services_data.service_dto.get('containers_count') or 1
+            rate_primary_service_id = services_data.rate_primary_service_id
 
             for charge in services_data.charges or []:
                 all_services_total_amount += ( charge.base_price * charge.quantity)
@@ -93,7 +94,7 @@ class MarginHelper:
         self.distribute_margin_amount(margin_amount, service_charges_mappings, margin_config,
                                       slab,
                                       amount_calculation_data)
-        return response.to_dict()
+        return { "margin_config": response.to_dict(), "rate_primary_service_id": rate_primary_service_id }
 
     async def get_margin_amount(self, amount_calculation_data, margin_config, slab,
                                 exchange_rates):
