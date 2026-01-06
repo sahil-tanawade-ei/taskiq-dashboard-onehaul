@@ -33,15 +33,16 @@ class SearchSeaFclFreightRateCard(PrimaryDbBaseModel):
     validity_basis: Mapped[str] = mapped_column(String, nullable=True)
     state: Mapped[str] = mapped_column(String, nullable=False)
 
-    base_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())
-    general_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())
     exchange_rates: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())
+    operator_id: Mapped[int | None] = mapped_column(ForeignKey('tenant_operators.id'), nullable=True, index=True)
 
     # relationships: reference actual class objects for robust resolution
     search: Mapped["Search"] = relationship(
         Search,
         foreign_keys=[search_id],
     )
+
+    operator: Mapped['TenantOperator'] = relationship('TenantOperator', foreign_keys=[operator_id])
 
     requirement: Mapped["SearchSeaFclFreightRequirement"] = relationship(
         SearchSeaFclFreightRequirement,
