@@ -45,6 +45,7 @@ class ApplicableFilters(BaseSchema):
     movement_types: list[SeaFclFreightRateMovementType] = []
     operator_ids: list[int] = []
 
+
 class ListRateCardsResponseObject(SearchSeaFclFreightRateCardRead):
     route_data: list[SearchSeaFclFreightRoutesSummary] = []
     services_data: list[SearchSeaFclFreightServiceSummary] = []
@@ -62,9 +63,8 @@ class ListRateCardsResponseObject(SearchSeaFclFreightRateCardRead):
             avg_shipment_amount += unit_per_shipment_amount
         return avg_shipment_amount
 
+
 class ListRateCardsResponse(BaseListResponseDto):
     data: list = [ListRateCardsResponseObject]
     base_currency: TenantCurrencyRead | None = None
     primary_service_currency: TenantCurrencyRead | None = None
-    applicable_filters: ApplicableFilters | None = None
-
