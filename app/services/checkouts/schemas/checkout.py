@@ -32,7 +32,7 @@ class BaseCheckout(BaseSchema):
         default_factory=lambda:
         datetime.now(timezone.utc) + timedelta(hours=CheckoutExpireAt.expire_at_in_hours.value)
     )
-    currency: CheckoutDefaultCurrency = CheckoutDefaultCurrency.USD
+    currency: str = CheckoutDefaultCurrency.USD.value
     is_shared: bool = False
 
 
