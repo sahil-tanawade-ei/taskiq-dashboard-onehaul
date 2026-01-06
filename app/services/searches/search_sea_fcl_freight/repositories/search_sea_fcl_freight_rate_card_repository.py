@@ -83,52 +83,50 @@ class SearchSeaFclFreightRateCardRepository(BaseRepository):
             raise AppDatabaseError(f"Unexpected error during rate card deactivation: {e!s}") from e
 
     @staticmethod
-    async def apply_movement_type_filter(
+    def apply_movement_type_filter(
             query,
             movement_types: SeaFclFreightRateMovementType | list[SeaFclFreightRateMovementType]
     ):
         if not isinstance(movement_types, list):
             movement_types = [movement_types]
 
-        movement_type_values = [mt.value for mt in movement_types]
-
         query = query.where(
             SearchSeaFclFreightRateCard.sea_fcl_freight_services.any(
-                SearchSeaFclFreightService.movement_type.in_(movement_type_values)
+                SearchSeaFclFreightService.movement_type.in_(movement_types)
             )
         )
 
         return query
 
     @staticmethod
-    async def apply_validity_end_date_filter(query, validity_end_date: datetime):
+    def apply_validity_end_date_filter(query, validity_end_date: datetime):
         query = query.where(
             SearchSeaFclFreightRateCard.validity_end_date <= validity_end_date
         )
         return query
 
     @staticmethod
-    async def apply_validity_start_date_filter(query, validity_start_date: datetime):
+    def apply_validity_start_date_filter(query, validity_start_date: datetime):
         query = query.where(
             SearchSeaFclFreightRateCard.validity_start_date >= validity_start_date
         )
         return query
 
     @staticmethod
-    async def apply_min_fcl_per_container_price_filter(query, min_fcl_per_container_price: float):
+    def apply_min_fcl_per_container_price_filter(query, min_fcl_per_container_price: float):
         query = query.join(SearchSeaFclFreightRateCard.sea_fcl_freight_services).where(
             SearchSeaFclFreightService.total_amount >= min_fcl_per_container_price
         )
         return query
 
     @staticmethod
-    async def apply_max_fcl_per_container_price_filter(query, max_fcl_per_container_price: float):
+    def apply_max_fcl_per_container_price_filter(query, max_fcl_per_container_price: float):
         query = query.join(SearchSeaFclFreightRateCard.sea_fcl_freight_services).where(
             SearchSeaFclFreightService.total_amount <= max_fcl_per_container_price
         )
 
     @staticmethod
-    async def apply_included_services_filter(
+    def apply_included_services_filter(
             query,
             included_services: list[str]
     ):
