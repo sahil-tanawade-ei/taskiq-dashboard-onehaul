@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from utility_app.constants.enums.global_enums import ServiceType
+
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightServiceState
 from app.extensions.base_schema import BaseSchema
@@ -39,6 +41,7 @@ class SearchSeaFclFreightServiceBase(BaseSchema):
     container_id: int
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
+    included_services: list[ServiceType] | None = []
 
 
 class SearchSeaFclFreightServiceCreate(SearchSeaFclFreightServiceBase):
@@ -46,7 +49,6 @@ class SearchSeaFclFreightServiceCreate(SearchSeaFclFreightServiceBase):
 
 
 class SearchSeaFclFreightServiceUpdate(BaseSchema):
-    """Schema used when updating a service — all fields optional."""
     id: int
 
 

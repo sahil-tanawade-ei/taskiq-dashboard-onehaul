@@ -166,16 +166,16 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             ServiceType.PORT_AND_TERMINAL.value: self.get_port_and_terminal_services,
         }
 
+        primary_service_mapping = None
+
         for service in services:
             service_type = service.service_type
-
-            rate_primary_service_id = service.id
 
             if service_type == ServiceType.SEA_FCL_FREIGHT.value:
                 primary_service = await service_functions_mapping[service_type](service, rate,
                                                                                 rate_card)
                 charges = await self.fetch_search_services_charge(primary_service, service)
-                service_charges_mappings.append(ServiceChargesMappings(**{
+                primary_service_mapping = ServiceChargesMappings(**{
                     "rate_service_id": service.id,
                     "service_type": service_type,
                     "is_primary_service": True,
@@ -183,10 +183,15 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                     "container_size": rate.container_type,
                     "service_dto": primary_service.to_dict(),
                     "rate_primary_service_id": service.id
-                }))
+                })
+
+        included_services = set()
+
+        rate_primary_service_id = primary_service_mapping.rate_primary_service_id
 
         for service in services:
             service_type = service.service_type
+            included_services.add(service_type)
             if service_type != ServiceType.SEA_FCL_FREIGHT.value:
                 response = await service_functions_mapping[service_type](primary_service,
                                                                          service, rate, rate_card)
@@ -200,6 +205,10 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
                     "service_dto": response.to_dict(),
                     "rate_primary_service_id": rate_primary_service_id
                 }))
+        primary_service_dto = primary_service_mapping.service_dto
+        primary_service_dto['included_services'] = list(included_services)
+        primary_service_mapping.service_dto = primary_service_dto
+        service_charges_mappings.append(primary_service_mapping)
 
         return service_charges_mappings
 
