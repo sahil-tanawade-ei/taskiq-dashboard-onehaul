@@ -148,8 +148,8 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
             "requirement_id": requirement.id,
             "validity_basis": version_data.validity_basis,
             "validity_start_date": version_data.validity_start_date,
-            "validity_end_date": version_data.validity_end_date
-
+            "validity_end_date": version_data.validity_end_date,
+            "operator_id": rate.operator_id,
         }
 
         dto = CreateSearchSeaFclFreightRateCardRequest(**dto)

@@ -46,15 +46,15 @@ class GetMargin(AsyncBaseCommand):
                 .selectinload(MarginSlab.slab_currency_obj),
                 with_loader_criteria(
                     MarginAttribute,
-                    MarginAttribute.state != MarginAttributeState.INACTIVE.value
+                    MarginAttribute.state == MarginAttributeState.ACTIVE.value
                 ),
                 with_loader_criteria(
                     MarginAttributeValue,
-                    MarginAttributeValue.state != MarginAttributeValueState.INACTIVE.value
+                    MarginAttributeValue.state == MarginAttributeValueState.ACTIVE.value
                 ),
                 with_loader_criteria(
                     MarginSlab,
-                    MarginSlab.state != MarginSlabState.INACTIVE.value
+                    MarginSlab.state == MarginSlabState.ACTIVE.value
                 )
             )
         )

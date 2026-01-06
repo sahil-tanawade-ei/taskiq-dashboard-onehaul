@@ -81,3 +81,4 @@ class SearchSeaFclFreightRateCard(PrimaryDbBaseModel):
         if value < 0:
             raise AppValidationError("transit_time must be non-negative")
         return value
+

@@ -19,7 +19,7 @@ class SearchSeaFclFreightRateCardBase(BaseSchema):
     validity_end_date: datetime
     validity_basis: SeaFclFreightRateValidityBasis
     exchange_rates: dict | None = {}
-
+    operator_id: int | None = None
 class SearchSeaFclFreightRateCardCreate(SearchSeaFclFreightRateCardBase):
     state: SearchSeaFclFreightCardsState | None = SearchSeaFclFreightCardsState.ACTIVE
 
