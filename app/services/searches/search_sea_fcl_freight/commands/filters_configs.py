@@ -51,6 +51,11 @@ class FiltersConfigs(AsyncBaseCommand):
 
         result = await self.rate_card_repo.execute_query(query=query)
 
+        response = FiltersConfigResponse()
+
+        if not result:
+            return response
+
         applicable_data = self._fetch_applicable_data(result)
 
         movement_types = self._fetch_moment_types()
