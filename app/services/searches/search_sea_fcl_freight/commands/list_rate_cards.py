@@ -45,8 +45,7 @@ from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight
 
 class ListRateCards(AsyncBaseCommand):
     def __init__(self, request_dto: ListRateCardsRequest, db_session: AsyncSession):
-        super().__init__(db_session=db_session)
-        self.request_dto = request_dto
+        super().__init__(db_session=db_session, request_dto=request_dto, with_transaction=False)
         self.repo = SearchSeaFclFreightRateCardRepository(self.db_session)
 
     async def execute(self) -> ListRateCardsResponse:

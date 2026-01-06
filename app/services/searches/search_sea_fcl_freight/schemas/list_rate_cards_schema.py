@@ -23,7 +23,7 @@ class DirectFilterFields(BaseSchema):
 
 
 class IndirectFilterFields(BaseSchema):
-    movement_type: list[SeaFclFreightRateMovementType] | None = None
+    movement_type: list[SeaFclFreightRateMovementType] | SeaFclFreightRateMovementType | None = None
     validity_start_date: datetime | None = None
     validity_end_date: datetime | None = None
     min_fcl_per_container_price: float | None = None

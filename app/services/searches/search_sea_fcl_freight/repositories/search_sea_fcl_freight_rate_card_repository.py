@@ -1,13 +1,18 @@
+from datetime import datetime
+
 from sqlalchemy import update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightCardsState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_rate_cards import (
     SearchSeaFclFreightRateCard,
 )
+from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import \
+    SearchSeaFclFreightService
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_rate_card_schema import (
     SearchSeaFclFreightRateCardCreate,
     SearchSeaFclFreightRateCardRead,
@@ -77,3 +82,57 @@ class SearchSeaFclFreightRateCardRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during rate card deactivation: {e!s}") from e
 
+    @staticmethod
+    async def apply_movement_type_filter(
+            query,
+            movement_types: SeaFclFreightRateMovementType | list[SeaFclFreightRateMovementType]
+    ):
+        if not isinstance(movement_types, list):
+            movement_types = [movement_types]
+
+        movement_type_values = [mt.value for mt in movement_types]
+
+        query = query.where(
+            SearchSeaFclFreightRateCard.sea_fcl_freight_services.any(
+                SearchSeaFclFreightService.movement_type.in_(movement_type_values)
+            )
+        )
+
+        return query
+
+    @staticmethod
+    async def apply_validity_end_date_filter(query, validity_end_date: datetime):
+        query = query.where(
+            SearchSeaFclFreightRateCard.validity_end_date <= validity_end_date
+        )
+        return query
+
+    @staticmethod
+    async def apply_validity_start_date_filter(query, validity_start_date: datetime):
+        query = query.where(
+            SearchSeaFclFreightRateCard.validity_start_date >= validity_start_date
+        )
+        return query
+
+    @staticmethod
+    async def apply_min_fcl_per_container_price_filter(query, min_fcl_per_container_price: float):
+        query = query.join(SearchSeaFclFreightRateCard.sea_fcl_freight_services).where(
+            SearchSeaFclFreightService.total_amount >= min_fcl_per_container_price
+        )
+        return query
+
+    @staticmethod
+    async def apply_max_fcl_per_container_price_filter(query, max_fcl_per_container_price: float):
+        query = query.join(SearchSeaFclFreightRateCard.sea_fcl_freight_services).where(
+            SearchSeaFclFreightService.total_amount <= max_fcl_per_container_price
+        )
+
+    @staticmethod
+    async def apply_included_services_filter(
+            query,
+            included_services: list[str]
+    ):
+        query = query.join(SearchSeaFclFreightRateCard.sea_fcl_freight_services).where(
+            SearchSeaFclFreightService.included_services.overlap(included_services)
+        )
+        return query
