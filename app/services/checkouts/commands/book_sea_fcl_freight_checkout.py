@@ -114,6 +114,7 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
             })
 
         preferred_sailing_date = checkout_data.service_details.latest_sea_fcl_freight_checkout.preferred_sailing_date.isoformat()
+        source_details = checkout_data.source_details
 
         return {
             "booking_request_id": checkout_data.reference_id,
@@ -127,9 +128,9 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
             "tenant_entity_logo": None,
             "quotation": {
                 "quote_id": f"Q-{checkout_data.serial_id}",
-                "quote_validity": checkout_data.expire_at.isoformat(),
+                "quote_validity": checkout_data.expire_at.date().isoformat(),
                 "quote_type": checkout_data.checkout_type,
-                
+
                 "origin_leg": origin_location.name if origin_location else "N/A",
                 "destination_leg": destination_location.name if destination_location else "N/A",
                 "commodity": checkout_data.service_details.commodity.description,
@@ -137,8 +138,8 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
                 "schedule_type": "standard",
                 "equipment_details": equipment_details,
                 "total_landed": f"{checkout_data.currency} {grand_total_landed:,.2f}",
-                "rate_validity": checkout_data.expire_at.isoformat(),
-                "rate_validity_basis": "per container",
+                "rate_validity": source_details.validity_end_date.date().isoformat() if source_details.validity_end_date else "N/A",
+                "rate_validity_basis": source_details.validity_basis if source_details.validity_basis else "N/A",
             },
             "links": {
                 "view_quote_url": f"https://example.com/checkout/{checkout_data.reference_id}",

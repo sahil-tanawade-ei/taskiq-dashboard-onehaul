@@ -1,5 +1,5 @@
 import enum
-from datetime import date
+from datetime import date, datetime
 
 from app.constants.enums.checkout_enums import CheckoutType
 from app.extensions.base_schema import BaseSchema
@@ -19,7 +19,7 @@ class CheckoutShareDisplayCostAs(enum.Enum):
 class ShareCheckoutRequest(BaseSchema):
     reference_id: str
     checkout_type: CheckoutType
-    expire_at: date | str | None = None
+    expire_at: datetime | str | None = None
     price_breakdown_view: CheckoutSharePriceBreakdownViews = CheckoutSharePriceBreakdownViews.LINE_ITEM_BREAKDOWN
     to_email: str
     cc_emails: list[str] | None = None
