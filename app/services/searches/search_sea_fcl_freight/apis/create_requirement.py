@@ -75,7 +75,7 @@ async def _create_rate_cards(requirement_read, db_session):
 
     search_routes_plans = response.get('search_routes_plans_data')
 
-    rates = merge_rates(rates)
+    rates = merge_rates(requirement_read, rates)
 
     await save_rate_cards(requirement_read, rates, search_routes_plans, db_session)
 
@@ -91,7 +91,7 @@ async def _fetch_rates(requirement: SearchSeaFclFreightRequirementRead, db_sessi
     return response
 
 
-def merge_rates(rates):
+def merge_rates(requirement_read, rates):
     for rate in rates:
         key = set_merging_keys(rate)
         rate.rate_merging_key = key
@@ -104,7 +104,13 @@ def merge_rates(rates):
         key = set_merging_keys(rate)
         merged[key].append(rate)
 
-    return dict(merged)
+    containers_count = len(requirement_read.containers_attributes)
+
+    merged = dict(merged)
+    response = {}
+    for merging_key, merging_values in merged.items():
+        response[merging_key] = merging_values[0:containers_count]
+    return response
 
 
 async def save_rate_cards(requirement_read, rates, search_routes_plans, db_session):
