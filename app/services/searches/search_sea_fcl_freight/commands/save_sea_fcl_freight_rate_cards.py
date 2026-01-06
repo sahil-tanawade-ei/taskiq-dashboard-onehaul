@@ -84,7 +84,7 @@ class SaveSeaFclFreightRateCards(AsyncBaseCommand):
     async def execute(self):
         rates = self.request_dto.rates
 
-        for merging_key, rates in rates.items():
+        for _merging_key, rates in rates.items():
             rate_card = await self._create_rate_card(rates)
             self.rate_card_id = rate_card.id
             rate_card_services_mappings = []
