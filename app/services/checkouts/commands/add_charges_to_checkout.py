@@ -63,7 +63,7 @@ class AddChargesToCheckout(AsyncBaseCommand):
 
         await self._validate_duplicate_charges(checkout.id)
 
-        for charge in self.request_dto.charges:
+        for charge in self._get_request_charges():
             quantity = await self._get_charge_quantity(checkout, charge)
 
             create_dto = CreateCheckoutServiceChargeRequest(
