@@ -21,6 +21,14 @@ from app.services.organization.repositories.organization_persona_repository impo
     OrganizationPersonaRepository,
 )
 from app.core.error_handler import AppNotFoundError
+from app.core.error_handler import AppValidationError
+
+from app.services.organization.commands.validate_organization_stakeholder_uniqueness import (
+    ValidateOrganizationStakeholderUniqueness,
+)
+from app.services.organization.schemas.validate_organization_stakeholder_uniqueness import (
+    ValidateOrganizationStakeholderUniquenessRequestDto,
+)
 
 
 class CreateOrganizationStakeholder(AsyncBaseCommand):
@@ -38,6 +46,19 @@ class CreateOrganizationStakeholder(AsyncBaseCommand):
         organization_persona = await self.organization_persona_repo.find_persona_by_id_and_tenant(self.request_dto.organization_persona_id, self.tenant_entity_id)
         if not organization_persona:
             raise AppNotFoundError(f"Organization persona with id {self.request_dto.organization_persona_id} not found")
+
+        organization_stakeholder_validation = await ValidateOrganizationStakeholderUniqueness(
+            request_dto=ValidateOrganizationStakeholderUniquenessRequestDto(
+                organization_persona_id=self.request_dto.organization_persona_id,
+                stakeholder_type=self.request_dto.stakeholder_type,
+                organization_user_id=self.request_dto.organization_user_id,
+                service_type=self.request_dto.service_type,
+            ),
+            db_session=self.db_session,
+            tenant_entity_id=self.tenant_entity_id,
+        ).execute()
+        if not organization_stakeholder_validation.is_valid:
+            raise AppValidationError(organization_stakeholder_validation.message)
 
         stakeholder_data = self.request_dto.to_dict()
 

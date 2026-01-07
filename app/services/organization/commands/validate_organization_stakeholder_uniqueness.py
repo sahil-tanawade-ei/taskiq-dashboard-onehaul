@@ -71,21 +71,32 @@ class ValidateOrganizationStakeholderUniqueness(AsyncBaseCommand):
                 existing_stakeholder=None,
             )
 
-        organization_user_data = OrganizationUserReadSummary.model_validate(existing_stakeholder.organization_user)
-        stakeholder_data = UserReadSummary.model_validate(existing_stakeholder.stakeholder)
+        # Build stakeholder data for response
+        stakeholder_user_data = UserReadSummary.model_validate(existing_stakeholder.stakeholder)
+        
+        # Handle organization_user - it can be None
+        organization_user_data = None
+        organization_user_name = None
+        if existing_stakeholder.organization_user:
+            organization_user_data = OrganizationUserReadSummary.model_validate(existing_stakeholder.organization_user)
+            organization_user_name = organization_user_data.user.name if organization_user_data.user else None
+
         stakeholder_data = {
             "id": existing_stakeholder.id,
             "stakeholder_id": existing_stakeholder.stakeholder_id,
-            "stakeholder": stakeholder_data,
+            "stakeholder": stakeholder_user_data,
             "organization_user": organization_user_data,
             "service_type": existing_stakeholder.service_type,
             "stakeholder_type": existing_stakeholder.stakeholder_type,
             "created_at": existing_stakeholder.created_at,
-            "state": existing_stakeholder.state
+            "state": existing_stakeholder.state,
+            "stakeholder_rm_ids": existing_stakeholder.stakeholder_rm_ids,
+            "functional_mapping_id": existing_stakeholder.functional_mapping_id,
+            "functional_mapping": None,
         }
+
         existing_stakeholder_data = OrganizationStakeholderReadSummary.model_validate(stakeholder_data)
         if existing_stakeholder is not None:
-            organization_user_name = organization_user_data.user.name if organization_user_data.user else None
             stakeholder_type = existing_stakeholder_data.stakeholder_type.capitalize().replace("_", " ")
             service_type = existing_stakeholder_data.service_type.capitalize().replace("_", " ")
             return ValidateOrganizationStakeholderUniquenessResponseDto(
