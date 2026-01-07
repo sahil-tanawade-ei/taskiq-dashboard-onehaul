@@ -83,11 +83,13 @@ class ExchangeRatesHelper:
             for charge in service.charges:
                 from_currency = charge.buy_price_currency
                 to_currency = base_currency
-                market_rate = await self.get_price(exchange_rates, from_currency, to_currency,
-                                                   TenantOnefxExchangeRateSourceTypes.MARKETPLACE.value
-                                                   )
+                charge.exchange_rate_delta_amount = 0.0
 
-                if delta > 0.0:
+                if delta > 0.0 and from_currency != to_currency:
+                    market_rate = await self.get_price(exchange_rates, from_currency, to_currency,
+                                                       TenantOnefxExchangeRateSourceTypes.MARKETPLACE.value
+                                                       )
+
                     rate = market_rate * (1 + delta)
                     diff = rate - market_rate
                     charge.exchange_rate_delta_amount = (charge.unit_price * diff)
