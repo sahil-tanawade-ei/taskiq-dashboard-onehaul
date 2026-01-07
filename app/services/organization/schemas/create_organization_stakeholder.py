@@ -11,6 +11,7 @@ class BaseOrganizationStakeholderCreate(BaseSchema):
     functional_mapping_id: int
     service_type: str
     state: str = OrganizationStakeholderState.ACTIVE.value
+    is_default: bool = True
 
 
 class CreateOrganizationStakeholderRequestDto(BaseOrganizationStakeholderCreate):

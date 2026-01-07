@@ -284,5 +284,18 @@
                 "allowed": true
             }
         }
+    },
+    "validate_organization_stakeholder_uniqueness": {
+        "method": "POST",
+        "description": "Validate Organization Stakeholder Uniqueness",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
     }
 }

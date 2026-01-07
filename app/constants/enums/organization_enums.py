@@ -101,6 +101,12 @@ class OrganizationStakeholderType(Enum):
     SALES_SUPPORT = 'sales_support'
 
 
+class OrganizationStakeholderTypeGroup(Enum):
+    SALES_STAKEHOLDERS = [OrganizationStakeholderType.SALES_AGENT.value, OrganizationStakeholderType.SALES_SUPPORT.value]
+    OPERATIONS_STAKEHOLDERS = [OrganizationStakeholderType.OPERATIONS_DOCS.value, OrganizationStakeholderType.OPERATIONS_BOOKINGS.value]
+    CREDIT_CONTROLLER_STAKEHOLDERS = [OrganizationStakeholderType.CREDIT_CONTROLLER.value]
+
+
 class OrganizationDocumentSourceType(Enum):
     ORGANIZATION_PERSONA = 'organization_persona'
     ORGANIZATION_ADDRESS = 'organization_address'
