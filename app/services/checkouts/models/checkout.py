@@ -131,12 +131,10 @@ class Checkout(PrimaryDbBaseModel):
         return value
 
     def is_expired(self) -> bool:
-        return False
-        if self.expire_at is None:
-            return False
+        if self.state == CheckoutState.EXPIRED.value:
+            return True
 
-        # # Get the current UTC date
-        # # .date() converts the datetime object to a date object for a valid comparison
-        # current_date = datetime.now(datetime.timezone.utc).date()
-        #
-        # return self.expire_at < current_date
+        if self.expire_at:
+            now = datetime.datetime.now(datetime.timezone.utc)
+            return now >= self.expire_at
+        return False

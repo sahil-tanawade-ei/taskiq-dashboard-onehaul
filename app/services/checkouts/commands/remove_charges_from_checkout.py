@@ -24,9 +24,9 @@ class RemoveChargesFromCheckout(AsyncBaseCommand):
         if not checkout:
             raise AppValidationError(details={"reference_id": "Checkout with the given reference ID does not exist."})
 
-        if checkout.is_expired():
+        if checkout.is_expired() or checkout.is_shared:
             raise AppValidationError(
-                details={"reference_id": "Charges cannot be removed from an expired checkout."}
+                details={"reference_id": "Cannot remove charges from expired or shared checkouts."}
             )
 
         for charge_id in self.request_dto.service_charge_ids:
