@@ -66,13 +66,15 @@ class FiltersConfigs(AsyncBaseCommand):
 
         applicable_data = self._fetch_applicable_data(rate_cards)
 
-        return FiltersConfigResponse(
-            week_ranges=self._fetch_week_ranges(applicable_data),
-            movement_types=self._fetch_movement_types(),
-            operators=await self._fetch_operators(applicable_data["operator_ids"]),
-            date_range=applicable_data["date_range"],
-            price_range=applicable_data["price_range"],
-            included_services=applicable_data["included_services"],
+        return FiltersConfigResponse.model_validate(
+            {
+                "week_ranges": self._fetch_week_ranges(applicable_data),
+                "movement_types": self._fetch_movement_types(),
+                "operators": await self._fetch_operators(applicable_data["operator_ids"]),
+                "date_range": applicable_data["date_range"],
+                "price_range": applicable_data["price_range"],
+                "included_services": applicable_data["included_services"]
+            }
         )
 
     @staticmethod

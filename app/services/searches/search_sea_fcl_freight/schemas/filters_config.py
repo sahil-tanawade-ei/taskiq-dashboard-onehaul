@@ -1,5 +1,7 @@
+import re
 from datetime import datetime
 
+from pydantic import computed_field
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
@@ -36,4 +38,4 @@ class FiltersConfigResponse(BaseSchema):
     operators: list[TenantOperatorRead] | None = []
     date_range: ValidityDateRange | None = None
     price_range: PriceRange | None = None
-    included_services: list[ServiceType] | None = None
+    included_services: list[str] | None = None
