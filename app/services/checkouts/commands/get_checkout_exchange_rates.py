@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy.orm import selectinload
 
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
@@ -17,7 +18,7 @@ class GetCheckoutExchangeRates(AsyncBaseCommand):
         self.checkout_repo = CheckoutRepository(db_session=self.db_session)
 
     async def execute(self) -> GetCheckoutExchangeRatesResponse:
-        checkout_query = select(Checkout).options(Checkout.charges).where(
+        checkout_query = select(Checkout).options(selectinload(Checkout.charges)).where(
             Checkout.reference_id == self.request_dto.reference_id
         )
 
@@ -49,5 +50,5 @@ class GetCheckoutExchangeRates(AsyncBaseCommand):
                 db_session=self.db_session, request_dto=exchange_rate_dto
             ).run()
 
-            responses.append(exchange_rate)
+            responses.append(exchange_rate.to_dict())
         return GetCheckoutExchangeRatesResponse(exchange_rates=responses)
