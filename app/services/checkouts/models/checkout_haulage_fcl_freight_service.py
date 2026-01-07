@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, Integer, String, and_
+from sqlalchemy import ForeignKey, Integer, String, and_, Boolean
 from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship, validates
 from utility_app.constants.enums.global_enums import ServiceType
 
@@ -30,6 +30,7 @@ class CheckoutHaulageFclFreightService(PrimaryDbBaseModel):
     primary_service_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     primary_service_type: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
     applicability: Mapped[str | None] = mapped_column(String, nullable=True, index=False)
+    included_in_primary_service: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     state: Mapped[str] = mapped_column(nullable=False, index=True)
 
     # ============================= Representation ============================= #
