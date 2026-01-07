@@ -136,5 +136,9 @@ class Checkout(PrimaryDbBaseModel):
 
         if self.expire_at:
             now = datetime.datetime.now(datetime.timezone.utc)
+
+            if isinstance(self.expire_at, datetime.date) and not isinstance(self.expire_at, datetime.datetime):
+                return now.date() >= self.expire_at
+
             return now >= self.expire_at
         return False
