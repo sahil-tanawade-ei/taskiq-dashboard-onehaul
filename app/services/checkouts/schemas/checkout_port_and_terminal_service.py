@@ -20,6 +20,7 @@ class BaseCheckoutPortAndTerminalService(BaseSchema):
     primary_service_type: ServiceType | None = None
     primary_service_id: int | None = None
     applicability: SeaFclFreightRateServiceApplicableAt | None = None
+    included_in_primary_service: bool = False
 
 
 class CheckoutPortAndTerminalServiceCreate(BaseCheckoutPortAndTerminalService):
@@ -32,6 +33,5 @@ class CheckoutPortAndTerminalServiceRead(BaseCheckoutPortAndTerminalService):
 
 
 class CheckoutPortAndTerminalServiceWithChargesRead(CheckoutPortAndTerminalServiceRead):
-    included_in_primary_service: bool = False
     applicability: SeaFclFreightRateServiceApplicableAt | None = None
     charges: list[CheckoutServiceChargeReadWithChargeDetail] = []

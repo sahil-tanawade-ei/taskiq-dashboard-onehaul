@@ -27,6 +27,7 @@ class BaseCheckoutHaulageFclFreightService(BaseSchema):
     trip_type: str | None = None
     transportation_mode: SeaFclFreightRateTransportationMode | None = None
     transportation_leg: int | None = None
+    included_in_primary_service: bool = False
 
 
 class CheckoutHaulageFclFreightServiceCreate(BaseCheckoutHaulageFclFreightService):
@@ -40,6 +41,5 @@ class CheckoutHaulageFclFreightServiceRead(BaseCheckoutHaulageFclFreightService)
 
 
 class CheckoutHaulageFclFreightServiceWithChargesRead(CheckoutHaulageFclFreightServiceRead):
-    included_in_primary_service: bool = False
     applicability: SeaFclFreightRateServiceApplicableAt | None = None
     charges: list[CheckoutServiceChargeReadWithChargeDetail] = []

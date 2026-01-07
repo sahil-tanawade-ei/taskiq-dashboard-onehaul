@@ -20,6 +20,7 @@ class BaseCheckoutDocumentAndAdminService(BaseSchema):
     primary_service_type: ServiceType | None = None
     primary_service_id: int | None = None
     applicability: SeaFclFreightRateServiceApplicableAt | None = None
+    included_in_primary_service: bool = False
 
 
 class CheckoutDocumentAndAdminServiceCreate(BaseCheckoutDocumentAndAdminService):
