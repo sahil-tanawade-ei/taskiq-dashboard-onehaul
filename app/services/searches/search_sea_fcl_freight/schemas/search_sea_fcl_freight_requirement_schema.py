@@ -7,6 +7,8 @@ from utility_app.constants.enums.global_enums import ServiceTerm
 
 from app.constants.enums.searches_enums import SearchSeaFclFreightRequirementState
 from app.extensions.base_schema import BaseSchema
+from app.services.locations.models.tenant_location import TenantLocation
+from app.services.locations.schemas.tenant_location import TenantLocationReadSummary
 
 
 class RequirementContainerObject(BaseSchema):
@@ -68,6 +70,7 @@ class SearchSeaFclFreightRequirementRead(SearchSeaFclFreightRequirementBase):
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
+
 class SearchSeaFclFreightRequirementReadSummary(BaseSchema):
     id: int
     search_id: int
@@ -76,3 +79,10 @@ class SearchSeaFclFreightRequirementReadSummary(BaseSchema):
     cargo_weight: float
     validity_start: datetime | None = None
     containers_attributes: list[RequirementContainerObject]
+
+
+class ListSearchSeaFclFreightRequirementRead(BaseSchema):
+    id: int
+    search_id: int
+    origin_location: TenantLocationReadSummary | None = None
+    destination_location: TenantLocationReadSummary | None = None

@@ -1,13 +1,19 @@
+from datetime import datetime
+
 from sqlalchemy import update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.margin_enums import ServiceType
+from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightCardsState
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_rate_cards import (
     SearchSeaFclFreightRateCard,
 )
+from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_service import \
+    SearchSeaFclFreightService
 from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight_rate_card_schema import (
     SearchSeaFclFreightRateCardCreate,
     SearchSeaFclFreightRateCardRead,
@@ -77,3 +83,63 @@ class SearchSeaFclFreightRateCardRepository(BaseRepository):
         except Exception as e:
             raise AppDatabaseError(f"Unexpected error during rate card deactivation: {e!s}") from e
 
+    @staticmethod
+    def apply_movement_type_filter(
+            query,
+            movement_types: SeaFclFreightRateMovementType | list[SeaFclFreightRateMovementType]
+    ):
+        if not isinstance(movement_types, list):
+            movement_types = [movement_types]
+
+        query = query.where(
+            SearchSeaFclFreightRateCard.sea_fcl_freight_services.any(
+                SearchSeaFclFreightService.movement_type.in_(movement_types)
+            )
+        )
+
+        return query
+
+    @staticmethod
+    def apply_validity_end_date_filter(query, validity_end_date: datetime):
+        if isinstance(validity_end_date, str):
+            validity_end_date = datetime.fromisoformat(validity_end_date.replace('Z', '+00:00'))
+
+        query = query.where(
+            SearchSeaFclFreightRateCard.validity_end_date <= validity_end_date
+        )
+        return query
+
+    @staticmethod
+    def apply_validity_start_date_filter(query, validity_start_date: datetime | str):
+        if isinstance(validity_start_date, str):
+            validity_start_date = datetime.fromisoformat(validity_start_date.replace('Z', '+00:00'))
+
+        query = query.where(
+            SearchSeaFclFreightRateCard.validity_start_date >= validity_start_date
+        )
+        return query
+
+    @staticmethod
+    def apply_min_fcl_per_container_price_filter(query, min_fcl_per_container_price: float):
+        query = query.join(SearchSeaFclFreightRateCard.sea_fcl_freight_services).where(
+            SearchSeaFclFreightService.total_amount >= min_fcl_per_container_price
+        )
+        return query
+
+    @staticmethod
+    def apply_max_fcl_per_container_price_filter(query, max_fcl_per_container_price: float):
+        query = query.join(SearchSeaFclFreightRateCard.sea_fcl_freight_services).where(
+            SearchSeaFclFreightService.total_amount <= max_fcl_per_container_price
+        )
+
+    @staticmethod
+    def apply_included_services_filter(query, included_services: list[ServiceType] | ServiceType):
+        if not isinstance(included_services, list):
+            included_services = [included_services]
+
+        clean_values = [v.value if hasattr(v, 'value') else v for v in included_services]
+
+        query = query.join(SearchSeaFclFreightRateCard.sea_fcl_freight_services).where(
+            SearchSeaFclFreightService.included_services.op("&&")(clean_values)
+        )
+        return query

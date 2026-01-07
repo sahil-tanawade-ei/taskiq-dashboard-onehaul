@@ -20,10 +20,11 @@ from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight
 
 class DirectFilterFields(BaseSchema):
     search_id: int
+    requirement_id: int | None = None
 
 
 class IndirectFilterFields(BaseSchema):
-    movement_type: list[SeaFclFreightRateMovementType] | None = None
+    movement_type: list[SeaFclFreightRateMovementType] | SeaFclFreightRateMovementType | None = None
     validity_start_date: datetime | None = None
     validity_end_date: datetime | None = None
     min_fcl_per_container_price: float | None = None
