@@ -28,7 +28,8 @@ class UpdateOrganizationPersonaState(AsyncBaseCommand):
 
         organization_persona = await self.organization_persona_repo.update_state(
             persona,
-            self.request_dto.state
+            self.request_dto.state,
+            self.request_dto.blocked_reason
         )
 
         return UpdateOrganizationPersonaStateResponseDto.model_validate({

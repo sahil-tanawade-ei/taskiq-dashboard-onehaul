@@ -75,9 +75,11 @@ class OrganizationPersonaRepository(BaseRepository):
             raise AppDatabaseError(message=f"Organization persona with id {organization_persona_id} not found", details={})
         return OrganizationPersonaRead.model_validate(organization_persona)
 
-    async def update_state(self, persona: OrganizationPersona, state: OrganizationPersonaState) -> OrganizationPersonaRead:
+    async def update_state(self, persona: OrganizationPersona, state: OrganizationPersonaState, blocked_reason: str | None = None) -> OrganizationPersonaRead:
         try:
             persona.state = state
+            if blocked_reason and state == OrganizationPersonaState.BLOCKED.value:
+                persona.blocked_reason = blocked_reason
             await self.db_session.flush()
             return OrganizationPersonaRead.model_validate(persona)
         except SQLAlchemyError as e:

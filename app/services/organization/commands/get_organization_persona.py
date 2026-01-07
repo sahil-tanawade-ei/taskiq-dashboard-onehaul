@@ -41,6 +41,7 @@ class GetOrganizationPersona(AsyncBaseCommand):
             "id": op.id,
             "organization_id": op.organization_id,
             "persona_type": op.persona_type,
+            "blocked_reason": op.blocked_reason,
             "business_name": op.business_name,
             "business_type": op.business_type,
             "state": op.state,

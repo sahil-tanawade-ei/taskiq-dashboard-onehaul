@@ -8,6 +8,7 @@ from app.services.tenant.schemas.tenant_entity import TenantEntityReadSummary
 class GetOrganizationPersonaResponseDto(BaseSchema):
     id: int
     organization_id: int
+    blocked_reason: str | None = None
     persona_type: str
     display_id: str
     tenant_entity: TenantEntityReadSummary | None = None
