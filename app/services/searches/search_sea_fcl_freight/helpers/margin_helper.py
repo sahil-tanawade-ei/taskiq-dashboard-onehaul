@@ -30,7 +30,6 @@ class MarginHelper:
         self.margin_attr_key = f"{margin_type.value}_margin"
         self.margin_attr_currency_key = f"{margin_type.value}_margin_currency"
 
-
         margin_dto = GetApplicableMarginsRequest(
             service_type=self.service_type,
             rate_type=RateType.GENERAL,
@@ -60,7 +59,7 @@ class MarginHelper:
             rate_primary_service_id = services_data.rate_primary_service_id
 
             for charge in services_data.charges or []:
-                all_services_total_amount += ( charge.base_price * charge.quantity)
+                all_services_total_amount += (charge.base_price * charge.quantity)
 
                 all_services_line_items_count += 1
 
@@ -94,7 +93,7 @@ class MarginHelper:
         self.distribute_margin_amount(margin_amount, service_charges_mappings, margin_config,
                                       slab,
                                       amount_calculation_data)
-        return { "margin_config": response.to_dict(), "rate_primary_service_id": rate_primary_service_id }
+        return {"margin_config": response.to_dict(), "rate_primary_service_id": rate_primary_service_id}
 
     async def get_margin_amount(self, amount_calculation_data, margin_config, slab,
                                 exchange_rates):
@@ -167,7 +166,9 @@ class MarginHelper:
         for service in services:
             for charge in service.charges or []:
                 if margin_config['distribution'] == DistributionMethod.WEIGHTED.value:
-                    unit_margin_amount = (charge.base_price*charge.quantity / total_amount) * margin_amount
+                    unit_margin_amount = (charge.base_price * charge.quantity / total_amount) * margin_amount
+                unit_margin_amount = unit_margin_amount / charge.quantity
+
                 setattr(charge, self.margin_attr_key, unit_margin_amount)
                 setattr(charge, self.margin_attr_currency_key, slab.get('margin_currency'))
 
