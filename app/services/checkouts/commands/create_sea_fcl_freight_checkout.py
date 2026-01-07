@@ -147,7 +147,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                     "primary_service": ServiceType.SEA_FCL_FREIGHT.value,
                     "transit_time_days": rate_card.transit_time or 0,
                     "expire_at": datetime.now(timezone.utc)
-                                 + timedelta(days=CheckoutExpireAt.expire_at_in_hours.value),
+                                 + timedelta(hours=CheckoutExpireAt.expire_at_in_hours.value),
                 }
             )
         )
