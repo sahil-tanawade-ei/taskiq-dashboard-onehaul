@@ -57,13 +57,20 @@ class SearchSeaFclFreightService(PrimaryDbBaseModel):
     container_type: Mapped[str] = mapped_column(String, nullable=False)
     containers_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
 
-
     container_id: Mapped[int] = mapped_column(ForeignKey("tenant_containers.id"), nullable=False, index=False)
 
     rate_source_id: Mapped[int | None] = mapped_column(Integer, nullable=False, index=False)
     rate_source_type: Mapped[str | None] = mapped_column(String, nullable=False, index=False)
 
     state: Mapped[str] = mapped_column(String, nullable=False, index=False)
+
+    base_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())
+    general_margin_attributes: Mapped[dict | None] = mapped_column(JSONB, nullable=False, default=dict())
+
+    included_services: Mapped[list[str]] = mapped_column(ARRAY(String),
+                                                         nullable=False,
+                                                         server_default="{}"
+                                                         )
 
     # Relationships
     container: Mapped["TenantContainer"] = relationship(foreign_keys=[container_id])

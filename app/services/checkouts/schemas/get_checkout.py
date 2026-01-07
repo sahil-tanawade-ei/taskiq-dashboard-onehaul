@@ -31,6 +31,7 @@ class GetCheckoutResponse(CheckoutReadWithOrganization):
     organization_user: dict[str, Any]
     service_details: Any | None = None
     source_details: ResponseSourceDetails = Field(default_factory=dict)
+    is_expired: bool = False
 
     @model_validator(mode="after")
     def validate_service_details(self):

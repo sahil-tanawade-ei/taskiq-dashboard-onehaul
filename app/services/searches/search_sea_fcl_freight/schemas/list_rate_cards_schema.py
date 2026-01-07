@@ -20,10 +20,17 @@ from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight
 
 class DirectFilterFields(BaseSchema):
     search_id: int
+    requirement_id: int | None = None
 
 
 class IndirectFilterFields(BaseSchema):
-    pass
+    movement_type: list[SeaFclFreightRateMovementType] | SeaFclFreightRateMovementType | None = None
+    validity_start_date: datetime | None = None
+    validity_end_date: datetime | None = None
+    min_fcl_per_container_price: float | None = None
+    max_fcl_per_container_price: float | None = None
+    included_services: list[str] | None = None
+    operator_id: list[int] | int | None = None
 
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):
@@ -45,6 +52,7 @@ class ApplicableFilters(BaseSchema):
     movement_types: list[SeaFclFreightRateMovementType] = []
     operator_ids: list[int] = []
 
+
 class ListRateCardsResponseObject(SearchSeaFclFreightRateCardRead):
     route_data: list[SearchSeaFclFreightRoutesSummary] = []
     services_data: list[SearchSeaFclFreightServiceSummary] = []
@@ -62,9 +70,8 @@ class ListRateCardsResponseObject(SearchSeaFclFreightRateCardRead):
             avg_shipment_amount += unit_per_shipment_amount
         return avg_shipment_amount
 
+
 class ListRateCardsResponse(BaseListResponseDto):
     data: list = [ListRateCardsResponseObject]
     base_currency: TenantCurrencyRead | None = None
     primary_service_currency: TenantCurrencyRead | None = None
-    applicable_filters: ApplicableFilters | None = None
-

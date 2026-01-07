@@ -29,6 +29,7 @@ class BookCheckout(AsyncBaseCommand):
             raise AppValidationError(details={'reference_id': "The checkout has expired and cannot be booked."})
 
         await self._book_checkout_and_send_mail(checkout=checkout)
+        await self.checkout_repo.mark_checkout_expired(instance=checkout)
 
         return BookCheckoutResponse(
             reference_id=str(checkout.reference_id),

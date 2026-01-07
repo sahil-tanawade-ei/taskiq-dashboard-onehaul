@@ -45,8 +45,7 @@ from app.services.searches.search_sea_fcl_freight.schemas.search_sea_fcl_freight
 
 class ListRateCards(AsyncBaseCommand):
     def __init__(self, request_dto: ListRateCardsRequest, db_session: AsyncSession):
-        super().__init__(db_session=db_session)
-        self.request_dto = request_dto
+        super().__init__(db_session=db_session, request_dto=request_dto, with_transaction=False)
         self.repo = SearchSeaFclFreightRateCardRepository(self.db_session)
 
     async def execute(self) -> ListRateCardsResponse:
@@ -89,10 +88,6 @@ class ListRateCards(AsyncBaseCommand):
 
         base_currency = await  self.fetch_base_currency(response)
 
-        applicable_filters = await self.fetch_applicable_filters(response)
-        # If/when applicable filters are implemented, set them on the response object
-        # response.applicable_filters = applicable_filters
-
         return ListRateCardsResponse(data=response,
                                      total_count=total_count,
                                      page=page,
@@ -100,7 +95,7 @@ class ListRateCards(AsyncBaseCommand):
                                      total_pages=total_pages,
                                      base_currency=base_currency,
                                      primary_service_currency=base_currency,
-                                     applicable_filters=applicable_filters)
+                                     )
 
     async def _build_response(self, rate_cards):
         location_id_mappings = await self.fetch_tenant_locations(rate_cards)
@@ -173,12 +168,3 @@ class ListRateCards(AsyncBaseCommand):
 
         response = await ListTenantCurrencies(request_dto=dto, db_session=self.db_session).run()
         return response.data[0]
-
-    async def fetch_applicable_filters(self, rate_cards: list[ListRateCardsResponseObject]):
-        dto = FiltersConfigRequest(rate_cards=rate_cards)
-        response = await FiltersConfigs(
-            request_dto=dto,
-            db_session=self.db_session
-        ).run()
-
-        return ApplicableFilters.model_validate(response)

@@ -56,14 +56,14 @@ class AddChargesToCheckout(AsyncBaseCommand):
                 details={"reference_id": "Checkout with the given reference ID does not exist."}
             )
 
-        if checkout.is_expired():
+        if checkout.is_expired() or checkout.is_shared:
             raise AppValidationError(
-                details={"reference_id": "Charges cannot be added to an expired checkout."}
+                details={"checkout": "Cannot modify an expired or shared checkout."}
             )
 
         await self._validate_duplicate_charges(checkout.id)
 
-        for charge in self.request_dto.charges:
+        for charge in self._get_request_charges():
             quantity = await self._get_charge_quantity(checkout, charge)
 
             create_dto = CreateCheckoutServiceChargeRequest(
@@ -88,7 +88,7 @@ class AddChargesToCheckout(AsyncBaseCommand):
         )
 
     async def _validate_duplicate_charges(self, checkout_id: str):
-        for charge in self.request_dto.charges:
+        for charge in self._get_request_charges():
             existing = await self.checkout_service_repo.find_multiples(
                 filters={
                     "checkout_id": checkout_id,
@@ -130,3 +130,11 @@ class AddChargesToCheckout(AsyncBaseCommand):
             )
 
         return result
+
+    def _get_request_charges(self):
+        units = [charge.unit for charge in self.request_dto.charges]
+
+        if not any(unit in CommonChargeCodes._value2member_map_ for unit in units):
+            return self.request_dto.charges
+        else:
+            return [self.request_dto.charges[0]]

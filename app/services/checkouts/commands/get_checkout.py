@@ -61,6 +61,7 @@ class GetCheckout(AsyncBaseCommand):
                 "organization_user": OrganizationUserWithUserRead.model_validate(
                     checkout.organization_user).to_dict(),
                 "source_details": await self._get_source_details(checkout),
+                "is_expired": checkout.is_expired(),
             }
         )
 

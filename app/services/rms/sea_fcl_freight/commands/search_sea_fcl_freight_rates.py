@@ -71,9 +71,6 @@ class SearchSeaFclFreightRates(AsyncBaseCommand):
                 SeaFclFreightRate.current_rate_version.has(
                     SeaFclFreightRateVersion.validity_end_date > max_date
                 ),
-                SeaFclFreightRate.rate_detail.has(
-                    procuring_entity_id=self.filters.tenant_entity_id
-                )
             )
         )
 

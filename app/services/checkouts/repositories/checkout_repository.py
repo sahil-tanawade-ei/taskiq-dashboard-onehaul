@@ -1,6 +1,7 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.enums.checkout_enums import CheckoutState, CheckoutType
 from app.core.error_handler import AppDatabaseError
 from app.extensions.base_repository import BaseRepository
 from app.services.checkouts.models.checkout import Checkout
@@ -31,6 +32,16 @@ class CheckoutRepository(BaseRepository):
     async def mark_checkout_shared(self, instance) -> CheckoutRead:
         try:
             instance.is_shared = True
+            checkout = await self.add_and_flush(instance)
+            return CheckoutRead.model_validate(checkout)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(details={"error": str(e)}) from e
+
+    async def mark_checkout_expired(self, instance: Checkout) -> CheckoutRead:
+        if instance.checkout_type == CheckoutType.MULTI.value:
+            return CheckoutRead.model_validate(instance)
+        try:
+            instance.state = CheckoutState.EXPIRED.value
             checkout = await self.add_and_flush(instance)
             return CheckoutRead.model_validate(checkout)
         except SQLAlchemyError as e:

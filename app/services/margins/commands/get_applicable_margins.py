@@ -72,7 +72,8 @@ class GetApplicableMargins(AsyncBaseCommand):
         tenant_entity_id: int | None,
         margin_type: str, 
         margin_applicability: str,
-        is_default: bool | None = None
+        is_default: bool | None = None,
+        all_entities_selected: bool | None = None
     ) -> Margin | None:
         query = (
             base_query
@@ -85,6 +86,9 @@ class GetApplicableMargins(AsyncBaseCommand):
 
         if tenant_entity_id is not None:
             query = query.where(Margin.rate_owning_tenant_entity_ids.any(tenant_entity_id))
+
+        if all_entities_selected is not None: 
+            query = query.where(Margin.all_entities_selected == all_entities_selected)
 
         result = await self.db_session.execute(query)
         return result.scalar_one_or_none()
@@ -102,24 +106,36 @@ class GetApplicableMargins(AsyncBaseCommand):
         if override_margin:
             return override_margin
 
-        # 2. Check for fallback with entity_id which is not default
+        # 2. Check for All Entities Selected in override margin
+        all_entities_override_margin = await self._get_margin_by_applicability(
+            base_query,
+            None,
+            margin_type,
+            MarginApplicability.OVERRIDE.value,
+            is_default=False,
+            all_entities_selected=True
+        )
+        if all_entities_override_margin:
+            return all_entities_override_margin
+
+        # 3. Check for fallback with entity_id which is not default
         fallback_margin = await self._get_margin_by_applicability(
             base_query,
             tenant_entity_id,
             margin_type,
-            MarginApplicability.FALLBACK.value,
-            is_default=False
+            MarginApplicability.FALLBACK.value
         )
         if fallback_margin:
             return fallback_margin
 
-        # 3. Check for fallback default (always exists)
+        # 4. Check for fallback default (always exists)
         fallback_default_margin = await self._get_margin_by_applicability(
             base_query,
             None,
             margin_type,
             MarginApplicability.FALLBACK.value,
-            is_default=True
+            is_default=True,
+            all_entities_selected=True
         )
 
         return fallback_default_margin
@@ -220,6 +236,8 @@ class GetApplicableMargins(AsyncBaseCommand):
                     "margin_min_value": slab_obj.margin_min_value,
                     "margin_max_value": slab_obj.margin_max_value,
                     "slab_level": slab_obj.slab_level,
+                    "margin_currency": slab_obj.margin_currency,
+                    "slab_currency": slab_obj.slab_currency,
                 }
                 slab_read = MarginSlabRead.model_validate(slab_dict)
                 slabs.append(slab_read)

@@ -22,10 +22,15 @@ class UpdateCheckoutMargin(AsyncBaseCommand):
         self.checkout_repo = CheckoutRepository(db_session=db_session)
 
     async def execute(self) -> UpdateCheckoutMarginResponse:
-        checkout = await self.checkout_repo.find_by('reference_id',self.request_dto.reference_id)
+        checkout = await self.checkout_repo.find_by('reference_id', self.request_dto.reference_id)
 
         if not checkout:
             raise AppValidationError(details={"reference_id": "Checkout not found."})
+
+        if checkout.is_expired() or checkout.is_shared:
+            raise AppValidationError(
+                details={"reference_id": "Cannot update margin for expired or shared checkouts."}
+            )
 
         if checkout.primary_service == ServiceType.SEA_FCL_FREIGHT.value:
             if self.request_dto.sea_fcl_freight_margin is None:
