@@ -8,6 +8,7 @@ class UpdateOrganizationUserRequest(BaseSchema):
     organization_user_id: int
     organization_persona_id: int
     name: str
+    email: EmailStr | None = None
     alternate_email: EmailStr | None = None
     primary_mobile_number: str | None = None
     primary_mobile_country_code: str | None = None
