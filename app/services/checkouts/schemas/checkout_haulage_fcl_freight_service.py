@@ -40,5 +40,6 @@ class CheckoutHaulageFclFreightServiceRead(BaseCheckoutHaulageFclFreightService)
 
 
 class CheckoutHaulageFclFreightServiceWithChargesRead(CheckoutHaulageFclFreightServiceRead):
+    included_in_primary_service: bool = False
     applicability: SeaFclFreightRateServiceApplicableAt | None = None
     charges: list[CheckoutServiceChargeReadWithChargeDetail] = []

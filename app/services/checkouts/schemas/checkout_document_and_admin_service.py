@@ -32,5 +32,6 @@ class CheckoutDocumentAndAdminServiceRead(BaseCheckoutDocumentAndAdminService):
 
 
 class CheckoutDocumentAndAdminServiceWithChargesRead(CheckoutDocumentAndAdminServiceRead):
+    included_in_primary_service: bool = False
     applicability: SeaFclFreightRateServiceApplicableAt | None = None
     charges: list[CheckoutServiceChargeReadWithChargeDetail] = []
