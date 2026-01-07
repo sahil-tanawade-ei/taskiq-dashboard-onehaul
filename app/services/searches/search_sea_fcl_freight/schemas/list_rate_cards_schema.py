@@ -29,7 +29,7 @@ class IndirectFilterFields(BaseSchema):
     validity_end_date: datetime | None = None
     min_fcl_per_container_price: float | None = None
     max_fcl_per_container_price: float | None = None
-    included_services: list[ServiceType] | None = None
+    included_services: list[str] | None = None
 
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):

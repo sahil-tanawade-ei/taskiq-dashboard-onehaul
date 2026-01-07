@@ -133,13 +133,11 @@ class SearchSeaFclFreightRateCardRepository(BaseRepository):
         )
 
     @staticmethod
-    def apply_included_services_filter(query, included_services: list[ServiceType] | ServiceType):
+    def apply_included_services_filter(query, included_services: list[str] | str):
         if not isinstance(included_services, list):
             included_services = [included_services]
 
-        clean_values = [v.value if hasattr(v, 'value') else v for v in included_services]
-
         query = query.join(SearchSeaFclFreightRateCard.sea_fcl_freight_services).where(
-            SearchSeaFclFreightService.included_services.op("&&")(clean_values)
+            SearchSeaFclFreightService.included_services.op("&&")(included_services)
         )
         return query
