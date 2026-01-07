@@ -1,5 +1,6 @@
 from pydantic import Field, computed_field, field_validator, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
+from utility_app.constants.enums.charge_code_enums import CommonChargeCodes
 from utility_app.constants.enums.global_enums import ServiceType
 
 from app.constants.enums.checkout_enums import CheckoutServiceChargeState
@@ -63,6 +64,10 @@ class CheckoutServiceChargeReadWithChargeDetail(CheckoutServiceChargeRead):
     total_price: float = 0.0
     total_price_in_checkout_currency: float = 0.0
     per_unit_price_in_checkout_currency: float = 0.0
+
+    @computed_field
+    def is_common_charge(self) -> bool:
+        return self.unit in CommonChargeCodes._value2member_map_
 
     @computed_field
     def charge_name(self) -> str:
