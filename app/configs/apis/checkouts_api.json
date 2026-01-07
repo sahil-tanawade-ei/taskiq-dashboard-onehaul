@@ -88,5 +88,15 @@
         "allowed": true
       }
     }
+  },
+  "get_checkout_exchange_rates": {
+    "method": "GET",
+    "description": "Retrieve exchange rates for a Checkout",
+    "access_type": "private",
+    "platform_modes": {
+      "logistics": {
+        "allowed": true
+      }
+    }
   }
 }
