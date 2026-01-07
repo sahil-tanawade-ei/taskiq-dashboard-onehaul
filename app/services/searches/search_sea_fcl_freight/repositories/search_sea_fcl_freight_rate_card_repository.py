@@ -133,6 +133,16 @@ class SearchSeaFclFreightRateCardRepository(BaseRepository):
         )
 
     @staticmethod
+    def apply_operator_id_filter(query, operator_ids: list[str] | str):
+        if not isinstance(operator_ids, list):
+            operator_ids = [operator_ids]
+
+        query = query.join(SearchSeaFclFreightRateCard.sea_fcl_freight_services).where(
+            SearchSeaFclFreightService.operator_id.in_(operator_ids)
+        )
+        return query
+
+    @staticmethod
     def apply_included_services_filter(query, included_services: list[str] | str):
         if not isinstance(included_services, list):
             included_services = [included_services]

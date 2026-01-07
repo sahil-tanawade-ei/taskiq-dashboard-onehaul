@@ -30,6 +30,7 @@ class IndirectFilterFields(BaseSchema):
     min_fcl_per_container_price: float | None = None
     max_fcl_per_container_price: float | None = None
     included_services: list[str] | None = None
+    operator_id: list[int] | int | None = None
 
 
 class AllFilterFields(DirectFilterFields, IndirectFilterFields):
