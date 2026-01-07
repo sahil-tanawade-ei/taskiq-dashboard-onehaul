@@ -18,7 +18,7 @@ class OrganizationStakeholder(PrimaryDbBaseModel):
     )
     mapped_to: Mapped[str] = mapped_column(String, nullable=False)  # user, account
     stakeholder_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
-    stakeholder_type: Mapped[str] = mapped_column(String, nullable=False, index=True)  # credit_controller | account_owner | sales_agent
+    stakeholder_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
     stakeholder_rm_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
     functional_mapping_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_user_functional_mappings.id"), nullable=True, index=True)
     service_type: Mapped[str | None] = mapped_column(String, nullable=True)  # sea_fcl_freight

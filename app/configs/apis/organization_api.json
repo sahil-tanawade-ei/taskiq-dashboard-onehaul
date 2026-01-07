@@ -181,9 +181,9 @@
             }
         }
     },
-    "discontinue_organization_persona": {
-        "method": "POST",
-        "description": "Discontinue Organization Persona",
+    "update_organization_persona_state": {
+        "method": "PUT",
+        "description": "Update Organization Persona State",
         "access_type": "private",
         "platform_modes": {
             "admin_center": {
@@ -262,6 +262,19 @@
     "update_organization_address": {
         "method": "PUT",
         "description": "Update Organization Address",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
+    },
+    "list_organization_stakeholders": {
+        "method": "POST",
+        "description": "List Organization Stakeholders",
         "access_type": "private",
         "platform_modes": {
             "admin_center": {

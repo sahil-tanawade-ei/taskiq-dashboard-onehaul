@@ -4,7 +4,10 @@ from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
 from app.constants.enums.oh_admin_enums import ResourceFunction
-from app.constants.enums.organization_enums import OrganizationStakeholderType
+from app.constants.enums.organization_enums import (
+    OrganizationPersonaState,
+    OrganizationStakeholderType,
+)
 from app.constants.enums.tenant_enums import TenantUserRoleState
 from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand

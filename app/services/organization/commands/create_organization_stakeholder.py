@@ -17,19 +17,28 @@ from app.services.tenant.commands.get_tenant_user_reporting_manager_ids import (
 from app.services.tenant.schemas.get_tenant_user_reporting_manager_ids import (
     GetTenantUserReportingManagerIdsRequest,
 )
+from app.services.organization.repositories.organization_persona_repository import (
+    OrganizationPersonaRepository,
+)
+from app.core.error_handler import AppNotFoundError
 
 
 class CreateOrganizationStakeholder(AsyncBaseCommand):
-    def __init__(self, request_dto: CreateOrganizationStakeholderRequestDto, db_session: AsyncSession):
+    def __init__(self, request_dto: CreateOrganizationStakeholderRequestDto, db_session: AsyncSession, tenant_entity_id: int):
         super().__init__(db_session=db_session)
         self.request_dto = request_dto
+        self.tenant_entity_id = tenant_entity_id
         self.stakeholder_repo = OrganizationStakeholderRepository(db_session=db_session)
-
+        self.organization_persona_repo = OrganizationPersonaRepository(db_session=db_session)
     async def execute(self) -> CreateOrganizationStakeholderResponseDto:
         create_organization_stakeholder = await self._create_organization_stakeholder()
         return CreateOrganizationStakeholderResponseDto.model_validate(create_organization_stakeholder)
 
     async def _create_organization_stakeholder(self) -> OrganizationStakeholderRead:
+        organization_persona = await self.organization_persona_repo.find_persona_by_id_and_tenant(self.request_dto.organization_persona_id, self.tenant_entity_id)
+        if not organization_persona:
+            raise AppNotFoundError(f"Organization persona with id {self.request_dto.organization_persona_id} not found")
+
         stakeholder_data = self.request_dto.to_dict()
 
         reporting_manager_ids = await self._get_reporting_manager_ids()

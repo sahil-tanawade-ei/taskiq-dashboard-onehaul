@@ -80,6 +80,7 @@ class OrganizationAction(Enum):
     CREATE_ORGANIZATION_PERSONA = 'create_organization_persona'
     CREATE_USER = 'create_user'
     CREATE_ORGANIZATION_USER = "create_organization_user"
+    REACTIVATE_ORGANIZATION_USER = "reactivate_organization_user"
 
 
 class OrganizationPersonaType(Enum):
@@ -93,9 +94,11 @@ class OrganizationStakeholderMappedTo(Enum):
 
 
 class OrganizationStakeholderType(Enum):
-    ACCOUNT_OWNER = 'account_owner'
     CREDIT_CONTROLLER = 'credit_controller'
     SALES_AGENT = 'sales_agent'
+    OPERATIONS_DOCS = 'operations_docs'
+    OPERATIONS_BOOKINGS = 'operations_bookings'
+    SALES_SUPPORT = 'sales_support'
 
 
 class OrganizationDocumentSourceType(Enum):
@@ -143,3 +146,7 @@ class OrganizationAddressState(Enum):
     ACTIVE = 'active'
     INACTIVE = 'inactive'
 
+
+class OrganizationStakeholderMappedTo(Enum):
+    USER = 'user'
+    ACCOUNT = 'account'

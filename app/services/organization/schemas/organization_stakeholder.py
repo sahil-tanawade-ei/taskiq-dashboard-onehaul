@@ -29,7 +29,7 @@ class FunctionalMappingWithRelations(BaseSchema):
 
 class BaseOrganizationStakeholder(BaseSchema):
     organization_persona_id: int
-    organization_user_id: int
+    organization_user_id: int | None = None
     mapped_to: str
     stakeholder_id: int
     stakeholder_type: str

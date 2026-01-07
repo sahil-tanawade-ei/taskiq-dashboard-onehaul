@@ -25,7 +25,6 @@ from app.services.organization.repositories.organization_repository import Organ
 from app.services.organization.schemas.create_organization import (
     CreateOrganizationRequestDto,
     CreateOrganizationResponseDto,
-    CreateOrganizationStakeholderDto,
 )
 from app.services.organization.schemas.create_organization_address import (
     CreateOrganizationAddressRequestDto,
@@ -35,9 +34,6 @@ from app.services.organization.schemas.create_organization_document import (
 )
 from app.services.organization.schemas.create_organization_persona import (
     OrganizationPersonaCreate,
-)
-from app.services.organization.schemas.create_organization_stakeholder import (
-    CreateOrganizationStakeholderRequestDto,
 )
 from app.services.organization.schemas.create_organization_user import (
     CreateOrganizationUserRequest,
@@ -104,8 +100,6 @@ class CreateOrganizationPersona(AsyncBaseCommand):
         organization_user = organization_user_result
 
         organization_address = await self._create_organization_address(organization_persona, user, organization_user)
-
-        organization_stakeholder = await self._create_organization_stakeholder(organization_persona, organization_user)
 
         return CreateOrganizationResponseDto.model_validate({
             "organization_persona_id": organization_persona.id,
@@ -195,31 +189,6 @@ class CreateOrganizationPersona(AsyncBaseCommand):
         command = CreateOrganizationAddress(request_dto=create_address_dto, db_session=self.db_session)
         organization_address = await command.execute()
         return organization_address
-
-    async def _create_organization_stakeholder(self, organization_persona: OrganizationPersonaReadSummary, organization_user: CreateOrganizationUserResponse):
-        stakeholder_dto = CreateOrganizationStakeholderDto(
-            mapped_to=self.request_dto.stakeholder.mapped_to,
-            stakeholder_id=self.request_dto.stakeholder.stakeholder_id,
-            stakeholder_type=self.request_dto.stakeholder.stakeholder_type,
-            stakeholder_rm_ids=self.request_dto.stakeholder.stakeholder_rm_ids,
-            functional_mapping_id=self.request_dto.stakeholder.functional_mapping_id,
-            service_type=self.request_dto.stakeholder.service_type
-        )
-
-        create_stakeholder_dto = CreateOrganizationStakeholderRequestDto(
-            organization_persona_id=organization_persona.id,
-            organization_user_id=organization_user.id,
-            mapped_to=stakeholder_dto.mapped_to,
-            stakeholder_id=stakeholder_dto.stakeholder_id,
-            stakeholder_type=stakeholder_dto.stakeholder_type,
-            stakeholder_rm_ids=stakeholder_dto.stakeholder_rm_ids,
-            functional_mapping_id=stakeholder_dto.functional_mapping_id,
-            service_type=stakeholder_dto.service_type
-        )
-
-        command = CreateOrganizationStakeholder(request_dto=create_stakeholder_dto, db_session=self.db_session)
-        organization_stakeholder = await command.execute()
-        return organization_stakeholder
 
     async def _create_legal_proof_document(self, persona: OrganizationPersonaReadSummary):
         create_legal_proof_document_dto = CreateOrganizationDocumentRequestDto(

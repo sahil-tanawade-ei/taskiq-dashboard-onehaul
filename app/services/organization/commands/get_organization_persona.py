@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
+from app.constants.enums.organization_enums import OrganizationPersonaState
 from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization import Organization

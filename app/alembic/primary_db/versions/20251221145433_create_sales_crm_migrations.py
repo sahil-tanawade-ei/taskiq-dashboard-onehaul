@@ -152,7 +152,7 @@ def upgrade() -> None:
                existing_type=sa.VARCHAR(),
                nullable=False)
     op.create_index(op.f('ix_organizations_kyc_state'), 'organizations', ['kyc_state'], unique=False)
-    op.create_index(op.f('ix_organizations_tax_number'), 'organizations', ['tax_number'], unique=True)
+    op.create_index(op.f('ix_organizations_tax_number'), 'organizations', ['tax_number'], unique=False)
     op.create_unique_constraint('uq_organization_tax_number_country', 'organizations', ['tax_number', 'country_id'])
     op.create_foreign_key(None, 'organizations', 'users', ['owner_id'], ['id'])
     op.create_foreign_key(None, 'organizations', 'tenant_entities', ['owning_entity_id'], ['id'])

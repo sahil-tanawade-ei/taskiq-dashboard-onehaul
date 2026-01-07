@@ -2,9 +2,10 @@ from sqlalchemy import func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
-from app.constants.enums.organization_enums import OrganizationAction
+from app.constants.enums.organization_enums import OrganizationAction, OrganizationUserState
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization_user import OrganizationUser
+from app.services.organization.schemas.organization_user import OrganizationUserReadSummary
 from app.services.organization.schemas.validate_organization_user_uniqueness import (
     ValidateOrganizationUserUniquenessRequestDto,
     ValidateOrganizationUserUniquenessResponseDto,
@@ -54,16 +55,19 @@ class ValidateOrganizationUserUniqueness(AsyncBaseCommand):
             )
 
         organization_user = None
-        if self.request_dto.organization_id is not None and self.request_dto.organization_persona_id is not None:
+        organization_user_state = None
+        if self.request_dto.organization_persona_id is not None:
             organization_user_query = select(OrganizationUser).where(
                 OrganizationUser.user_id == user.id,
-                OrganizationUser.organization_id == self.request_dto.organization_id,
                 OrganizationUser.organization_persona_id == self.request_dto.organization_persona_id,
             )
             organization_user_result = await self.db_session.execute(organization_user_query)
             organization_user = organization_user_result.scalars().first()
 
-        if organization_user is None:
+            if organization_user is not None:
+                organization_user_state = organization_user.state
+
+        if organization_user is None or organization_user_state == OrganizationUserState.INACTIVE.value:
             return ValidateOrganizationUserUniquenessResponseDto(
                 is_valid=True,
                 message="Contact exists and will be linked to customer org",
@@ -71,6 +75,7 @@ class ValidateOrganizationUserUniqueness(AsyncBaseCommand):
                 existing_user=UserReadSummary.model_validate(user),
                 action=OrganizationAction.CREATE_ORGANIZATION_USER.value,
             )
+
         if organization_user is not None:
             return ValidateOrganizationUserUniquenessResponseDto(
                 is_valid=False,

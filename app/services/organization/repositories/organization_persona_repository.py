@@ -8,6 +8,7 @@ from sqlalchemy.future import select
 from sqlalchemy.sql.selectable import Select
 
 from app.constants.enums.organization_enums import (
+    OrganizationPersonaState,
     OrganizationPersonaType,
     OrganizationStakeholderType,
 )
@@ -73,6 +74,28 @@ class OrganizationPersonaRepository(BaseRepository):
         if not organization_persona:
             raise AppDatabaseError(message=f"Organization persona with id {organization_persona_id} not found", details={})
         return OrganizationPersonaRead.model_validate(organization_persona)
+
+    async def update_state(self, persona: OrganizationPersona, state: OrganizationPersonaState) -> OrganizationPersonaRead:
+        try:
+            persona.state = state
+            await self.db_session.flush()
+            return OrganizationPersonaRead.model_validate(persona)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError(
+                message="Failed to update organization persona state",
+                details={"error": str(e)}
+            )
+
+    async def find_persona_by_id_and_tenant(
+        self, organization_persona_id: int, tenant_entity_id: int
+    ) -> OrganizationPersona | None:
+        """Find an active organization persona by id and tenant_entity_id."""
+        query = select(OrganizationPersona).where(
+            OrganizationPersona.id == organization_persona_id,
+            OrganizationPersona.tenant_entity_id == tenant_entity_id
+        )
+        result = await self.db_session.execute(query)
+        return result.scalar_one_or_none()
 
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:

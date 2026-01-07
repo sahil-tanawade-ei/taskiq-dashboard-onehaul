@@ -14,7 +14,8 @@ class UpdateOrganizationAddressSezProofDto(BaseSchema):
 
 
 class UpdateOrganizationAddressRequestDto(BaseOrganizationAddress):
-    id: int
+    organization_address_id: int
+    organization_persona_id: int
     sez_proof: UpdateOrganizationAddressSezProofDto | None = None
 
 

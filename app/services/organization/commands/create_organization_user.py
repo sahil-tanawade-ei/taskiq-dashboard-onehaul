@@ -6,6 +6,9 @@ from starlette.requests import Request
 from app.constants.enums.organization_enums import OrganizationAction
 from app.core.error_handler import AppValidationError
 from app.extensions.base_command import AsyncBaseCommand
+from app.services.organization.commands.create_organization_stakeholder import (
+    CreateOrganizationStakeholder,
+)
 from app.services.organization.commands.create_organization_user_persona_tags import (
     CreateOrganizationUserPersonaTags,
 )
@@ -17,6 +20,9 @@ from app.services.organization.repositories.organization_persona_repository impo
 )
 from app.services.organization.repositories.organization_user_repository import (
     OrganizationUserRepository,
+)
+from app.services.organization.schemas.create_organization_stakeholder import (
+    CreateOrganizationStakeholderRequestDto,
 )
 from app.services.organization.schemas.create_organization_user import (
     CreateOrganizationUserRequest,
@@ -39,6 +45,7 @@ class CreateOrganizationUser(AsyncBaseCommand):
         super().__init__(db_session=db_session, with_transaction=True)
         self.request_dto = request_dto
         self.request = request
+        self.tenant_entity_id = int(request.state.current_tenant_entity_id)
         self.organization_user_repo = OrganizationUserRepository(db_session=db_session)
         self.organization_persona_repo = OrganizationPersonaRepository(db_session=db_session)
 
@@ -46,7 +53,6 @@ class CreateOrganizationUser(AsyncBaseCommand):
         # Validate organization user uniqueness
         organization_user_validation = await ValidateOrganizationUserUniqueness(
             request_dto=ValidateOrganizationUserUniquenessRequestDto(
-                organization_id=self.request_dto.organization_id,
                 organization_persona_id=self.request_dto.organization_persona_id,
                 email=self.request_dto.email,
             ),
@@ -90,6 +96,9 @@ class CreateOrganizationUser(AsyncBaseCommand):
         # Create organization contact tags if tags are provided
         if self.request_dto.tags:
             await self._create_organization_contact_tags()
+
+        # Create organization stakeholder
+        await self._create_organization_stakeholder(organization_user)
 
         response_data = {
             "id": organization_user.id,
@@ -143,3 +152,20 @@ class CreateOrganizationUser(AsyncBaseCommand):
         response = await CreateNovuSubscriber(request_dto=create_novu_subscriber_dto).execute()
 
         return response.data
+
+    async def _create_organization_stakeholder(self, organization_user: CreateOrganizationUserResponse):
+        stakeholder_dto = self.request_dto.stakeholder
+
+        create_stakeholder_dto = CreateOrganizationStakeholderRequestDto(
+            organization_persona_id=self.request_dto.organization_persona_id,
+            organization_user_id=organization_user.id,
+            mapped_to=stakeholder_dto.mapped_to,
+            stakeholder_id=stakeholder_dto.stakeholder_id,
+            stakeholder_type=stakeholder_dto.stakeholder_type,
+            functional_mapping_id=stakeholder_dto.functional_mapping_id,
+            service_type=stakeholder_dto.service_type
+        )
+
+        command = CreateOrganizationStakeholder(request_dto=create_stakeholder_dto, db_session=self.db_session, tenant_entity_id=self.tenant_entity_id)
+        organization_stakeholder = await command.execute()
+        return organization_stakeholder
