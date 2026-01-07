@@ -41,7 +41,7 @@ class SearchSeaFclFreightServiceBase(BaseSchema):
     container_id: int
     origin_free_days: SeaFclFreightRateFreeDays | None = None
     destination_free_days: SeaFclFreightRateFreeDays | None = None
-    included_services: list[ServiceType] | None = []
+    included_services: list[str] | None = []
 
 
 class SearchSeaFclFreightServiceCreate(SearchSeaFclFreightServiceBase):
