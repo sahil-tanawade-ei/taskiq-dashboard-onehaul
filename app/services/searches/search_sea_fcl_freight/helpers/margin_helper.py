@@ -135,6 +135,9 @@ class MarginHelper:
             if margin_amount > slab['margin_max_value']:
                 margin_amount = slab['margin_max_value']
 
+            if base_amount_applicability == PercentageBase.PRIMARY_SERVICE_UNIT.value:
+                margin_amount = margin_amount * amount_calculation_data.get('containers_count')
+
         if margin_value_expressions == ValueExpression.ABSOLUTE_VALUE.value:
             margin_amount = slab['margin_value']
 
