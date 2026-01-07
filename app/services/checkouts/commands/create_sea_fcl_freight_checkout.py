@@ -181,6 +181,7 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                     "destination_free_days": service.destination_free_days,
                     "is_primary": True,
                     "charges": await self._build_charges(service.charges, checkout.id),
+                    "cargo_weight": rate_card.requirement.cargo_weight,
                 }
             )
 
