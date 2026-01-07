@@ -55,6 +55,7 @@ class CheckoutRouteServiceScope(enum.Enum):
 
 class CheckoutExpireAt(enum.Enum):
     expire_at_in_days = 7
+    expire_at_in_hours = 12
 
 
 class CheckoutDefaultCurrency(enum.Enum):

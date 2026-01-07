@@ -21,6 +21,7 @@ class BaseCheckoutSeaFclFreightService(BaseSchema):
     origin_free_days: dict | None = None
     destination_free_days: dict | None = None
     is_primary: bool = False
+    cargo_weight: float | None = 0.0
 
 
 class CheckoutSeaFclFreightServiceCreate(BaseCheckoutSeaFclFreightService):
