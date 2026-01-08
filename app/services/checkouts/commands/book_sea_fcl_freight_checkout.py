@@ -102,8 +102,6 @@ class BookSeaFclFreightCheckout(AsyncBaseCommand):
                     continue
                 for srv in services:
                     if srv.get("primary_service_id") == primary.id:
-                        unit_freight_sum += sum(
-                            c.get("per_unit_price_in_checkout_currency", 0) for c in srv.get("charges", []))
                         grand_total_landed += sum(
                             c.get("total_price_in_checkout_currency", 0) for c in srv.get("charges", []))
 
