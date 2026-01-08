@@ -78,6 +78,7 @@ from app.services.searches.search_sea_fcl_freight.models.search_sea_fcl_freight_
 from app.services.searches.search_sea_fcl_freight.repositories.search_sea_fcl_freight_rate_card_repository import (
     SearchSeaFclFreightRateCardRepository,
 )
+from app.utils.currency_conversion import get_converted_amount
 
 
 class CreateSeaFclFreightCheckout(AsyncBaseCommand):
@@ -320,7 +321,12 @@ class CreateSeaFclFreightCheckout(AsyncBaseCommand):
                 "base_margin_currency": charge.base_margin_currency,
                 "general_margin": charge.general_margin,
                 "general_margin_currency": charge.general_margin_currency,
-                "unit_price_pre_demand": charge.unit_price
+                "unit_price_pre_demand": await get_converted_amount(
+                    db_session=self.db_session,
+                    amount=charge.unit_price,
+                    from_currency="USD",
+                    to_currency=charge.buy_price_currency,
+                )
             })
             for charge in charges
         ]
