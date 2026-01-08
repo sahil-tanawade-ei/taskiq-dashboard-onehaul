@@ -78,6 +78,7 @@ class ShareSeaFclFreightCheckout(AsyncBaseCommand):
 
         for primary in checkout_data.service_details.primary_services:
             unit_freight_sum = sum(c.per_unit_price_in_checkout_currency for c in primary.charges)
+            grand_total_landed += sum(c.total_price_in_checkout_currency for c in primary.charges)
 
             if checkout_data.service_details.additional_services:
                 additional_dict = checkout_data.service_details.additional_services.to_dict()
@@ -87,9 +88,8 @@ class ShareSeaFclFreightCheckout(AsyncBaseCommand):
                         if srv.get("primary_service_id") == primary.id:
                             unit_freight_sum += sum(
                                 c.get("per_unit_price_in_checkout_currency", 0) for c in srv.get("charges", []))
-
-            total_for_this_group = unit_freight_sum * primary.container_count
-            grand_total_landed += total_for_this_group
+                            grand_total_landed += sum(
+                                c.get("total_price_in_checkout_currency", 0) for c in srv.get("charges", []))
 
             equipment_details.append({
                 "equipment_size": primary.container_size,
