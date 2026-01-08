@@ -298,9 +298,9 @@
             }
         }
     },
-    "get_organization_persona_navigation": {
-        "method": "GET",
-        "description": "Get Organization Persona Navigation",
+    "fetch_organization_persona_navigation": {
+        "method": "POST",
+        "description": "Fetch Organization Persona Navigation",
         "access_type": "private",
         "platform_modes": {
             "admin_center": {
