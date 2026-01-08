@@ -297,5 +297,18 @@
                 "allowed": true
             }
         }
+    },
+    "get_organization_persona_navigation": {
+        "method": "GET",
+        "description": "Get Organization Persona Navigation",
+        "access_type": "private",
+        "platform_modes": {
+            "admin_center": {
+                "allowed": true
+            },
+            "logistics": {
+                "allowed": true
+            }
+        }
     }
 }
