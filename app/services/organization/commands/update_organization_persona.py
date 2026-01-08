@@ -20,11 +20,11 @@ class UpdateOrganizationPersona(AsyncBaseCommand):
         self.tenant_entity_id = tenant_entity_id
     async def execute(self) -> UpdateOrganizationPersonaResponseDto:
         persona = await self.organization_persona_repo.find_persona_by_id_and_tenant(
-            organization_persona_id=self.request_dto.organization_persona_id,
+            organization_persona_id=self.request_dto.id,
             tenant_entity_id=self.tenant_entity_id
         )
         if not persona:
-            raise AppNotFoundError(f"Organization persona with id {self.request_dto.organization_persona_id} not found")
+            raise AppNotFoundError(f"Organization persona with id {self.request_dto.id} not found")
 
         organization_persona = await self.organization_persona_repo.update_organization_persona(self.request_dto)
 
