@@ -64,6 +64,7 @@ class ListOrganizationPersonas(AsyncBaseCommand):
                 "persona_type": op.persona_type,
                 "business_name": op.business_name,
                 "business_type": op.business_type,
+                "blocked_reason": op.blocked_reason,
                 "organization_id": op.organization_id,
                 "state": op.state,
                 "kyc_state": op.kyc_state,

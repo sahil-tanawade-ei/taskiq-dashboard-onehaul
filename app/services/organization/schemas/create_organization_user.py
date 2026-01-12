@@ -4,6 +4,7 @@ from app.constants.enums.organization_enums import OrganizationUserState, WorkSc
 from app.extensions.base_schema import BaseSchema
 from app.services.organization.schemas.organization_user import BaseOrganizationUser
 from app.services.users.schemas.user_schema import UserReadSummary
+from app.services.organization.schemas.create_organization import CreateOrganizationStakeholderRequestDto
 
 
 class CreateOrganizationUserRequest(BaseSchema):
@@ -18,6 +19,7 @@ class CreateOrganizationUserRequest(BaseSchema):
     alternate_mobile_country_code: str | None = None
     work_scope: WorkScope | None = None
     tags: list[str] | None = None
+    stakeholder: CreateOrganizationStakeholderRequestDto
 
 
 class CreateOrganizationUserResponse(BaseOrganizationUser):

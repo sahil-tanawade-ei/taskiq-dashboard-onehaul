@@ -1,4 +1,4 @@
-from sqlalchemy import or_
+from sqlalchemy import or_, func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -53,6 +53,19 @@ class OrganizationUserRepository(BaseRepository):
             return OrganizationUserRead.model_validate(organization_user)
         except SQLAlchemyError as e:
             raise AppDatabaseError("Failed to deactivate organization user", details={"error": str(e)}) from e
+
+    async def mark_as_active(self, organization_user: OrganizationUser) -> OrganizationUserRead:
+        try:
+            organization_user.state = OrganizationUserState.ACTIVE.value
+            await self.update_and_flush(organization_user)
+            return OrganizationUserRead.model_validate(organization_user)
+        except SQLAlchemyError as e:
+            raise AppDatabaseError("Failed to activate organization user", details={"error": str(e)}) from e
+
+    async def get_organization_users_count(self, organization_persona_id: int) -> int:
+        query = select(func.count(OrganizationUser.id)).where(OrganizationUser.organization_persona_id == organization_persona_id).where(OrganizationUser.state == OrganizationUserState.ACTIVE.value)
+        result = await self.db_session.execute(query)
+        return result.scalar_one() or 0
 
     @staticmethod
     def apply_search_query_filter(query: Select, search_query: str) -> Select:

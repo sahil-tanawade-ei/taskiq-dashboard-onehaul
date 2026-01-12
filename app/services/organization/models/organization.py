@@ -12,7 +12,7 @@ class Organization(PrimaryDbBaseModel):
     legal_name: Mapped[str] = mapped_column(String, nullable=False)
     trade_name: Mapped[str] = mapped_column(String, nullable=False)
     country_id: Mapped[int] = mapped_column(ForeignKey("tenant_locations.id"), nullable=False, index=True)
-    tax_number: Mapped[str] = mapped_column(String, nullable=False, index=True, unique=True)
+    tax_number: Mapped[str] = mapped_column(String, nullable=False, index=True)
     owning_entity_id: Mapped[int] = mapped_column(ForeignKey("tenant_entities.id"), nullable=False)
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     state: Mapped[str] = mapped_column(String, default=OrganizationState.DRAFT.value, nullable=False, index=True)

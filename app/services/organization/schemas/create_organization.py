@@ -5,11 +5,12 @@ from app.constants.enums.organization_enums import (
     OrganizationDocumentCategory,
     OrganizationPersonaType,
     WorkScope,
+    OrganizationStakeholderMappedTo
 )
 from app.extensions.base_schema import BaseSchema
 
 
-class CreateOrganizationContactDto(BaseSchema):
+class CreateOrganizationContactRequestDto(BaseSchema):
     name: str
     email: EmailStr
     alternate_email: EmailStr | None = None
@@ -28,7 +29,7 @@ class CreateDocumentRequestDto(BaseSchema):
     document_url: str
 
 
-class CreateOrganizationAddressDto(BaseSchema):
+class CreateOrganizationAddressRequestDto(BaseSchema):
     name: str
     address_types: list[OrganizationAddressType]
     is_sez: bool = False
@@ -43,13 +44,12 @@ class CreateOrganizationAddressDto(BaseSchema):
     sez_proof: CreateDocumentRequestDto | None = None
 
 
-class CreateOrganizationStakeholderDto(BaseSchema):
-    mapped_to: str
+class CreateOrganizationStakeholderRequestDto(BaseSchema):
+    mapped_to: OrganizationStakeholderMappedTo = OrganizationStakeholderMappedTo.USER  # default to user for create organization
     stakeholder_id: int
     stakeholder_type: str
-    stakeholder_rm_ids: list[int] | None = None
-    functional_mapping_id: int | None = None
-    service_type: str | None = None
+    functional_mapping_id: int
+    service_type: str
 
 
 class CreateOrganizationRequestDto(BaseSchema):
@@ -62,9 +62,9 @@ class CreateOrganizationRequestDto(BaseSchema):
     business_type: str | None = None
     added_by_user_id: int | None = None
     legal_proof: CreateDocumentRequestDto
-    contact: CreateOrganizationContactDto
-    address: CreateOrganizationAddressDto
-    stakeholder: CreateOrganizationStakeholderDto
+    contact: CreateOrganizationContactRequestDto
+    address: CreateOrganizationAddressRequestDto
+    stakeholder: CreateOrganizationStakeholderRequestDto
 
 
 class CreateOrganizationResponseDto(BaseSchema):

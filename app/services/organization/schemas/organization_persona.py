@@ -28,6 +28,7 @@ class OrganizationPersonaReadSummary(BaseSchema):
     persona_type: OrganizationPersonaType
     kyc_state: OrganizationKycState
     activation_state: OrganizationActivationState
+    blocked_reason: str | None = None
     # tenant_entity: TenantEntityReadSummary | None = None
     organization: OrganizationReadSummary | None = None
     business_name: str | None = None

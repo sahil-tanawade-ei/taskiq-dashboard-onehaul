@@ -1,4 +1,4 @@
-from sqlalchemy import ARRAY, ForeignKey, Integer, String
+from sqlalchemy import ARRAY, Boolean, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.constants.enums.organization_enums import OrganizationStakeholderState
@@ -18,11 +18,12 @@ class OrganizationStakeholder(PrimaryDbBaseModel):
     )
     mapped_to: Mapped[str] = mapped_column(String, nullable=False)  # user, account
     stakeholder_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
-    stakeholder_type: Mapped[str] = mapped_column(String, nullable=False, index=True)  # credit_controller | account_owner | sales_agent
+    stakeholder_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
     stakeholder_rm_ids: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
     functional_mapping_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_user_functional_mappings.id"), nullable=True, index=True)
     service_type: Mapped[str | None] = mapped_column(String, nullable=True)  # sea_fcl_freight
     state: Mapped[str] = mapped_column(String, default=OrganizationStakeholderState.ACTIVE.value, nullable=False, index=True)  # active | inactive
+    is_default: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     organization_persona: Mapped["OrganizationPersona"] = relationship("OrganizationPersona")
     organization_user: Mapped["OrganizationUser | None"] = relationship("OrganizationUser", foreign_keys=[organization_user_id])

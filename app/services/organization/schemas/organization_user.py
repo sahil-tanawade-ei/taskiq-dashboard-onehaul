@@ -2,7 +2,7 @@ from typing import Any
 
 from pydantic import model_serializer
 
-from app.constants.enums.organization_enums import OrganizationState, WorkScope
+from app.constants.enums.organization_enums import OrganizationState, OrganizationUserState, WorkScope
 from app.extensions.base_schema import BaseSchema
 from app.services.users.schemas.user_schema import UserRead, UserReadSummary
 
@@ -31,6 +31,7 @@ class OrganizationUserWithUserRead(BaseSchema):
     user: UserRead
     tags: list[str] | None = None
     work_scope: WorkScope | None = None
+    state: OrganizationUserState
 
     @model_serializer
     def flatten_user(self) -> dict[str, Any]:

@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
+from app.constants.enums.organization_enums import OrganizationPersonaState
 from app.core.error_handler import AppNotFoundError
 from app.extensions.base_command import AsyncBaseCommand
 from app.services.organization.models.organization import Organization
@@ -40,6 +41,7 @@ class GetOrganizationPersona(AsyncBaseCommand):
             "id": op.id,
             "organization_id": op.organization_id,
             "persona_type": op.persona_type,
+            "blocked_reason": op.blocked_reason,
             "business_name": op.business_name,
             "business_type": op.business_type,
             "state": op.state,

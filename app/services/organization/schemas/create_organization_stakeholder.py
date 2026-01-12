@@ -1,17 +1,17 @@
-from app.constants.enums.organization_enums import OrganizationStakeholderState
+from app.constants.enums.organization_enums import OrganizationStakeholderMappedTo, OrganizationStakeholderState, OrganizationStakeholderType
 from app.extensions.base_schema import BaseSchema
 
 
 class BaseOrganizationStakeholderCreate(BaseSchema):
     organization_persona_id: int
     organization_user_id: int | None = None
-    mapped_to: str
+    mapped_to: OrganizationStakeholderMappedTo
     stakeholder_id: int
-    stakeholder_type: str
-    stakeholder_rm_ids: list[int] | None = None
+    stakeholder_type: OrganizationStakeholderType
     functional_mapping_id: int
     service_type: str
     state: str = OrganizationStakeholderState.ACTIVE.value
+    is_default: bool = True
 
 
 class CreateOrganizationStakeholderRequestDto(BaseOrganizationStakeholderCreate):
