@@ -4,7 +4,7 @@ from sqlalchemy import update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.enums.margin_enums import ServiceType
+from utility_app.constants.enums.global_enums import ServiceType
 from app.constants.enums.rms_enums import SeaFclFreightRateMovementType
 from app.constants.enums.search_sea_fcl_freight import SearchSeaFclFreightCardsState
 from app.core.error_handler import AppDatabaseError

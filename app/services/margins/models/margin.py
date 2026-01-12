@@ -6,7 +6,6 @@ from app.constants.enums.margin_enums import (
     MarginApplicability,
     MarginState,
     MarginType,
-    ServiceType,
 )
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
