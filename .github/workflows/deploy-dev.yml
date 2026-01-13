@@ -1,0 +1,77 @@
+name: Deploy Backend App (DEV)
+
+on:
+    push:
+        branches:
+            - dev
+
+    workflow_dispatch:
+        inputs:
+            action:
+                description: "Action to perform"
+                required: true
+                default: start
+                type: choice
+                options:
+                    - start
+                    - restart
+                    - rebuild
+                    - down
+
+jobs:
+    deploy:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Setup SSH
+              run: |
+                  mkdir -p ~/.ssh
+                  echo "${{ secrets.DEV_SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+                  chmod 600 ~/.ssh/id_rsa
+                  ssh-keyscan -H ${{ secrets.DEV_SERVER_IP }} >> ~/.ssh/known_hosts
+
+            - name: Resolve action
+              id: resolve
+              run: |
+                  if [ "${{ github.event_name }}" = "push" ]; then
+                    echo "action=start" >> $GITHUB_OUTPUT
+                  else
+                    echo "action=${{ github.event.inputs.action }}" >> $GITHUB_OUTPUT
+                  fi
+
+            - name: Deploy to DEV EC2
+              run: |
+                  ACTION="${{ steps.resolve.outputs.action }}"
+                  BRANCH="${{ github.ref_name }}"
+
+                  echo "🚀 Running action: $ACTION on branch: $BRANCH"
+
+                  ssh ${{ secrets.DEV_SSH_USER }}@${{ secrets.DEV_SERVER_IP }} << EOF
+                    set -e
+                    cd onehaul-back-app
+
+                    git fetch origin "$BRANCH"
+                    git checkout "$BRANCH"
+                    git pull origin "$BRANCH"
+
+                    chmod +x dev.sh
+
+                    case "$ACTION" in
+                      start)
+                        ./dev.sh start "$BRANCH"
+                        ;;
+                      restart)
+                        ./dev.sh restart "$BRANCH"
+                        ;;
+                      rebuild)
+                        ./dev.sh rebuild "$BRANCH"
+                        ;;
+                      down)
+                        ./dev.sh stop "$BRANCH"
+                        ;;
+                      *)
+                        echo "❌ Unknown action: $ACTION"
+                        exit 1
+                        ;;
+                    esac
+                  EOF
