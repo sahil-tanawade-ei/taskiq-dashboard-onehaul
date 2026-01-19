@@ -8,6 +8,9 @@ from pathlib import Path
 # Ensure the root directory is in PYTHONPATH so app imports work
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
+# Queue priorities (ordered from highest to lowest priority)
+QUEUES = ["critical", "high", "low", "default"]
+
 
 def discover_task_modules():
     """Finds all core taskiq files and any .py files inside 'jobs' folders."""
@@ -29,27 +32,78 @@ def discover_task_modules():
 
 
 def run_services():
-    # Use 'app.tkq:broker' as the target
-    broker_path = "app.tkq:broker"
+    """
+    Runs TaskIQ workers with priority queues (like Sidekiq).
+    
+    Each queue gets its own worker process pointing to a specific broker instance.
+    Tasks are routed to queues using:
+    - @broker.task(queue="critical") for critical tasks
+    - @broker.task(queue="high") for high priority tasks  
+    - @broker.task(queue="low") for low priority tasks
+    - @broker.task() or @broker.task(queue="default") for default priority
+    """
     scheduler_path = "app.tkq:scheduler"
 
     # Discovery pattern to avoid .venv crashes
     task_modules = discover_task_modules()
     print(f"🔍 Discovered {len(task_modules)} task modules: {task_modules}")
 
-    commands = {
-        "Worker": ["taskiq", "worker", broker_path, *task_modules],
-        "Scheduler": ["taskiq", "scheduler", scheduler_path, *task_modules]
+    # Map queue names to their specific broker instances
+    broker_paths = {
+        "critical": "app.tkq:critical_broker",
+        "high": "app.tkq:high_broker",
+        "low": "app.tkq:low_broker",
+        "default": "app.tkq:broker",
+    }
+    
+    # Map queue names to their specific scheduler instances
+    scheduler_paths = {
+        "critical": "app.tkq:critical_scheduler",
+        "high": "app.tkq:high_scheduler",
+        "low": "app.tkq:low_scheduler",
+        "default": "app.tkq:scheduler",
     }
 
     processes = {}
 
     try:
-        for name, cmd in commands.items():
-            print(f"🚀 Starting {name}...")
-            processes[name] = subprocess.Popen(cmd)
+        # Start workers for each queue priority
+        # Each worker points to a broker instance locked to that specific queue
+        for queue in QUEUES:
+            worker_name = f"Worker-{queue}"
+            broker_path = broker_paths[queue]
+            
+            cmd = [
+                "taskiq",
+                "worker",
+                broker_path,
+                *task_modules
+            ]
+            print(f"🚀 Starting {worker_name} (queue: {queue})...")
+            processes[worker_name] = subprocess.Popen(cmd)
 
-        print("✅ Taskiq System is running. Press Ctrl+C to stop.")
+        # Start schedulers for each queue priority
+        # Each scheduler handles scheduled tasks for its specific queue
+        # Tasks decorated with @broker.task(queue="critical", schedule=...) will be
+        # picked up by the critical_scheduler and enqueued to the critical_broker
+        for queue in QUEUES:
+            scheduler_name = f"Scheduler-{queue}"
+            scheduler_path = scheduler_paths[queue]
+            
+            cmd = [
+                "taskiq",
+                "scheduler",
+                scheduler_path,
+                *task_modules
+            ]
+            print(f"🚀 Starting {scheduler_name} (queue: {queue})...")
+            processes[scheduler_name] = subprocess.Popen(cmd)
+
+        print("\n✅ Taskiq System is running with priority queues:")
+        print("   📊 Queue priorities (highest to lowest):")
+        for i, queue in enumerate(QUEUES, 1):
+            print(f"      {i}. {queue.upper()}")
+        print("\n   Press Ctrl+C to stop.\n")
 
         while True:
             for name, proc in processes.items():
@@ -64,7 +118,12 @@ def run_services():
         for name, proc in processes.items():
             print(f"🧹 Terminating {name}...")
             proc.terminate()
-            proc.wait()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                print(f"⚠️  {name} didn't terminate gracefully, forcing kill...")
+                proc.kill()
+                proc.wait()
 
 
 if __name__ == "__main__":

@@ -28,6 +28,10 @@ import_primary_db_models()
 import_utility_db_models()
 
 
+# Disable taskiq_redis logging
+logger.disable("taskiq_redis")
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     try:

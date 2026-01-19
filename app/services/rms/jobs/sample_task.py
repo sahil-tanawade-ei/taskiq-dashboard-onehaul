@@ -1,19 +1,19 @@
 from app.db.primary_db.engine import get_primary_db_session
 from app.services.rms.schemas.get_rate_detail import GetRateDetailRequest
-from app.tkq import broker
+from app.tkq import critical_broker
 from loguru import logger
 
 logger.info("✅ sample_task.py module loaded by Taskiq")
 
 
-@broker.task(schedule=[{"cron": "* * * * *"}])
+@critical_broker.task(schedule=[{"cron": "*/2 * * * *"}]) # every 2 minutes
 async def get_rate_detail_periodic():
     dto = GetRateDetailRequest.model_validate({"id": 37})
     from app.services.rms.commands.get_rate_detail import GetRateDetail
+
+    logger.info("Executing periodic get_rate_detail task")
 
     async with get_primary_db_session() as session:
         command = GetRateDetail(request_dto=dto, db_session=session)
         result = await command.run()
         return result.to_dict() if hasattr(result, "to_dict") else result
-
-    logger.info("Executing periodic get_rate_detail task")

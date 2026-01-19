@@ -134,10 +134,10 @@ class AsyncBaseCommand(ABC):
             'all_headers': context_headers
         }
         from app.core.taskiq import run_command_task
-        redis_source = RedisScheduleSource(url=str(settings.redis.REDIS_URL))
-        run_at = datetime.now() + timedelta(seconds=delay)
 
         if delay is not None:
+            redis_source = RedisScheduleSource(url=str(settings.redis.REDIS_URL))
+            run_at = datetime.now() + timedelta(seconds=delay)
             await run_command_task.schedule_by_time(
                 redis_source,
                 delay,
