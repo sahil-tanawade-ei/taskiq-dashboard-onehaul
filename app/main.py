@@ -11,6 +11,7 @@ from app.core.error_handler import register_exception_handlers
 from app.core.log_config import logger
 from app.core.redis_cache import redis_cache
 from app.middlewares.setup import setup_middlewares
+from app.tkq import broker
 
 
 def import_primary_db_models():
@@ -32,24 +33,33 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     try:
         logger.info("Connecting to Redis cache...")
         await redis_cache.connect()
-        logger.info("Redis cache connected.")
+
+        if not broker.is_worker_process:
+            await broker.startup()
+
+        logger.info("Services connected successfully.")
+
         await redis_cache.flush_by_prefix("api_config")
         await redis_cache.flush_by_prefix("user_session:")
-        logger.info("Redis cache flushed - keys: api_config.")
+        logger.info("Redis cache flushed - keys: api_config, user_session.")
 
         yield
 
     except Exception as e:
-        logger.error(f"Error during Redis connection: {e}")
+        logger.error(f"Error during lifespan startup: {e}")
         raise
 
     finally:
         try:
-            logger.info("Disconnecting from Redis cache...")
+            logger.info("Disconnecting services...")
+
+            if not broker.is_worker_process:
+                await broker.shutdown()
+
             await redis_cache.disconnect()
-            logger.info("Redis cache disconnected.")
+            logger.info("Services disconnected cleanup complete.")
         except Exception as e:
-            logger.error(f"Error during Redis disconnection: {e}")
+            logger.error(f"Error during disconnection: {e}")
 
 
 def create_app() -> FastAPI:
@@ -64,13 +74,10 @@ def create_app() -> FastAPI:
         redoc_url=redoc_url
     )
 
-    # Middleware setup
     setup_middlewares(app_instance)
 
-    # Exception handlers
     register_exception_handlers(app_instance)
 
-    # Routers
     app_instance.include_router(router)
     app_instance.include_router(health_router.router)
 

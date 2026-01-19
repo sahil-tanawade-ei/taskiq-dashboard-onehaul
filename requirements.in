@@ -25,4 +25,7 @@ pillow
 pandas
 rapidfuzz
 python-dateutil
+taskiq
+taskiq-redis
+taskiq-fastapi
 git+ssh://git@github.com/Eagle-Inbrit/onehaul-back-utility.git@main#egg=onehaul-back-utility

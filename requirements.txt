@@ -7,7 +7,9 @@
 aiohappyeyeballs==2.6.1
     # via aiohttp
 aiohttp==3.12.15
-    # via geoip2
+    # via
+    #   geoip2
+    #   taskiq
 aiosignal==1.4.0
     # via aiohttp
 alembic==1.16.4
@@ -22,6 +24,7 @@ anyio==4.9.0
     # via
     #   httpx
     #   starlette
+    #   taskiq
     #   watchfiles
 asyncpg==0.30.0
     # via
@@ -80,7 +83,9 @@ email-validator==2.2.0
     #   fastapi
     #   pydantic
 fastapi[all]==0.116.1
-    # via -r requirements.in
+    # via
+    #   -r requirements.in
+    #   taskiq-fastapi
 fastapi-cli[standard]==0.0.8
     # via fastapi
 fastapi-cloud-cli==0.1.4
@@ -110,6 +115,7 @@ httpx==0.28.1
     #   fastapi
     #   fastapi-cloud-cli
     #   novu-py
+    #   onehaul-back-utility
 humanize==4.12.3
     # via flower
 idna==3.10
@@ -121,6 +127,8 @@ idna==3.10
     #   yarl
 itsdangerous==2.2.0
     # via fastapi
+izulu==0.50.0
+    # via taskiq
 jinja2==3.1.6
     # via fastapi
 jmespath==1.0.1
@@ -158,7 +166,9 @@ onehaul-back-utility @ git+ssh://git@github.com/Eagle-Inbrit/onehaul-back-utilit
 orjson==3.11.0
     # via fastapi
 packaging==25.0
-    # via kombu
+    # via
+    #   kombu
+    #   taskiq
 pandas==2.3.3
     # via -r requirements.in
 passlib==1.7.4
@@ -179,6 +189,8 @@ psycopg2-binary==2.9.10
     #   onehaul-back-utility
 pycparser==2.22
     # via cffi
+pycron==3.2.0
+    # via taskiq
 pydantic[email]==2.11.7
     # via
     #   fastapi
@@ -187,6 +199,7 @@ pydantic[email]==2.11.7
     #   onehaul-back-utility
     #   pydantic-extra-types
     #   pydantic-settings
+    #   taskiq
 pydantic-core==2.33.2
     # via pydantic
 pydantic-extra-types==2.10.5
@@ -230,7 +243,9 @@ qrcode==8.2
 rapidfuzz==3.14.1
     # via -r requirements.in
 redis==6.2.0
-    # via -r requirements.in
+    # via
+    #   -r requirements.in
+    #   taskiq-redis
 requests==2.32.4
     # via
     #   geoip2
@@ -267,6 +282,17 @@ sqlparse==0.5.3
     # via -r requirements.in
 starlette==0.47.1
     # via fastapi
+taskiq==0.12.1
+    # via
+    #   -r requirements.in
+    #   taskiq-fastapi
+    #   taskiq-redis
+taskiq-dependencies==1.5.7
+    # via taskiq
+taskiq-fastapi==0.4.0
+    # via -r requirements.in
+taskiq-redis==1.1.2
+    # via -r requirements.in
 tornado==6.5.1
     # via flower
 typer==0.16.0
