@@ -2,6 +2,8 @@ import taskiq_fastapi
 from taskiq import TaskiqScheduler
 from taskiq.schedule_sources import LabelScheduleSource
 from taskiq_redis import RedisAsyncResultBackend, RedisScheduleSource, RedisStreamBroker
+from taskiq.middlewares.taskiq_admin_middleware import TaskiqAdminMiddleware
+
 
 from app.core.config import settings
 
@@ -13,10 +15,12 @@ QUEUES = [
     ("low", 4),
 ]
 
+REDIS_URL = "redis://localhost:6379"
+
 # 1. Result Backend
 # This stores the return value of your tasks in Redis so your API can fetch them later.
 result_backend = RedisAsyncResultBackend(
-    redis_url=f"{settings.redis.REDIS_URL}/0",
+    redis_url=f"{REDIS_URL}/0",
     result_ex_time=3600,  # Results will be deleted after 1 hour to save memory
 )
 
@@ -30,14 +34,24 @@ schedulers = {}
 for queue_name, db_number in QUEUES:
     # Create broker for this queue
     broker_instance = RedisStreamBroker(
-        url=f"{settings.redis.REDIS_URL}/{db_number}",
+        url=f"{REDIS_URL}/{db_number}",
         queue_name=queue_name,
     ).with_result_backend(result_backend)
     
+    # Add DashboardMiddleware if dashboard is enabled
+    if settings.taskiq_dashboard.ENABLED:
+        broker_instance = broker_instance.with_middlewares(
+            TaskiqAdminMiddleware(
+                url=settings.taskiq_dashboard.URL,
+                api_token=settings.taskiq_dashboard.API_TOKEN,
+                taskiq_broker_name=f"worker-{queue_name}",
+            )
+        )
+
     brokers[queue_name] = broker_instance
-    
+
     # Create schedule source for this queue
-    redis_sources[queue_name] = RedisScheduleSource(url=f"{settings.redis.REDIS_URL}/{db_number}")
+    redis_sources[queue_name] = RedisScheduleSource(url=f"{REDIS_URL}/{db_number}")
     
     # Create scheduler for this queue
     schedulers[queue_name] = TaskiqScheduler(

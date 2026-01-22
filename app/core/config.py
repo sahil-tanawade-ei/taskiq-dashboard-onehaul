@@ -107,6 +107,18 @@ class AdminServiceSettings(BaseSettings):
     SECRET_KEY: str | None = Field(..., alias="ADMIN_SERVICE_SECRET_KEY")
 
 
+class TaskiqDashboardSettings(BaseSettings):
+    model_config = get_base_config()
+
+    ENABLED: bool = Field(True, alias="TASKIQ_DASHBOARD_ENABLED")
+    API_TOKEN: str = Field("supersecret", alias="TASKIQ_DASHBOARD_API_TOKEN")
+    URL: str = Field("http://localhost:8001", alias="TASKIQ_DASHBOARD_URL")
+    HOST: str = Field("0.0.0.0", alias="TASKIQ_DASHBOARD_HOST")
+    PORT: int = Field(8001, alias="TASKIQ_DASHBOARD_PORT")
+    STORAGE_TYPE: str = Field("postgresql", alias="TASKIQ_DASHBOARD_STORAGE_TYPE")
+    DATABASE_DSN: str | None = Field(None, alias="TASKIQ_DASHBOARD_DATABASE_DSN")
+
+
 class Settings(BaseSettings):
     model_config = get_base_config()
 
@@ -128,6 +140,7 @@ class Settings(BaseSettings):
         self._novu = None
         self._microsoft = None
         self._admin_service = None
+        self._taskiq_dashboard = None
 
     @property
     def database(self) -> DatabaseSettings:
@@ -177,6 +190,13 @@ class Settings(BaseSettings):
         if self._admin_service is None:
             self._admin_service = AdminServiceSettings()
         return self._admin_service
+
+    @property
+    def taskiq_dashboard(self) -> TaskiqDashboardSettings:
+        """Lazy-loaded Taskiq Dashboard settings"""
+        if self._taskiq_dashboard is None:
+            self._taskiq_dashboard = TaskiqDashboardSettings()
+        return self._taskiq_dashboard
 
     @computed_field
     @property

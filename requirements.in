@@ -28,4 +28,5 @@ python-dateutil
 taskiq
 taskiq-redis
 taskiq-fastapi
+taskiq-dashboard
 git+ssh://git@github.com/Eagle-Inbrit/onehaul-back-utility.git@main#egg=onehaul-back-utility
