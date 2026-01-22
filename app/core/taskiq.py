@@ -1,10 +1,9 @@
 import importlib
-from app.tkq import broker
+from app.tkq import brokers
 from app.db.primary_db.engine import get_primary_db_session
 from app.core.request_context import store_context_headers, clear_context_headers
 
 
-@broker.task
 async def run_command_task(module_path: str, class_name: str, data: dict, **kwargs):
     module = importlib.import_module(module_path)
     command_class = getattr(module, class_name)
@@ -29,3 +28,17 @@ async def run_command_task(module_path: str, class_name: str, data: dict, **kwar
 
     finally:
         clear_context_headers()
+
+
+# Register the task with all brokers/queues
+# Create a task function for each queue to ensure proper registration
+def _register_task_for_broker(queue_name: str, broker_instance):
+    """Helper to register run_command_task with a specific broker."""
+    @broker_instance.task(name=f"run_command_task_{queue_name}")
+    async def task_wrapper(module_path: str, class_name: str, data: dict, **kwargs):
+        return await run_command_task(module_path, class_name, data, **kwargs)
+    return task_wrapper
+
+# Register with all queues
+for queue_name, broker_instance in brokers.items():
+    _register_task_for_broker(queue_name, broker_instance)
