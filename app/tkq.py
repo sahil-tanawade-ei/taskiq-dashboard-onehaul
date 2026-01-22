@@ -62,11 +62,13 @@ for queue_name, db_number in QUEUES:
         ]
     )
 
+
 # Expose brokers as module-level variables for easy import
 broker = brokers["default"]
 critical_broker = brokers["critical"]
 high_broker = brokers["high"]
 low_broker = brokers["low"]
+
 
 # Expose schedulers as module-level variables for easy import
 scheduler = schedulers["default"]
@@ -74,7 +76,11 @@ critical_scheduler = schedulers["critical"]
 high_scheduler = schedulers["high"]
 low_scheduler = schedulers["low"]
 
+
 # 3. FastAPI Initialization
 # This line is CRITICAL. It tells Taskiq where your FastAPI app is located
 # so that the 'TaskiqDepends' system works correctly for database sessions.
 taskiq_fastapi.init(broker, "app.main:app")
+taskiq_fastapi.init(critical_broker, "app.main:app")
+taskiq_fastapi.init(high_broker, "app.main:app")
+taskiq_fastapi.init(low_broker, "app.main:app")

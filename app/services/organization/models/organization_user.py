@@ -5,6 +5,11 @@ from app.constants.enums.organization_enums import OrganizationUserState, WorkSc
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
+# Import OrganizationPersona to ensure it's registered in SQLAlchemy's registry
+# before OrganizationUser relationships are resolved. This avoids forward reference errors.
+# The import is done here to ensure proper initialization order.
+from app.services.organization.models.organization_persona import OrganizationPersona  # noqa: F401
+
 
 class OrganizationUser(PrimaryDbBaseModel):
     __tablename__ = "organization_users"

@@ -28,6 +28,8 @@ from taskiq_dashboard import TaskiqDashboard
 
 from app.core.config import settings
 from app.tkq import brokers, broker  # Import all brokers and default broker
+# Import taskiq module to ensure tasks are registered before dashboard initializes
+from app.core import taskiq  # noqa: F401
 
 
 def run_dashboard() -> None:
@@ -79,9 +81,6 @@ def run_dashboard() -> None:
         api_token=settings.taskiq_dashboard.API_TOKEN,
         storage_type=settings.taskiq_dashboard.STORAGE_TYPE,
         database_dsn=database_dsn,
-        # broker=broker,  # Pass default broker for additional features (optional)
-        # All brokers (default, critical, high, low) are already sending metrics
-        # via TaskiqAdminMiddleware with unique broker names
         host=settings.taskiq_dashboard.HOST,
         port=settings.taskiq_dashboard.PORT,
     )

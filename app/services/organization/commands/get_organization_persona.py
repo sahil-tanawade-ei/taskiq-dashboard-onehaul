@@ -11,15 +11,17 @@ from app.services.organization.repositories.organization_persona_repository impo
     OrganizationPersonaRepository,
 )
 from app.services.organization.schemas.get_organization_persona import (
+    GetOrganizationPersonaRequestDto,
     GetOrganizationPersonaResponseDto,
 )
 
 
 class GetOrganizationPersona(AsyncBaseCommand):
-    def __init__(self, organization_persona_id: int, db_session: AsyncSession, tenant_entity_id: int):
+    def __init__(self, request_dto: GetOrganizationPersonaRequestDto, db_session: AsyncSession):
         super().__init__(db_session, False)
-        self.organization_persona_id = organization_persona_id
-        self.tenant_entity_id = tenant_entity_id
+        self.request_dto = request_dto
+        self.tenant_entity_id = request_dto.tenant_entity_id
+        self.organization_persona_id = request_dto.organization_persona_id
         self.organization_persona_repo = OrganizationPersonaRepository(db_session=db_session)
 
     async def execute(self) -> GetOrganizationPersonaResponseDto:

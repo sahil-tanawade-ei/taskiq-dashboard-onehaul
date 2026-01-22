@@ -6,12 +6,10 @@ from loguru import logger
 logger.info("✅ sample_task.py module loaded by Taskiq")
 
 
-@critical_broker.task(schedule=[{"cron": "*/2 * * * *"}]) # every 2 minutes
+@critical_broker.task(task_name='get_rate_detail_periodic', schedule=[{"cron": "0 * * * *"}]) # every hour
 async def get_rate_detail_periodic():
     dto = GetRateDetailRequest.model_validate({"id": 37})
     from app.services.rms.commands.get_rate_detail import GetRateDetail
-
-    logger.info("Executing periodic get_rate_detail task")
 
     async with get_primary_db_session() as session:
         command = GetRateDetail(request_dto=dto, db_session=session)

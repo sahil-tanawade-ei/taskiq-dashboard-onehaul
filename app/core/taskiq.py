@@ -30,15 +30,33 @@ async def run_command_task(module_path: str, class_name: str, data: dict, **kwar
         clear_context_headers()
 
 
-# Register the task with all brokers/queues
-# Create a task function for each queue to ensure proper registration
+
+DEFAULT_TASK_NAME = "run_command_task"
+registered_tasks: dict[str, object] = {}
+
+
 def _register_task_for_broker(queue_name: str, broker_instance):
-    """Helper to register run_command_task with a specific broker."""
-    @broker_instance.task(name=f"run_command_task_{queue_name}")
+    @broker_instance.task(
+        task_name=DEFAULT_TASK_NAME,
+        labels={
+            "task_type": "command",
+            "queue": queue_name,
+        }
+    )
     async def task_wrapper(module_path: str, class_name: str, data: dict, **kwargs):
         return await run_command_task(module_path, class_name, data, **kwargs)
+
     return task_wrapper
 
-# Register with all queues
+
+# Register with all queues and store the task objects
 for queue_name, broker_instance in brokers.items():
-    _register_task_for_broker(queue_name, broker_instance)
+    task_func = _register_task_for_broker(queue_name, broker_instance)
+    registered_tasks[queue_name] = task_func
+
+
+def get_task_for_queue(queue: str):
+    if queue not in registered_tasks:
+        raise ValueError(f"Invalid queue '{queue}'. Available queues: {list(registered_tasks.keys())}")
+    return registered_tasks[queue]
+

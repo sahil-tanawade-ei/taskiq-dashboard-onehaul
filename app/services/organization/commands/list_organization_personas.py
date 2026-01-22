@@ -1,3 +1,4 @@
+from app.services.organization.commands.get_organization_persona import GetOrganizationPersona
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
@@ -149,6 +150,10 @@ class ListOrganizationPersonas(AsyncBaseCommand):
                     persona_data["account_owner"] = None
 
             data.append(OrganizationPersonaReadSummary.model_validate(persona_data))
+
+        from app.services.organization.schemas.get_organization_persona import GetOrganizationPersonaRequestDto
+        request_dto = GetOrganizationPersonaRequestDto(organization_persona_id=5, tenant_entity_id=1)
+        await GetOrganizationPersona.kiq(queue="critical", task_name="get_organization_persona", request_data=request_dto.to_dict())
 
         return ListOrganizationPersonasResponseDto(
             data=data,

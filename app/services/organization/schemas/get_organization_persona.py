@@ -5,6 +5,11 @@ from app.services.organization.schemas.organization import OrganizationReadSumma
 from app.services.tenant.schemas.tenant_entity import TenantEntityReadSummary
 
 
+class GetOrganizationPersonaRequestDto(BaseSchema):
+    organization_persona_id: int
+    tenant_entity_id: int
+
+
 class GetOrganizationPersonaResponseDto(BaseSchema):
     id: int
     organization_id: int

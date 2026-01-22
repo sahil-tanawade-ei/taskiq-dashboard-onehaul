@@ -10,6 +10,10 @@ from app.constants.enums.organization_enums import (
 from app.core.error_handler import AppValidationError
 from app.extensions.base_model_mixin import PrimaryDbBaseModel
 
+# Import TenantEntity to ensure it's registered in SQLAlchemy's registry
+# before OrganizationPersona relationships are resolved. This avoids forward reference errors.
+from app.services.tenant.models.tenant_entity import TenantEntity  # noqa: F401
+
 
 class OrganizationPersona(PrimaryDbBaseModel):
     __tablename__ = "organization_personas"

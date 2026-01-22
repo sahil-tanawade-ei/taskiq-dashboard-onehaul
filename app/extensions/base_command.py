@@ -120,6 +120,8 @@ class AsyncBaseCommand(ABC):
     @classmethod
     async def kiq(
             cls,
+            queue: str = "default",
+            task_name: str = None,
             request_data: dict[str, Any] = None,
             delay: int | None = None,
     ) -> None:
@@ -133,12 +135,15 @@ class AsyncBaseCommand(ABC):
             'tenant_entity_id': context_headers.get('tenant_entity_id'),
             'all_headers': context_headers
         }
-        from app.core.taskiq import run_command_task
+        from app.core.taskiq import get_task_for_queue
+
+        # Get the task function registered on the broker for the specified queue
+        task_func = get_task_for_queue(queue)
 
         if delay is not None:
             redis_source = RedisScheduleSource(url=str(settings.redis.REDIS_URL))
             run_at = datetime.now() + timedelta(seconds=delay)
-            await run_command_task.schedule_by_time(
+            await task_func.schedule_by_time(
                 redis_source,
                 delay,
                 cls.__module__,
@@ -146,7 +151,7 @@ class AsyncBaseCommand(ABC):
                 data,
             )
         else:
-            await run_command_task.kiq(
+            await task_func.kiq(
                 cls.__module__,
                 cls.__name__,
                 data
