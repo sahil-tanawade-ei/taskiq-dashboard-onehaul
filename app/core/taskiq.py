@@ -30,14 +30,12 @@ async def run_command_task(module_path: str, class_name: str, data: dict, **kwar
         clear_context_headers()
 
 
-
-DEFAULT_TASK_NAME = "run_command_task"
 registered_tasks: dict[str, object] = {}
 
 
 def _register_task_for_broker(queue_name: str, broker_instance):
     @broker_instance.task(
-        task_name=DEFAULT_TASK_NAME,
+        task_name=f"command_task.{queue_name}",
         labels={
             "task_type": "command",
             "queue": queue_name,
