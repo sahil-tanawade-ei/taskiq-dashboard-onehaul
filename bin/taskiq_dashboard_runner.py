@@ -72,6 +72,8 @@ def run_dashboard() -> None:
         database_dsn=database_dsn,  # Always SQLite database
         broker=combined_broker,  # Combined broker wrapping all brokers
         scheduler=combined_scheduler,  # Combined scheduler with all schedule sources
+        username=settings.taskiq_dashboard.USERNAME,  # Basic Auth username from config
+        password=settings.taskiq_dashboard.PASSWORD,  # Basic Auth password from config
         host=settings.taskiq_dashboard.HOST,
         port=settings.taskiq_dashboard.PORT,
     )

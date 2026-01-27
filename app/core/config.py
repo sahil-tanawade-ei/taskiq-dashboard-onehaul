@@ -115,6 +115,8 @@ class TaskiqDashboardSettings(BaseSettings):
     URL: str = Field(..., alias="TASKIQ_DASHBOARD_URL")
     HOST: str = Field(..., alias="TASKIQ_DASHBOARD_HOST")
     PORT: int = Field(..., alias="TASKIQ_DASHBOARD_PORT")
+    USERNAME: str = Field(..., alias="TASKIQ_DASHBOARD_USERNAME")
+    PASSWORD: str = Field(..., alias="TASKIQ_DASHBOARD_PASSWORD")
 
 
 class Settings(BaseSettings):
