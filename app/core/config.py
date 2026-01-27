@@ -110,13 +110,11 @@ class AdminServiceSettings(BaseSettings):
 class TaskiqDashboardSettings(BaseSettings):
     model_config = get_base_config()
 
-    ENABLED: bool = Field(True, alias="TASKIQ_DASHBOARD_ENABLED")
-    API_TOKEN: str = Field("supersecret", alias="TASKIQ_DASHBOARD_API_TOKEN")
-    URL: str = Field("http://localhost:8001", alias="TASKIQ_DASHBOARD_URL")
-    HOST: str = Field("0.0.0.0", alias="TASKIQ_DASHBOARD_HOST")
-    PORT: int = Field(8001, alias="TASKIQ_DASHBOARD_PORT")
-    STORAGE_TYPE: str = Field("postgresql", alias="TASKIQ_DASHBOARD_STORAGE_TYPE")
-    DATABASE_DSN: str | None = Field(None, alias="TASKIQ_DASHBOARD_DATABASE_DSN")
+    ENABLED: bool = Field(..., alias="TASKIQ_DASHBOARD_ENABLED")
+    API_TOKEN: str = Field(..., alias="TASKIQ_DASHBOARD_API_TOKEN")
+    URL: str = Field(..., alias="TASKIQ_DASHBOARD_URL")
+    HOST: str = Field(..., alias="TASKIQ_DASHBOARD_HOST")
+    PORT: int = Field(..., alias="TASKIQ_DASHBOARD_PORT")
 
 
 class Settings(BaseSettings):

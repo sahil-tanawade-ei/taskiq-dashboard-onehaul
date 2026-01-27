@@ -1,21 +1,3 @@
-"""
-Taskiq Dashboard Runner
-
-This script runs the Taskiq Dashboard admin panel for monitoring and managing Taskiq tasks.
-The dashboard provides a web interface to view task execution, schedules, and worker status.
-
-Usage:
-    python bin/taskiq_dashboard_runner.py
-
-Environment Variables:
-    TASKIQ_DASHBOARD_ENABLED: Enable/disable dashboard (default: True)
-    TASKIQ_DASHBOARD_API_TOKEN: Secret token for accessing dashboard API (default: supersecret)
-    TASKIQ_DASHBOARD_URL: URL where dashboard is accessible (default: http://localhost:8001)
-    TASKIQ_DASHBOARD_HOST: Host to bind dashboard to (default: 0.0.0.0)
-    TASKIQ_DASHBOARD_PORT: Port to bind dashboard to (default: 8001)
-    TASKIQ_DASHBOARD_STORAGE_TYPE: Storage type - 'postgresql' or 'sqlite' (default: postgresql)
-    TASKIQ_DASHBOARD_DATABASE_DSN: Database connection string (optional, will use main DB if not set)
-"""
 import os
 import sys
 from pathlib import Path
@@ -73,48 +55,21 @@ def run_dashboard() -> None:
     # This ensures scheduled tasks are visible in the dashboard
     logger.info("Discovering and importing task modules...")
     discover_and_import_task_modules()
-    logger.info(f"Dashboard URL: {settings.taskiq_dashboard.URL}")
-    logger.info(f"Dashboard Host: {settings.taskiq_dashboard.HOST}")
-    logger.info(f"Dashboard Port: {settings.taskiq_dashboard.PORT}")
-    logger.info(f"Storage Type: {settings.taskiq_dashboard.STORAGE_TYPE}")
-    
+
     # Log which brokers will be monitored
     broker_names = list(brokers.keys())
     logger.info(f"Monitoring {len(broker_names)} broker(s): {', '.join(broker_names)}")
 
-    # Determine database DSN
-    # If not explicitly set, try to use the main database connection
-    if settings.taskiq_dashboard.DATABASE_DSN:
-        database_dsn = settings.taskiq_dashboard.DATABASE_DSN
-    else:
-        # Try to use main database for dashboard storage
-        try:
-            db_url = settings.database.url
-            if db_url.startswith("postgresql+asyncpg://"):
-                database_dsn = db_url.replace("postgresql+asyncpg://", "postgresql://")
-            elif db_url.startswith("postgresql://"):
-                database_dsn = db_url
-            else:
-                # Fallback to SQLite if database URL format is unexpected
-                logger.warning("Unexpected database URL format, falling back to SQLite")
-                database_dsn = "sqlite+aiosqlite:///taskiq_dashboard.db"
-                settings.taskiq_dashboard.STORAGE_TYPE = "sqlite"
-        except Exception as e:
-            # Fallback to SQLite if database settings are not available
-            logger.warning(f"Database settings not available ({e}), falling back to SQLite")
-            database_dsn = "sqlite+aiosqlite:///taskiq_dashboard.db"
-            settings.taskiq_dashboard.STORAGE_TYPE = "sqlite"
+    # Always use SQLite for dashboard storage
+    storage_type = "sqlite"
+    database_dsn = "sqlite+aiosqlite:///taskiq_dashboard.db"
+    logger.info(f"Storage Type: {storage_type} (always SQLite)")
+    logger.info(f"Database: {database_dsn}")
 
-    # Create dashboard app
-    # Note: Each broker already has TaskiqAdminMiddleware attached with unique names
-    # (worker-default, worker-critical, worker-high, worker-low), so the dashboard
-    # will receive metrics from all brokers automatically.
-    # We pass the combined broker and combined scheduler which aggregate all queues
-    # (default, critical, high, low) for consistent dashboard integration.
     app = TaskiqDashboard(
         api_token=settings.taskiq_dashboard.API_TOKEN,
-        storage_type=settings.taskiq_dashboard.STORAGE_TYPE,
-        database_dsn=database_dsn,
+        storage_type=storage_type,  # Always SQLite
+        database_dsn=database_dsn,  # Always SQLite database
         broker=combined_broker,  # Combined broker wrapping all brokers
         scheduler=combined_scheduler,  # Combined scheduler with all schedule sources
         host=settings.taskiq_dashboard.HOST,
