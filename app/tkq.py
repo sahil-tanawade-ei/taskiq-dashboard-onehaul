@@ -2,7 +2,7 @@ import taskiq_fastapi
 from taskiq import TaskiqScheduler
 from taskiq.schedule_sources import LabelScheduleSource
 from taskiq_redis import RedisAsyncResultBackend, RedisScheduleSource, RedisStreamBroker
-from taskiq.middlewares.taskiq_admin_middleware import TaskiqAdminMiddleware
+from app.core.taskiq_dashboard_middleware import SafeTaskiqAdminMiddleware
 
 
 from app.core.config import settings
@@ -41,10 +41,11 @@ for queue_name, db_number in QUEUES:
     # Add DashboardMiddleware if dashboard is enabled
     if settings.taskiq_dashboard.ENABLED:
         broker_instance = broker_instance.with_middlewares(
-            TaskiqAdminMiddleware(
+            SafeTaskiqAdminMiddleware(
                 url=settings.taskiq_dashboard.URL,
                 api_token=settings.taskiq_dashboard.API_TOKEN,
                 taskiq_broker_name=f"worker-{queue_name}",
+                queue_name=queue_name,
             )
         )
 
@@ -75,6 +76,68 @@ scheduler = schedulers["default"]
 critical_scheduler = schedulers["critical"]
 high_scheduler = schedulers["high"]
 low_scheduler = schedulers["low"]
+
+
+# Combined broker for dashboard - wraps all brokers for consistent interface
+class CombinedBroker:
+    """A wrapper that combines multiple brokers for dashboard display.
+    
+    This allows the dashboard to work with all brokers (default, critical, high, low)
+    by delegating startup/shutdown to all brokers. Note: All brokers are already
+    monitored via middleware, so this is mainly for consistency and optional features.
+    """
+    
+    def __init__(self, brokers_dict: dict, primary_broker):
+        self.brokers = brokers_dict
+        self.primary_broker = primary_broker  # Use primary broker for broker-specific operations
+    
+    async def startup(self):
+        """Startup all brokers."""
+        for broker in self.brokers.values():
+            await broker.startup()
+    
+    async def shutdown(self):
+        """Shutdown all brokers."""
+        for broker in self.brokers.values():
+            await broker.shutdown()
+    
+    # Delegate broker-specific operations to primary broker
+    def __getattr__(self, name):
+        """Delegate attribute access to primary broker for broker-specific operations."""
+        return getattr(self.primary_broker, name)
+
+
+# Combined scheduler for dashboard - aggregates all schedule sources from all schedulers
+class CombinedScheduler:
+    """A wrapper that combines multiple schedulers for dashboard display.
+    
+    This allows the dashboard to display schedules from all queues (default, critical, high, low)
+    by aggregating all schedule sources into a single scheduler-like interface.
+    """
+    
+    def __init__(self, schedulers_dict: dict):
+        self.schedulers = schedulers_dict
+        # Aggregate all sources from all schedulers
+        self.sources = []
+        for scheduler in schedulers_dict.values():
+            self.sources.extend(scheduler.sources)
+    
+    async def startup(self):
+        """Startup all schedulers."""
+        for scheduler in self.schedulers.values():
+            await scheduler.startup()
+    
+    async def shutdown(self):
+        """Shutdown all schedulers."""
+        for scheduler in self.schedulers.values():
+            await scheduler.shutdown()
+
+
+# Create combined broker for dashboard - wraps all brokers
+combined_broker = CombinedBroker(brokers, broker)
+
+# Create combined scheduler for dashboard - aggregates schedules from all queues
+combined_scheduler = CombinedScheduler(schedulers)
 
 
 # 3. FastAPI Initialization

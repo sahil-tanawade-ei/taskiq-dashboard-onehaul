@@ -27,9 +27,38 @@ from loguru import logger
 from taskiq_dashboard import TaskiqDashboard
 
 from app.core.config import settings
-from app.tkq import brokers, broker  # Import all brokers and default broker
+from app.tkq import brokers, broker, combined_broker, combined_scheduler  # Import all brokers, combined broker, and combined scheduler
 # Import taskiq module to ensure tasks are registered before dashboard initializes
 from app.core import taskiq  # noqa: F401
+
+
+def discover_and_import_task_modules():
+    """Discover and import all task modules so tasks are registered with brokers before scheduler reads schedules."""
+    import importlib
+    root_dir = Path(__file__).parent.parent
+    
+    # Always import core taskiq module
+    try:
+        importlib.import_module("app.core.taskiq")
+        logger.debug("✅ Imported app.core.taskiq")
+    except Exception as e:
+        logger.warning(f"⚠️ Failed to import app.core.taskiq: {e}")
+    
+    # Search for any file inside a 'jobs' folder recursively
+    # This finds app/services/rms/jobs/get_rate_detail_periodic.py, etc.
+    for path in root_dir.glob("app/**/jobs/*.py"):
+        if path.name == "__init__.py":
+            continue
+        
+        # Convert path to module format: app.services.rms.jobs.get_rate_detail_periodic
+        relative_path = path.relative_to(root_dir).with_suffix("")
+        module_name = ".".join(relative_path.parts)
+        
+        try:
+            importlib.import_module(module_name)
+            logger.debug(f"✅ Imported task module: {module_name}")
+        except Exception as e:
+            logger.warning(f"⚠️ Failed to import task module {module_name}: {e}")
 
 
 def run_dashboard() -> None:
@@ -39,6 +68,11 @@ def run_dashboard() -> None:
         return
 
     logger.info("Starting Taskiq Dashboard...")
+    
+    # Discover and import all task modules so tasks are registered with brokers
+    # This ensures scheduled tasks are visible in the dashboard
+    logger.info("Discovering and importing task modules...")
+    discover_and_import_task_modules()
     logger.info(f"Dashboard URL: {settings.taskiq_dashboard.URL}")
     logger.info(f"Dashboard Host: {settings.taskiq_dashboard.HOST}")
     logger.info(f"Dashboard Port: {settings.taskiq_dashboard.PORT}")
@@ -75,12 +109,14 @@ def run_dashboard() -> None:
     # Note: Each broker already has TaskiqAdminMiddleware attached with unique names
     # (worker-default, worker-critical, worker-high, worker-low), so the dashboard
     # will receive metrics from all brokers automatically.
-    # The broker parameter here is optional and used for additional features.
-    # We pass the default broker, but all brokers are monitored via middleware.
+    # We pass the combined broker and combined scheduler which aggregate all queues
+    # (default, critical, high, low) for consistent dashboard integration.
     app = TaskiqDashboard(
         api_token=settings.taskiq_dashboard.API_TOKEN,
         storage_type=settings.taskiq_dashboard.STORAGE_TYPE,
         database_dsn=database_dsn,
+        broker=combined_broker,  # Combined broker wrapping all brokers
+        scheduler=combined_scheduler,  # Combined scheduler with all schedule sources
         host=settings.taskiq_dashboard.HOST,
         port=settings.taskiq_dashboard.PORT,
     )
