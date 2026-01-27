@@ -2,7 +2,7 @@ import taskiq_fastapi
 from taskiq import TaskiqScheduler
 from taskiq.schedule_sources import LabelScheduleSource
 from taskiq_redis import RedisAsyncResultBackend, RedisScheduleSource, RedisStreamBroker
-from app.core.taskiq_dashboard_middleware import SafeTaskiqAdminMiddleware
+from taskiq_dashboard.interface.middleware import DashboardMiddleware
 
 
 from app.core.config import settings
@@ -41,10 +41,10 @@ for queue_name, db_number in QUEUES:
     # Add DashboardMiddleware if dashboard is enabled
     if settings.taskiq_dashboard.ENABLED:
         broker_instance = broker_instance.with_middlewares(
-            SafeTaskiqAdminMiddleware(
+            DashboardMiddleware(
                 url=settings.taskiq_dashboard.URL,
                 api_token=settings.taskiq_dashboard.API_TOKEN,
-                taskiq_broker_name=f"worker-{queue_name}",
+                broker_name=f"worker-{queue_name}",
                 queue_name=queue_name,
             )
         )
