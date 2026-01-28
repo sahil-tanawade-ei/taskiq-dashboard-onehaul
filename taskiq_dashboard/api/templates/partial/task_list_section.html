@@ -1,0 +1,150 @@
+<div id="task-list-section">
+    <section class="overflow-x-auto mb-6 p-5">
+        <table id="task-list" class="min-w-full divide-y divide-ctp-blue/20 table-auto">
+            <thead>
+                <tr class="sticky top-0">
+                    <th
+                        scope="col"
+                        class="px-6 py-3 text-left font-normal text-ctp-text tracking-wider"
+                    >
+                        Task ID
+                    </th>
+                    <th
+                        scope="col"
+                        class="px-6 py-3 text-left font-normal text-ctp-text tracking-wider"
+                    >
+                        Name
+                    </th>
+                    <th
+                        scope="col"
+                        class="px-6 py-3 text-left font-normal text-ctp-text tracking-wider"
+                    >
+                        Status
+                    </th>
+                    <th
+                        scope="col"
+                        class="px-6 py-3 text-left font-normal text-ctp-text tracking-wider"
+                    >
+                        Queue
+                    </th>
+                    <th
+                        scope="col"
+                        class="px-6 py-3 text-left font-normal text-ctp-text tracking-wider"
+                    >
+                        {# Cleaner param handling for headers #} {% set s_p = status if status is
+                        not none and status|string != 'None' and status|string != 'null' else '' %}
+                        {% set q_p = queue if queue is not none and queue|string != 'None' and
+                        queue|string != 'null' else '' %} {% set query_p = q if q and q != 'None'
+                        else '' %}
+
+                        <a
+                            href="{{ url_for('Task list view') }}?status={{ s_p }}&queue={{ q_p }}&q={{ query_p }}&sort_by=started_at&sort_order={%- if sort_by == 'started_at' and sort_order == 'asc' -%}desc{%- else -%}asc{%- endif -%}"
+                            class="flex items-center gap-2 hover:text-ctp-subtext0 transition-colors"
+                        >
+                            Started At
+                            <span class="inline-flex">
+                                {% if sort_by == 'started_at' %}
+                                <svg
+                                    class="w-4 h-4 {{ 'rotate-90' if sort_order == 'asc' else '-rotate-90' }}"
+                                >
+                                    <use
+                                        href="{{ url_for('static', path='icons.svg#chevron-left') }}"
+                                    ></use>
+                                </svg>
+                                {% else %}
+                                <svg class="w-4 h-4">
+                                    <use
+                                        href="{{ url_for('static', path='icons.svg#arrow-up-down') }}"
+                                    ></use>
+                                </svg>
+                                {% endif %}
+                            </span>
+                        </a>
+                    </th>
+                    <th
+                        scope="col"
+                        class="px-6 py-3 text-left font-normal text-ctp-text tracking-wider"
+                    >
+                        <a
+                            href="{{ url_for('Task list view') }}?status={{ s_p }}&queue={{ q_p }}&q={{ query_p }}&sort_by=finished_at&sort_order={%- if sort_by == 'finished_at' and sort_order == 'asc' -%}desc{%- else -%}asc{%- endif -%}"
+                            class="flex items-center gap-2 hover:text-ctp-subtext0 transition-colors"
+                        >
+                            Finished At
+                            <span class="inline-flex">
+                                {% if sort_by == 'finished_at' %}
+                                <svg
+                                    class="w-4 h-4 {{ 'rotate-90' if sort_order == 'asc' else '-rotate-90' }}"
+                                >
+                                    <use
+                                        href="{{ url_for('static', path='icons.svg#chevron-left') }}"
+                                    ></use>
+                                </svg>
+                                {% else %}
+                                <svg class="w-4 h-4">
+                                    <use
+                                        href="{{ url_for('static', path='icons.svg#arrow-up-down') }}"
+                                    ></use>
+                                </svg>
+                                {% endif %}
+                            </span>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="task-list-body" class="divide-y text-ctp-text divide-ctp-blue/20">
+                {% include "partial/task_list.html" with context %}
+            </tbody>
+        </table>
+    </section>
+
+    {# Pagination Variables #} {% set _limit = limit|default(20) %} {% set _offset =
+    offset|default(0) %} {% set _total_count = total_count|default(0) %} {% set _total_pages =
+    total_pages|default(1) %} {% set _page = current_page|default((_offset // _limit) + 1) %} {#
+    Final Param Cleanup for Pagination Links #} {% set _status_param = status if status is not none
+    and status|string != 'None' and status|string != 'null' else '' %} {% set _queue_param = queue
+    if queue is not none and queue|string != 'None' and queue|string != 'null' else '' %} {% set
+    _q_param = q if q and q != 'None' else '' %} {% set _sort_by_param = sort_by if sort_by else
+    'started_at' %} {% set _sort_order_param = sort_order if sort_order else 'desc' %} {% set
+    _base_url = url_for('Task list view') %} {% if _total_count > 0 %}
+    <section class="mb-6 px-5">
+        <div class="flex items-center gap-2 text-sm justify-start">
+            {% set _prev_offset = (_offset - _limit) if _offset >= _limit else 0 %} {% set
+            _next_offset = _offset + _limit %} {% if _page <= 1 %}
+            <span class="px-2 py-1 rounded border border-ctp-subtext0 opacity-50">Prev</span>
+            {% else %}
+            <a
+                class="px-2 py-1 rounded border border-ctp-subtext0 hover:border-ctp-subtext1"
+                href="{{ _base_url }}?status={{ _status_param }}&queue={{ _queue_param }}&q={{ _q_param }}&sort_by={{ _sort_by_param }}&sort_order={{ _sort_order_param }}&limit={{ _limit }}&offset={{ _prev_offset }}"
+                >Prev</a
+            >
+            {% endif %} {% if _total_pages <= 7 %} {% for p in range(1, _total_pages + 1) %} {% set
+            p_offset = (p - 1) * _limit %}
+            <a
+                class="px-2 py-1 rounded border {% if p == _page %}border-ctp-mauve bg-ctp-mauve/10{% else %}border-ctp-subtext0 hover:border-ctp-subtext1{% endif %}"
+                href="{{ _base_url }}?status={{ _status_param }}&queue={{ _queue_param }}&q={{ _q_param }}&sort_by={{ _sort_by_param }}&sort_order={{ _sort_order_param }}&limit={{ _limit }}&offset={{ p_offset }}"
+                >{{ p }}</a
+            >
+            {% endfor %} {% else %} {% set pages = [1, 2, _page - 1, _page, _page + 1, _total_pages
+            - 1, _total_pages] %} {% set seen = [] %} {% for p in pages %} {% if 1 <= p <=
+            _total_pages and p not in seen %} {% if seen and p - seen[-1] > 1 %}<span
+                class="px-2 py-1 text-ctp-subtext0"
+                >…</span
+            >{% endif %} {% set _ = seen.append(p) %} {% set p_offset = (p - 1) * _limit %}
+            <a
+                class="px-2 py-1 rounded border {% if p == _page %}border-ctp-mauve bg-ctp-mauve/10{% else %}border-ctp-subtext0 hover:border-ctp-subtext1{% endif %}"
+                href="{{ _base_url }}?status={{ _status_param }}&queue={{ _queue_param }}&q={{ _q_param }}&sort_by={{ _sort_by_param }}&sort_order={{ _sort_order_param }}&limit={{ _limit }}&offset={{ p_offset }}"
+                >{{ p }}</a
+            >
+            {% endif %} {% endfor %} {% endif %} {% if _page >= _total_pages %}
+            <span class="px-2 py-1 rounded border border-ctp-subtext0 opacity-50">Next</span>
+            {% else %}
+            <a
+                class="px-2 py-1 rounded border border-ctp-subtext0 hover:border-ctp-subtext1"
+                href="{{ _base_url }}?status={{ _status_param }}&queue={{ _queue_param }}&q={{ _q_param }}&sort_by={{ _sort_by_param }}&sort_order={{ _sort_order_param }}&limit={{ _limit }}&offset={{ _next_offset }}"
+                >Next</a
+            >
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+</div>
